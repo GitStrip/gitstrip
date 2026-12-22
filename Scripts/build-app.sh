@@ -1,0 +1,112 @@
+#!/bin/bash
+# Builds GitStrip.app (Apple silicon) into ./dist.
+#
+#   Scripts/build-app.sh            sign with the Developer ID identity in the keychain (hardened runtime),
+#                                   or ad hoc if there is none
+#   Scripts/build-app.sh --adhoc    always sign ad hoc (runs only on this Mac)
+#
+# SIGN_IDENTITY overrides the identity, e.g. SIGN_IDENTITY="Developer ID Application: District5 Ltd (8J98MW6B64)".
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+BUNDLE_ID="com.district5.gitstrip"
+APP="dist/GitStrip.app"
+VERSION="$(tr -d '[:space:]' < VERSION)"
+
+# The app reports its version from GitStripInfo.version: the two must agree.
+CODE_VERSION="$(sed -n 's/.*static let version = "\(.*\)".*/\1/p' Sources/GitStripCore/Evidence.swift)"
+if [[ "$VERSION" != "$CODE_VERSION" ]]; then
+    echo "VERSION ($VERSION) and GitStripInfo.version ($CODE_VERSION) differ. Update both." >&2
+    exit 1
+fi
+
+IDENTITY="${SIGN_IDENTITY:-}"
+if [[ "${1:-}" != "--adhoc" && -z "$IDENTITY" ]]; then
+    IDENTITY="$(security find-identity -v -p codesigning 2>/dev/null | sed -n 's/.*"\(Developer ID Application: [^"]*\)".*/\1/p' | head -1)"
+fi
+[[ "${1:-}" == "--adhoc" ]] && IDENTITY=""
+
+swift build -c release --arch arm64 --product GitStrip
+swift build -c release --arch arm64 --product gitstrip-scan
+BIN="$(swift build -c release --arch arm64 --show-bin-path)"
+
+rm -rf "$APP"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+cp "$BIN/GitStrip" "$APP/Contents/MacOS/GitStrip"
+# The command-line scanner ships inside the app: ln -s /Applications/GitStrip.app/Contents/MacOS/gitstrip-scan /usr/local/bin/
+cp "$BIN/gitstrip-scan" "$APP/Contents/MacOS/gitstrip-scan"
+
+# Icon
+ICONSET="$(mktemp -d)/GitStrip.iconset"
+swift Scripts/make-icon.swift "$ICONSET"
+iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/GitStrip.icns"
+rm -rf "$(dirname "$ICONSET")"
+
+cp LICENSE "$APP/Contents/Resources/LICENSE.txt"
+
+cat > "$APP/Contents/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key><string>GitStrip</string>
+    <key>CFBundleDisplayName</key><string>GitStrip</string>
+    <key>CFBundleIdentifier</key><string>${BUNDLE_ID}</string>
+    <key>CFBundleExecutable</key><string>GitStrip</string>
+    <key>CFBundleIconFile</key><string>GitStrip</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>${VERSION}</string>
+    <key>CFBundleVersion</key><string>${VERSION}</string>
+    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>LSArchitecturePriority</key><array><string>arm64</string></array>
+    <key>LSRequiresNativeExecution</key><true/>
+    <key>LSApplicationCategoryType</key><string>public.app-category.developer-tools</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSHumanReadableCopyright</key><string>© 2026 District5 Ltd. MIT licence. Checks downloaded projects for code that runs by itself.</string>
+    <key>NSDownloadsFolderUsageDescription</key><string>GitStrip checks new archives in Downloads for git hooks and other code that runs by itself, and moves malicious ones to its holding area.</string>
+    <key>NSDesktopFolderUsageDescription</key><string>GitStrip checks archives saved to the Desktop (if you turn that on) and looks for projects that run code when opened.</string>
+    <key>NSDocumentsFolderUsageDescription</key><string>“Check This Mac” looks in Documents for projects whose editor settings run code when the folder is opened. Nothing is changed.</string>
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key><string>Archive</string>
+            <key>CFBundleTypeRole</key><string>Viewer</string>
+            <key>LSHandlerRank</key><string>Alternate</string>
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>public.zip-archive</string>
+                <string>public.tar-archive</string>
+                <string>org.gnu.gnu-zip-archive</string>
+                <string>org.gnu.gnu-zip-tar-archive</string>
+                <string>public.bzip2-archive</string>
+                <string>public.tar-bzip2-archive</string>
+                <string>org.tukaani.xz-archive</string>
+                <string>org.tukaani.tar-xz-archive</string>
+                <string>org.7-zip.7-zip-archive</string>
+                <string>com.rarlab.rar-archive</string>
+                <string>public.archive</string>
+            </array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>Folder</string>
+            <key>CFBundleTypeRole</key><string>Viewer</string>
+            <key>LSHandlerRank</key><string>Alternate</string>
+            <key>LSItemContentTypes</key><array><string>public.folder</string></array>
+        </dict>
+    </array>
+</dict>
+</plist>
+PLIST
+
+if [[ -n "$IDENTITY" ]]; then
+    # Hardened runtime and a secure timestamp: both are required for notarisation. No entitlements are needed:
+    # GitStrip is not sandboxed (it must read Downloads and run bsdtar) and asks for nothing extra.
+    codesign --force --options runtime --timestamp --sign "$IDENTITY" "$APP/Contents/MacOS/gitstrip-scan"
+    codesign --force --options runtime --timestamp --sign "$IDENTITY" "$APP"
+    codesign --verify --strict --deep --verbose=1 "$APP"
+    echo "Built $APP ($VERSION), signed by $IDENTITY"
+else
+    codesign --force --sign - "$APP/Contents/MacOS/gitstrip-scan"
+    codesign --force --sign - "$APP"
+    echo "Built $APP ($VERSION), signed ad hoc (runs on this Mac only)"
+fi

@@ -1,0 +1,33 @@
+name: New trick or bypass
+description: A way for code in a downloaded project to run by itself that GitStrip misses or mishandles.
+title: "[Trick] "
+labels: [rule, security]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you — this is how GitStrip keeps up with the people behind these scams.
+        **Never attach a live malware sample to a public issue.** Describe the trick, paste the relevant
+        code as text (defang URLs: hxxps://evil[.]com), and if you have a sample, say so: a maintainer will
+        ask for it privately as a zip with the password `infected` (GitStrip ▸ Evidence ▸ Export Sample).
+  - type: textarea
+    id: trick
+    attributes:
+      label: What runs, and when?
+      description: Which tool runs it (git, an editor, npm, an AI assistant, Finder…) and which action triggers it.
+    validations: { required: true }
+  - type: textarea
+    id: code
+    attributes:
+      label: The relevant files, as text
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: GitStrip version
+      placeholder: "2.1.0"
+  - type: input
+    id: source
+    attributes:
+      label: Where you saw it (optional)
+      description: A public write-up, or how it was delivered (fake job interview, freelance task…). No personal details.

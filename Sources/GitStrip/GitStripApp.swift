@@ -1,0 +1,178 @@
+import AppKit
+import GitStripCore
+import SwiftUI
+import UserNotifications
+
+@main
+struct GitStripApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    @State private var model = AppModel.shared
+
+    var body: some Scene {
+        Window("GitStrip", id: "main") {
+            ContentView()
+                .environment(model)
+        }
+
+        MenuBarExtra {
+            MenuBarContent().environment(model)
+        } label: {
+            MenuBarLabel().environment(model)
+        }
+
+        Settings {
+            Form {
+                Section("Automatic checks") { BackgroundSettingsView() }
+                Section("Evidence") { RetentionSettingsView() }
+                Section("Updates") { UpdateSettingsView() }
+            }
+                .formStyle(.grouped)
+                .frame(width: 560, height: 680)
+                .environment(model)
+        }
+        .windowResizability(.contentMinSize)
+        .commands {
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates…") { model.checkForUpdates(manual: true) }
+            }
+            CommandGroup(replacing: .newItem) {
+                Button("Open Archive or Folder…") { model.chooseFile() }
+                    .keyboardShortcut("o")
+                Button("Start Over") { model.reset() }
+                    .keyboardShortcut("n")
+                Button("Check a Link…") { model.showLinkCheck = true }
+                    .keyboardShortcut("l")
+                Button("Try a Project in a Sandbox…") { model.chooseSandboxProject() }
+            }
+            CommandGroup(replacing: .help) {
+                Button("Welcome Guide") { model.showWelcome = true }
+                Button("What GitStrip Checks") { model.showRules = true }
+                Button("Evidence Reports…") { model.showEvidence = true }
+                    .keyboardShortcut("e", modifiers: [.command, .shift])
+                Divider()
+                Button("I Already Ran Code From a Suspicious Project…") { model.showIncidentHelp = true }
+                Button("Check This Mac for Signs of Malware…") { model.showMacCheck = true }
+            }
+        }
+    }
+}
+
+final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        // Needed when launched as a bare executable (swift run) rather than from the .app bundle.
+        NSApp.setActivationPolicy(.regular)
+        NSApp.activate(ignoringOtherApps: true)
+        MainActor.assumeIsolated {
+            let model = AppModel.shared
+            model.purgeExpired()
+            model.checkExpiries()
+            model.checkForUpdates(manual: false)
+            // Purges and expiry warnings also run while GitStrip stays open in the menu bar.
+            Timer.scheduledTimer(withTimeInterval: 6 * 60 * 60, repeats: true) { _ in
+                MainActor.assumeIsolated {
+                    AppModel.shared.purgeExpired()
+                    AppModel.shared.checkExpiries()
+                    AppModel.shared.checkForUpdates(manual: false)
+                }
+            }
+            model.watcher.onItem = { url in model.scanInBackground(url) }
+            model.watcher.restart()
+            if Notifier.available {
+                UNUserNotificationCenter.current().delegate = self
+                Notifier.requestPermission()
+                // Recheck the permission when GitStrip comes forward or any of its menus opens (the
+                // menu bar menu opens without activating the app), so a change in System Settings shows.
+                for name in [NSApplication.didBecomeActiveNotification, NSMenu.didBeginTrackingNotification] {
+                    NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in
+                        MainActor.assumeIsolated { model.refreshNotificationPermission() }
+                    }
+                }
+                model.refreshNotificationPermission()
+            }
+        }
+        // With the window closed and the watcher on, GitStrip carries on from the menu bar only.
+        NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: nil, queue: .main) { note in
+            guard let window = note.object as? NSWindow, window.canBecomeMain else { return }
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    let othersOpen = NSApp.windows.contains { $0 !== window && $0.isVisible && $0.canBecomeMain }
+                    if !othersOpen && AppModel.shared.watcher.isEnabled { NSApp.setActivationPolicy(.accessory) }
+                }
+            }
+        }
+    }
+
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                            withCompletionHandler completionHandler: @escaping () -> Void) {
+        let id = response.notification.request.content.userInfo["record"] as? String ?? ""
+        Task { @MainActor in AppModel.shared.showDetection(recordID: id) }
+        completionHandler()
+    }
+
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                            withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .sound, .list])
+    }
+
+    /// Files dropped on the Dock icon or opened with "Open With → GitStrip".
+    func application(_ application: NSApplication, open urls: [URL]) {
+        guard let url = urls.first else { return }
+        Task { @MainActor in AppModel.shared.open(url) }
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        MainActor.assumeIsolated { !AppModel.shared.watcher.isEnabled }
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !flag { MainActor.assumeIsolated { AppModel.shared.bringToFront() } }
+        return true
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        MainActor.assumeIsolated { AppModel.shared.cleanUp() }
+    }
+}
+
+/// The menu bar icon. Its view is always alive, so it also hands the model a way to reopen the window.
+struct MenuBarLabel: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Image(systemName: model.pending.isEmpty ? (model.watcher.isRunning ? "scissors" : "scissors.badge.ellipsis") : "exclamationmark.shield.fill")
+            .accessibilityLabel(model.pending.isEmpty ? "GitStrip" : "GitStrip: \(model.pending.count) malicious download(s) to review")
+            .onAppear { model.openMainWindow = { openWindow(id: "main") } }
+    }
+}
+
+struct MenuBarContent: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        Text(model.watcher.isRunning ? "Checking new files in Downloads" : "Automatic checks are off")
+        if model.watcher.isRunning && model.notificationsAllowed == false {
+            Button("Notifications Are Off — Turn On…") { NSWorkspace.shared.open(Notifier.settingsURL) }
+        }
+        if !model.pending.isEmpty {
+            Divider()
+            ForEach(model.pending) { p in
+                Button("Review \(p.originalURL.lastPathComponent) (malicious)") { model.showPending(p) }
+            }
+        }
+        if !model.recentChecks.isEmpty {
+            Divider()
+            Text("Recently checked")
+            ForEach(model.recentChecks) { c in
+                Text(verbatim: "\(c.malicious ? "⛔︎" : "✓") \(c.name)")
+            }
+        }
+        Divider()
+        Button("Open GitStrip") { model.bringToFront() }
+        Button("Check a File…") { model.bringToFront(); model.chooseFile() }
+        Button("Evidence and Holding Area…") { model.bringToFront(); model.showEvidence = true }
+        Toggle("Check Downloads Automatically", isOn: Binding(get: { model.watcher.isEnabled }, set: { model.watcher.isEnabled = $0 }))
+        Divider()
+        Button("Quit GitStrip") { NSApp.terminate(nil) }
+    }
+}

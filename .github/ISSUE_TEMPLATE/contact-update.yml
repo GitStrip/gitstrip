@@ -1,0 +1,16 @@
+name: Reporting contact out of date
+description: A police, fraud or takedown address in GitStrip is wrong or has changed.
+title: "[Contacts] "
+labels: [contacts]
+body:
+  - type: input
+    id: country
+    attributes:
+      label: Country or service
+    validations: { required: true }
+  - type: textarea
+    id: change
+    attributes:
+      label: What is wrong, and the correct details
+      description: Link to the official page that shows the correct details.
+    validations: { required: true }

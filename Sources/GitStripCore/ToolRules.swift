@@ -1,0 +1,67 @@
+import Foundation
+
+/// Editor, AI assistant and tool files that are not needed to review code and can run commands.
+/// Each rule names a `LoopholeCatalogue` entry. Matching is by file or folder name, case-insensitive,
+/// anywhere in the project outside git folders and node_modules.
+public struct ToolRule {
+    let loophole: String
+    let trigger: String
+    /// Exact names (lowercased).
+    let names: Set<String>
+    /// Name suffixes (lowercased), e.g. ".code-workspace".
+    let suffixes: [String]
+    let isDirectory: Bool
+
+    public static func match(name: String, isDirectory: Bool) -> ToolRule? {
+        let lower = name.lowercased()
+        return all.first { rule in
+            rule.isDirectory == isDirectory && (rule.names.contains(lower) || rule.suffixes.contains { lower.hasSuffix($0) })
+        }
+    }
+
+    static let all: [ToolRule] = [
+        // Folders
+        ToolRule(loophole: "vscode", trigger: "opening the folder in VS Code (tasks, settings and MCP servers)",
+                 names: [".vscode"], suffixes: [], isDirectory: true),
+        ToolRule(loophole: "jetbrains", trigger: "opening or running the project in a JetBrains IDE",
+                 names: [".idea"], suffixes: [], isDirectory: true),
+        ToolRule(loophole: "other-editors", trigger: "opening the project in that editor",
+                 names: [".fleet", ".zed", ".nova", ".theia", ".kiro"], suffixes: [], isDirectory: true),
+        ToolRule(loophole: "devcontainer", trigger: "\"Reopen in Container\" — initializeCommand even runs on your Mac",
+                 names: [".devcontainer"], suffixes: [], isDirectory: true),
+        ToolRule(loophole: "ai-assistant", trigger: "opening the project with an AI coding assistant (hooks, MCP servers, instructions)",
+                 names: [".claude", ".cursor", ".windsurf", ".continue", ".gemini", ".codex", ".roo", ".clinerules",
+                         ".amazonq", ".aider.conf.d", ".junie", ".augment", ".opencode"],
+                 suffixes: [], isDirectory: true),
+        ToolRule(loophole: "shell-env", trigger: "cd into the folder with mise installed",
+                 names: [".mise"], suffixes: [], isDirectory: true),
+        ToolRule(loophole: "package-manager-config", trigger: "any yarn command",
+                 names: [".yarn"], suffixes: [], isDirectory: true),
+        ToolRule(loophole: "node-modules", trigger: "npm start, tests, builds and editors load code from here",
+                 names: ["node_modules"], suffixes: [], isDirectory: true),
+
+        // Files
+        ToolRule(loophole: "vscode", trigger: "opening the workspace in VS Code",
+                 names: [], suffixes: [".code-workspace"], isDirectory: false),
+        ToolRule(loophole: "other-editors", trigger: "opening the project in Sublime Text",
+                 names: [], suffixes: [".sublime-project", ".sublime-workspace"], isDirectory: false),
+        ToolRule(loophole: "devcontainer", trigger: "\"Reopen in Container\"",
+                 names: [".devcontainer.json"], suffixes: [], isDirectory: false),
+        ToolRule(loophole: "ai-assistant", trigger: "opening the project with an AI coding assistant",
+                 names: [".mcp.json", "claude.md", "claude.local.md", "agents.md", "gemini.md", ".cursorrules",
+                         ".windsurfrules", ".clinerules", ".aider.conf.yml", ".aiderrules", "copilot-instructions.md"],
+                 suffixes: [], isDirectory: false),
+        ToolRule(loophole: "shell-env", trigger: "cd into the folder with direnv or mise installed",
+                 names: [".envrc", ".mise.toml", "mise.toml", ".mise.local.toml", "mise.local.toml", ".env.sh"],
+                 suffixes: [], isDirectory: false),
+        ToolRule(loophole: "package-manager-config", trigger: "npm, yarn or pnpm commands",
+                 names: [".yarnrc.yml", ".yarnrc", ".npmrc", ".pnpmfile.cjs", ".pnpmfile.mjs", ".pnpmfile.js", "bunfig.toml"],
+                 suffixes: [], isDirectory: false),
+        ToolRule(loophole: "hook-manager-config", trigger: "pre-commit install, lefthook install or npm install",
+                 names: [".pre-commit-config.yaml", ".pre-commit-config.yml", "lefthook.yml", "lefthook.yaml",
+                         ".lefthook.yml", ".lefthook.yaml", "lefthook-local.yml", ".simple-git-hooks.json",
+                         ".simple-git-hooks.js", ".simple-git-hooks.cjs", "simple-git-hooks.json", "simple-git-hooks.js",
+                         ".huskyrc", ".huskyrc.json", ".huskyrc.js", "overcommit.yml", ".overcommit.yml"],
+                 suffixes: [], isDirectory: false),
+    ]
+}

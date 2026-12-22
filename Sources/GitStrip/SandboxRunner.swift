@@ -1,0 +1,174 @@
+import Foundation
+import GitStripCore
+import Observation
+
+/// Runs one command inside a sandbox container and collects its output for GitStrip's own window,
+/// so nothing depends on Terminal (or on the user's shell start-up files, which can swallow a
+/// command typed into a new Terminal window).
+@MainActor @Observable
+final class SandboxRunner {
+    enum State: Equatable { case idle, starting, running, finished(Int32), stopped }
+
+    private(set) var state: State = .idle
+    private(set) var output = ""
+    private(set) var publishedPorts: [Int] = []
+
+    @ObservationIgnored private var process: Process?
+    @ObservationIgnored private var input: FileHandle?
+    @ObservationIgnored private var installed: Sandbox.Installed?
+    @ObservationIgnored private var containerName: String?
+
+    /// Output is capped so a chatty install cannot use unbounded memory; the start is dropped first.
+    private let outputLimit = 400_000
+
+    var isRunning: Bool { state == .starting || state == .running }
+
+    func run(_ prepared: Sandbox.Prepared, installed: Sandbox.Installed, options: Sandbox.Options, command: String) {
+        guard !isRunning else { return }
+        output = ""
+        state = .starting
+        self.installed = installed
+        // A fresh container name each run, so a stop from the previous run cannot hit this one.
+        let name = "\(prepared.containerName)-\(UUID().uuidString.prefix(4).lowercased())"
+        containerName = name
+        let ports = options.network ? Sandbox.freePorts(options.ports) : []
+        publishedPorts = ports
+        let skipped = options.network ? options.ports.filter { !ports.contains($0) } : []
+        let args = Sandbox.runCommand(installed, project: prepared.project, containerName: name, options: options,
+                                      workdir: prepared.workdir, shellCommand: command, publish: ports)
+        append("$ \(command)\n")
+        if !skipped.isEmpty {
+            append("(Not publishing port\(skipped.count == 1 ? "" : "s") \(skipped.map(String.init).joined(separator: ", ")): already in use on this Mac.)\n")
+        }
+        let environment = ["PATH": Sandbox.toolPath(installed), "HOME": NSHomeDirectory(), "LANG": "en_GB.UTF-8"]
+
+        Task.detached { [weak self] in
+            // Apple's container tool and Podman need their service running first.
+            let messages = LogBox()
+            let ready = Sandbox.readyService(installed) { messages.add($0) }
+            await self?.appendAll(messages.lines)
+            guard ready else { await self?.failToStart(); return }
+            await self?.launch(args, environment: environment)
+        }
+    }
+
+    private func launch(_ args: [String], environment: [String: String]) {
+        guard state == .starting else { return }
+        let installed = self.installed
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: args[0])
+        process.arguments = Array(args.dropFirst())
+        process.environment = environment
+        let out = Pipe()
+        let inPipe = Pipe()
+        process.standardOutput = out
+        process.standardError = out
+        process.standardInput = inPipe
+        out.fileHandleForReading.readabilityHandler = { [weak self] handle in
+            let data = handle.availableData
+            guard !data.isEmpty else { handle.readabilityHandler = nil; return }
+            var text = String(decoding: data, as: UTF8.self)
+            // Apple's container tool prints "[5/6] Unpacking init image [0s]" progress lines over and over.
+            if installed?.runtime == .appleContainer {
+                text = text.replacingOccurrences(of: "(?m)^\\[\\d+/\\d+\\][^\\n\\r]*[\\r\\n]*", with: "", options: .regularExpression)
+            }
+            Task { @MainActor in self?.append(text) }
+        }
+        process.terminationHandler = { [weak self] finished in
+            let status = finished.terminationStatus
+            Task { @MainActor in
+                guard let self else { return }
+                if self.state == .stopped {
+                    self.append("[Stopped. The container has been deleted.]\n")
+                } else {
+                    self.state = .finished(status)
+                    self.append(status == 0 ? "\n[Finished. The container has been deleted.]\n"
+                                            : "\n[Ended with exit code \(status). The container has been deleted.]\n")
+                }
+                self.process = nil
+                self.input = nil
+            }
+        }
+        do {
+            try process.run()
+            self.process = process
+            input = inPipe.fileHandleForWriting
+            state = .running
+        } catch {
+            append("Could not start \(args[0]): \(error.localizedDescription)\n")
+            state = .finished(-1)
+        }
+    }
+
+    private func appendAll(_ lines: [String]) { lines.forEach(append) }
+
+    private func failToStart() {
+        append("[Could not start \(installed?.runtime.name ?? "the container tool").]\n")
+        state = .finished(-1)
+    }
+
+    /// Sends a line to the command, for answering a prompt (y/n and similar).
+    func send(_ line: String) {
+        guard let input else { return }
+        append("> \(line)\n")
+        try? input.write(contentsOf: Data((line + "\n").utf8))
+    }
+
+    /// Stops and removes the container, then the local client.
+    func stop() {
+        guard isRunning else { return }
+        state = .stopped
+        append("\n[Stopping the container…]\n")
+        if let installed, let containerName {
+            let args = Sandbox.stopCommand(installed, containerName: containerName)
+            let environment = ["PATH": Sandbox.toolPath(installed), "HOME": NSHomeDirectory()]
+            let process = self.process
+            Task.detached {
+                _ = Self.runQuietly(args, environment: environment)
+                if process?.isRunning == true { process?.terminate() }
+            }
+        } else {
+            process?.terminate()
+        }
+    }
+
+    func clear() { if !isRunning { output = "" } }
+
+    private func append(_ text: String) {
+        output += Self.stripTerminalCodes(text)
+        if output.utf8.count > outputLimit {
+            output = "[Earlier output removed]\n" + String(output.suffix(outputLimit * 3 / 4))
+        }
+    }
+
+    /// Removes colour and cursor escape sequences and carriage-return redraws (progress bars), which
+    /// would otherwise show as garbage in a plain text view.
+    nonisolated static func stripTerminalCodes(_ text: String) -> String {
+        var result = text.replacingOccurrences(of: "\u{1B}\\[[0-9;?]*[ -/]*[@-~]", with: "", options: .regularExpression)
+        result = result.replacingOccurrences(of: "\u{1B}\\][^\u{07}]*\u{07}", with: "", options: .regularExpression)
+        result = result.replacingOccurrences(of: "\r\n", with: "\n")
+        // Keep only what follows the last carriage return on each line.
+        return result.split(separator: "\n", omittingEmptySubsequences: false)
+            .map { line in line.split(separator: "\r", omittingEmptySubsequences: false).last.map(String.init) ?? "" }
+            .joined(separator: "\n")
+    }
+
+    private final class LogBox: @unchecked Sendable {
+        private let lock = NSLock()
+        private var stored: [String] = []
+        func add(_ line: String) { lock.lock(); stored.append(line); lock.unlock() }
+        var lines: [String] { lock.lock(); defer { lock.unlock() }; return stored }
+    }
+
+    nonisolated private static func runQuietly(_ args: [String], environment: [String: String]) -> Int32 {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: args[0])
+        process.arguments = Array(args.dropFirst())
+        process.environment = environment
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = FileHandle.nullDevice
+        do { try process.run() } catch { return -1 }
+        process.waitUntilExit()
+        return process.terminationStatus
+    }
+}

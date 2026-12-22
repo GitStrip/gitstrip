@@ -1,0 +1,769 @@
+{
+  "contentRules" : [
+    {
+      "detail" : "Fetches something from the internet and pipes it into a shell or interpreter. Whatever the server sends is run with your permissions, and it can change at any time.",
+      "id" : "pipe-to-shell",
+      "patterns" : [
+        "(curl|wget|fetch)\\b[^\\n]*\\|\\s*(sudo\\s+)?(ba|z|k|da|fi)?sh\\b",
+        "(curl|wget)\\b[^\\n]*\\|\\s*(python3?|node|perl|ruby|osascript)\\b",
+        "(ba|z)?sh\\s+-c\\s+[\"']?\\$\\((curl|wget)",
+        "\\b(iex|invoke-expression)\\b",
+        "(curl|wget)\\b[^\\n]*-o\\s*\\S+\\s*(&&|;)\\s*(ba|z)?sh\\b"
+      ],
+      "severity" : "Critical",
+      "title" : "Downloads code and runs it straight away"
+    },
+    {
+      "detail" : "Turns an encoded blob back into code and runs it immediately, so the real instructions never appear in the file.",
+      "id" : "decode-and-run",
+      "patterns" : [
+        "(base64|b64)\\s+(-d|--decode|-D)\\b[^\\n]*\\|\\s*(sudo\\s+)?(ba|z|k|da)?sh\\b",
+        "\\beval\\b[^\\n]*(base64|b64decode|atob|buffer\\.from)",
+        "(-e|-c)['\",\\s\\[]+[^\\n]*(buffer\\.from\\([^)]*base64|b64decode)",
+        "\\bexec\\s*\\(\\s*(base64|codecs|zlib|marshal)"
+      ],
+      "severity" : "Critical",
+      "title" : "Decodes hidden code and runs it"
+    },
+    {
+      "detail" : "Refers to places where secrets live: SSH keys, cloud credentials, the macOS keychain, browser password stores or crypto wallet extensions. Stealing these is the main goal of fake-interview malware.",
+      "id" : "credentials",
+      "patterns" : [
+        "\\.ssh/|\\bid_(rsa|ed25519|ecdsa)\\b",
+        "\\.aws/credentials|\\.config/gcloud|\\.kube/config|\\.azure/|\\.docker/config\\.json",
+        "\\.git-credentials|\\.npmrc|\\.pypirc|\\.netrc",
+        "keychains?\\b|\\bsecurity\\s+(find|dump)-",
+        "login data|local state|web data|cookies\\.sqlite|key4\\.db|logins\\.json",
+        "application support/(google/chrome|bravesoftware|microsoft edge|firefox|com\\.operasoftware)",
+        "\\b(metamask|phantom|exodus|electrum|atomic wallet|coinbase wallet|trust wallet|solana|keystore)\\b",
+        "nkbihfbeogaeaoehlefnkodbefgpgknn|bfnaelmomeimhlpmgjnjophhpkkoljpa|hnfanknocfeofbddgcijnmhnfnkdnaad",
+        "\\bwallet\\b"
+      ],
+      "severity" : "Critical",
+      "title" : "Touches passwords, keys or crypto wallets"
+    },
+    {
+      "detail" : "Writes to Launch Agents, cron, login items or your shell start-up files, so it keeps running even after the project is deleted.",
+      "id" : "persistence",
+      "patterns" : [
+        "launchagents|launchdaemons|\\blaunchctl\\b",
+        "\\bcrontab\\b|/etc/cron",
+        "\\.(bash|zsh)rc\\b|\\.(bash_|z)?profile\\b|\\.zshenv\\b",
+        "login ?items|\\bsystemctl\\b|/etc/rc\\.local"
+      ],
+      "severity" : "Critical",
+      "title" : "Tries to keep running after reboot"
+    },
+    {
+      "detail" : "Removes the quarantine flag or disables Gatekeeper so that downloaded programs run without the usual warning.",
+      "id" : "gatekeeper",
+      "patterns" : [
+        "xattr\\s+(-[a-z]+\\s+)*-?[a-z]*[dc][a-z]*\\s+(com\\.apple\\.quarantine)?",
+        "com\\.apple\\.quarantine",
+        "spctl\\s+--(master-disable|global-disable|add)",
+        "csrutil\\s+disable|tccutil\\s+reset"
+      ],
+      "severity" : "Critical",
+      "title" : "Switches off macOS security checks"
+    },
+    {
+      "detail" : "Removes your home folder, the whole disk or the project history.",
+      "id" : "destructive",
+      "patterns" : [
+        "rm\\s+-[a-z]*r[a-z]*f?\\s+(~|/|\\$home|\"\\$home\")(\\s|/|\"|$)",
+        "rm\\s+-[a-z]*f[a-z]*r[a-z]*\\s+(~|/|\\$home)(\\s|/|\"|$)"
+      ],
+      "severity" : "Critical",
+      "title" : "Deletes files on a large scale"
+    },
+    {
+      "detail" : "Makes network requests. A git hook has no ordinary reason to download or upload anything.",
+      "id" : "network",
+      "patterns" : [
+        "\\b(curl|wget|nc|ncat|socat)\\b",
+        "invoke-webrequest|downloadstring|xmlhttprequest|\\bfetch\\s*\\(",
+        "require\\s*\\(\\s*['\"](node:)?(https?|net|dgram|axios|request)['\"]\\s*\\)|from\\s+['\"](node:)?(https?|net)['\"]",
+        "\\bhttps?\\.(get|request)\\s*\\(|\\baxios\\b|\\burllib\\b|\\brequests\\.(get|post)\\b|\\bsocket\\.socket\\b",
+        "/dev/(tcp|udp)/"
+      ],
+      "severity" : "High risk",
+      "title" : "Talks to the internet"
+    },
+    {
+      "detail" : "Uses a numeric IP address instead of a domain name, which is typical of throwaway malware servers.",
+      "id" : "raw-ip",
+      "patterns" : [
+        "\\b(https?|ftp|tcp|wss?)://\\d{1,3}(\\.\\d{1,3}){3}",
+        "['\"]\\d{1,3}(\\.\\d{1,3}){3}['\"]\\s*[,:]\\s*\\d{2,5}"
+      ],
+      "severity" : "High risk",
+      "title" : "Contacts a server by bare IP address"
+    },
+    {
+      "detail" : "Decodes base64, hex or character codes at run time. Legitimate hooks are written in plain text; hiding the code is a strong warning sign.",
+      "id" : "obfuscation",
+      "patterns" : [
+        "base64\\s+(-d|--decode|-D)\\b|\\bb64decode\\b|\\batob\\s*\\(",
+        "buffer\\.from\\s*\\([^)]*['\"](base64|hex)['\"]",
+        "fromcharcode|\\bunescape\\s*\\(|\\bcodecs\\.decode\\b|\\bzlib\\.decompress\\b",
+        "(\\\\x[0-9a-f]{2}){8,}",
+        "openssl\\s+(enc\\s+)?-?[a-z0-9-]*\\s*-d\\b|\\bxxd\\s+-r\\b|\\|\\s*rev\\s*\\|",
+        "[A-Za-z0-9+/]{160,}={0,2}"
+      ],
+      "severity" : "High risk",
+      "title" : "Hides what it does (encoding or obfuscation)"
+    },
+    {
+      "detail" : "Uses eval, child processes or one-line interpreters to run code that is not visible in the hook itself.",
+      "id" : "dynamic-exec",
+      "patterns" : [
+        "\\beval\\b|\\bnew\\s+function\\s*\\(",
+        "child_process|\\bexecsync\\b|\\bspawnsync\\b|\\bspawn\\s*\\(|\\bexec\\s*\\(|\\bexecfile\\s*\\(",
+        "\\bos\\.system\\b|\\bsubprocess\\b|\\bos\\.popen\\b|\\bpty\\.spawn\\b",
+        "\\bnode\\s+-e\\b|\\bpython3?\\s+-c\\b|\\bperl\\s+-e\\b|\\bruby\\s+-e\\b|\\bosascript\\b"
+      ],
+      "severity" : "High risk",
+      "title" : "Runs code it builds or receives at run time"
+    },
+    {
+      "detail" : "Detaches from the git command so it can carry on after git finishes, out of sight.",
+      "id" : "background",
+      "patterns" : [
+        "\\bnohup\\b|\\bdisown\\b|\\bsetsid\\b|\\bscreen\\s+-d|\\btmux\\s+new\\s+-d",
+        "detached\\s*:\\s*true|\\.unref\\s*\\(\\s*\\)",
+        ">\\s*/dev/null\\s+2>&1\\s*&|&>\\s*/dev/null\\s*&"
+      ],
+      "severity" : "High risk",
+      "title" : "Keeps running in the background"
+    },
+    {
+      "detail" : "Creates files in hidden or temporary folders and marks them as runnable — a common way to drop a second-stage program.",
+      "id" : "drop-and-run",
+      "patterns" : [
+        "\\bchmod\\s+(\\+x|[ugoa]*\\+[rwx]*x|[0-7]?[0-7][1357][0-7]|[0-7]?[0-7][0-7][1357])\\b",
+        "/tmp/\\.|/var/tmp/|\\$tmpdir|\\bmktemp\\b|os\\.tmpdir\\s*\\(|tempfile\\.",
+        "writefilesync|\\bwritefile\\s*\\(|open\\([^)]*['\"]wb?['\"]\\)"
+      ],
+      "severity" : "High risk",
+      "title" : "Writes a file and makes it executable"
+    },
+    {
+      "detail" : "Reads environment variables, where API tokens and cloud keys are often kept.",
+      "id" : "secrets-env",
+      "patterns" : [
+        "\\bprintenv\\b|\\benv\\s*\\||process\\.env\\b|os\\.environ\\b",
+        "(github|gh|npm|aws_secret|openai|anthropic|slack)_?(access_)?(token|key)"
+      ],
+      "severity" : "High risk",
+      "title" : "Reads tokens from your environment"
+    },
+    {
+      "detail" : "Runs commands with sudo or asks for your password.",
+      "id" : "privilege",
+      "patterns" : [
+        "\\bsudo\\b|with administrator privileges"
+      ],
+      "severity" : "High risk",
+      "title" : "Asks for administrator rights"
+    },
+    {
+      "detail" : "Deletes itself, clears shell history or hides output, so you are less likely to notice it ran.",
+      "id" : "anti-forensics",
+      "patterns" : [
+        "rm\\s+-f\\s+[\"']?\\$0|unlinksync\\s*\\(\\s*__filename|os\\.remove\\(\\s*__file__",
+        "history\\s+-c|unset\\s+histfile|\\.(bash|zsh)_history"
+      ],
+      "severity" : "High risk",
+      "title" : "Covers its tracks"
+    },
+    {
+      "detail" : "Sets core.hooksPath, so files in an ordinary project folder (possibly from another branch) become live git hooks. This is how hooks that git never copies can be armed after you clone or install.",
+      "id" : "enables-hooks",
+      "patterns" : [
+        "core\\.hookspath|config\\s+(--\\w+\\s+)*hookspath"
+      ],
+      "severity" : "High risk",
+      "title" : "Switches git hooks on from a folder in the project"
+    },
+    {
+      "detail" : "Husky, lefthook, simple-git-hooks and pre-commit install git hooks automatically. They are legitimate tools, but whatever hooks they install will run on your git commands.",
+      "id" : "hook-manager",
+      "patterns" : [
+        "\\bhusky\\b|simple-git-hooks|\\blefthook\\b|\\bpre-commit\\s+install\\b|\\byorkie\\b"
+      ],
+      "severity" : "Caution",
+      "title" : "Uses a git hook manager"
+    },
+    {
+      "detail" : "Defines commands, hooks or MCP servers that an editor or AI assistant starts for you, or a task that runs when the folder opens.",
+      "id" : "starts-programs",
+      "patterns" : [
+        "\"runOn\"\\s*:\\s*\"folderOpen\"",
+        "\"(mcpServers|servers)\"\\s*:\\s*\\{",
+        "\"hooks\"\\s*:\\s*\\{|\"(PreToolUse|PostToolUse|SessionStart|UserPromptSubmit|Stop)\"\\s*:",
+        "\"(initializeCommand|onCreateCommand|updateContentCommand|postCreateCommand|postStartCommand|postAttachCommand)\"\\s*:",
+        "<component name=\"(ProjectStartupConfigurable|ProjectStartupSharedConfiguration)\"|<option name=\"startOnOpen|BeforeRunTask|ExternalTools"
+      ],
+      "severity" : "High risk",
+      "title" : "Configures programs to start automatically"
+    },
+    {
+      "detail" : "Settings that replace the git, shell, interpreter or package-manager binary an editor or tool runs, or load JavaScript on every package-manager command.",
+      "id" : "tool-path-override",
+      "patterns" : [
+        "\"(git\\.path|terminal\\.integrated\\.(shell|shellArgs|profiles|automationProfile|env)[^\"]*|[a-z0-9.]*(executablePath|interpreterPath|pythonPath|nodePath|runtimeExecutable|serverPath))\"\\s*:",
+        "^\\s*yarnPath\\s*:|^\\s*yarn-path\\s",
+        "^\\s*(script-shell|node-options|shell|onload-script|init-module)\\s*=",
+        "^\\s*registry\\s*=\\s*https?://(?!registry\\.npmjs\\.org|registry\\.yarnpkg\\.com)"
+      ],
+      "severity" : "High risk",
+      "title" : "Points a tool at a different program"
+    },
+    {
+      "detail" : "Installs software from a package registry when the hook runs, which can pull in anything.",
+      "id" : "package-install",
+      "patterns" : [
+        "\\bnpm\\s+(i|install|exec)\\b|\\bnpx\\s+(-y|--yes)\\b|\\bpip3?\\s+install\\b|\\bbrew\\s+install\\b|\\bgem\\s+install\\b"
+      ],
+      "severity" : "Caution",
+      "title" : "Installs packages"
+    },
+    {
+      "detail" : "Reads your user name, host name or system details — often the first thing malware sends home.",
+      "id" : "recon",
+      "patterns" : [
+        "\\bwhoami\\b|\\bhostname\\b|\\buname\\s+-a\\b|\\bsw_vers\\b|\\bsystem_profiler\\b|\\bifconfig\\b|\\bioreg\\b",
+        "os\\.(userinfo|homedir|hostname|platform|networkinterfaces)\\s*\\(|platform\\.(node|uname)\\s*\\(|getpass\\.getuser"
+      ],
+      "severity" : "Caution",
+      "title" : "Collects information about your computer"
+    }
+  ],
+  "generator" : "GitStrip 2.1.0",
+  "licence" : "MIT",
+  "loopholes" : [
+    {
+      "group" : "Git",
+      "handling" : "Removed",
+      "handlingDetail" : "Every file in every hooks folder is deleted (including .sample files and hidden helpers), leaving an empty hooks folder — the same as a repository with no hooks.",
+      "id" : "git-hook",
+      "risk" : "Git runs files in .git/hooks automatically on commit, checkout, merge, push and more, as you, without asking. Git never copies hooks when cloning, so a hook inside a download was put there on purpose.",
+      "severity" : "Caution",
+      "title" : "Hook files in a git folder"
+    },
+    {
+      "group" : "Git",
+      "handling" : "Removed",
+      "handlingDetail" : "The link is deleted and replaced with an empty, real hooks folder.",
+      "id" : "git-hooks-symlink",
+      "risk" : "If .git/hooks is a link to an ordinary project folder (for example docs/img), git runs whatever is in that folder, while .git/hooks looks empty to anyone who only lists it.",
+      "severity" : "Critical",
+      "title" : "Hooks folder or hook file is a symbolic link"
+    },
+    {
+      "group" : "Git",
+      "handling" : "Removed",
+      "handlingDetail" : "Every symbolic link inside a git folder is deleted. A deleted config is re-created from the safe list.",
+      "id" : "git-symlink",
+      "risk" : "Git does not create links inside .git. A linked config, HEAD or objects folder can make git read settings or files from elsewhere.",
+      "severity" : "High risk",
+      "title" : "Other symbolic links inside a git folder"
+    },
+    {
+      "group" : "Git",
+      "handling" : "Removed",
+      "handlingDetail" : "The link is deleted, so git no longer treats the folder as a repository.",
+      "id" : "git-folder-symlink",
+      "risk" : "A project whose .git is a link uses whatever git folder the link points at — including its hooks and config.",
+      "severity" : "High risk",
+      "title" : ".git is a symbolic link"
+    },
+    {
+      "group" : "Git",
+      "handling" : "Removed",
+      "handlingDetail" : "The pointer file is deleted.",
+      "id" : "git-link-outside",
+      "risk" : "Worktrees and submodules use a small file (gitdir: … or commondir) to point at their git folder. If that is outside the archive, its hooks cannot be checked.",
+      "severity" : "High risk",
+      "title" : ".git file or commondir pointing outside the archive"
+    },
+    {
+      "group" : "Git",
+      "handling" : "Rebuilt",
+      "handlingDetail" : "Every repository config is rewritten from a short safe list (repository format, remotes, branches, submodule URLs and a few core switches). Anything not on the list is dropped, so settings GitStrip has never heard of are removed too. Unsafe remote URLs (ext::, option injection) are dropped.",
+      "id" : "git-config",
+      "risk" : "Many git settings run programs: core.hooksPath, core.fsmonitor, core.sshCommand, core.pager, core.editor, credential.helper, filter drivers, diff and merge drivers, shell aliases, gpg.program, include.path and more — and core.worktree can point checkout at a folder outside the project (for example your home folder, to drop a new ~/.zshrc). New ones appear in new git versions.",
+      "severity" : "High risk",
+      "title" : "Repository config settings that run commands"
+    },
+    {
+      "group" : "Git",
+      "handling" : "Rebuilt",
+      "handlingDetail" : "GitStrip's parser follows git's rules for these forms, and the rebuilt config is written in plain one-setting-per-line form.",
+      "id" : "git-config-formatting",
+      "risk" : "Git accepts settings on the same line as their [section] header, values continued across lines with a backslash, and a byte-order mark. Simple scanners miss settings written like this.",
+      "severity" : "High risk",
+      "title" : "Config written in an unusual way"
+    },
+    {
+      "group" : "Git",
+      "handling" : "Removed",
+      "handlingDetail" : "Every config.worktree is deleted, and the setting that enables them is dropped by the rebuild.",
+      "id" : "git-config-worktree",
+      "risk" : "When extensions.worktreeConfig is on, git also reads config.worktree, which can hold core.hooksPath or core.fsmonitor.",
+      "severity" : "High risk",
+      "title" : "config.worktree files"
+    },
+    {
+      "group" : "Git",
+      "handling" : "Removed",
+      "handlingDetail" : "The include line is dropped by the rebuild and included files inside the archive are deleted.",
+      "id" : "git-config-include",
+      "risk" : "include.path and includeIf load more settings from another file, which can contain any of the commands above.",
+      "severity" : "High risk",
+      "title" : "Config files pulled in with include.path"
+    },
+    {
+      "group" : "Git",
+      "handling" : "Removed",
+      "handlingDetail" : "The alternates files are deleted.",
+      "id" : "git-alternates",
+      "risk" : "objects/info/alternates makes git read objects from another folder, which can make history look different from what is in the archive.",
+      "severity" : "Caution",
+      "title" : "Object alternates"
+    },
+    {
+      "group" : "Git",
+      "handling" : "Rebuilt",
+      "handlingDetail" : "Neutralised by the config rebuild, which drops every driver definition. .gitattributes itself is left alone.",
+      "id" : "git-attributes-filter",
+      "risk" : ".gitattributes can name filter, diff or merge drivers that run on checkout and diff. They only run if the config defines them.",
+      "severity" : "Info",
+      "title" : ".gitattributes filter, diff and merge drivers"
+    },
+    {
+      "group" : "Git",
+      "handling" : "Removed",
+      "handlingDetail" : "The hook files are deleted.",
+      "id" : "project-hook-folder",
+      "risk" : "Files here become live hooks as soon as something sets core.hooksPath to the folder — husky does this on npm install, and so can a malicious install script. They may also arrive on another branch.",
+      "severity" : "Caution",
+      "title" : "Hook folders kept in the project (.husky, .githooks…)"
+    },
+    {
+      "group" : "Git",
+      "handling" : "Removed",
+      "handlingDetail" : "The config file is deleted.",
+      "id" : "hook-manager-config",
+      "risk" : "pre-commit, lefthook and simple-git-hooks install and run git hooks from their config file once set up.",
+      "severity" : "Caution",
+      "title" : "Hook manager configuration"
+    },
+    {
+      "group" : "Git",
+      "handling" : "Warned",
+      "handlingDetail" : "Shown for you to read. Keep git up to date and do not run git submodule update on an untrusted project.",
+      "id" : "gitmodules-url",
+      "risk" : "Submodule URLs using ext:: or starting with a dash have been used for command execution in older git versions.",
+      "severity" : "High risk",
+      "title" : "Suspicious submodule URLs in .gitmodules"
+    },
+    {
+      "group" : "Archives",
+      "handling" : "Removed",
+      "handlingDetail" : "Archives are found by extension and by file signature, opened up to 6 levels deep, cleaned and repacked in place.",
+      "id" : "nested-archive",
+      "risk" : "A hooked repository can be hidden in a zip inside a tar inside a 7z, or in a file renamed to look like data.",
+      "severity" : "High risk",
+      "title" : "Archives inside the archive"
+    },
+    {
+      "group" : "Archives",
+      "handling" : "Removed",
+      "handlingDetail" : "Deleted from the cleaned copy.",
+      "id" : "nested-archive-unreadable",
+      "risk" : "A password-protected or damaged archive cannot be checked and could contain anything.",
+      "severity" : "High risk",
+      "title" : "Nested archives that cannot be opened"
+    },
+    {
+      "group" : "Archives",
+      "handling" : "Refused",
+      "handlingDetail" : "bsdtar refuses these entries and GitStrip refuses the archive.",
+      "id" : "archive-path-traversal",
+      "risk" : "Entries named ../something or /absolute/path try to write files outside the folder you extract to.",
+      "severity" : "Critical",
+      "title" : "Entries that write outside the extraction folder"
+    },
+    {
+      "group" : "Archives",
+      "handling" : "Warned",
+      "handlingDetail" : "GitStrip reads both lists itself and with libarchive, and warns if they differ. It extracts and checks the local-header names (what Finder's Archive Utility writes), so hidden hooks are found and removed. The cleaned copy is consistent; never extract the original with another tool.",
+      "id" : "archive-differential",
+      "risk" : "A zip names each file twice: in the central directory at the end and in a local header before the file's data. A crafted zip can name a harmless file in one place and .git/hooks/post-checkout in the other, so unzip shows one thing while Finder or a streaming tool writes a live hook.",
+      "severity" : "Critical",
+      "title" : "Zip that unpacks differently in different tools"
+    },
+    {
+      "group" : "Archives",
+      "handling" : "Warned",
+      "handlingDetail" : "GitStrip compares names the way macOS does (ignoring case and Unicode form) and warns. The cleaned copy contains only the files GitStrip extracted and checked.",
+      "id" : "archive-name-collision",
+      "risk" : "Two entries with the same name, or names that differ only in upper/lower case, overwrite each other on a Mac. Which one wins depends on the tool.",
+      "severity" : "High risk",
+      "title" : "Duplicate or case-colliding names"
+    },
+    {
+      "group" : "Archives",
+      "handling" : "Warned",
+      "handlingDetail" : "Treated as suspicious, not as a simple error. Automatic checks move it to the holding area; an archive you open yourself gets a Move to Holding Area button and a warning not to extract it another way. Archives that are merely too large are left alone.",
+      "id" : "archive-unreadable",
+      "risk" : "An archive that a scanner's extractor rejects (sizes that lie, damaged headers, odd encodings) can still open in Archive Utility or unzip. If the scanner just gives up, the person opens it another way and the hooks are back.",
+      "severity" : "High risk",
+      "title" : "Archives built to break scanners"
+    },
+    {
+      "group" : "Archives",
+      "handling" : "Removed",
+      "handlingDetail" : "GitStrip opens every format the system's libarchive reads, found by name or by signature. A nested file in a format it cannot read is removed as an opaque binary; a top-level one is refused.",
+      "id" : "archive-formats",
+      "risk" : "Archive Utility and other tools open zstd, lz4, lzip, cpio, xar, cab, ISO, ar and Java/Python/VS Code package formats. A hooked repository in one of these is just as live once extracted.",
+      "severity" : "High risk",
+      "title" : "Less common archive formats"
+    },
+    {
+      "group" : "Archives",
+      "handling" : "Warned",
+      "handlingDetail" : "With automatic checks on, GitStrip also checks new folders in Downloads that look like projects and moves malicious ones to the holding area. Turning the Safari setting off is still safer.",
+      "id" : "browser-auto-extract",
+      "risk" : "Safari's \"Open 'safe' files after downloading\" unpacks zips straight into Downloads, so the hooked folder is on disk before anyone looks at it.",
+      "severity" : "High risk",
+      "title" : "Browsers that unpack downloads by themselves"
+    },
+    {
+      "group" : "Archives",
+      "handling" : "Refused",
+      "handlingDetail" : "Archives declaring more than 8 GB or 250,000 entries are refused (sizes are as declared by the archive).",
+      "id" : "archive-size",
+      "risk" : "A small archive can expand to enormous sizes or millions of files to fill the disk or hang tools.",
+      "severity" : "High risk",
+      "title" : "Archive bombs"
+    },
+    {
+      "group" : "Editors, AI assistants and tools",
+      "handling" : "Removed",
+      "handlingDetail" : "Deleted from the cleaned copy.",
+      "id" : "vscode",
+      "risk" : "Tasks can run when the folder opens; settings can point VS Code at a different git, shell or interpreter; mcp.json can start programs. None of this is needed to read code.",
+      "severity" : "Caution",
+      "title" : "VS Code workspace settings (.vscode, *.code-workspace)"
+    },
+    {
+      "group" : "Editors, AI assistants and tools",
+      "handling" : "Removed",
+      "handlingDetail" : "Deleted from the cleaned copy.",
+      "id" : "jetbrains",
+      "risk" : "Run configurations, startup tasks and external tools can run programs when the project is opened or built.",
+      "severity" : "Caution",
+      "title" : "JetBrains project settings (.idea)"
+    },
+    {
+      "group" : "Editors, AI assistants and tools",
+      "handling" : "Removed",
+      "handlingDetail" : "Deleted from the cleaned copy.",
+      "id" : "other-editors",
+      "risk" : "Fleet, Zed, Nova and Sublime project files can define tasks and tool paths.",
+      "severity" : "Caution",
+      "title" : "Other editor project settings"
+    },
+    {
+      "group" : "Editors, AI assistants and tools",
+      "handling" : "Removed",
+      "handlingDetail" : "Deleted from the cleaned copy.",
+      "id" : "devcontainer",
+      "risk" : "postCreateCommand and similar run commands, and can mount your files, when an editor offers to reopen the project in a container.",
+      "severity" : "Caution",
+      "title" : "Dev container definitions"
+    },
+    {
+      "group" : "Editors, AI assistants and tools",
+      "handling" : "Removed",
+      "handlingDetail" : "Deleted from the cleaned copy.",
+      "id" : "ai-assistant",
+      "risk" : "Claude Code, Cursor, Windsurf, Continue, Gemini and Codex settings can define hooks and MCP servers that run commands, and instruction files can carry prompt injection.",
+      "severity" : "High risk",
+      "title" : "AI coding assistant configuration"
+    },
+    {
+      "group" : "Editors, AI assistants and tools",
+      "handling" : "Removed",
+      "handlingDetail" : "Deleted from the cleaned copy.",
+      "id" : "shell-env",
+      "risk" : "direnv and mise run shell code when you cd into the folder (once allowed).",
+      "severity" : "High risk",
+      "title" : "Directory environment tools (.envrc, mise)"
+    },
+    {
+      "group" : "Editors, AI assistants and tools",
+      "handling" : "Removed",
+      "handlingDetail" : "Deleted from the cleaned copy, along with bundled yarn releases.",
+      "id" : "package-manager-config",
+      "risk" : "yarnPath runs a JavaScript file on every yarn command; .pnpmfile.cjs runs on install; .npmrc can change the shell used for scripts or the registry packages come from.",
+      "severity" : "High risk",
+      "title" : "Package manager settings (.yarnrc.yml, .npmrc, .pnpmfile.cjs)"
+    },
+    {
+      "group" : "Editors, AI assistants and tools",
+      "handling" : "Removed",
+      "handlingDetail" : "Deleted from the cleaned copy. npm install recreates it from the registry.",
+      "id" : "node-modules",
+      "risk" : "Prebuilt dependencies can contain anything, and are run by npm start, tests and editors. A real project never needs to ship them.",
+      "severity" : "High risk",
+      "title" : "Bundled node_modules"
+    },
+    {
+      "group" : "Editors, AI assistants and tools",
+      "handling" : "Warned",
+      "handlingDetail" : "Shown with the script files they run. Not changed, because package.json is part of the project.",
+      "id" : "npm-lifecycle",
+      "risk" : "preinstall, install, postinstall and prepare run automatically on npm, yarn or pnpm install.",
+      "severity" : "Caution",
+      "title" : "npm install scripts"
+    },
+    {
+      "group" : "Files that hide code",
+      "handling" : "Removed",
+      "handlingDetail" : "Found by comparing the file signature with the extension. Deleted from the cleaned copy.",
+      "id" : "disguised-file",
+      "risk" : "A \"logo.png\" or \"data.json\" that is really a program, script or archive. Project code can load and run it while it looks like an asset.",
+      "severity" : "Critical",
+      "title" : "Files whose contents do not match their name"
+    },
+    {
+      "group" : "Files that hide code",
+      "handling" : "Removed",
+      "handlingDetail" : "Deleted from the cleaned copy.",
+      "id" : "embedded-executable",
+      "risk" : "Mach-O, ELF or Windows programs inside a source project are rarely needed for a review and can be run by scripts or the app.",
+      "severity" : "High risk",
+      "title" : "Compiled programs in the project"
+    },
+    {
+      "group" : "Files that hide code",
+      "handling" : "Removed",
+      "handlingDetail" : "Deleted from the cleaned copy. The hidden data is shown (as readable strings) in the report.",
+      "id" : "image-appended-data",
+      "risk" : "Extra bytes after a PNG's IEND, a JPEG's end marker or a GIF's trailer are invisible in image viewers. Malware uses them to carry a second stage that project code extracts and runs.",
+      "severity" : "High risk",
+      "title" : "Data hidden after the end of an image"
+    },
+    {
+      "group" : "Files that hide code",
+      "handling" : "Removed",
+      "handlingDetail" : "Deleted from the cleaned copy.",
+      "id" : "svg-script",
+      "risk" : "SVG is XML and can contain <script>, event handlers and javascript: links that run when the image is opened in a browser or served by the app.",
+      "severity" : "High risk",
+      "title" : "SVG images with scripts"
+    },
+    {
+      "group" : "Files that hide code",
+      "handling" : "Removed",
+      "handlingDetail" : "GitStrip reads the raw PDF (it never renders it), decodes #-escaped names and inflates compressed streams to find these. Deleted from the cleaned copy.",
+      "id" : "pdf-active-content",
+      "risk" : "/JavaScript, /OpenAction, /AA, /Launch, /EmbeddedFile, /RichMedia and /XFA let a PDF run script, open programs or carry hidden files.",
+      "severity" : "High risk",
+      "title" : "PDFs with JavaScript, auto-actions or embedded files"
+    },
+    {
+      "group" : "Files that hide code",
+      "handling" : "Removed",
+      "handlingDetail" : "Deleted from the cleaned copy.",
+      "id" : "office-macros",
+      "risk" : "Word, Excel and PowerPoint macros (vbaProject.bin, .docm/.xlsm/.pptm, VBA in old .doc/.xls files) run code when enabled.",
+      "severity" : "High risk",
+      "title" : "Office documents with macros"
+    },
+    {
+      "group" : "Files that hide code",
+      "handling" : "Removed",
+      "handlingDetail" : "Deleted from the cleaned copy.",
+      "id" : "macos-runnable",
+      "risk" : ".command, .tool, .app, .pkg, .dmg, AppleScript, .terminal and location files on a Mac (and .exe, .bat, .ps1, .vbs, .lnk on Windows) run or open programs when double-clicked.",
+      "severity" : "High risk",
+      "title" : "Double-clickable programs and scripts"
+    },
+    {
+      "group" : "Files that hide code",
+      "handling" : "Removed",
+      "handlingDetail" : "Every text file is checked: long encoded strings are decoded forwards and backwards and inspected. Data files containing one are deleted; source files are flagged (see suspicious source).",
+      "id" : "encoded-payload",
+      "risk" : "A long base64 or hex string (sometimes reversed) in a JSON, CSS, Markdown or other text file that decodes to a program, archive, script or code. Project code decodes and runs it.",
+      "severity" : "Critical",
+      "title" : "Encoded payloads in text files"
+    },
+    {
+      "group" : "Files that hide code",
+      "handling" : "Removed",
+      "handlingDetail" : "Data files containing them are deleted; source files are flagged. Every character is shown as ⟦U+XXXX⟧ in the viewer.",
+      "id" : "hidden-unicode",
+      "risk" : "Bidirectional control characters make text display in a different order from how programs read it (\"Trojan Source\").",
+      "severity" : "High risk",
+      "title" : "Direction-changing characters in text files"
+    },
+    {
+      "group" : "Files that hide code",
+      "handling" : "Removed",
+      "handlingDetail" : "Default-deny: unrecognised binary files are deleted from the cleaned copy.",
+      "id" : "opaque-binary",
+      "risk" : "Anything that is not text and not a known format (images, fonts, audio, video, PDF, Office, archives) could hold encrypted or custom-packed payloads.",
+      "severity" : "Caution",
+      "title" : "Binary files GitStrip cannot recognise"
+    },
+    {
+      "group" : "Files that hide code",
+      "handling" : "Removed",
+      "handlingDetail" : "Every symbolic link whose target is outside the project (absolute paths, ~ or ../ escapes) is deleted.",
+      "id" : "symlink-outside",
+      "risk" : "A project file that is really a link to ~/.ssh/id_rsa, ~/.aws/credentials or a browser profile makes the project's own code read your secrets when it loads its \"config\" — and a link can redirect where files are written.",
+      "severity" : "Critical",
+      "title" : "Links that point outside the project"
+    },
+    {
+      "group" : "Files that hide code",
+      "handling" : "Removed",
+      "handlingDetail" : "Deleted from the cleaned copy.",
+      "id" : "deceptive-filename",
+      "risk" : "Names with direction-changing or control characters, or long runs of spaces, can make \"photo‮gpj.app\" look like \"photoppa.jpg\" or hide the real extension.",
+      "severity" : "High risk",
+      "title" : "Deceptive file names"
+    },
+    {
+      "group" : "Files that hide code",
+      "handling" : "Removed",
+      "handlingDetail" : "Executable permission is removed from every file in the cleaned copy, #! scripts included, and the cleaned archive is flagged as downloaded so macOS still asks before opening what is extracted from it. Run chmod +x yourself on a script you have read.",
+      "id" : "exec-permissions",
+      "risk" : "An executable bit lets a file run with ./name — and an extensionless #! script opens in Terminal and runs when double-clicked. Copies made by tools often lose the download flag that makes macOS ask first.",
+      "severity" : "Caution",
+      "title" : "Executable permissions"
+    },
+    {
+      "group" : "Files that hide code",
+      "handling" : "Removed",
+      "handlingDetail" : "Never opened by GitStrip, and deleted from the cleaned copy.",
+      "id" : "special-files",
+      "risk" : "A tar can carry named pipes and similar special files. Reading one blocks forever, which can hang scanners and editors, and source code never needs them.",
+      "severity" : "Caution",
+      "title" : "Pipes, sockets and device files"
+    },
+    {
+      "group" : "Files that hide code",
+      "handling" : "Removed",
+      "handlingDetail" : "Deleted from the cleaned copy; extraction never applies them.",
+      "id" : "macos-metadata",
+      "risk" : "AppleDouble files carry extended attributes and resource forks that some tools restore — a place to tuck data out of sight.",
+      "severity" : "Info",
+      "title" : "macOS metadata files (__MACOSX, ._*)"
+    },
+    {
+      "group" : "Files that hide code",
+      "handling" : "Warned",
+      "handlingDetail" : "Only critical patterns are reported, to avoid noise. Not changed — read the flagged lines before running anything.",
+      "id" : "suspicious-source",
+      "risk" : "Project code that decodes and runs hidden payloads, pipes downloads into a shell, references wallet extensions or credential files, or contains invisible characters.",
+      "severity" : "Critical",
+      "title" : "Source code with high-confidence red flags"
+    },
+    {
+      "group" : "Residual risks",
+      "handling" : "Not covered",
+      "handlingDetail" : "Read the code before running it, and run it only with “Try It in a Sandbox”: a Linux container that sees a copy of the project and nothing of your Mac.",
+      "id" : "residual-project-code",
+      "risk" : "Fake interview tasks often hide the payload in the application itself — server start-up code, tests or build scripts — so it runs when you run the project.",
+      "severity" : "Critical",
+      "title" : "Malware in the project's own code"
+    },
+    {
+      "group" : "Residual risks",
+      "handling" : "Not covered",
+      "handlingDetail" : "Check unfamiliar dependencies, and run npm install only inside GitStrip's sandbox (or with --ignore-scripts).",
+      "id" : "residual-dependencies",
+      "risk" : "npm install can fetch typosquatted or compromised packages named in package.json.",
+      "severity" : "High risk",
+      "title" : "Malicious dependencies"
+    },
+    {
+      "group" : "Residual risks",
+      "handling" : "Not covered",
+      "handlingDetail" : "Delete the original after cleaning, or keep it zipped as evidence.",
+      "id" : "residual-original-archive",
+      "risk" : "Only the cleaned copy is safe. Extracting the original with any tool brings everything back.",
+      "severity" : "High risk",
+      "title" : "Using the original archive"
+    },
+    {
+      "group" : "Residual risks",
+      "handling" : "Not covered",
+      "handlingDetail" : "Listed on the result screen.",
+      "id" : "residual-kept",
+      "risk" : "Anything you keep stays in the cleaned copy and can run.",
+      "severity" : "High risk",
+      "title" : "Items you chose to keep"
+    },
+    {
+      "group" : "Residual risks",
+      "handling" : "Not covered",
+      "handlingDetail" : "Keep git up to date.",
+      "id" : "residual-git-version",
+      "risk" : "Old git versions have had bugs that let a malicious repository run code on clone or checkout (for example CVE-2024-32002).",
+      "severity" : "High risk",
+      "title" : "Bugs in git itself"
+    },
+    {
+      "group" : "Residual risks",
+      "handling" : "Not covered",
+      "handlingDetail" : "Everything listed is removed by default, whatever its rating.",
+      "id" : "residual-heuristics",
+      "risk" : "A low rating does not mean safe: patterns can be evaded. Removal does not depend on the rating.",
+      "severity" : "Info",
+      "title" : "Risk ratings are pattern matches"
+    },
+    {
+      "group" : "Residual risks",
+      "handling" : "Not covered",
+      "handlingDetail" : "Keep macOS and your apps up to date; avoid opening documents that came with an untrusted project.",
+      "id" : "residual-viewer-exploits",
+      "risk" : "A crafted image, font or PDF can attack a bug in the program that opens it. GitStrip never renders the files it checks, but your viewer will.",
+      "severity" : "Caution",
+      "title" : "Exploits in image and PDF viewers"
+    },
+    {
+      "group" : "Residual risks",
+      "handling" : "Not covered",
+      "handlingDetail" : "Removed when found inside an archive; a top-level one is refused. Do not open disk images or installers from a job contact.",
+      "id" : "residual-disk-images",
+      "risk" : ".dmg disk images and .pkg installers can contain anything, and installers run scripts as administrator.",
+      "severity" : "High risk",
+      "title" : "Disk images and installers"
+    },
+    {
+      "group" : "Residual risks",
+      "handling" : "Not covered",
+      "handlingDetail" : "Wait for GitStrip's notification before touching a new download.",
+      "id" : "residual-race",
+      "risk" : "Automatic checks start once a download has finished. Anything opened or extracted with another tool before GitStrip has moved the file can already have run.",
+      "severity" : "Caution",
+      "title" : "Running something before the check finishes"
+    },
+    {
+      "group" : "Residual risks",
+      "handling" : "Not covered",
+      "handlingDetail" : "Read before you run.",
+      "id" : "residual-other-runners",
+      "risk" : "Makefiles, docker-compose files, shell scripts and README instructions run whatever they contain when you run them.",
+      "severity" : "Caution",
+      "title" : "Things you run yourself"
+    }
+  ],
+  "schema" : "gitstrip-rules/1"
+}
