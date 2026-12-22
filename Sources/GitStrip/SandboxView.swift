@@ -85,7 +85,7 @@ struct SandboxView: View {
 
                 GroupBox {
                     VStack(alignment: .leading, spacing: 4) {
-                        bullet("Each run gets a new container, deleted when the command ends or you press Stop. The project copy stays in GitStrip's Sandboxes folder.")
+                        bullet("Each run gets a new container, deleted when the command ends or you press Stop. The project copy stays in GitStrip's Sandboxes folder, and is checked again after each run: hooks, editor tasks and other auto-run files the project wrote into it are removed.")
                         bullet("Treat that copy as untrusted afterwards: code in the container can change it. Do not run git, npm or an editor on it from your Mac. Drop it on GitStrip to check it again if you need to.")
                         bullet("With internet access, malicious code can still download more code and contact its owners. It finds nothing of yours to steal, but do not type passwords or paste keys into the sandbox.")
                         bullet("Need to change the code? Read it in GitStrip or a plain text editor (TextEdit, not an IDE), or change it inside the container with a command such as sed.")
@@ -208,7 +208,15 @@ struct SandboxView: View {
                     Button("Clear Output") { runner.clear() }.disabled(runner.isRunning)
                     Divider()
                     Button("Copy Command for an Interactive Shell") { copy(Sandbox.shellCommand(prepared.script)) }
-                    Button("Show Sandbox Folder") { NSWorkspace.shared.activateFileViewerSelecting([prepared.folder]) }
+                    Button("Show Sandbox Folder") {
+                        // Re-check first: a session started from Terminal could have left hooks or editor tasks in the copy.
+                        let project = prepared.project, folder = prepared.folder
+                        Task.detached {
+                            _ = try? Sandbox.recleanAfterRun(project)
+                            await MainActor.run { _ = NSWorkspace.shared.activateFileViewerSelecting([folder]) }
+                        }
+                    }
+                    .disabled(runner.isRunning)
                 }
                 .menuStyle(.borderlessButton)
                 .fixedSize()

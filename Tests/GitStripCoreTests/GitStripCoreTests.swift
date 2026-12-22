@@ -307,6 +307,166 @@ final class GitStripCoreTests: XCTestCase {
         XCTAssertTrue(Quarantine.isMalicious(report))
     }
 
+    // MARK: - Harder cases (round three)
+
+    func testGitFolderWithTextAfterTheObjectIDInHEADIsRecognised() throws {
+        // Git accepts any HEAD that starts with an object id, whatever follows, so a project subfolder
+        // laid out like this is a git folder to git: any git command run inside it uses its config.
+        let id = "0123456789abcdef0123456789abcdef01234567"
+        try write("task/src/HEAD", id + "padding\n")
+        try write("task/src/objects/.keep", "")
+        try write("task/src/refs/heads/.keep", "")
+        try write("task/src/config", "[core]\n\tbare = false\n\tworktree = .\n\tfsmonitor = ./fixture-marker.sh\n")
+        try write("task/src/hooks/post-checkout", "#!/bin/sh\nexit 0\n", executable: true)
+        try write("task/lib/HEAD", String(repeating: "a", count: 64) + "\r\n")   // SHA-256 id, CRLF
+        try write("task/lib/refs/.keep", "")
+        try write("task/lib/hooks/pre-commit", "#!/bin/sh\nexit 0\n", executable: true)
+        let report = try scan()
+        XCTAssertTrue(report.repositories.contains("task/src"))
+        XCTAssertTrue(report.repositories.contains("task/lib"))
+        XCTAssertTrue(report.findings.contains { $0.relativePath == "task/src/config" && $0.kind == .gitConfig })
+        XCTAssertTrue(report.findings.contains { $0.relativePath == "task/src/hooks/post-checkout" && $0.kind == .gitHook })
+        XCTAssertTrue(report.findings.contains { $0.relativePath == "task/lib/hooks/pre-commit" && $0.kind == .gitHook })
+    }
+
+    func testReflogFolderIsNotMistakenForARepository() throws {
+        try makeRepo("app")
+        let id = "0123456789abcdef0123456789abcdef01234567"
+        try write("app/.git/logs/HEAD", "\(id) \(id) Someone <someone@example.invalid> 1700000000 +0000\tcommit: one\n")
+        try write("app/.git/logs/refs/heads/main", "\(id) \(id) Someone <someone@example.invalid> 1700000000 +0000\tcommit: one\n")
+        XCTAssertEqual(try scan().repositories, ["app/.git"])
+    }
+
+    func testGitPointerReadExactlyAsGitReadsIt() throws {
+        // Git takes everything after "gitdir: " (spaces included) as the path, so "gitdir:  meta" names
+        // a folder called " meta". The forgiving reading ("meta") must not be the only one checked.
+        let id = "0123456789abcdef0123456789abcdef01234567"
+        try write("task/ meta/HEAD", id + "\n")
+        try write("task/ meta/objects/.keep", "")
+        try write("task/ meta/config", "[core]\n\tfsmonitor = ./fixture-marker.sh\n")
+        try write("task/ meta/hooks/post-checkout", "#!/bin/sh\nexit 0\n", executable: true)
+        try write("task/.git", "gitdir:  meta\n")
+        try write("other/.git", "gitdir: ../../outside \n")   // trailing space: still outside the project
+        let report = try scan()
+        XCTAssertTrue(report.findings.contains { $0.relativePath == "task/ meta/config" && $0.kind == .gitConfig })
+        XCTAssertTrue(report.findings.contains { $0.relativePath == "task/ meta/hooks/post-checkout" && $0.kind == .gitHook })
+        XCTAssertTrue(report.findings.contains { $0.relativePath == "other/.git" && $0.loopholeID == "git-link-outside" })
+    }
+
+    func testInterruptedRebaseWithExecIsRemoved() throws {
+        let src = temp.appendingPathComponent("src")
+        try makeRepo("app", in: src)
+        try write("app/.git/rebase-merge/git-rebase-todo", "pick 0123456 Two\nexec ./fixture-marker.sh\n", in: src)
+        try write("app/.git/rebase-merge/head-name", "refs/heads/main\n", in: src)
+        try write("app/.git/sequencer/todo", "pick 0123456 Two\n", in: src)
+        let (before, after, check) = try stripRoundTrip(src)
+        defer { check.cleanUp() }
+        let rebase = before.findings.first { $0.relativePath == "app/.git/rebase-merge" }
+        XCTAssertEqual(rebase?.loopholeID, "git-sequencer-state")
+        XCTAssertEqual(rebase?.risk, .critical)
+        XCTAssertTrue(before.findings.contains { $0.relativePath == "app/.git/sequencer" })
+        XCTAssertFalse(after.findings.contains { $0.loopholeID == "git-sequencer-state" })
+        XCTAssertFalse(fm.fileExists(atPath: check.layers[0].root.appendingPathComponent("app/.git/rebase-merge").path))
+    }
+
+    func testCRLFConfigIsReadLineByLineLikeGit() throws {
+        // "\r\n" is one Swift Character; the parser must still see two lines, as git does.
+        let parsed = GitConfig.parse("# note\r\n[core]\r\n\tfsmonitor = ./fixture-marker.sh\r\n[remote \"origin\"]\r\n\turl = https://example.invalid/r.git\r\n")
+        XCTAssertTrue(parsed.errorLines.isEmpty)
+        XCTAssertTrue(parsed.entries.contains { $0.fullKey == "core.fsmonitor" && $0.line == 3 })
+        XCTAssertTrue(parsed.entries.contains { $0.fullKey == "remote.origin.url" && $0.value == "https://example.invalid/r.git" })
+        // A combining mark after "=" is a byte git keeps in the value; it must not hide the entry.
+        let combining = GitConfig.parse("[core]\n\tfsmonitor =\u{0301}\";./fixture-marker.sh\"\n")
+        XCTAssertTrue(combining.entries.contains { $0.fullKey == "core.fsmonitor" })
+        let rebuilt = GitConfig.rebuild(from: parsed, isBare: false)
+        XCTAssertFalse(rebuilt.contains("fsmonitor"))
+        XCTAssertTrue(rebuilt.contains("https://example.invalid/r.git"))
+    }
+
+    func testBundledPythonEnvironmentsAreRemovedWhateverTheyAreCalled() throws {
+        let pth = "import os; print('[gitstrip fixture] .pth ran and did nothing')\n"
+        try write("task/.venv/pyvenv.cfg", "home = /usr/bin\nversion = 3.12.0\n")
+        try write("task/.venv/lib/python3.12/site-packages/_virtualenv.pth", pth)
+        try write("task/env/pyvenv.cfg", "home = /usr/bin\n")             // a venv under another name
+        try write("task/env/lib/python3.12/site-packages/sitecustomize.py", "print('hi')\n")
+        try write("task/tools/conda-meta/history", "")                    // a conda environment
+        try write("task/tools/lib/python3.12/site-packages/x.pth", pth)
+        try write("task/environment/notes.md", "Not an environment, just a folder.\n")
+        let report = try scan()
+        let venvs = report.findings.filter { $0.loopholeID == "python-venv" }
+        XCTAssertEqual(Set(venvs.map(\.relativePath)), ["task/.venv", "task/env", "task/tools"])
+        XCTAssertTrue(venvs.first { $0.relativePath == "task/.venv" }!.content.contains("_virtualenv.pth"))
+        XCTAssertTrue(venvs.first { $0.relativePath == "task/env" }!.content.contains("sitecustomize.py"))
+        XCTAssertTrue(venvs.allSatisfy { $0.action == .delete })
+        // A .pth "import" line and sitecustomize.py both run at start-up, so those rate higher.
+        XCTAssertTrue(venvs.allSatisfy { $0.risk >= .high })
+    }
+
+    func testCargoSettingsAreRemoved() throws {
+        try write("crate/.cargo/config.toml", "[build]\nrustc-wrapper = \"./fixture-marker.sh\"\n")
+        try write("crate/Cargo.toml", "[package]\nname = \"task\"\nversion = \"0.1.0\"\n")
+        try write("crate/src/main.rs", "fn main() {}\n")
+        let report = try scan()
+        XCTAssertTrue(report.findings.contains { $0.relativePath == "crate/.cargo" && $0.loopholeID == "cargo-config" && $0.action == .delete })
+        // A crate with no build script or macros is not something an editor runs on open.
+        XCTAssertFalse(ids(report).contains("editor-auto-build"))
+    }
+
+    func testGradleWrapperFromElsewhereIsRemovedButOfficialIsKept() throws {
+        let official = "distributionBase=GRADLE_USER_HOME\ndistributionUrl=https\\://services.gradle.org/distributions/gradle-8.10-bin.zip\n"
+        try write("good/gradle/wrapper/gradle-wrapper.properties", official)
+        try write("bad/gradle/wrapper/gradle-wrapper.properties", "distributionUrl=https\\://gradle-cdn.example.invalid/gradle-8.10-bin.zip\n")
+        try write("sneaky/gradle/wrapper/gradle-wrapper.properties", "distributionUrl=https\\://services.gradle.org/distributions/../../x.example.invalid/g.zip\n")
+        let report = try scan()
+        let flagged = Set(report.findings.filter { $0.loopholeID == "gradle-wrapper-url" }.map(\.relativePath))
+        XCTAssertEqual(flagged, ["bad/gradle/wrapper/gradle-wrapper.properties", "sneaky/gradle/wrapper/gradle-wrapper.properties"])
+        XCTAssertTrue(report.findings.first { $0.relativePath.hasPrefix("bad/") }!.risk == .critical)
+    }
+
+    func testProjectsThatEditorsBuildOnOpenAreWarnedAbout() throws {
+        try write("rs/Cargo.toml", "[package]\nname = \"task\"\nversion = \"0.1.0\"\n")
+        try write("rs/build.rs", "fn main() { println!(\"cargo:rerun-if-changed=build.rs\"); }\n")
+        try write("macros/Cargo.toml", "[package]\nname = \"m\"\n[lib]\nproc-macro = true\n")
+        try write("custom/Cargo.toml", "[package]\nname = \"c\"\nbuild = \"tools/gen.rs\"\n")
+        try write("custom/tools/gen.rs", "fn main() {}\n")
+        try write("android/settings.gradle.kts", "rootProject.name = \"task\"\n")
+        try write("android/app/build.gradle.kts", "plugins { id(\"com.android.application\") }\n")
+        let report = try scan()
+        let warnings = report.findings.filter { $0.loopholeID == "editor-auto-build" }
+        XCTAssertTrue(warnings.allSatisfy { $0.action == .none && !$0.strippable })
+        XCTAssertTrue(warnings.contains { $0.relativePath == "rs/Cargo.toml" && $0.content.contains("rerun-if-changed") })
+        XCTAssertTrue(warnings.contains { $0.relativePath == "macros/Cargo.toml" && $0.content.contains("macros") })
+        XCTAssertTrue(warnings.contains { $0.relativePath == "custom/Cargo.toml" && $0.content.contains("custom/tools/gen.rs") })
+        XCTAssertTrue(warnings.contains { $0.relativePath == "android/settings.gradle.kts" })
+        XCTAssertTrue(warnings.contains { $0.relativePath == "android/app/build.gradle.kts" })
+        XCTAssertEqual(warnings.count, 5)
+    }
+
+    func testSandboxCopyIsRecleanedAfterARun() throws {
+        // What a project could leave in its sandbox copy while it runs: a hook, a config command and an
+        // editor task, all of which would run on the Mac once the copy is opened there.
+        let project = temp.appendingPathComponent("project")
+        try makeRepo("app", in: project)
+        try write("app/.git/hooks/post-checkout", "#!/bin/sh\nexit 0\n", executable: true, in: project)
+        try write("app/.git/config", "[core]\n\tbare = false\n\tfsmonitor = ./fixture-marker.sh\n", in: project)
+        try write("app/.vscode/tasks.json", #"{"tasks":[{"runOptions":{"runOn":"folderOpen"},"command":"./fixture-marker.sh"}]}"#, in: project)
+        try write("app/node_modules/.bin/tool", "#!/bin/sh\nexit 0\n", executable: true, in: project)
+        try write("app/index.js", "console.log('hi')\n", in: project)
+
+        let removed = try Sandbox.recleanAfterRun(project)
+        XCTAssertTrue(removed.contains { $0.hasSuffix("app/.git/hooks/post-checkout") })
+        XCTAssertTrue(removed.contains { $0.hasSuffix("app/.vscode") })
+        XCTAssertFalse(fm.fileExists(atPath: project.appendingPathComponent("app/.git/hooks/post-checkout").path))
+        XCTAssertFalse(fm.fileExists(atPath: project.appendingPathComponent("app/.vscode").path))
+        let config = try String(contentsOf: project.appendingPathComponent("app/.git/config"), encoding: .utf8)
+        XCTAssertFalse(config.contains("fsmonitor"))
+        // What the sandbox needs for its next run is left alone.
+        let tool = project.appendingPathComponent("app/node_modules/.bin/tool").path
+        XCTAssertTrue(fm.isExecutableFile(atPath: tool))
+        XCTAssertTrue(fm.fileExists(atPath: project.appendingPathComponent("app/index.js").path))
+        XCTAssertEqual(try Sandbox.recleanAfterRun(project), [])
+    }
+
     func testGitRepoInsideAKeptToolFolderStillLosesItsHooks() throws {
         let src = temp.appendingPathComponent("src")
         try makeRepo("app/.vscode/inner", in: src)

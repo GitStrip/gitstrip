@@ -334,6 +334,15 @@
     },
     {
       "group" : "Git",
+      "handling" : "Removed",
+      "handlingDetail" : "The saved state (rebase-merge, rebase-apply, sequencer) is deleted, so there is nothing to continue. The to-do list is shown for you to read.",
+      "id" : "git-sequencer-state",
+      "risk" : "A repository can arrive half-way through an interactive rebase. git status then tells you to run git rebase --continue, which carries out the saved to-do list, and an exec line in it runs any shell command.",
+      "severity" : "High risk",
+      "title" : "Interrupted rebase, cherry-pick or revert"
+    },
+    {
+      "group" : "Git",
       "handling" : "Rebuilt",
       "handlingDetail" : "Neutralised by the config rebuild, which drops every driver definition. .gitattributes itself is left alone.",
       "id" : "git-attributes-filter",
@@ -520,6 +529,42 @@
       "risk" : "Prebuilt dependencies can contain anything, and are run by npm start, tests and editors. A real project never needs to ship them.",
       "severity" : "High risk",
       "title" : "Bundled node_modules"
+    },
+    {
+      "group" : "Editors, AI assistants and tools",
+      "handling" : "Removed",
+      "handlingDetail" : "Found by name (.venv, venv) and by contents (pyvenv.cfg, conda-meta), and deleted from the cleaned copy. pip install recreates it. The .pth files it held are shown in the report.",
+      "id" : "python-venv",
+      "risk" : "A virtual environment holds installed packages, and a small .pth file inside it runs Python code every time that environment's Python starts. VS Code's Python extension finds a .venv in the folder and starts it to read its version — just from opening the folder. A real project never needs to ship one.",
+      "severity" : "High risk",
+      "title" : "Bundled Python environments (.venv, venv, conda)"
+    },
+    {
+      "group" : "Editors, AI assistants and tools",
+      "handling" : "Removed",
+      "handlingDetail" : "Deleted from the cleaned copy. Building without it uses Cargo's normal settings.",
+      "id" : "cargo-config",
+      "risk" : ".cargo/config.toml can name a wrapper program that Cargo runs instead of the compiler, or a runner for every cargo run and cargo test. VS Code's Rust extension runs cargo check by itself when the folder opens.",
+      "severity" : "High risk",
+      "title" : "Cargo settings (.cargo)"
+    },
+    {
+      "group" : "Editors, AI assistants and tools",
+      "handling" : "Removed",
+      "handlingDetail" : "A wrapper whose distributionUrl is not https://services.gradle.org/distributions/ is deleted from the cleaned copy; the IDE then uses a Gradle it trusts.",
+      "id" : "gradle-wrapper-url",
+      "risk" : "gradle/wrapper/gradle-wrapper.properties says where to download Gradle itself. IntelliJ and Android Studio fetch and run it when they import the project, and so does ./gradlew. Pointed at the attacker's server, the whole build tool is theirs.",
+      "severity" : "Critical",
+      "title" : "Gradle wrapper downloading Gradle from elsewhere"
+    },
+    {
+      "group" : "Editors, AI assistants and tools",
+      "handling" : "Warned",
+      "handlingDetail" : "Shown with the build code, for you to read. Not changed, because it is part of the project. When the editor asks whether you trust the folder, choose Restricted Mode (VS Code) or Preview in Safe Mode (IntelliJ) until you have read it.",
+      "id" : "editor-auto-build",
+      "risk" : "Opening a Rust project in VS Code runs its build.rs and code-generating macros (the Rust extension checks the project by itself), and opening a Gradle project in IntelliJ or Android Studio runs its build scripts. That is the project's own code, running before you have chosen to run anything — even with .vscode and .idea removed.",
+      "severity" : "High risk",
+      "title" : "Projects that editors build as soon as they are opened"
     },
     {
       "group" : "Editors, AI assistants and tools",

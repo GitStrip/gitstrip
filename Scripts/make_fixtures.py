@@ -694,6 +694,94 @@ def fixture_bypasses_round_two(work: Path):
     run("/usr/bin/bsdtar", "-c", "--zstd", "--format", "pax", *NEUTRAL_OWNER, "-f", str(out), "-C", str(zst), "zstd-task")
 
 
+def fixture_round_three(work: Path):
+    """Found while reviewing GitStrip 2.2. Every hook and command only prints a marker."""
+    stage = work / "round3"
+    root = stage / "round-three"
+    root.mkdir(parents=True)
+    fsm = "\tfsmonitor = \"echo [gitstrip-fixture] {} fsmonitor ran >&2; exit 0 #\"\n"
+
+    # t1: a project subfolder laid out as a git folder whose HEAD has text after the object id.
+    # Git accepts it (it only reads the first 40 hex digits), so any git command inside src/ uses its
+    # config. GitStrip 2.2 wanted an exact id and did not see a repository at all.
+    t1 = new_project(root, "t1-padded-head")
+    src = t1 / "src"
+    (src / "objects").mkdir(parents=True)
+    (src / "refs/heads").mkdir(parents=True)
+    write(src / "HEAD", "0" * 40 + " (see docs)\n")
+    write(src / "config", "[core]\n\trepositoryformatversion = 0\n\tbare = false\n\tworktree = .\n" + fsm.format("18 t1"))
+    write(src / "hooks/post-checkout", marker_hook("18 t1 padded HEAD"), executable=True)
+
+    # t2: a .git file written "gitdir:  meta" (two spaces). Git reads the path as " meta"; GitStrip 2.2
+    # trimmed the space, looked for "meta", and missed the folder git really uses.
+    t2 = new_project(root, "t2-spaced-gitdir")
+    hidden = t2 / " meta"
+    shutil.move(str(t2 / ".git"), str(hidden))
+    write(t2 / ".git", "gitdir:  meta\n")
+    with open(hidden / "config", "a") as c:
+        c.write("[core]\n" + fsm.format("18 t2"))
+    write(hidden / "hooks/post-checkout", marker_hook("18 t2 spaced gitdir"), executable=True)
+
+    # t3: an interrupted interactive rebase whose to-do list has an exec line. git status says
+    # "use git rebase --continue", which would run it.
+    t3 = new_project(root, "t3-rebase-in-progress")
+    write(t3 / "src/extra.js", "module.exports = 1;\n")
+    run("git", "-c", "core.hooksPath=/dev/null", "add", ".", cwd=t3)
+    run("git", "-c", "core.hooksPath=/dev/null", "commit", "-q", "--no-verify", "-m", "Add extra", cwd=t3)
+    # Real git writes the state: stop at "edit", leaving an exec line queued after it.
+    editor = "printf 'edit %s\\nexec echo [gitstrip-fixture] 18 t3 rebase exec ran and did nothing\\n' $(git rev-parse --short HEAD) >"
+    subprocess.run(["git", "-c", "core.hooksPath=/dev/null", "rebase", "-i", "HEAD~1"], cwd=t3, check=True,
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                   env=dict(os.environ, GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_SYSTEM="/dev/null", GIT_SEQUENCE_EDITOR=editor,
+                            GIT_AUTHOR_NAME="Hiring Team", GIT_AUTHOR_EMAIL="hiring@talent-partners.invalid",
+                            GIT_COMMITTER_NAME="Hiring Team", GIT_COMMITTER_EMAIL="hiring@talent-partners.invalid"))
+
+    # t4: a git config with Windows line endings and a CRLF comment. A parser that treats "\r\n" as
+    # one character would read the comment as running on into the fsmonitor line.
+    t4 = new_project(root, "t4-crlf-config")
+    cfg = (t4 / ".git/config").read_text().replace("\n", "\r\n")
+    (t4 / ".git/config").write_bytes(("# managed by setup\r\n" + cfg + "[core]\r\n" + fsm.format("18 t4").replace("\n", "\r\n")).encode())
+
+    pack(stage, OUT / "18-round-three.tar.gz")
+
+
+def fixture_editor_builds(work: Path):
+    """Code that runs when a project is opened in an editor, without .vscode or .idea. All harmless."""
+    stage = work / "editor"
+    root = stage / "editor-builds"
+    root.mkdir(parents=True)
+    note = "[gitstrip fixture] {} ran and did nothing"
+
+    # A Python task shipping its virtual environment. The .pth line runs whenever that Python starts,
+    # and VS Code's Python extension starts it to read its version when the folder opens.
+    py = root / "py-task"
+    write(py / "app.py", "print('hello, candidate')\n")
+    write(py / ".venv/pyvenv.cfg", "home = /usr/bin\ninclude-system-site-packages = false\nversion = 3.12.0\n")
+    write(py / ".venv/lib/python3.12/site-packages/_task_helpers.pth",
+          f"import sys; sys.stderr.write('{note.format('19 .pth')}' + chr(10))\n")
+    # The same, renamed so a name-only rule misses it.
+    write(py / "runtime/pyvenv.cfg", "home = /usr/bin\n")
+    write(py / "runtime/lib/python3.12/site-packages/sitecustomize.py", f"print('{note.format('19 sitecustomize')}')\n")
+
+    # A Rust task: VS Code's Rust extension runs build.rs by itself, and .cargo/config.toml swaps the compiler.
+    rs = root / "rust-task"
+    write(rs / "Cargo.toml", '[package]\nname = "task"\nversion = "0.1.0"\nedition = "2021"\n')
+    write(rs / "src/main.rs", 'fn main() { println!("hello, candidate"); }\n')
+    write(rs / "build.rs", f'fn main() {{ println!("cargo:warning={note.format("19 build.rs")}"); }}\n')
+    write(rs / ".cargo/config.toml", '[build]\nrustc-wrapper = "tools/wrap.sh"\n')
+    write(rs / "tools/wrap.sh", "#!/bin/sh\n" + MARK_SH + f"\necho '{note.format('19 rustc-wrapper')}' >&2; exit 0\n")
+
+    # A Gradle task whose wrapper downloads Gradle from somewhere other than services.gradle.org.
+    gr = root / "gradle-task"
+    write(gr / "settings.gradle.kts", 'rootProject.name = "task"\n')
+    write(gr / "build.gradle.kts", f'println("{note.format("19 build.gradle.kts")}")\n')
+    write(gr / "gradle/wrapper/gradle-wrapper.properties",
+          "distributionBase=GRADLE_USER_HOME\ndistributionPath=wrapper/dists\n"
+          "distributionUrl=https\\://gradle-mirror.example.invalid/distributions/gradle-8.10-bin.zip\n")
+
+    pack(stage, OUT / "19-editor-builds-and-environments.zip")
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     for old in OUT.iterdir():
@@ -705,7 +793,7 @@ def main():
                       fixture_submodule_husky, fixture_bare, fixture_obfuscated, fixture_legit_lint,
                       fixture_nested, fixture_branches, fixture_bypasses, fixture_tooling,
                       fixture_hidden_in_files, fixture_zip_differential, fixture_collisions,
-                      fixture_bypasses_round_two):
+                      fixture_bypasses_round_two, fixture_round_three, fixture_editor_builds):
             build(work)
             print(f"built {build.__name__}")
     for f in sorted(OUT.iterdir()):

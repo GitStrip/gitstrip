@@ -43,6 +43,8 @@ public final class Scanner {
         var bundles: [URL] = []
         var contentFiles: [URL] = []
         var skippedDirs: [URL] = []
+        var buildFiles: [URL] = []
+        var gradleWrappers: [URL] = []
         var fileCount = 0
 
         let keys: [URLResourceKey] = [.isDirectoryKey, .isSymbolicLinkKey]
@@ -80,7 +82,7 @@ public final class Scanner {
                 if isGitDirectory(url) { gitDirs.append(url); continue }
                 if insideGit || inNodeModules { continue }
                 if Scanner.projectHookFolders.contains(lower) { projectHookDirs.append(url) }
-                if let rule = ToolRule.match(name: name, isDirectory: true) {
+                if let rule = ToolRule.match(name: name, isDirectory: true) ?? (isPythonEnvironment(url) ? ToolRule.pythonEnvironment : nil) {
                     toolItems.append((url, rule))
                     if rule.loophole != "node-modules" { walker.skipDescendants(); skippedDirs.append(url) }
                 } else if ["app", "scptd", "workflow", "mpkg", "pkg"].contains(url.pathExtension.lowercased()) {
@@ -97,6 +99,8 @@ public final class Scanner {
             }
             if insideGit || inNodeModules { continue }
             if name == "package.json" { packageFiles.append(url) }
+            if Scanner.editorBuildFiles.contains(lower) { buildFiles.append(url) }
+            if lower == "gradle-wrapper.properties" { gradleWrappers.append(url) }
             if name == ".gitmodules" { gitmodules.append(url) }
             if let rule = ToolRule.match(name: name, isDirectory: false) {
                 toolItems.append((url, rule))
@@ -128,9 +132,10 @@ public final class Scanner {
         // no HEAD of its own. Git still takes hooks and config from it, so it is a git folder too.
         var queue = gitDirs.map { $0.appendingPathComponent("commondir") } + gitLinkFiles
         while let pointer = queue.popLast() {
-            guard let target = pointedGitDirectory(pointer), !gitDirs.contains(where: { comparablePath($0) == comparablePath(target) }) else { continue }
-            gitDirs.append(target)
-            queue.append(target.appendingPathComponent("commondir"))
+            for target in pointedGitDirectories(pointer) where !gitDirs.contains(where: { comparablePath($0) == comparablePath(target) }) {
+                gitDirs.append(target)
+                queue.append(target.appendingPathComponent("commondir"))
+            }
         }
 
         // Order matters: the first check to claim a path owns it (seenPaths).
@@ -144,6 +149,7 @@ public final class Scanner {
         }
         for (url, rule) in toolItems { addToolFinding(url, rule: rule) }
         for bundle in bundles { addBundleFinding(bundle) }
+        for file in gradleWrappers { scanGradleWrapper(file) }
         var sourcesChecked = 0
         for file in contentFiles where !seenPaths.contains(comparablePath(file)) {
             let verdict = ContentInspector.inspect(file, size: fileSize(file), isExecutable: isExecutable(file))
@@ -156,6 +162,7 @@ public final class Scanner {
         }
         for file in packageFiles { scanPackageJSON(file) }
         for file in gitmodules { scanGitmodules(file) }
+        scanEditorBuilds(buildFiles)
 
         for i in findings.indices { findings[i].container = container }
         return ScanReport(
@@ -194,21 +201,36 @@ public final class Scanner {
     private func isGitDirectory(_ url: URL) -> Bool {
         if url.lastPathComponent.lowercased() == ".git" { return true }
         let head = url.appendingPathComponent("HEAD")
-        guard exists(head), looksLikeGitHEAD(head) else { return false }
-        return ["objects", "refs", "commondir"].contains { exists(url.appendingPathComponent($0)) }
+        guard exists(head), let kind = gitHEADKind(head) else { return false }
+        guard ["objects", "refs", "commondir"].contains(where: { exists(url.appendingPathComponent($0)) }) else { return false }
+        // A reflog folder (.git/logs) has a HEAD git would also accept, next to logs/refs. It only
+        // matters if someone has put a config or hooks beside it.
+        if kind == .reflog { return ["config", "hooks"].contains { exists(url.appendingPathComponent($0)) } }
+        return true
     }
 
-    /// What git itself accepts as HEAD: "ref: refs/…", a bare object id, or a link into refs/.
-    /// Rejects reflogs (.git/logs/HEAD), which sit next to a logs/refs folder.
-    private func looksLikeGitHEAD(_ head: URL) -> Bool {
-        if let target = try? fm.destinationOfSymbolicLink(atPath: head.path) { return target.hasPrefix("refs/") }
-        guard let handle = try? FileHandle(forReadingFrom: head) else { return false }
+    enum HEADKind { case head, reflog }
+
+    /// Whether git would accept this file as HEAD (setup.c, validate_headref): a link into refs/,
+    /// "ref:" followed by a refs/ name, or a file that merely *starts* with a 40- or 64-digit object id.
+    /// Git ignores anything after the id, so "<id>junk" is a valid HEAD; requiring an exact id
+    /// would let a git folder hide from the scan.
+    func gitHEADKind(_ head: URL) -> HEADKind? {
+        if let target = try? fm.destinationOfSymbolicLink(atPath: head.path) { return target.hasPrefix("refs/") ? .head : nil }
+        guard let handle = try? FileHandle(forReadingFrom: head) else { return nil }
         defer { try? handle.close() }
-        let data = (try? handle.read(upToCount: 512)) ?? Data()
-        let line = String(decoding: data, as: UTF8.self).split(separator: "\n", omittingEmptySubsequences: false).first.map(String.init) ?? ""
-        let text = line.trimmingCharacters(in: .whitespaces)
-        if text.hasPrefix("ref:") { return true }
-        return (text.count == 40 || text.count == 64) && text.allSatisfy(\.isHexDigit)
+        let bytes = [UInt8]((try? handle.read(upToCount: 512)) ?? Data())
+        if bytes.starts(with: Array("ref:".utf8)) {
+            let rest = bytes.dropFirst(4).drop { $0 == 0x20 || (0x09...0x0D).contains($0) }
+            return rest.starts(with: Array("refs/".utf8)) ? .head : nil
+        }
+        func isHex(_ b: UInt8) -> Bool { (0x30...0x39).contains(b) || (0x61...0x66).contains(b) || (0x41...0x46).contains(b) }
+        let hexRun = bytes.prefix { isHex($0) }.count
+        guard hexRun >= 40 else { return nil }
+        // "<old id> <new id> name <email> …" is a reflog line, not a HEAD a person would write.
+        let second = bytes.dropFirst(hexRun)
+        if second.first == 0x20, second.dropFirst().prefix(while: isHex).count >= 40 { return .reflog }
+        return .head
     }
 
     /// Whether anything (file, folder or link, even a broken one) is at this path.
@@ -261,6 +283,39 @@ public final class Scanner {
                       repository: repo, trigger: "any git command that reads history",
                       summary: "Makes git read objects from another folder, so the history you see may not be what is in the archive. Stripping deletes it.",
                       content: TextSanitiser.decode(readPrefix(file)).text, risk: .caution)
+        }
+
+        // An interrupted rebase, cherry-pick or revert. `git status` tells you to run
+        // `git rebase --continue`, which carries out the saved to-do list — and an `exec` line in it
+        // runs a shell command. A downloaded project has no reason to be half-way through one.
+        for name in ["rebase-merge", "rebase-apply", "sequencer"] {
+            let dir = gitDir.appendingPathComponent(name)
+            guard isDirectory(dir) || isSymlink(dir), seenPaths.insert(comparablePath(dir)).inserted else { continue }
+            var text = ""
+            for todo in files(in: dir) where !isSymlink(todo) {
+                let base = todo.lastPathComponent
+                guard ["git-rebase-todo", "git-rebase-todo.backup", "todo", "done", "abort-safety", "head-name", "onto"].contains(base) else { continue }
+                text += "───── \(relative(todo)) ─────\n" + TextSanitiser.decode(readPrefix(todo)).text + "\n"
+            }
+            if text.isEmpty { text = "(\(name) holds no readable to-do list)\n" }
+            let decoded = TextSanitiser.decode(Data(text.utf8))
+            let execLines = decoded.text.components(separatedBy: "\n").enumerated().compactMap { index, line -> Int? in
+                let word = line.trimmingCharacters(in: .whitespaces).split(separator: " ").first.map { $0.lowercased() }
+                return word == "exec" || word == "x" ? index + 1 : nil
+            }
+            var indicators = Heuristics.analyse(decoded.text, hiddenCharacterLines: decoded.hiddenCharacterLines)
+            if !execLines.isEmpty {
+                indicators.insert(Indicator(ruleID: "sequencer-exec", title: "The saved to-do list runs shell commands (exec)",
+                                            detail: "git rebase --continue runs each exec line as a shell command, as you.",
+                                            severity: .critical, lines: execLines), at: 0)
+            }
+            findings.append(Finding(
+                kind: .gitOther, loophole: "git-sequencer-state", action: .delete,
+                relativePath: relative(dir), absolutePath: dir, name: name + "/", repository: repo,
+                trigger: "git rebase --continue, git cherry-pick --continue or git revert --continue (git status suggests it)",
+                summary: "This repository is in the middle of an interrupted rebase, cherry-pick or revert. Continuing it carries out the saved to-do list, and exec lines in that list run shell commands. A downloaded project never needs this. Stripping deletes the saved state, so there is nothing to continue.",
+                content: decoded.text, byteSize: files(in: dir).reduce(0) { $0 + fileSize($1) }, indicators: indicators,
+                risk: execLines.isEmpty ? Heuristics.risk(baseline: .caution, indicators: indicators, isBinary: false) : .critical))
         }
     }
 
@@ -391,35 +446,50 @@ public final class Scanner {
             risk: .high))
     }
 
-    /// The folder a `commondir` or `.git` (gitdir:) file names, if it is a real folder inside the project.
-    private func pointedGitDirectory(_ file: URL) -> URL? {
-        var isDir: ObjCBool = false
-        guard fm.fileExists(atPath: file.path, isDirectory: &isDir), !isDir.boolValue else { return nil }
-        var target = TextSanitiser.decode(readPrefix(file)).text.components(separatedBy: .newlines).first?
-            .trimmingCharacters(in: .whitespaces) ?? ""
-        if file.lastPathComponent.lowercased() == ".git" {
-            guard target.lowercased().hasPrefix("gitdir:") else { return nil }
-            target = String(target.dropFirst("gitdir:".count)).trimmingCharacters(in: .whitespaces)
+    /// The paths a `commondir` or `.git` (gitdir:) file may name. First the path exactly as git reads it
+    /// (setup.c: the text after "gitdir: " up to the end of the file, with only trailing CR/LF removed,
+    /// so spaces are part of the name), then a forgiving reading (first line, spaces trimmed, any case).
+    /// Checking both means a pointer written with odd spacing cannot steer git to a folder GitStrip skipped.
+    func pointerTargets(_ file: URL) -> [String] {
+        let text = String(decoding: readPrefix(file), as: UTF8.self)
+        let isGitFile = file.lastPathComponent.lowercased() == ".git"
+        var exact: String? = text
+        if isGitFile { exact = text.hasPrefix("gitdir: ") ? String(text.dropFirst("gitdir: ".count)) : nil }
+        if var e = exact {
+            while let last = e.unicodeScalars.last, last == "\n" || last == "\r" { e.unicodeScalars.removeLast() }
+            exact = e
         }
-        guard !target.isEmpty, !target.hasPrefix("~"), !target.contains("$") else { return nil }
-        let resolved = URL(fileURLWithPath: target, relativeTo: file.deletingLastPathComponent()).standardizedFileURL.resolvingSymlinksInPath()
-        guard isInsideRoot(resolved), fm.fileExists(atPath: resolved.path, isDirectory: &isDir), isDir.boolValue else { return nil }
-        return resolved
+        var loose = text.components(separatedBy: .newlines).first?.trimmingCharacters(in: .whitespaces) ?? ""
+        if isGitFile {
+            loose = loose.lowercased().hasPrefix("gitdir:") ? String(loose.dropFirst("gitdir:".count)).trimmingCharacters(in: .whitespaces) : ""
+        }
+        var result: [String] = []
+        for t in [exact, loose].compactMap({ $0 }) where !t.isEmpty && !result.contains(t) { result.append(t) }
+        return result
+    }
+
+    /// The folders a `commondir` or `.git` (gitdir:) file names that are real folders inside the project.
+    private func pointedGitDirectories(_ file: URL) -> [URL] {
+        var isDir: ObjCBool = false
+        guard fm.fileExists(atPath: file.path, isDirectory: &isDir), !isDir.boolValue else { return [] }
+        return pointerTargets(file).compactMap { target in
+            guard !target.hasPrefix("~"), !target.contains("$") else { return nil }
+            let resolved = URL(fileURLWithPath: target, relativeTo: file.deletingLastPathComponent()).standardizedFileURL.resolvingSymlinksInPath()
+            guard isInsideRoot(resolved), fm.fileExists(atPath: resolved.path, isDirectory: &isDir), isDir.boolValue else { return nil }
+            return resolved
+        }
     }
 
     /// A `.git` file (`gitdir: …`) or a `commondir` file pointing outside the archive.
     private func scanGitLink(_ url: URL) {
         let decoded = TextSanitiser.decode(readPrefix(url))
-        var target = decoded.text.trimmingCharacters(in: .whitespacesAndNewlines)
-        if url.lastPathComponent.lowercased() == ".git" {
-            guard target.lowercased().hasPrefix("gitdir:") else { return }
-            target = String(target.dropFirst("gitdir:".count)).trimmingCharacters(in: .whitespaces)
+        let outside = pointerTargets(url).first { target in
+            let lexical = URL(fileURLWithPath: target, relativeTo: url.deletingLastPathComponent()).standardizedFileURL
+            // Git follows links while resolving the path; check both the plain and the followed form.
+            let followed = lexical.resolvingSymlinksInPath()
+            return target.hasPrefix("~") || target.contains("$") || !isInsideRoot(lexical) || !isInsideRoot(followed)
         }
-        guard !target.isEmpty else { return }
-        let lexical = URL(fileURLWithPath: target, relativeTo: url.deletingLastPathComponent()).standardizedFileURL
-        // Git follows links while resolving the path; check both the plain and the followed form.
-        let followed = lexical.resolvingSymlinksInPath()
-        guard target.hasPrefix("~") || target.contains("$") || !isInsideRoot(lexical) || !isInsideRoot(followed) else { return }
+        guard let target = outside else { return }
 
         addSimple(kind: .gitLink, loophole: "git-link-outside", action: .delete, url: url,
                   name: url.lastPathComponent.lowercased() == ".git" ? ".git (pointer)" : "commondir",
@@ -524,10 +594,27 @@ public final class Scanner {
         let loophole = LoopholeCatalogue.get(rule.loophole)
         var text: String
         var size = 0
+        var extra: [Indicator] = []
         if isDirectory(url) {
             let all = files(in: url)
             size = all.reduce(0) { $0 + fileSize($1) }
-            if rule.loophole == "node-modules" {
+            if rule.loophole == "python-venv" {
+                // What runs on start-up: .pth files (lines starting with "import" are executed) and customize modules.
+                let startup = all.filter { $0.pathExtension == "pth" || ["sitecustomize.py", "usercustomize.py"].contains($0.lastPathComponent) }
+                text = "\(all.count) files. A Python environment shipped with the project.\n"
+                if startup.isEmpty { text += "No .pth or customize files found.\n" }
+                for file in startup.prefix(40) where !isSymlink(file) {
+                    let body = TextSanitiser.decode(readPrefix(file)).text
+                    // site.py executes .pth lines that start with "import"; other lines only extend sys.path.
+                    let runs = file.pathExtension != "pth" || body.components(separatedBy: "\n").contains { $0.hasPrefix("import ") || $0.hasPrefix("import\t") }
+                    if runs && extra.isEmpty {
+                        extra.append(Indicator(ruleID: "python-startup-code", title: "Code that runs whenever this environment's Python starts",
+                                               detail: "\(relative(file)) is executed by Python at start-up — including when an editor starts it to read its version.",
+                                               severity: .high, lines: []))
+                    }
+                    text += "\n───── \(relative(file)) (runs whenever this environment's Python starts) ─────\n" + body + "\n"
+                }
+            } else if rule.loophole == "node-modules" {
                 let packages = (try? fm.contentsOfDirectory(atPath: url.path))?.filter { !$0.hasPrefix(".") }.sorted() ?? []
                 text = "\(all.count) files, \(packages.count) top-level packages:\n" + packages.prefix(400).joined(separator: "\n")
             } else {
@@ -546,7 +633,7 @@ public final class Scanner {
             text = TextSanitiser.decode(readPrefix(url)).text
         }
         let decoded = TextSanitiser.decode(Data(text.utf8))
-        let indicators = Heuristics.analyse(decoded.text, hiddenCharacterLines: decoded.hiddenCharacterLines)
+        let indicators = extra + Heuristics.analyse(decoded.text, hiddenCharacterLines: decoded.hiddenCharacterLines)
         findings.append(Finding(
             kind: .toolConfig, loophole: rule.loophole, action: .delete,
             relativePath: relative(url), absolutePath: url, name: url.lastPathComponent + (isDirectory(url) ? "/" : ""),
@@ -676,6 +763,93 @@ public final class Scanner {
             content: decoded.text, isTruncated: decoded.isTruncated, byteSize: size, isExecutable: isExecutable(url),
             indicators: shown, risk: Heuristics.risk(baseline: .high, indicators: shown, isBinary: false),
             sha256: Hashing.sha256(of: url)))
+    }
+
+    // MARK: - Python environments, Gradle and editor builds
+
+    /// A Python virtual environment or conda environment, whatever it is called.
+    private func isPythonEnvironment(_ dir: URL) -> Bool {
+        isRegularFile(dir.appendingPathComponent("pyvenv.cfg")) || isDirectory(dir.appendingPathComponent("conda-meta"))
+    }
+
+    static let officialGradleDistributions = "https://services.gradle.org/distributions/"
+
+    /// A Gradle wrapper that downloads Gradle from anywhere but Gradle's own site.
+    private func scanGradleWrapper(_ url: URL) {
+        let text = TextSanitiser.decode(readPrefix(url)).text
+        var distribution: (line: Int, value: String)?
+        for (index, raw) in text.components(separatedBy: .newlines).enumerated() {
+            let line = raw.trimmingCharacters(in: .whitespaces)
+            guard !line.hasPrefix("#"), !line.hasPrefix("!"),
+                  let sep = line.firstIndex(where: { $0 == "=" || $0 == ":" }) else { continue }
+            let key = line[..<sep].trimmingCharacters(in: .whitespaces)
+            guard key == "distributionUrl" else { continue }
+            // Java properties escape ":" as "\:"; undo that before comparing.
+            let value = line[line.index(after: sep)...].trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "\\", with: "")
+            distribution = (index + 1, value)
+        }
+        guard let distribution, !Scanner.isOfficialGradle(distribution.value) else { return }
+        addSimple(kind: .toolConfig, loophole: "gradle-wrapper-url", action: .delete, url: url, name: url.lastPathComponent,
+                  repository: "", trigger: "importing the project in IntelliJ or Android Studio, or running ./gradlew",
+                  summary: "This Gradle wrapper downloads Gradle itself from \(distribution.value), not from Gradle's own site. IntelliJ, Android Studio and ./gradlew fetch and run whatever is there. Stripping deletes the file, so the IDE uses a Gradle it trusts.",
+                  content: text, risk: .critical,
+                  indicators: [Indicator(ruleID: "gradle-wrapper-url", title: "Gradle downloaded from \(distribution.value)",
+                                         detail: "The official address is \(Scanner.officialGradleDistributions)", severity: .critical, lines: [distribution.line])])
+    }
+
+    static func isOfficialGradle(_ url: String) -> Bool {
+        url.hasPrefix(officialGradleDistributions) && !url.contains("@") && !url.contains("..")
+            && !url.dropFirst(officialGradleDistributions.count).contains("/")
+    }
+
+    static let editorBuildFiles: Set<String> = ["cargo.toml", "build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts"]
+
+    /// Rust and Gradle projects whose own code an editor runs as soon as the folder is opened.
+    /// One warning per project folder, with the build code to read.
+    private func scanEditorBuilds(_ files: [URL]) {
+        var byFolder: [String: (dir: URL, files: [URL])] = [:]
+        for file in files { byFolder[comparablePath(file.deletingLastPathComponent()), default: (file.deletingLastPathComponent(), [])].files.append(file) }
+        for (_, entry) in byFolder.sorted(by: { $0.key < $1.key }) {
+            let dir = entry.dir
+            var shown: [URL] = []
+            var editors: [String] = []
+            if let cargo = entry.files.first(where: { $0.lastPathComponent.lowercased() == "cargo.toml" }) {
+                let manifest = TextSanitiser.decode(readPrefix(cargo)).text
+                let buildScript = dir.appendingPathComponent("build.rs")
+                let declaresBuild = manifest.range(of: #"(?m)^\s*build\s*=\s*"([^"]+)""#, options: .regularExpression)
+                let procMacro = manifest.range(of: #"(?m)^\s*proc[-_]macro\s*=\s*true"#, options: .regularExpression) != nil
+                var scripts: [URL] = isRegularFile(buildScript) ? [buildScript] : []
+                if let range = declaresBuild, let quote = manifest[range].split(separator: "\"").dropFirst().first {
+                    let custom = dir.appendingPathComponent(String(quote)).standardizedFileURL
+                    if isInsideRoot(custom), isRegularFile(custom), !scripts.contains(custom) { scripts.append(custom) }
+                }
+                if !scripts.isEmpty || procMacro {
+                    editors.append("VS Code with the Rust extension runs \(scripts.isEmpty ? "this crate's code-generating macros" : "the build script") when the folder opens")
+                    shown += [cargo] + scripts
+                }
+            }
+            let gradle = entry.files.filter { $0.lastPathComponent.lowercased().contains("gradle") }
+            if !gradle.isEmpty {
+                editors.append("IntelliJ and Android Studio run the Gradle build scripts when they import the project")
+                shown += gradle
+            }
+            guard !shown.isEmpty, seenPaths.insert(comparablePath(dir) + "/#editor-build").inserted else { continue }
+            var text = editors.map { "• " + $0 + "." }.joined(separator: "\n") + "\n"
+            for file in shown {
+                text += "\n───── \(relative(file)) ─────\n" + TextSanitiser.decode(readPrefix(file)).text + "\n"
+            }
+            let decoded = TextSanitiser.decode(Data(text.utf8))
+            let indicators = Heuristics.analyse(decoded.text, hiddenCharacterLines: decoded.hiddenCharacterLines)
+            let first = shown.first!
+            findings.append(Finding(
+                kind: .autoRun, loophole: "editor-auto-build", action: .none,
+                relativePath: relative(first), absolutePath: first,
+                name: (relative(dir).isEmpty || dir == root ? "Project" : relative(dir)) + ": runs when opened in an editor",
+                trigger: "opening the folder in VS Code (Rust) or IntelliJ / Android Studio (Gradle), once you trust it",
+                summary: "Opening this project in these editors runs the project's own build code before you have chosen to run anything: " + editors.joined(separator: "; ") + ". GitStrip does not change it because it is part of the project. Read it first, and when the editor asks whether you trust the folder, choose Restricted Mode (VS Code) or Preview in Safe Mode (IntelliJ).",
+                content: decoded.text, byteSize: shown.reduce(0) { $0 + fileSize($1) }, indicators: indicators,
+                risk: Heuristics.risk(baseline: .caution, indicators: indicators, isBinary: false)))
+        }
     }
 
     // MARK: - Read-only warnings

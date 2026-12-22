@@ -33,7 +33,10 @@ public enum GitConfig {
         var text = Substring(input)
         let bom = text.hasPrefix("\u{FEFF}")
         if bom { text = text.dropFirst() }
-        let chars = Array(text)
+        // One Character per Unicode scalar. Swift would otherwise treat "\r\n", or a letter followed by a
+        // combining mark, as a single Character, so a CRLF comment would swallow the line after it
+        // while git (which reads bytes) sees two lines.
+        let chars = text.unicodeScalars.map(Character.init)
         var i = 0
         var line = 1
         var section = ""

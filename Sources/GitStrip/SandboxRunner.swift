@@ -19,6 +19,8 @@ final class SandboxRunner {
     @ObservationIgnored private var input: FileHandle?
     @ObservationIgnored private var installed: Sandbox.Installed?
     @ObservationIgnored private var containerName: String?
+    /// The project copy the current run can write to; re-checked when the run ends.
+    @ObservationIgnored private var project: URL?
 
     /// Output is capped so a chatty install cannot use unbounded memory; the start is dropped first.
     private let outputLimit = 400_000
@@ -30,6 +32,7 @@ final class SandboxRunner {
         output = ""
         state = .starting
         self.installed = installed
+        project = prepared.project
         // A fresh container name each run, so a stop from the previous run cannot hit this one.
         let name = "\(prepared.containerName)-\(UUID().uuidString.prefix(4).lowercased())"
         containerName = name
@@ -80,8 +83,11 @@ final class SandboxRunner {
             }
             Task { @MainActor in self?.append(text) }
         }
+        let project = self.project
         process.terminationHandler = { [weak self] finished in
             let status = finished.terminationStatus
+            // The project could have written hooks, editor tasks or the like into its copy while it ran.
+            let removed: Result<[String], Error>? = project.map { url in Result { try Sandbox.recleanAfterRun(url) } }
             Task { @MainActor in
                 guard let self else { return }
                 if self.state == .stopped {
@@ -90,6 +96,15 @@ final class SandboxRunner {
                     self.state = .finished(status)
                     self.append(status == 0 ? "\n[Finished. The sandbox has been deleted.]\n"
                                             : "\n[Ended with exit code \(status). The sandbox has been deleted.]\n")
+                }
+                switch removed {
+                case .success(let paths) where !paths.isEmpty:
+                    self.append("[While it ran, the project wrote \(paths.count) item(s) into its copy that could run on your Mac. GitStrip removed them:\n"
+                                + paths.prefix(50).map { "  " + $0 }.joined(separator: "\n") + "]\n")
+                case .failure(let error):
+                    self.append("[Could not re-check the project copy: \(error.localizedDescription). Do not open the sandbox folder in an editor or use git in it.]\n")
+                default:
+                    break
                 }
                 self.process = nil
                 self.input = nil

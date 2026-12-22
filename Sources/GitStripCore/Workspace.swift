@@ -271,7 +271,9 @@ public final class Workspace: @unchecked Sendable {
     /// rebuilt from the safe list (unless the user kept it), every hooks folder a real empty folder, and
     /// executable bits cleared from everything but `#!` scripts. Changed nested archives are repacked.
     /// For a folder this edits the folder (and archives inside it) in place.
-    public func strip(_ chosen: [Finding], report: ScanReport) throws -> StripResult {
+    /// - Parameter clearExecutableBits: false only when re-cleaning the sandbox's working copy after a
+    ///   run, where the project's own tools (node_modules/.bin) must stay runnable inside the sandbox.
+    public func strip(_ chosen: [Finding], report: ScanReport, clearExecutableBits: Bool = true) throws -> StripResult {
         var removed: [String] = []
         var notes: [String] = []
         var touched: [URL] = []
@@ -366,7 +368,7 @@ public final class Workspace: @unchecked Sendable {
                 guard let attrs = try? fm.attributesOfItem(atPath: item.path), let type = attrs[.type] as? FileAttributeType else { continue }
                 switch type {
                 case .typeRegular:
-                    guard let perms = (attrs[.posixPermissions] as? NSNumber)?.intValue, perms & 0o7111 != 0 else { continue }
+                    guard clearExecutableBits, let perms = (attrs[.posixPermissions] as? NSNumber)?.intValue, perms & 0o7111 != 0 else { continue }
                     try fm.setAttributes([.posixPermissions: perms & 0o0666], ofItemAtPath: item.path)
                     touched.append(item)
                     cleared += 1

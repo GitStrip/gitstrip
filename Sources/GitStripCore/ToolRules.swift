@@ -19,6 +19,9 @@ public struct ToolRule {
         }
     }
 
+    /// A Python environment found by its contents (pyvenv.cfg or conda-meta) rather than its name.
+    static let pythonEnvironment = all.first { $0.loophole == "python-venv" }!
+
     static let all: [ToolRule] = [
         // Folders
         ToolRule(loophole: "vscode", trigger: "opening the folder in VS Code (tasks, settings and MCP servers)",
@@ -39,6 +42,10 @@ public struct ToolRule {
                  names: [".yarn"], suffixes: [], isDirectory: true),
         ToolRule(loophole: "node-modules", trigger: "npm start, tests, builds and editors load code from here",
                  names: ["node_modules"], suffixes: [], isDirectory: true),
+        ToolRule(loophole: "python-venv", trigger: "opening the folder in VS Code (the Python extension starts this environment's Python) or any python command run in it",
+                 names: [".venv", "venv"], suffixes: [], isDirectory: true),
+        ToolRule(loophole: "cargo-config", trigger: "cargo build or cargo check — which VS Code's Rust extension runs by itself when the folder opens",
+                 names: [".cargo"], suffixes: [], isDirectory: true),
 
         // Files
         ToolRule(loophole: "vscode", trigger: "opening the workspace in VS Code",

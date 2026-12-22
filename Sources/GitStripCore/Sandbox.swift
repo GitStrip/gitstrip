@@ -218,6 +218,23 @@ public enum Sandbox {
         }
     }
 
+    /// Cleans the sandbox's project copy again after a run. The project's code could write to its copy
+    /// while it ran — a new git hook or config, a `.vscode` task, an AI assistant config — and the copy
+    /// stays on the Mac (Show Sandbox Folder), so anything it planted would run there when the folder
+    /// is opened in an editor or git is used in it. Everything strippable is removed except
+    /// node_modules, which an install inside the sandbox creates on purpose; executable bits are left
+    /// so the project's own tools still run in the next sandbox session.
+    /// Returns the locations removed (empty when the run left nothing behind).
+    public static func recleanAfterRun(_ project: URL) throws -> [String] {
+        let workspace = try Workspace(source: project)
+        defer { workspace.cleanUp() }
+        let report = try workspace.scanAll()
+        let chosen = report.strippable.filter { $0.loopholeID != "node-modules" }
+        guard !chosen.isEmpty else { return [] }
+        _ = try workspace.strip(chosen, report: report, clearExecutableBits: false)
+        return chosen.map(\.location)
+    }
+
     /// The `run` command, as an argument list. Ports are included only when `ports` is true; the start
     /// script adds them itself, skipping any port something on the Mac is already using.
     /// With `shellCommand`, the container runs that command (bash -lc) without a terminal, for
