@@ -1,14 +1,40 @@
-# GitStrip
+# GitStrip: protection from fake job interview malware
 
-A macOS app that checks an archive or project folder for anything that would run code on your Mac on its own — git hooks, git settings that run commands, editor and AI-assistant auto-run files, and files that hide code — **before** you extract it, open it in an editor or run a single git command. Drag the file in, read what it finds (shown as plain text, never run), decide what to keep, and save a cleaned copy.
+**A recruiter sent you a coding test, take-home task or GitHub repository? Check it with GitStrip before you open it, run `npm install`, or switch branches.**
 
-It exists because of the fake job-interview scam: a "recruiter" sends a take-home task as a zip, and the repository inside has a malicious hook in `.git/hooks`. Git never copies hooks when you clone, but a zip carries the whole `.git` folder. So the first `git checkout`, `git commit` or `git pull` runs the attacker's code silently, as you, and it steals SSH keys, browser passwords and crypto wallets. The same tasks often carry VS Code tasks that run when the folder opens, AI-assistant settings that run commands, and payloads hidden in images or JSON for the project's own code to load.
+[**Download GitStrip for macOS**](https://github.com/GitStrip/gitstrip/releases/latest) · free and open source · signed and notarised · macOS 14 or later on Apple silicon
+
+GitStrip is a free macOS app that protects software developers from the **fake job interview scam** (also tracked as *Contagious Interview*), where a "recruiter" hands you a project that installs malware the moment you use it. It checks an archive, project folder or repository link for anything that would run code on your Mac by itself — **malicious git hooks**, git settings that run commands, **VS Code tasks** that run when a folder opens, AI-assistant settings, npm install scripts and files that hide code — **before** you extract it, open it in an editor or run a single git command. Drag the file in, read what it finds (shown as plain text, never run), decide what to keep, and save a cleaned copy.
+
+### Signs you are being targeted
+
+- A recruiter contacts you on LinkedIn, Telegram, Discord, Slack or by email, often for a crypto, web3 or well-paid remote role, and moves quickly to a "technical test".
+- The task arrives as a zip, a private repository or a link to a GitHub, GitLab or Bitbucket project, with instructions to clone it, run `npm install` / `npm start`, open it in VS Code, or **check out a different branch** (for example `git checkout docs`).
+- There is time pressure: "finish it in the next hour", "run it so we can see it working".
+
+Any one of these is reason to check the project with GitStrip first, and to run it only in GitStrip's sandbox.
+
+### How the scam works
+
+A "recruiter" sends a take-home task as a zip, and the repository inside has a malicious hook in `.git/hooks`. Git never copies hooks when you clone, but a zip carries the whole `.git` folder. So the first `git checkout`, `git commit` or `git pull` runs the attacker's code silently, as you, and it steals SSH keys, browser passwords and crypto wallets. The same tasks often carry VS Code tasks that run when the folder opens, AI-assistant settings that run commands, and payloads hidden in images or JSON for the project's own code to load.
+
+### What GitStrip does
 
 When GitStrip decides a file is malicious it **moves the original out of the way** into a holding area and tells you, recommending you delete it permanently (you can move it back if you insist). It can **watch your Downloads folder** from the menu bar and check new archives as they arrive. It can check a **GitHub, GitLab or Bitbucket link** without cloning it. It keeps an encrypted **evidence record** of every archive (3 months by default) — the findings, plus who sent it, how, and screenshots you add — and turns it into one PDF report for the police or national fraud service (GitStrip lists the right ones for the country you choose), the job site, the platforms that can take the attack down, and your bank.
 
 Because cleaned is not the same as safe to run, GitStrip can open the cleaned project in a **sandbox** — a Linux virtual machine or container that sees a copy of the project and nothing of your Mac — and it can **check your Mac** for traces of the malware these scams install.
 
 GitStrip is free and open source under the [MIT licence](LICENSE), from District5 Ltd.
+
+## Questions people ask
+
+**Can cloning or checking out a repository run malware?** Cloning from GitHub never copies git hooks, but a zip of a repository carries the whole `.git` folder, hooks included, so the first `git checkout`, `git commit` or `git pull` can run the attacker's code. Checking out another branch can also bring back editor tasks, install scripts and hidden repositories that were not on the branch you were first shown, so check every branch you are asked to use, not just the first one.
+
+**Is `npm install` safe on a take-home task?** Not until you have read the project: install scripts (`preinstall`, `postinstall`, `prepare`) run automatically, before any of your own commands. GitStrip shows them, and its sandbox lets you run the install in a Linux virtual machine that cannot see your files, keys or accounts.
+
+**Can opening a folder in VS Code run code?** Yes: a task set to run when the folder opens, workspace settings, and the build steps some extensions run on their own. GitStrip removes the editor settings and warns about projects that editors build on open.
+
+**I already ran it. What now?** Use another device to change your passwords and move any crypto, revoke SSH keys and access tokens, and run GitStrip's **Check This Mac** for traces of the malware these scams install. GitStrip's evidence record turns what happened into one PDF for the police, the job site and your bank.
 
 ## How it works
 
