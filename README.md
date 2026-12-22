@@ -341,7 +341,7 @@ GitStrip lives at [github.com/GitStrip/gitstrip](https://github.com/GitStrip/git
 
 ```sh
 # Bump VERSION and GitStripInfo.version together, commit, then:
-git tag v2.1.0 && git push origin v2.1.0
+git tag v2.2.0 && git push origin v2.2.0
 Scripts/release.sh --publish          # NOTES="One line for the update notice" and RELEASE_NOTES=<file> are optional
 ```
 

@@ -4,7 +4,7 @@ import AppKit
 import Foundation
 
 public enum GitStripInfo {
-    public static let version = "2.1.0"
+    public static let version = "2.2.0"
     /// One line saying what GitStrip is, printed at the top of every PDF report.
     public static let tagline = "A free Mac app that finds hidden git hooks and other auto-run code in downloaded projects — before you open them."
     /// Where people can get GitStrip. PLACEHOLDER: replace with the real download page before release.
