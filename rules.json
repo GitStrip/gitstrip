@@ -343,6 +343,24 @@
     },
     {
       "group" : "Git",
+      "handling" : "Warned",
+      "handlingDetail" : "Every branch, tag, stash and the staging area is read (with git, against a private copy of the repository's refs, with none of its settings or hooks) and checked with the same rules, archives included. GitStrip cannot remove what is stored in git's history, so it lists what is where: do not switch to those branches or restore files.",
+      "id" : "git-history",
+      "risk" : "A common trick: the branch you are shown is clean, then you are asked to switch to another one (git checkout docs). That branch can bring editor tasks, hook folders, a hidden git repository or an archive onto disk. Files GitStrip removed but git still tracks also come back with git checkout -- ., git stash or git reset --hard.",
+      "severity" : "Critical",
+      "title" : "Risky content on other branches, tags or stashes"
+    },
+    {
+      "group" : "Git",
+      "handling" : "Warned",
+      "handlingDetail" : "Shown so you know they were not checked. Do not switch branches or restore files in that repository.",
+      "id" : "git-history-unchecked",
+      "risk" : "Without git on the Mac, or with a damaged repository, GitStrip cannot read the other branches, tags and stashes.",
+      "severity" : "Caution",
+      "title" : "Other branches that could not be checked"
+    },
+    {
+      "group" : "Git",
       "handling" : "Rebuilt",
       "handlingDetail" : "Neutralised by the config rebuild, which drops every driver definition. .gitattributes itself is left alone.",
       "id" : "git-attributes-filter",

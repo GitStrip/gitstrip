@@ -49,6 +49,7 @@ public final class Quarantine: @unchecked Sendable {
     static func serious(_ report: ScanReport) -> [Finding] {
         report.findings.filter {
             ($0.risk >= .high && ($0.strippable || $0.kind == .archiveWarning))
+                || ($0.kind == .gitHistory && $0.loopholeID == "git-history" && $0.risk == .critical)
                 || ($0.strippable && ($0.kind == .gitHook || $0.kind == .customHooksPathHook))
         }
     }

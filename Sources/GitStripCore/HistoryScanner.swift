@@ -1,0 +1,690 @@
+import Foundation
+
+/// Checks what git could put on disk *later*: every branch, tag and stash, and the staging area.
+///
+/// The scam this answers: the branch you are shown is clean, and you are then asked to
+/// `git checkout docs`, which brings an editor task, a hidden repository or an archive onto disk.
+/// The working-tree scan cannot see any of that, because it lives in git's object store. And files
+/// GitStrip removed but git still tracks come straight back with `git checkout -- .`.
+///
+/// How it stays safe: git is run against a private *shadow* git folder holding only a copy of the
+/// refs, a minimal config written by GitStrip and links to the object folders — never the
+/// repository's own config, hooks, alternates or info files. Git only reads objects (for-each-ref,
+/// cat-file, ls-files); nothing is checked out and nothing in the repository is changed.
+public enum HistoryScanner {
+    public struct Limits: Sendable {
+        public var maxRefs = 200
+        /// Blob bytes read to look for archives and link targets, across the whole repository.
+        public var maxBlobBytes = 256 * 1024 * 1024
+        public var maxBlobSize = 64 * 1024 * 1024
+        public var maxArchives = 40
+        public var maxItems = 400
+        public init() {}
+    }
+
+    /// Something risky that git would put on disk.
+    struct Item: Hashable {
+        let path: String
+        let reason: String
+        let severity: RiskLevel
+    }
+
+    /// The git found on this Mac (or Linux machine), or nil. On a Mac, /usr/bin/git is only a stub
+    /// until the developer tools are installed, and calling it would pop up an installer.
+    public static func gitExecutable() -> URL? {
+        let fm = FileManager.default
+        if let override = ProcessInfo.processInfo.environment["GITSTRIP_GIT"], fm.isExecutableFile(atPath: override) {
+            return URL(fileURLWithPath: override)
+        }
+        for path in ["/opt/homebrew/bin/git", "/usr/local/bin/git"] where fm.isExecutableFile(atPath: path) {
+            return URL(fileURLWithPath: path)
+        }
+        #if os(macOS)
+        let developerGits = ["/Library/Developer/CommandLineTools/usr/bin/git", "/Applications/Xcode.app/Contents/Developer/usr/bin/git"]
+        return developerGits.first(where: { fm.isExecutableFile(atPath: $0) }).map { URL(fileURLWithPath: $0) }
+        #else
+        return fm.isExecutableFile(atPath: "/usr/bin/git") ? URL(fileURLWithPath: "/usr/bin/git") : nil
+        #endif
+    }
+
+    /// Findings for one git folder: risky content on branches, tags, stashes and in the staging area,
+    /// and removed files that git still tracks. `removed` holds the working-tree paths (relative to
+    /// the layer root) that GitStrip's scan will strip.
+    public static func scan(gitDir: URL, layerRoot: URL, container: String, removed: [String],
+                            scanArchives: Bool = true, limits: Limits = Limits()) -> [Finding] {
+        let fm = FileManager.default
+        let objects = gitDir.appendingPathComponent("objects")
+        // Worktree folders (commondir) share the common folder's history, which is scanned on its own.
+        guard !fm.fileExists(atPath: gitDir.appendingPathComponent("commondir").path),
+              (try? fm.destinationOfSymbolicLink(atPath: objects.path)) == nil,
+              isDirectory(objects) else { return [] }
+        let repoLabel = relative(gitDir, to: layerRoot)
+        guard let git = gitExecutable() else {
+            return [unchecked(gitDir: gitDir, layerRoot: layerRoot, container: container,
+                              reason: "Git is not installed on this Mac, so GitStrip could not read this repository's other branches, tags and stashes.")]
+        }
+        do {
+            let session = try Session(git: git, gitDir: gitDir, limits: limits, scanArchives: scanArchives)
+            defer { session.close() }
+            return try session.run(repoLabel: repoLabel, layerRoot: layerRoot, container: container, removed: removed)
+        } catch {
+            return [unchecked(gitDir: gitDir, layerRoot: layerRoot, container: container,
+                              reason: "GitStrip could not read this repository's history (\(error.localizedDescription)).")]
+        }
+    }
+
+    static func unchecked(gitDir: URL, layerRoot: URL, container: String, reason: String) -> Finding {
+        var finding = Finding(
+            kind: .gitHistory, loophole: "git-history-unchecked", action: .none,
+            relativePath: relative(gitDir, to: layerRoot), absolutePath: gitDir, name: "Other branches not checked",
+            trigger: "git checkout <branch>, git switch, git stash pop",
+            summary: reason + " Scammers often show you a clean branch and then ask you to switch to another one. Do not switch branches, pop stashes or restore files in this repository.",
+            content: reason, indicators: [], risk: .caution)
+        finding.container = container
+        return finding
+    }
+
+    // MARK: - Session
+
+    struct GitError: LocalizedError {
+        let message: String
+        var errorDescription: String? { message }
+    }
+
+    final class Session {
+        let git: URL
+        let shadow: URL
+        let home: URL
+        let emptyTree: URL
+        let limits: Limits
+        let scanArchives: Bool
+        let hashLength: Int
+        var blobBudget: Int
+        var archivesOpened = 0
+        var catFile: CatFile?
+        /// Risky items inside a tree, keyed by tree id and depth below the work tree.
+        var treeCache: [String: [Item]] = [:]
+        var blobVerdicts: [String: (String, RiskLevel)?] = [:]
+
+        init(git: URL, gitDir: URL, limits: Limits, scanArchives: Bool) throws {
+            self.git = git
+            self.limits = limits
+            self.scanArchives = scanArchives
+            self.blobBudget = limits.maxBlobBytes
+            let fm = FileManager.default
+            let base = fm.temporaryDirectory.appendingPathComponent("GitStrip-history-\(UUID().uuidString)", isDirectory: true)
+            shadow = base.appendingPathComponent("git", isDirectory: true)
+            home = base.appendingPathComponent("home", isDirectory: true)
+            emptyTree = base.appendingPathComponent("worktree", isDirectory: true)
+            for dir in [shadow, home, emptyTree] {
+                try fm.createDirectory(at: dir, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+            }
+
+            // Only the settings git needs to read objects; nothing from the repository's own config runs.
+            let original = (try? String(contentsOf: gitDir.appendingPathComponent("config"), encoding: .utf8)).map(GitConfig.parse)
+            let entries = original?.entries ?? []
+            func value(_ section: String, _ key: String) -> String? {
+                entries.last { $0.section == section && $0.subsection == nil && $0.key == key }?.value
+            }
+            let version = value("core", "repositoryformatversion").flatMap { Int($0) } ?? 0
+            let objectFormat = value("extensions", "objectformat")?.lowercased()
+            let refStorage = value("extensions", "refstorage")?.lowercased()
+            hashLength = objectFormat == "sha256" ? 64 : 40
+            var config = "[core]\n\trepositoryformatversion = \(version >= 1 ? 1 : 0)\n\tbare = true\n"
+            if version >= 1 {
+                var ext = ""
+                if objectFormat == "sha256" { ext += "\tobjectformat = sha256\n" }
+                if refStorage == "reftable" { ext += "\trefstorage = reftable\n" }
+                if !ext.isEmpty { config += "[extensions]\n" + ext }
+            }
+            try config.write(to: shadow.appendingPathComponent("config"), atomically: true, encoding: .utf8)
+
+            // Objects: links to each object folder and pack, but never objects/info (alternates).
+            let objects = shadow.appendingPathComponent("objects")
+            try fm.createDirectory(at: objects, withIntermediateDirectories: true)
+            let originalObjects = gitDir.appendingPathComponent("objects")
+            for name in (try? fm.contentsOfDirectory(atPath: originalObjects.path)) ?? [] where name != "info" {
+                let item = originalObjects.appendingPathComponent(name)
+                guard (try? fm.destinationOfSymbolicLink(atPath: item.path)) == nil else { continue }
+                try fm.createSymbolicLink(at: objects.appendingPathComponent(name), withDestinationURL: item)
+            }
+
+            // Refs, packed refs, reftable, the stash's reflog and the index: copied, links skipped.
+            for name in ["refs", "reftable", "packed-refs", "logs/refs/stash", "index", "HEAD"] {
+                Session.copyWithoutLinks(gitDir.appendingPathComponent(name), to: shadow.appendingPathComponent(name))
+            }
+            try fm.createDirectory(at: shadow.appendingPathComponent("refs"), withIntermediateDirectories: true)
+            let head = shadow.appendingPathComponent("HEAD")
+            let headText = (try? String(contentsOf: head, encoding: .utf8)) ?? ""
+            if !(headText.hasPrefix("ref: refs/") || headText.prefix(hashLength).allSatisfy(\.isHexDigit) && headText.count >= hashLength) {
+                try "ref: refs/heads/main\n".write(to: head, atomically: true, encoding: .utf8)
+            }
+        }
+
+        func close() {
+            catFile?.close()
+            try? FileManager.default.removeItem(at: shadow.deletingLastPathComponent())
+        }
+
+        static func copyWithoutLinks(_ source: URL, to destination: URL) {
+            let fm = FileManager.default
+            guard let attrs = try? fm.attributesOfItem(atPath: source.path), let type = attrs[.type] as? FileAttributeType else { return }
+            switch type {
+            case .typeRegular:
+                try? fm.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try? fm.copyItem(at: source, to: destination)
+            case .typeDirectory:
+                try? fm.createDirectory(at: destination, withIntermediateDirectories: true)
+                for name in (try? fm.contentsOfDirectory(atPath: source.path)) ?? [] {
+                    copyWithoutLinks(source.appendingPathComponent(name), to: destination.appendingPathComponent(name))
+                }
+            default:
+                return
+            }
+        }
+
+        var environment: [String: String] {
+            ["GIT_DIR": shadow.path, "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null",
+             "GIT_ATTR_NOSYSTEM": "1", "HOME": home.path, "XDG_CONFIG_HOME": home.path,
+             "GIT_TERMINAL_PROMPT": "0", "GIT_OPTIONAL_LOCKS": "0", "GIT_NO_REPLACE_OBJECTS": "1",
+             "GIT_INDEX_FILE": shadow.appendingPathComponent("index").path,
+             "PATH": "/usr/bin:/bin", "LC_ALL": "C"]
+        }
+
+        /// Settings passed on every call, in case a future git reads something new.
+        var safety: [String] {
+            ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "core.untrackedCache=false",
+             "-c", "protocol.allow=never", "-c", "safe.directory=*", "--no-pager"]
+        }
+
+        func gitOutput(_ args: [String], allowFailure: Bool = false) throws -> Data {
+            let process = Process()
+            process.executableURL = git
+            process.arguments = safety + args
+            process.environment = environment
+            process.currentDirectoryURL = home
+            let out = Pipe(), err = Pipe()
+            process.standardOutput = out
+            process.standardError = err
+            process.standardInput = FileHandle.nullDevice
+            try process.run()
+            let data = out.fileHandleForReading.readDataToEndOfFile()
+            let errText = String(decoding: err.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+            process.waitUntilExit()
+            if process.terminationStatus != 0 && !allowFailure {
+                throw GitError(message: errText.split(separator: "\n").first.map(String.init) ?? "git exited with \(process.terminationStatus)")
+            }
+            return data
+        }
+
+        // MARK: Scan
+
+        func run(repoLabel: String, layerRoot: URL, container: String, removed: [String]) throws -> [Finding] {
+            catFile = try CatFile(git: git, arguments: safety + ["cat-file", "--batch"], environment: environment, directory: home)
+
+            // Every ref: branches, remote-tracking branches, tags, the stash, notes, replacements.
+            let refsText = String(decoding: try gitOutput(["for-each-ref", "--format=%(objectname) %(refname)"]), as: UTF8.self)
+            var sources: [(label: String, oid: String)] = refsText.split(separator: "\n").compactMap { line in
+                let parts = line.split(separator: " ", maxSplits: 1)
+                guard parts.count == 2 else { return nil }
+                return (Session.label(for: String(parts[1])), String(parts[0]))
+            }
+            let currentBranch = currentRef()
+            if currentBranch == nil, let detached = String(decoding: try gitOutput(["rev-parse", "--verify", "-q", "HEAD"], allowFailure: true), as: UTF8.self)
+                .split(separator: "\n").first, !detached.isEmpty {
+                sources.append(("HEAD (detached)", String(detached)))
+            }
+            // Older stashes live only in the stash's reflog.
+            let stashes = String(decoding: try gitOutput(["log", "-g", "--format=%H", "refs/stash"], allowFailure: true), as: UTF8.self)
+                .split(separator: "\n").dropFirst()
+            for (index, oid) in stashes.enumerated() { sources.append(("stash@{\(index + 1)}", String(oid))) }
+            var truncatedRefs = false
+            if sources.count > limits.maxRefs { sources = Array(sources.prefix(limits.maxRefs)); truncatedRefs = true }
+
+            var where_: [Item: [String]] = [:]
+            var order: [Item] = []
+            func note(_ item: Item, _ label: String) {
+                if where_[item] == nil { order.append(item) }
+                if !(where_[item]?.contains(label) ?? false) { where_[item, default: []].append(label) }
+            }
+            let currentLabel = currentBranch.map(Session.label(for:))
+            var headTree: String?
+            for source in sources {
+                guard let tree = try rootTree(of: source.oid) else { continue }
+                if source.label == currentLabel { headTree = tree }
+                for item in try riskyItems(tree: tree, depth: 0) { note(item, source.label) }
+            }
+            if currentBranch == nil, let detached = sources.first(where: { $0.label == "HEAD (detached)" }) { headTree = try rootTree(of: detached.oid) }
+
+            // The staging area: `git checkout -- .` restores from here.
+            let staged = try stagedEntries()
+            for item in try riskyItems(paths: staged) { note(item, "the staging area") }
+
+            // Files GitStrip removes from the working tree that git still has.
+            let worktreeRoot = gitDirWorktreeRoot(layerRoot: layerRoot, repoLabel: repoLabel)
+            var comesBack: [String] = []
+            for path in removed {
+                guard let inRepo = Session.path(path, under: worktreeRoot) else { continue }
+                let inIndex = staged.contains { $0.path == inRepo || $0.path.hasPrefix(inRepo + "/") }
+                let inHead = try headTree.map { try treeHasPath($0, inRepo) } ?? false
+                if inIndex || inHead { comesBack.append(inRepo) }
+            }
+
+            // What is on disk already is covered by the working-tree scan (and, if GitStrip removes it,
+            // by "comes back"). Report everything else: other branches, tags and stashes, and anything on
+            // the current branch or in the staging area that is not on disk — git checkout -- . restores it.
+            let currentSources = Set([currentLabel, "HEAD (detached)", "the staging area"].compactMap { $0 })
+            let worktreeURL = worktreeRoot.isEmpty ? layerRoot : layerRoot.appendingPathComponent(worktreeRoot)
+            func onDisk(_ path: String) -> Bool {
+                let trimmed = path.hasSuffix("/") ? String(path.dropLast()) : path
+                return trimmed.isEmpty || (try? FileManager.default.attributesOfItem(atPath: worktreeURL.appendingPathComponent(trimmed).path)) != nil
+            }
+            let elsewhere = order.filter { item in
+                let labels = Set(where_[item] ?? [])
+                return !labels.isSubset(of: currentSources) || !onDisk(item.path)
+            }
+            guard !elsewhere.isEmpty || !comesBack.isEmpty || truncatedRefs || blobBudget <= 0 else { return [] }
+
+            var text = ""
+            var indicators: [Indicator] = []
+            var line = 1
+            func add(_ s: String) { text += s + "\n"; line += 1 }
+            if !elsewhere.isEmpty {
+                add("Git would put these on disk (shown with the branches, tags or stashes that hold them):")
+                add("")
+                for item in elsewhere.prefix(limits.maxItems) {
+                    let labels = where_[item] ?? []
+                    let shownLabels = labels.prefix(6).joined(separator: ", ") + (labels.count > 6 ? " and \(labels.count - 6) more" : "")
+                    indicators.append(Indicator(ruleID: "history-item", title: "\(item.path) — \(item.reason)",
+                                                detail: "On \(shownLabels).", severity: item.severity, lines: [line]))
+                    add("• \(item.path)\n    \(item.reason)\n    on \(shownLabels)")
+                    line += 1
+                }
+                if elsewhere.count > limits.maxItems { add("…and \(elsewhere.count - limits.maxItems) more.") }
+                add("")
+            }
+            if !comesBack.isEmpty {
+                add("Removed from the cleaned copy, but still tracked by git. `git checkout -- .`, `git stash`, `git reset --hard` or switching branches puts them back:")
+                add("")
+                for path in comesBack.prefix(100) { add("• \(path)") }
+                indicators.append(Indicator(ruleID: "history-comes-back", title: "\(comesBack.count) removed item(s) are still tracked by git",
+                                            detail: "Ordinary git commands restore them.", severity: .high, lines: []))
+                add("")
+            }
+            if truncatedRefs { add("Only the first \(limits.maxRefs) branches, tags and stashes were checked.") }
+            if blobBudget <= 0 { add("The repository is large: some files were checked by name only.") }
+
+            let worst = indicators.map(\.severity).max() ?? .caution
+            let branchNames = Set(elsewhere.flatMap { where_[$0] ?? [] }).sorted()
+            let summary: String
+            if !elsewhere.isEmpty {
+                summary = "Other branches, tags or stashes in this repository hold things that would run or hide code once git puts them on disk (\(branchNames.prefix(4).joined(separator: ", "))\(branchNames.count > 4 ? "…" : "")). Scammers often show you a clean branch and then ask you to switch to another one, for example git checkout docs. Do not switch branches, pop stashes or restore files in this repository; GitStrip cannot remove what is stored in git's history."
+            } else {
+                summary = "GitStrip removed these from the files on disk, but git still tracks them, so ordinary git commands bring them back. Do not restore files, stash or switch branches in this repository."
+            }
+            var finding = Finding(
+                kind: .gitHistory, loophole: "git-history", action: .none,
+                relativePath: repoLabel, absolutePath: URL(fileURLWithPath: repoLabel, relativeTo: layerRoot),
+                name: elsewhere.isEmpty ? "Removed files still tracked by git" : "Risky content on other branches",
+                trigger: "git checkout <branch>, git switch, git stash pop, git checkout -- .",
+                summary: summary, content: text, indicators: indicators.sorted { $0.severity > $1.severity },
+                risk: elsewhere.isEmpty ? .high : max(worst, .high))
+            finding.container = container
+            return [finding]
+        }
+
+        static func label(for ref: String) -> String {
+            for (prefix, kind) in [("refs/heads/", "branch "), ("refs/remotes/", "remote branch "), ("refs/tags/", "tag ")] where ref.hasPrefix(prefix) {
+                return kind + ref.dropFirst(prefix.count)
+            }
+            if ref == "refs/stash" { return "stash@{0}" }
+            return ref
+        }
+
+        func currentRef() -> String? {
+            let head = (try? String(contentsOf: shadow.appendingPathComponent("HEAD"), encoding: .utf8)) ?? ""
+            guard head.hasPrefix("ref: ") else { return nil }
+            return head.dropFirst(5).trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+
+        func gitDirWorktreeRoot(layerRoot: URL, repoLabel: String) -> String {
+            // ".git" → its parent; a bare repository has no work tree of its own.
+            let parts = repoLabel.split(separator: "/")
+            if parts.last?.lowercased() == ".git" { return parts.dropLast().joined(separator: "/") }
+            return repoLabel
+        }
+
+        static func path(_ path: String, under root: String) -> String? {
+            if root.isEmpty { return path }
+            return path.hasPrefix(root + "/") ? String(path.dropFirst(root.count + 1)) : nil
+        }
+
+        // MARK: Objects
+
+        func rootTree(of oid: String) throws -> String? {
+            var current = oid
+            for _ in 0..<8 {
+                guard let object = try catFile?.read(current, maxSize: 1024 * 1024) else { return nil }
+                switch object.type {
+                case "tree": return current
+                case "commit", "tag":
+                    let text = String(decoding: object.data, as: UTF8.self)
+                    let key = object.type == "commit" ? "tree " : "object "
+                    guard let line = text.split(separator: "\n").first(where: { $0.hasPrefix(key) }) else { return nil }
+                    current = String(line.dropFirst(key.count))
+                default:
+                    return nil
+                }
+            }
+            return nil
+        }
+
+        struct TreeEntry { let mode: String; let name: String; let oid: String }
+
+        func entries(of tree: String) throws -> [TreeEntry] {
+            guard let object = try catFile?.read(tree, maxSize: 64 * 1024 * 1024), object.type == "tree" else { return [] }
+            let bytes = [UInt8](object.data)
+            let idLength = hashLength / 2
+            var result: [TreeEntry] = []
+            var i = 0
+            while i < bytes.count {
+                guard let space = bytes[i...].firstIndex(of: 0x20), let nul = bytes[space...].firstIndex(of: 0) else { break }
+                let mode = String(decoding: bytes[i..<space], as: UTF8.self)
+                let name = String(decoding: bytes[(space + 1)..<nul], as: UTF8.self)
+                let idStart = nul + 1
+                guard idStart + idLength <= bytes.count else { break }
+                let oid = bytes[idStart..<(idStart + idLength)].map { String(format: "%02x", $0) }.joined()
+                result.append(TreeEntry(mode: mode, name: name, oid: oid))
+                i = idStart + idLength
+            }
+            return result
+        }
+
+        func treeHasPath(_ tree: String, _ path: String) throws -> Bool {
+            var current = tree
+            let parts = path.split(separator: "/").map(String.init)
+            for (index, part) in parts.enumerated() {
+                guard let entry = try entries(of: current).first(where: { $0.name == part }) else { return false }
+                if index == parts.count - 1 { return true }
+                guard entry.mode == "40000" else { return false }
+                current = entry.oid
+            }
+            return false
+        }
+
+        /// Risky items in a tree, with paths relative to it. Cached per tree and depth.
+        func riskyItems(tree: String, depth: Int) throws -> [Item] {
+            let key = "\(tree):\(depth)"
+            if let cached = treeCache[key] { return cached }
+            treeCache[key] = []   // a tree cannot contain itself, but be safe
+            let list = try entries(of: tree)
+            var items: [Item] = []
+            if let shape = Session.folderShape(names: list.map { ($0.name, $0.mode == "40000") }) {
+                items = [Item(path: "", reason: shape.0, severity: shape.1)]
+                treeCache[key] = items
+                return items
+            }
+            for entry in list {
+                switch entry.mode {
+                case "40000":
+                    if let rule = Session.folderRule(entry.name) {
+                        items.append(Item(path: entry.name + "/", reason: rule.0, severity: rule.1))
+                    } else {
+                        for inner in try riskyItems(tree: entry.oid, depth: depth + 1) {
+                            items.append(Item(path: entry.name + "/" + inner.path, reason: inner.reason, severity: inner.severity))
+                        }
+                    }
+                case "160000":
+                    continue   // a submodule: its contents come from elsewhere
+                default:
+                    if let item = try fileItem(name: entry.name, mode: entry.mode, oid: entry.oid, depth: depth) {
+                        items.append(item)
+                    }
+                }
+            }
+            treeCache[key] = items
+            return items
+        }
+
+        /// Risky items among the staging area's paths.
+        func riskyItems(paths: [(mode: String, oid: String, path: String)]) throws -> [Item] {
+            var items: [Item] = []
+            var flaggedFolders = Set<String>()
+            // Folders, from the paths that sit inside them.
+            var folders: [String: [(String, Bool)]] = [:]
+            for entry in paths {
+                let parts = entry.path.split(separator: "/").map(String.init)
+                for i in 0..<parts.count {
+                    let folder = parts[0..<i].joined(separator: "/")
+                    let isDir = i < parts.count - 1
+                    folders[folder, default: []].append((parts[i], isDir))
+                }
+            }
+            for (folder, names) in folders {
+                if !folder.isEmpty, let shape = Session.folderShape(names: names) {
+                    items.append(Item(path: folder + "/", reason: shape.0, severity: shape.1)); flaggedFolders.insert(folder)
+                }
+            }
+            for entry in paths {
+                let parts = entry.path.split(separator: "/").map(String.init)
+                if let index = parts.dropLast().firstIndex(where: { Session.folderRule($0) != nil }) {
+                    let folder = parts[0...index].joined(separator: "/")
+                    if flaggedFolders.insert(folder).inserted, let rule = Session.folderRule(parts[index]) {
+                        items.append(Item(path: folder + "/", reason: rule.0, severity: rule.1))
+                    }
+                    continue
+                }
+                if flaggedFolders.contains(where: { entry.path.hasPrefix($0 + "/") }) { continue }
+                if let item = try fileItem(name: parts.last ?? entry.path, mode: entry.mode, oid: entry.oid, depth: parts.count - 1) {
+                    let prefix = parts.dropLast().joined(separator: "/")
+                    items.append(Item(path: prefix.isEmpty ? item.path : prefix + "/" + item.path, reason: item.reason, severity: item.severity))
+                }
+            }
+            return items
+        }
+
+        func stagedEntries() throws -> [(mode: String, oid: String, path: String)] {
+            guard FileManager.default.fileExists(atPath: shadow.appendingPathComponent("index").path) else { return [] }
+            let data = try gitOutput(["--work-tree=\(emptyTree.path)", "ls-files", "-s", "-z"], allowFailure: true)
+            return data.split(separator: 0).compactMap { record in
+                let text = String(decoding: record, as: UTF8.self)
+                guard let tab = text.firstIndex(of: "\t") else { return nil }
+                let meta = text[..<tab].split(separator: " ")
+                guard meta.count >= 2 else { return nil }
+                return (String(meta[0]), String(meta[1]), String(text[text.index(after: tab)...]))
+            }
+        }
+
+        /// A folder that is itself a git repository or a Python environment, from the names inside it.
+        static func folderShape(names: [(String, Bool)]) -> (String, RiskLevel)? {
+            let files = Set(names.filter { !$0.1 }.map { $0.0 })
+            let dirs = Set(names.filter { $0.1 }.map { $0.0 })
+            if files.contains("HEAD") && (dirs.contains("objects") || dirs.contains("refs") || files.contains("commondir")) {
+                return ("a git repository folder: git commands run inside it would use its own config and hooks", .critical)
+            }
+            if files.contains("pyvenv.cfg") || dirs.contains("conda-meta") {
+                return (LoopholeCatalogue.get("python-venv").title, .high)
+            }
+            return nil
+        }
+
+        static func folderRule(_ name: String) -> (String, RiskLevel)? {
+            if Scanner.projectHookFolders.contains(name.lowercased()) {
+                return ("a hook folder: its files become live hooks once core.hooksPath points at it", .high)
+            }
+            guard let rule = ToolRule.match(name: name, isDirectory: true) else { return nil }
+            let loophole = LoopholeCatalogue.get(rule.loophole)
+            return (loophole.title + " — " + rule.trigger, loophole.severity >= .high ? .high : .caution)
+        }
+
+        func fileItem(name: String, mode: String, oid: String, depth: Int) throws -> Item? {
+            if let rule = ToolRule.match(name: name, isDirectory: false) {
+                let loophole = LoopholeCatalogue.get(rule.loophole)
+                return Item(path: name, reason: loophole.title + " — " + rule.trigger, severity: loophole.severity >= .high ? .high : .caution)
+            }
+            if mode == "120000" {
+                guard let object = try catFile?.read(oid, maxSize: 4096) else { return nil }
+                let target = String(decoding: object.data, as: UTF8.self)
+                if Session.linkEscapes(target, depth: depth) {
+                    let secret = Heuristics.analyse(target).contains { $0.ruleID == "credentials" }
+                    return Item(path: name, reason: "a link to \(target), outside the project", severity: secret ? .critical : .high)
+                }
+                return nil
+            }
+            if let verdict = try blobVerdict(name: name, oid: oid) {
+                return Item(path: name, reason: verdict.0, severity: verdict.1)
+            }
+            return nil
+        }
+
+        static func linkEscapes(_ target: String, depth: Int) -> Bool {
+            if target.hasPrefix("/") || target.hasPrefix("~") || target.contains("$") { return true }
+            var level = depth
+            for part in target.split(separator: "/") {
+                if part == ".." { level -= 1; if level < 0 { return true } } else if part != "." { level += 1 }
+            }
+            return false
+        }
+
+        /// Whether a file is an archive (by name or contents) holding anything GitStrip would remove.
+        func blobVerdict(name: String, oid: String) throws -> (String, RiskLevel)? {
+            if let cached = blobVerdicts[oid] { return cached }
+            var verdict: (String, RiskLevel)?
+            defer { blobVerdicts[oid] = verdict }
+            let namedArchive = ArchiveTool.suffix(of: URL(fileURLWithPath: name)) != nil
+            guard namedArchive || blobBudget > 0 else { return nil }
+            guard let size = try catFile?.size(oid), size > 0, size <= limits.maxBlobSize else {
+                if namedArchive { verdict = ("an archive too large to check here", .high) }
+                return verdict
+            }
+            // Read the start first: most files are rejected from their first bytes.
+            guard let head = try catFile?.read(oid, maxSize: size) else { return nil }
+            blobBudget -= head.data.count
+            guard let signature = Session.archiveSuffix(head.data) else { return nil }
+            guard scanArchives, archivesOpened < limits.maxArchives else {
+                verdict = ("an archive (\(signature)) GitStrip did not open here", .high)
+                return verdict
+            }
+            archivesOpened += 1
+            let fm = FileManager.default
+            let folder = shadow.deletingLastPathComponent().appendingPathComponent("archive-\(archivesOpened)", isDirectory: true)
+            try? fm.createDirectory(at: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+            let file = folder.appendingPathComponent("blob" + signature)
+            try head.data.write(to: file)
+            defer { try? fm.removeItem(at: folder) }
+            do {
+                let workspace = try Workspace(source: file, scanHistory: false)
+                defer { workspace.cleanUp() }
+                let report = try workspace.scanAll()
+                let serious = report.strippable
+                if serious.isEmpty { return nil }
+                let worst = serious.map(\.risk).max() ?? .caution
+                let kinds = Set(serious.map { LoopholeCatalogue.get($0.loopholeID).title }).sorted().prefix(4).joined(separator: "; ")
+                verdict = ("an archive (\(signature)) holding \(serious.count) item(s) GitStrip would remove: \(kinds)", worst >= .high ? .critical : .high)
+            } catch {
+                verdict = ("an archive (\(signature)) that could not be checked", .high)
+            }
+            return verdict
+        }
+
+        static func archiveSuffix(_ data: Data) -> String? {
+            let b = [UInt8](data.prefix(512))
+            func starts(_ sig: [UInt8], at offset: Int = 0) -> Bool { b.count >= offset + sig.count && Array(b[offset..<(offset + sig.count)]) == sig }
+            if starts([0x50, 0x4B, 0x03, 0x04]) || starts([0x50, 0x4B, 0x05, 0x06]) { return ".zip" }
+            if starts([0x1F, 0x8B]) { return ".tar.gz" }
+            if starts([0x42, 0x5A, 0x68]) { return ".tar.bz2" }
+            if starts([0xFD, 0x37, 0x7A, 0x58, 0x5A, 0x00]) { return ".tar.xz" }
+            if starts([0x28, 0xB5, 0x2F, 0xFD]) { return ".tar.zst" }
+            if starts([0x37, 0x7A, 0xBC, 0xAF, 0x27, 0x1C]) { return ".7z" }
+            if starts([0x52, 0x61, 0x72, 0x21, 0x1A, 0x07]) { return ".rar" }
+            if starts(Array("ustar".utf8), at: 257) { return ".tar" }
+            return nil
+        }
+    }
+
+    // MARK: - cat-file
+
+    /// One long-running `git cat-file --batch`, asked for one object at a time.
+    final class CatFile {
+        let process = Process()
+        let input: FileHandle
+        let output: FileHandle
+        var buffer = Data()
+
+        struct Object { let type: String; let data: Data }
+
+        init(git: URL, arguments: [String], environment: [String: String], directory: URL) throws {
+            process.executableURL = git
+            process.arguments = arguments
+            process.environment = environment
+            process.currentDirectoryURL = directory
+            let inPipe = Pipe(), outPipe = Pipe()
+            process.standardInput = inPipe
+            process.standardOutput = outPipe
+            process.standardError = FileHandle.nullDevice
+            try process.run()
+            input = inPipe.fileHandleForWriting
+            output = outPipe.fileHandleForReading
+        }
+
+        func close() {
+            try? input.close()
+            if process.isRunning { process.terminate() }
+        }
+
+        private func fill(_ count: Int) throws {
+            // availableData returns whatever the pipe holds (waiting only until there is something).
+            // read(upToCount:) would wait for the full count, which a short reply never reaches.
+            while buffer.count < count {
+                let more = output.availableData
+                guard !more.isEmpty else { throw GitError(message: "git cat-file stopped") }
+                buffer.append(more)
+            }
+        }
+
+        private func readLine() throws -> String {
+            while true {
+                if let newline = buffer.firstIndex(of: 0x0A) {
+                    let line = String(decoding: buffer[buffer.startIndex..<newline], as: UTF8.self)
+                    buffer.removeSubrange(buffer.startIndex...newline)
+                    return line
+                }
+                try fill(buffer.count + 1)
+            }
+        }
+
+        private var sizes: [String: Int] = [:]
+
+        func size(_ oid: String) throws -> Int? {
+            if let known = sizes[oid] { return known }
+            // --batch gives the size in its header; read the object once and remember it.
+            _ = try read(oid, maxSize: 0)
+            return sizes[oid]
+        }
+
+        /// The object's type and contents, or nil if it is missing or larger than maxSize (then only its size is recorded).
+        func read(_ oid: String, maxSize: Int) throws -> Object? {
+            guard oid.allSatisfy(\.isHexDigit), !oid.isEmpty else { return nil }
+            try input.write(contentsOf: Data((oid + "\n").utf8))
+            let header = try readLine().split(separator: " ")
+            guard header.count == 3, let size = Int(header[2]) else { return nil }   // "<oid> missing"
+            sizes[oid] = size
+            try fill(size + 1)
+            let body = buffer.prefix(size)
+            buffer.removeSubrange(buffer.startIndex..<(buffer.startIndex + size + 1))
+            return size <= maxSize ? Object(type: String(header[1]), data: Data(body)) : nil
+        }
+    }
+
+    // MARK: - Helpers
+
+    static func isDirectory(_ url: URL) -> Bool {
+        var isDir: ObjCBool = false
+        return FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir) && isDir.boolValue
+    }
+
+    static func relative(_ url: URL, to root: URL) -> String {
+        let path = comparablePath(url), rootPath = comparablePath(root)
+        return path.hasPrefix(rootPath + "/") ? String(path.dropFirst(rootPath.count + 1)) : url.lastPathComponent
+    }
+}

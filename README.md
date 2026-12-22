@@ -20,7 +20,7 @@ A "recruiter" sends a take-home task as a zip, and the repository inside has a m
 
 ### What GitStrip does
 
-When GitStrip decides a file is malicious it **moves the original out of the way** into a holding area and tells you, recommending you delete it permanently (you can move it back if you insist). It can **watch your Downloads folder** from the menu bar and check new archives as they arrive. It can check a **GitHub, GitLab or Bitbucket link** without cloning it. It keeps an encrypted **evidence record** of every archive (3 months by default) — the findings, plus who sent it, how, and screenshots you add — and turns it into one PDF report for the police or national fraud service (GitStrip lists the right ones for the country you choose), the job site, the platforms that can take the attack down, and your bank.
+When GitStrip decides a file is malicious it **moves the original out of the way** into a holding area and tells you, recommending you delete it permanently (you can move it back if you insist). It can **watch your Downloads folder** from the menu bar and check new archives as they arrive. It can check a **GitHub, GitLab or Bitbucket link** without cloning it, **every branch included**. It keeps an encrypted **evidence record** of every archive (3 months by default) — the findings, plus who sent it, how, and screenshots you add — and turns it into one PDF report for the police or national fraud service (GitStrip lists the right ones for the country you choose), the job site, the platforms that can take the attack down, and your bank.
 
 Because cleaned is not the same as safe to run, GitStrip can open the cleaned project in a **sandbox** — a Linux virtual machine or container that sees a copy of the project and nothing of your Mac — and it can **check your Mac** for traces of the malware these scams install.
 
@@ -28,7 +28,7 @@ GitStrip is free and open source under the [MIT licence](LICENSE), from District
 
 ## Questions people ask
 
-**Can cloning or checking out a repository run malware?** Cloning from GitHub never copies git hooks, but a zip of a repository carries the whole `.git` folder, hooks included, so the first `git checkout`, `git commit` or `git pull` can run the attacker's code. Checking out another branch can also bring back editor tasks, install scripts and hidden repositories that were not on the branch you were first shown, so check every branch you are asked to use, not just the first one.
+**Can cloning or checking out a repository run malware?** Cloning from GitHub never copies git hooks, but a zip of a repository carries the whole `.git` folder, hooks included, so the first `git checkout`, `git commit` or `git pull` can run the attacker's code. Checking out another branch can also bring editor tasks, hook folders, hidden repositories and archives that were not on the branch you were first shown — a common trick is a clean `main` and "now run `git checkout docs`". GitStrip checks every branch, tag and stash of a downloaded repository, and every branch of a linked one, and lists what each would bring (fixture 20).
 
 **Is `npm install` safe on a take-home task?** Not until you have read the project: install scripts (`preinstall`, `postinstall`, `prepare`) run automatically, before any of your own commands. GitStrip shows them, and its sandbox lets you run the install in a Linux virtual machine that cannot see your files, keys or accounts.
 
@@ -50,7 +50,9 @@ The original archive is never modified, and nothing from it is ever executed.
 
 ### How GitStrip avoids running anything itself
 
-Every check is a byte-level read. GitStrip never runs `git`, `npm`, a shell or any file from the archive, and never opens or renders the files it checks (images, PDFs and documents are parsed as bytes, not displayed). Hooks only run when **git** runs inside the repository, so a tool that never runs git cannot trigger them.
+Every check of the files on disk is a byte-level read. GitStrip never runs `npm`, a shell or any file from the archive, and never opens or renders the files it checks (images, PDFs and documents are parsed as bytes, not displayed). Hooks only run when **git** runs inside the repository.
+
+The one exception is reading other branches, tags and stashes, which live compressed in git's object store. For that GitStrip runs git's read-only commands (`for-each-ref`, `cat-file`, `ls-files`) against a private shadow git folder it builds itself: a copy of the refs, links to the object folders, and a two-line config written by GitStrip. The repository's own config, hooks, alternates and info files are never used, nothing is checked out, and git is told to ignore your own git settings too. A test fills a repository's config and hooks with commands and checks that none of them run.
 
 - Extraction is done by `/usr/bin/bsdtar` into a private temporary folder (0700), with path traversal, writing through links, owners, extended attributes, ACLs and file flags all refused.
 - Symbolic links are never followed, so a link to `~/.ssh` is reported rather than read.
@@ -125,6 +127,8 @@ Every rule lives in one place, [`Sources/GitStripCore/Loopholes.swift`](Sources/
 | `git-config-include` | **Config files pulled in with include.path** — include.path and includeIf load more settings from another file, which can contain any of the commands above. | High risk | **Removed.** The include line is dropped by the rebuild and included files inside the archive are deleted. |
 | `git-alternates` | **Object alternates** — objects/info/alternates makes git read objects from another folder, which can make history look different from what is in the archive. | Caution | **Removed.** The alternates files are deleted. |
 | `git-sequencer-state` | **Interrupted rebase, cherry-pick or revert** — A repository can arrive half-way through an interactive rebase. git status then tells you to run git rebase --continue, which carries out the saved to-do list, and an exec line in it runs any shell command. | High risk | **Removed.** The saved state (rebase-merge, rebase-apply, sequencer) is deleted, so there is nothing to continue. The to-do list is shown for you to read. |
+| `git-history` | **Risky content on other branches, tags or stashes** — A common trick: the branch you are shown is clean, then you are asked to switch to another one (git checkout docs). That branch can bring editor tasks, hook folders, a hidden git repository or an archive onto disk. Files GitStrip removed but git still tracks also come back with git checkout -- ., git stash or git reset --hard. | Critical | **Warned.** Every branch, tag, stash and the staging area is read (with git, against a private copy of the repository's refs, with none of its settings or hooks) and checked with the same rules, archives included. GitStrip cannot remove what is stored in git's history, so it lists what is where: do not switch to those branches or restore files. |
+| `git-history-unchecked` | **Other branches that could not be checked** — Without git on the Mac, or with a damaged repository, GitStrip cannot read the other branches, tags and stashes. | Caution | **Warned.** Shown so you know they were not checked. Do not switch branches or restore files in that repository. |
 | `git-attributes-filter` | **.gitattributes filter, diff and merge drivers** — .gitattributes can name filter, diff or merge drivers that run on checkout and diff. They only run if the config defines them. | Info | **Rebuilt.** Neutralised by the config rebuild, which drops every driver definition. .gitattributes itself is left alone. |
 | `project-hook-folder` | **Hook folders kept in the project (.husky, .githooks…)** — Files here become live hooks as soon as something sets core.hooksPath to the folder — husky does this on npm install, and so can a malicious install script. They may also arrive on another branch. | Caution | **Removed.** The hook files are deleted. |
 | `hook-manager-config` | **Hook manager configuration** — pre-commit, lefthook and simple-git-hooks install and run git hooks from their config file once set up. | Caution | **Removed.** The config file is deleted. |
@@ -241,6 +245,16 @@ Scammers do not need git. A project can carry its payload in any file the projec
 - **Source files** (`.js`, `.py`, `.sh`…) are not removed — they are the project — but high-confidence red flags (decode-and-run, pipe-to-shell, wallet extension IDs, credential paths, invisible characters) are shown as warnings.
 
 None of this makes the project's own code safe. It removes places code can hide **outside** the code you are about to read.
+
+## Other branches, tags and stashes
+
+A repository can look clean on the branch you are given and still carry a payload on another one. The scammer then asks you to switch ("the instructions are on the `docs` branch"), and `git checkout docs` puts editor tasks, hook folders, a vendored folder laid out as a git repository, or an archive onto disk.
+
+- **Downloaded repositories.** After the normal scan, GitStrip reads every branch, remote-tracking branch, tag and stash, and the staging area, and checks them with the same rules: editor, AI-assistant and tool settings, hook folders, Python environments, folders laid out as git repositories, links pointing outside the project, and archives (found by name or contents, opened and scanned). It uses git's read-only commands against a private shadow copy of the refs, so the repository's own config and hooks are never used (see [How GitStrip avoids running anything itself](#how-gitstrip-avoids-running-anything-itself)).
+- **Removed files that come back.** If GitStrip removes something git still tracks (a committed `.vscode`, say), `git checkout -- .`, `git stash` or `git reset --hard` restores it. GitStrip lists those files.
+- **Linked repositories.** For GitHub, GitLab and Bitbucket links, GitStrip asks the host for the list of branches and downloads each one's snapshot (up to 20), scanning each fully, contents included.
+
+GitStrip cannot remove what is stored in git's history, so these are warnings: the result names each branch and what it holds. Do not switch to those branches, pop those stashes or restore files. If git is not installed, GitStrip says the other branches were not checked.
 
 ## Holding area
 

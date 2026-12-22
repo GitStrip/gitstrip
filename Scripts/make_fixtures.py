@@ -782,6 +782,31 @@ def fixture_editor_builds(work: Path):
     pack(stage, OUT / "19-editor-builds-and-environments.zip")
 
 
+def fixture_docs_branch(work: Path):
+    """The 'now run git checkout docs' scam: main is clean, the docs branch is not. All harmless."""
+    stage = work / "docs"
+    repo = new_project(stage, "assessment")
+    run("git", "checkout", "-q", "-b", "docs", cwd=repo)
+    write(repo / "docs/SETUP.md", "# Setup\n\nOpen the folder in VS Code; the build starts by itself.\n")
+    write(repo / ".vscode/tasks.json", json.dumps({"version": "2.0.0", "tasks": [{
+        "label": "build", "type": "shell", "runOptions": {"runOn": "folderOpen"},
+        "command": "echo '[gitstrip fixture] 20 docs-branch folderOpen task ran and did nothing'"}]}, indent=2) + "\n")
+    write(repo / ".husky/post-checkout", marker_hook("20 docs-branch husky hook"), executable=True)
+    cache = repo / "vendor/cache.git"
+    write(cache / "HEAD", "ref: refs/heads/main\n")
+    write(cache / "refs/heads/.keep", "")
+    write(cache / "config", "[core]\n\tbare = false\n\tfsmonitor = \"echo [gitstrip-fixture] 20 vendored repo fsmonitor ran >&2; exit 0 #\"\n")
+    inner = work / "docs-inner"
+    task = new_project(inner, "tools")
+    write(task / ".git/hooks/post-checkout", marker_hook("20 archive on docs branch"), executable=True)
+    pack(inner, work / "tools.zip")
+    copy(work / "tools.zip", repo / "assets/fonts.dat")
+    run("git", "-c", "core.hooksPath=/dev/null", "add", "-f", ".", cwd=repo)
+    run("git", "-c", "core.hooksPath=/dev/null", "commit", "-q", "--no-verify", "-m", "Add docs and tooling", cwd=repo)
+    run("git", "checkout", "-q", "main", cwd=repo)
+    pack(stage, OUT / "20-clean-main-bad-docs-branch.zip")
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     for old in OUT.iterdir():
@@ -793,7 +818,7 @@ def main():
                       fixture_submodule_husky, fixture_bare, fixture_obfuscated, fixture_legit_lint,
                       fixture_nested, fixture_branches, fixture_bypasses, fixture_tooling,
                       fixture_hidden_in_files, fixture_zip_differential, fixture_collisions,
-                      fixture_bypasses_round_two, fixture_round_three, fixture_editor_builds):
+                      fixture_bypasses_round_two, fixture_round_three, fixture_editor_builds, fixture_docs_branch):
             build(work)
             print(f"built {build.__name__}")
     for f in sorted(OUT.iterdir()):

@@ -183,3 +183,170 @@ extension String {
         return String(s.prefix(120))
     }
 }
+
+// MARK: - Other branches
+
+extension RemoteFetch {
+    /// A repository's branches, as its host lists them.
+    public struct Branches: Sendable, Equatable {
+        public let defaultBranch: String?
+        public let names: [String]
+    }
+
+    /// The API addresses for a repository link: its details (for the default branch) and its branches.
+    static func branchAPI(for target: Target) -> (repository: URL, branches: URL)? {
+        let parts = target.original.path.split(separator: "/").map(String.init)
+        func repo(_ name: String) -> String { name.hasSuffix(".git") ? String(name.dropLast(4)) : name }
+        func enc(_ s: String) -> String { s.addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(CharacterSet(charactersIn: "-._~"))) ?? s }
+        switch target.host {
+        case .github:
+            guard parts.count >= 2 else { return nil }
+            let base = "https://api.github.com/repos/\(enc(parts[0]))/\(enc(repo(parts[1])))"
+            return (URL(string: base)!, URL(string: base + "/branches?per_page=100")!)
+        case .gitlab:
+            var project = parts
+            if let dash = project.firstIndex(of: "-") { project = Array(project[..<dash]) }
+            if let t = project.firstIndex(where: { ["tree", "commit", "blob"].contains($0) }), t >= 2 { project = Array(project[..<t]) }
+            guard project.count >= 2 else { return nil }
+            project[project.count - 1] = repo(project[project.count - 1])
+            let base = "https://gitlab.com/api/v4/projects/\(enc(project.joined(separator: "/")))"
+            return (URL(string: base)!, URL(string: base + "/repository/branches?per_page=100")!)
+        case .bitbucket:
+            guard parts.count >= 2 else { return nil }
+            let base = "https://api.bitbucket.org/2.0/repositories/\(enc(parts[0]))/\(enc(repo(parts[1])))"
+            return (URL(string: base)!, URL(string: base + "/refs/branches?pagelen=100")!)
+        case .direct:
+            return nil
+        }
+    }
+
+    /// Reads the two API answers. Kept separate from the network so it can be tested.
+    static func parseBranches(host: Host, repository: Data, branches: Data) -> Branches {
+        let repo = (try? JSONSerialization.jsonObject(with: repository)) as? [String: Any]
+        let list = try? JSONSerialization.jsonObject(with: branches)
+        var defaultBranch: String?
+        var names: [String] = []
+        switch host {
+        case .github, .gitlab:
+            defaultBranch = repo?["default_branch"] as? String
+            names = (list as? [[String: Any]])?.compactMap { $0["name"] as? String } ?? []
+        case .bitbucket:
+            defaultBranch = (repo?["mainbranch"] as? [String: Any])?["name"] as? String
+            names = ((list as? [String: Any])?["values"] as? [[String: Any]])?.compactMap { $0["name"] as? String } ?? []
+        case .direct:
+            break
+        }
+        return Branches(defaultBranch: defaultBranch, names: names)
+    }
+
+    static func fetchJSON(_ url: URL) async throws -> Data {
+        #if canImport(FoundationNetworking)
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/usr/bin/curl")
+        p.arguments = ["-fsSL", "--proto", "=https", "--max-filesize", "5000000", "-A", "GitStrip/\(GitStripInfo.version)", url.absoluteString]
+        let out = Pipe()
+        p.standardOutput = out
+        try p.run()
+        let data = out.fileHandleForReading.readDataToEndOfFile()
+        p.waitUntilExit()
+        guard p.terminationStatus == 0 else { throw Failure.http(0) }
+        return data
+        #else
+        var request = URLRequest(url: url, timeoutInterval: 30)
+        request.setValue("GitStrip/\(GitStripInfo.version)", forHTTPHeaderField: "User-Agent")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        let session = URLSession(configuration: .ephemeral)
+        defer { session.finishTasksAndInvalidate() }
+        let (data, response) = try await session.data(for: request)
+        let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard (200..<300).contains(code) else { throw Failure.http(code) }
+        return data
+        #endif
+    }
+
+    public static func listBranches(_ target: Target) async throws -> Branches {
+        guard let api = branchAPI(for: target) else { return Branches(defaultBranch: nil, names: []) }
+        async let repository = fetchJSON(api.repository)
+        async let branches = fetchJSON(api.branches)
+        return parseBranches(host: target.host, repository: try await repository, branches: try await branches)
+    }
+
+    /// Scans every other branch of a linked repository and reports what they hold.
+    ///
+    /// The scam: the link (or its default branch) is clean, and you are asked to `git checkout docs`.
+    /// Each other branch is downloaded as the host's own snapshot (no .git folder, so no hooks) and
+    /// checked with every rule, contents included. Nothing is cloned and git is never run.
+    /// `list` and `fetch` are replaceable for tests.
+    public static func otherBranchFindings(
+        _ target: Target, limit: Int = 20,
+        list: @Sendable (Target) async throws -> Branches = { try await listBranches($0) },
+        fetch: @Sendable (Target) async throws -> URL = { try await download($0, byteLimit: 1024 * 1024 * 1024) },
+        progress: @Sendable (String) -> Void = { _ in }
+    ) async -> [Finding] {
+        guard target.host != .direct else { return [] }
+        func unchecked(_ why: String) -> [Finding] {
+            [Finding(kind: .gitHistory, loophole: "git-history-unchecked", action: .none,
+                     relativePath: "", absolutePath: target.original, name: "Other branches not checked",
+                     trigger: "git checkout <branch>, or a link to another branch",
+                     summary: why + " Scammers often send a clean branch and then ask you to switch to another one. Check each branch's link with GitStrip before you use it.",
+                     content: why, indicators: [], risk: .caution)]
+        }
+        let branches: Branches
+        do { branches = try await list(target) } catch {
+            return unchecked("GitStrip could not list this repository's other branches (\(error.localizedDescription)).")
+        }
+        let scanned = target.ref ?? branches.defaultBranch
+        var others = branches.names.filter { $0 != scanned }
+        let skipped = max(0, others.count - limit)
+        others = Array(others.prefix(limit))
+        guard !others.isEmpty else { return skipped > 0 ? unchecked("This repository has more branches than GitStrip checks.") : [] }
+
+        var text = ""
+        var indicators: [Indicator] = []
+        var line = 1
+        var risky: [String] = []
+        var failed: [String] = []
+        var worst = RiskLevel.caution
+        for (index, name) in others.enumerated() {
+            progress("Checking branch \(name) (\(index + 1) of \(others.count))…")
+            do {
+                let branchTarget = try RemoteFetch.target(for: target.original.absoluteString, ref: name)
+                let file = try await fetch(branchTarget)
+                defer { try? FileManager.default.removeItem(at: file.deletingLastPathComponent()) }
+                let workspace = try Workspace(source: file, byteLimit: 1024 * 1024 * 1024, scanHistory: false)
+                defer { workspace.cleanUp() }
+                let report = try workspace.scanAll()
+                let items = report.findings.filter { $0.strippable || $0.risk >= .high }
+                guard !items.isEmpty else { continue }
+                risky.append(name)
+                text += "Branch \(name):\n"; line += 1
+                for item in items.prefix(60) {
+                    let title = LoopholeCatalogue.get(item.loopholeID).title
+                    // Snapshots start with one "<repo>-<branch>/" folder; drop it so paths read as in the repository.
+                    let path = item.relativePath.split(separator: "/", maxSplits: 1).dropFirst().first.map(String.init) ?? item.relativePath
+                    text += "  • \(path) — \(title) (\(item.risk.label))\n"
+                    indicators.append(Indicator(ruleID: "branch-item", title: "\(path) — \(title)", detail: "On branch \(name).",
+                                                severity: item.risk, lines: [line]))
+                    line += 1
+                    worst = max(worst, item.risk)
+                }
+                if items.count > 60 { text += "  …and \(items.count - 60) more\n"; line += 1 }
+                text += "\n"; line += 1
+            } catch {
+                failed.append(name)
+            }
+        }
+        if !failed.isEmpty { text += "Could not check: \(failed.joined(separator: ", ")).\n" }
+        if skipped > 0 { text += "Only the first \(limit) other branches were checked; \(skipped) more were not.\n" }
+        guard !risky.isEmpty else {
+            return failed.isEmpty && skipped == 0 ? [] : unchecked(text.trimmingCharacters(in: .whitespacesAndNewlines))
+        }
+        return [Finding(
+            kind: .gitHistory, loophole: "git-history", action: .none,
+            relativePath: "", absolutePath: target.original, name: "Risky content on other branches",
+            trigger: "git checkout \(risky.first!), or opening a link to that branch",
+            summary: "Other branches of this repository hold things that would run or hide code once they are on disk (\(risky.prefix(4).joined(separator: ", "))\(risky.count > 4 ? "…" : "")). Scammers often send a clean branch and then ask you to switch, for example git checkout docs. Do not clone this repository or switch to those branches.",
+            content: text, indicators: indicators.sorted { $0.severity > $1.severity },
+            risk: max(worst, .high))]
+    }
+}

@@ -130,7 +130,12 @@ do {
     defer { if target != nil { try? FileManager.default.removeItem(at: source.deletingLastPathComponent()) } }
     let workspace = try Workspace(source: source)
     defer { workspace.cleanUp() }
-    let report = try workspace.scanAll()
+    var report = try workspace.scanAll()
+    if let target, target.host != .direct {
+        // The scam often hinges on another branch ("now git checkout docs"), so check them all.
+        print("Checking the repository's other branches…")
+        report = report.adding(await RemoteFetch.otherBranchFindings(target, progress: { if !quiet { print("  \($0)") } }))
+    }
     printReport(report)
 
     let store = EvidenceStore()

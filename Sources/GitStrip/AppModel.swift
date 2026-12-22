@@ -196,12 +196,18 @@ final class AppModel {
                 let file = try await RemoteFetch.download(target)
                 fetchedFolder = file.deletingLastPathComponent()
                 watcher.ignore(file)
+                // The scam often hinges on another branch ("now git checkout docs"), so check them all.
+                phase = .working("Checking the repository's other branches…")
+                let others = await RemoteFetch.otherBranchFindings(target, progress: { message in
+                    Task { @MainActor [weak self] in self?.phase = .working(message) }
+                })
                 phase = .working("Checking \(file.lastPathComponent) and every archive inside it…")
                 let result = try await AppModel.scan(file, quarantine: quarantine, evidence: evidence, holdFolders: false,
-                                                     fetchedFrom: target.original.absoluteString, fetchedRef: target.ref)
+                                                     fetchedFrom: target.original.absoluteString, fetchedRef: target.ref,
+                                                     extraFindings: others)
                 show(result, originalURL: file)
                 if target.host != .direct {
-                    linkNote = "This is a snapshot of one branch (\(target.ref ?? "the default branch")) without git history, so it has no git hooks of its own. GitStrip checked the code for editor tasks, package scripts and hidden code. Scammers sometimes ask you to switch to another branch: check that branch's link too before opening it."
+                    linkNote = "This is a snapshot of \(target.ref ?? "the default branch") without git history, so it has no git hooks of its own. GitStrip checked its code for editor tasks, package scripts and hidden code, and checked the repository's other branches the same way (see \"Risky content on other branches\" if any of them hold something). The cleaned copy is of \(target.ref ?? "the default branch") only."
                 }
             } catch {
                 phase = .failed("Could not check the link: \(error.localizedDescription)")
@@ -323,10 +329,11 @@ final class AppModel {
     /// Opens, scans, records and (if malicious) holds — all off the main thread.
     nonisolated static func scan(_ url: URL, quarantine: Quarantine, evidence: EvidenceStore, holdFolders: Bool,
                                  byteLimit: Int64 = Workspace.maxDeclaredBytes,
-                                 fetchedFrom: String? = nil, fetchedRef: String? = nil) async throws -> ScanResult {
+                                 fetchedFrom: String? = nil, fetchedRef: String? = nil,
+                                 extraFindings: [Finding] = []) async throws -> ScanResult {
         try await Task.detached(priority: .userInitiated) {
             let workspace = try Workspace(source: url, byteLimit: byteLimit)
-            let report = try workspace.scanAll()
+            let report = try workspace.scanAll().adding(extraFindings)
             var record = EvidenceRecord(workspace: workspace, report: report)
             record.fetchedFrom = fetchedFrom
             record.fetchedRef = fetchedRef

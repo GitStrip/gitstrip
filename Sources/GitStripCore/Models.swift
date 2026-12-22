@@ -47,6 +47,8 @@ public enum FindingKind: String, Sendable, Equatable, Codable {
     case suspiciousFile
     /// Project source code with high-confidence red flags. Shown only.
     case suspiciousSource
+    /// Risky content on other branches, tags or stashes, or removed files git still tracks. Shown only.
+    case gitHistory
 
     public var label: String {
         switch self {
@@ -63,6 +65,7 @@ public enum FindingKind: String, Sendable, Equatable, Codable {
         case .archiveWarning: return "Archive warning"
         case .suspiciousFile: return "File hiding code"
         case .suspiciousSource: return "Suspicious source code"
+        case .gitHistory: return "Git history"
         }
     }
 }
@@ -226,6 +229,14 @@ public struct ScanReport: Sendable {
     public let scannedFileCount: Int
 
     public var strippable: [Finding] { findings.filter(\.strippable) }
+
+    /// The same report with more findings (for example, what other branches of a linked repository hold).
+    public func adding(_ more: [Finding]) -> ScanReport {
+        guard !more.isEmpty else { return self }
+        return ScanReport(root: root, findings: (findings + more).sorted(by: Scanner.order), repositories: repositories,
+                          gitDirectories: gitDirectories, inertSamplePaths: inertSamplePaths,
+                          nestedArchives: nestedArchives, scannedFileCount: scannedFileCount)
+    }
     public var gitFindings: [Finding] { findings.filter { $0.category == .git } }
     public var toolingFindings: [Finding] { findings.filter { $0.category == .tooling } }
     public var contentFindings: [Finding] { findings.filter { $0.category == .content } }

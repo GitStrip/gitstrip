@@ -44,9 +44,14 @@ public final class Workspace: @unchecked Sendable {
     private let tempDir: URL
     private let fm = FileManager.default
 
-    public init(source: URL, byteLimit: Int64 = Workspace.maxDeclaredBytes) throws {
+    /// Whether each repository's other branches, tags, stashes and staging area are checked too.
+    /// Off only for archives found inside git history, which are checked without going deeper.
+    public let scanHistory: Bool
+
+    public init(source: URL, byteLimit: Int64 = Workspace.maxDeclaredBytes, scanHistory: Bool = true) throws {
         self.source = source.standardizedFileURL
         self.byteLimit = byteLimit
+        self.scanHistory = scanHistory
         let temp = FileManager.default.temporaryDirectory
             .appendingPathComponent("GitStrip-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: temp, withIntermediateDirectories: true,
@@ -254,6 +259,13 @@ public final class Workspace: @unchecked Sendable {
         for layer in layers {
             let report = try Scanner.scan(root: layer.root, container: layer.chain)
             findings += report.findings
+            if scanHistory {
+                // What git could put back on disk later: other branches, tags, stashes, the staging area.
+                let removed = report.findings.filter(\.strippable).map(\.relativePath)
+                for gitDir in report.gitDirectories {
+                    findings += HistoryScanner.scan(gitDir: gitDir, layerRoot: layer.root, container: layer.chain, removed: removed)
+                }
+            }
             repositories += report.repositories.map { layer.chain.isEmpty ? $0 : layer.chain + " ▸ " + $0 }
             gitDirs += report.gitDirectories
             samples += report.inertSamplePaths
