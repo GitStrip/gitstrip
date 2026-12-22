@@ -30,8 +30,12 @@ swift build -c release --arch arm64 --product GitStrip
 swift build -c release --arch arm64 --product gitstrip-scan
 BIN="$(swift build -c release --arch arm64 --show-bin-path)"
 
+# The built-in sandbox's helper is its own package (it needs macOS 26 and Apple's Containerization framework).
+swift build -c release --arch arm64 --package-path VMHelper --product gitstrip-vm
+VM_BIN="$(swift build -c release --arch arm64 --package-path VMHelper --show-bin-path)"
+
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Helpers"
 cp "$BIN/GitStrip" "$APP/Contents/MacOS/GitStrip"
 # The command-line scanner ships inside the app: ln -s /Applications/GitStrip.app/Contents/MacOS/gitstrip-scan /usr/local/bin/
 cp "$BIN/gitstrip-scan" "$APP/Contents/MacOS/gitstrip-scan"
@@ -42,7 +46,23 @@ swift Scripts/make-icon.swift "$ICONSET"
 iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/GitStrip.icns"
 rm -rf "$(dirname "$ICONSET")"
 
+cp "$VM_BIN/gitstrip-vm" "$APP/Contents/Helpers/gitstrip-vm"
+
 cp LICENSE "$APP/Contents/Resources/LICENSE.txt"
+# The helper includes open source packages whose licences ask for their notices to travel with it.
+NOTICES="$APP/Contents/Resources/ThirdPartyNotices.txt"
+{
+    echo "GitStrip's built-in sandbox helper (Contents/Helpers/gitstrip-vm) includes the following open source software."
+    echo "The Linux kernel it uses is not included: it is downloaded from the Kata Containers project on first use."
+    for dir in VMHelper/.build/checkouts/*/; do
+        name="$(basename "$dir")"
+        for file in "$dir"LICENSE* "$dir"LICENCE* "$dir"COPYING* "$dir"NOTICE*; do
+            [[ -f "$file" ]] || continue
+            printf '\n\n==== %s: %s ====\n\n' "$name" "$(basename "$file")"
+            cat "$file"
+        done
+    done
+} > "$NOTICES"
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -99,14 +119,18 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 PLIST
 
 if [[ -n "$IDENTITY" ]]; then
-    # Hardened runtime and a secure timestamp: both are required for notarisation. No entitlements are needed:
-    # GitStrip is not sandboxed (it must read Downloads and run bsdtar) and asks for nothing extra.
+    # Hardened runtime and a secure timestamp: both are required for notarisation. The app itself needs no
+    # entitlements (it is not sandboxed: it must read Downloads and run bsdtar). Only the built-in sandbox's
+    # helper has one, to start virtual machines.
     codesign --force --options runtime --timestamp --sign "$IDENTITY" "$APP/Contents/MacOS/gitstrip-scan"
+    codesign --force --options runtime --timestamp --entitlements VMHelper/gitstrip-vm.entitlements \
+        --sign "$IDENTITY" "$APP/Contents/Helpers/gitstrip-vm"
     codesign --force --options runtime --timestamp --sign "$IDENTITY" "$APP"
     codesign --verify --strict --deep --verbose=1 "$APP"
     echo "Built $APP ($VERSION), signed by $IDENTITY"
 else
     codesign --force --sign - "$APP/Contents/MacOS/gitstrip-scan"
+    codesign --force --sign - --entitlements VMHelper/gitstrip-vm.entitlements "$APP/Contents/Helpers/gitstrip-vm"
     codesign --force --sign - "$APP"
     echo "Built $APP ($VERSION), signed ad hoc (runs on this Mac only)"
 fi

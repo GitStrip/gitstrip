@@ -4,3 +4,19 @@ dist/
 *.xcodeproj
 xcuserdata/
 .DS_Store
+
+# Never commit signing, notarisation or other credentials.
+*.p8
+*.p12
+*.pfx
+*.pem
+*.key
+*.cer
+*.certSigningRequest
+*.mobileprovision
+*.provisionprofile
+*.keychain
+*.keychain-db
+.env
+.env.*
+.netrc

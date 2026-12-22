@@ -15,15 +15,21 @@ import Foundation
 /// - with Docker or Podman, no Linux capabilities, no privilege escalation and limits on processes,
 ///   memory and CPU. Apple's `container` tool runs every container in its own lightweight VM.
 ///
+/// On macOS 26 or later GitStrip also has a built-in sandbox that needs nothing installed: its helper,
+/// gitstrip-vm (in Contents/Helpers), starts a new Linux virtual machine for each run with Apple's
+/// Containerization framework. The machine has its own kernel, no capabilities and only the project
+/// copy, and its web server is reached at the machine's own address on a network only this Mac can see.
+///
 /// This is deliberately not a VS Code dev container: VS Code forwards your git credentials, SSH
 /// agent and .gitconfig into dev containers by default, which is exactly what interview malware wants.
 public enum Sandbox {
     public enum Runtime: String, CaseIterable, Sendable, Identifiable {
-        case appleContainer, docker, podman
+        case builtIn, appleContainer, docker, podman
         public var id: String { rawValue }
 
         public var name: String {
             switch self {
+            case .builtIn: return "Built in (virtual machine)"
             case .appleContainer: return "Apple container"
             case .docker: return "Docker"
             case .podman: return "Podman"
@@ -32,6 +38,7 @@ public enum Sandbox {
 
         var executableName: String {
             switch self {
+            case .builtIn: return "gitstrip-vm"
             case .appleContainer: return "container"
             case .docker: return "docker"
             case .podman: return "podman"
@@ -42,6 +49,7 @@ public enum Sandbox {
         var candidates: [String] {
             let home = FileManager.default.homeDirectoryForCurrentUser.path
             switch self {
+            case .builtIn: return Sandbox.builtInHelperCandidates
             case .appleContainer: return ["/usr/local/bin/container", "/opt/homebrew/bin/container"]
             case .docker: return ["/usr/local/bin/docker", "/opt/homebrew/bin/docker", "\(home)/.orbstack/bin/docker",
                                   "\(home)/.docker/bin/docker", "/Applications/Docker.app/Contents/Resources/bin/docker",
@@ -50,7 +58,23 @@ public enum Sandbox {
             }
         }
 
-        /// Docker and Podman can cut the container off from the network completely.
+    }
+
+    /// The built-in sandbox's helper: inside the app, or GITSTRIP_VM_HELPER for development and tests.
+    /// It is offered on macOS 26 or later, which the virtual machine's network needs.
+    static var builtInHelperCandidates: [String] {
+        #if os(macOS)
+        guard ProcessInfo.processInfo.isOperatingSystemAtLeast(OperatingSystemVersion(majorVersion: 26, minorVersion: 0, patchVersion: 0)) else { return [] }
+        var paths: [String] = []
+        if let override = ProcessInfo.processInfo.environment["GITSTRIP_VM_HELPER"], !override.isEmpty { paths.append(override) }
+        // GitStrip.app/Contents/MacOS/<executable> → GitStrip.app/Contents/Helpers/gitstrip-vm
+        let executable = URL(fileURLWithPath: CommandLine.arguments[0]).resolvingSymlinksInPath()
+        paths.append(executable.deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Helpers/gitstrip-vm").path)
+        return paths
+        #else
+        return []
+        #endif
     }
 
     public struct Installed: Sendable, Identifiable, Hashable {
@@ -202,6 +226,18 @@ public enum Sandbox {
     public static func runCommand(_ installed: Installed, project: URL, containerName: String, options: Options,
                                   ports: Bool = true, workdir: String = "/work", shellCommand: String? = nil,
                                   publish: [Int]? = nil) -> [String] {
+        if installed.runtime == .builtIn {
+            // The helper applies the hardening itself; the machine gets its own address instead of published ports.
+            var args = [installed.executable.path, "run", "--name", containerName, "--project", project.path,
+                        "--workdir", workdir, "--image", options.image.reference,
+                        "--cpus", "\(options.cpus)", "--memory-gb", "\(options.memoryGB)"]
+            if let user = options.image.user { args += ["--user", user] }
+            if !options.network { args.append("--offline") }
+            if shellCommand == nil { args.append("--tty") }
+            args += ["--", "bash"]
+            if let shellCommand { args += ["-lc", shellCommand] }
+            return args
+        }
         var args = [installed.executable.path, "run", "--rm", shellCommand == nil ? "-it" : "-i", "--name", containerName,
                     "--volume", "\(project.path):/work", "--workdir", workdir,
                     "--memory", "\(options.memoryGB)g", "--cpus", "\(options.cpus)"]
@@ -224,8 +260,10 @@ public enum Sandbox {
     }
 
     /// Stops a running sandbox container (it is removed as it stops, because it was started with --rm).
+    /// Empty for the built-in sandbox: its helper stops and deletes the machine when it is sent SIGTERM.
     public static func stopCommand(_ installed: Installed, containerName: String) -> [String] {
-        installed.runtime == .appleContainer
+        if installed.runtime == .builtIn { return [] }
+        return installed.runtime == .appleContainer
             ? [installed.executable.path, "stop", containerName]
             : [installed.executable.path, "rm", "--force", containerName]
     }
@@ -251,6 +289,9 @@ public enum Sandbox {
             return process.terminationStatus
         }
         switch installed.runtime {
+        case .builtIn:
+            // Fetches the Linux kernel and init image the first time; the helper reports its progress.
+            return streamLines([exe, "prepare"], environment: environment, log: log) == 0
         case .appleContainer:
             if run(["system", "status"]) == 0 { return true }
             log("Starting Apple's container service (the first time, it downloads a small Linux kernel)…\n")
@@ -266,6 +307,42 @@ public enum Sandbox {
             log("Docker is not running. Start Docker Desktop, OrbStack or Colima, then run this again.\n")
             return false
         }
+    }
+
+    /// Runs a command and passes each line it prints to `log` as it arrives.
+    static func streamLines(_ args: [String], environment: [String: String], log: (String) -> Void) -> Int32 {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: args[0])
+        process.arguments = Array(args.dropFirst())
+        process.environment = environment
+        let pipe = Pipe()
+        process.standardOutput = pipe
+        process.standardError = pipe
+        process.standardInput = FileHandle.nullDevice
+        do { try process.run() } catch { return -1 }
+        var pending = Data()
+        while true {
+            let chunk = pipe.fileHandleForReading.availableData
+            if chunk.isEmpty { break }
+            pending.append(chunk)
+            while let newline = pending.firstIndex(of: UInt8(ascii: "\n")) {
+                log(String(decoding: pending[pending.startIndex...newline], as: UTF8.self))
+                pending.removeSubrange(pending.startIndex...newline)
+            }
+        }
+        if !pending.isEmpty { log(String(decoding: pending, as: UTF8.self) + "\n") }
+        process.waitUntilExit()
+        return process.terminationStatus
+    }
+
+    /// The machine's address, from the helper's "GitStrip VM: address 192.168.64.2" line.
+    public static func builtInAddress(in output: String) -> String? {
+        for line in output.split(separator: "\n").reversed() where line.hasPrefix("GitStrip VM: address ") {
+            let address = line.dropFirst("GitStrip VM: address ".count).trimmingCharacters(in: .whitespaces)
+            let parts = address.split(separator: ".")
+            if parts.count == 4, parts.allSatisfy({ UInt8($0) != nil }) { return address }
+        }
+        return nil
     }
 
     /// The ports nothing on the Mac is already listening on. A port counts as busy when a connection to
@@ -337,6 +414,12 @@ public enum Sandbox {
         let wantedPorts = options.network ? options.ports.map(String.init).joined(separator: " ") : ""
         var setup = ""
         switch installed.runtime {
+        case .builtIn:
+            setup = """
+            \(exe) prepare || { echo "Could not prepare GitStrip's built-in sandbox."; exit 1; }
+            # The virtual machine has its own address, printed when it starts; nothing is published on this Mac.
+            WANTED=""
+            """
         case .appleContainer:
             setup = """
             \(exe) system status >/dev/null 2>&1 || \(exe) system start --enable-kernel-install || \(exe) system start || { echo "Could not start Apple's container service."; exit 1; }

@@ -71,7 +71,7 @@ struct SandboxView: View {
         VStack(alignment: .leading, spacing: 14) {
             Text("**Cleaned does not mean safe to run.** GitStrip removed everything that runs *by itself*, but the project's own code — and the packages `npm install` downloads — run as soon as you start it. In fake interviews that is where the malware usually is.")
                 .fixedSize(horizontal: false, vertical: true)
-            Text("A sandbox runs it inside a Linux container instead. The container sees only a copy of the cleaned project: not your home folder, keychain, SSH keys, git credentials, browser passwords or crypto wallets. GitStrip runs the commands you choose inside it and shows the output here, and the project's web server is reachable from your browser at 127.0.0.1.")
+            Text("A sandbox runs it inside a Linux container instead. The container sees only a copy of the cleaned project: not your home folder, keychain, SSH keys, git credentials, browser passwords or crypto wallets. GitStrip runs the commands you choose inside it and shows the output here, and the project's web server is reachable from your browser on this Mac only.")
                 .fixedSize(horizontal: false, vertical: true)
 
             if installed.isEmpty {
@@ -105,17 +105,23 @@ struct SandboxView: View {
 
     private var settingsControls: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Picker("Container tool", selection: $runtime) {
+            Picker("Run with", selection: $runtime) {
                 ForEach(installed) { Text($0.runtime.name).tag(Optional($0)) }
             }
+            .accessibilityLabel("Run with")
             Picker("Image", selection: $image) {
                 ForEach(Sandbox.images) { Text($0.name).tag($0) }
             }
+            .accessibilityLabel("Image")
             Toggle("Allow internet access (needed for npm install and similar)", isOn: $network)
                 .disabled(!(runtime?.supportsNoNetwork ?? true))
             if !network {
                 Text("With no network the project cannot download packages, but it cannot contact anyone either. Its web server is not published.")
                     .font(.caption).foregroundStyle(.secondary)
+            }
+            if runtime?.runtime == .builtIn {
+                Text("Nothing to install: GitStrip starts a new Linux virtual machine for each run, with its own kernel. The first run downloads a Linux kernel and the image, which can take a few minutes; later runs start in seconds.")
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             if runtime?.runtime == .appleContainer {
                 Text("Apple's container tool runs each container in its own lightweight virtual machine.")
@@ -187,11 +193,12 @@ struct SandboxView: View {
             }
 
             HStack(spacing: 12) {
-                if runner.isRunning && !runner.publishedPorts.isEmpty {
+                if runner.isRunning && !runner.publishedPorts.isEmpty
+                    && (runtime?.runtime != .builtIn || runner.host != "127.0.0.1") {
                     Text("Open in your browser:").font(.caption)
                     ForEach(runner.publishedPorts, id: \.self) { port in
-                        if let url = URL(string: "http://127.0.0.1:\(port)") {
-                            Link(String("127.0.0.1:\(port)"), destination: url).font(.caption.monospaced())
+                        if let url = URL(string: "http://\(runner.host):\(port)") {
+                            Link(String("\(runner.host):\(port)"), destination: url).font(.caption.monospaced())
                         }
                     }
                 }

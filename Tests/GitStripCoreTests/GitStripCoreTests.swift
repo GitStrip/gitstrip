@@ -947,24 +947,72 @@ final class GitStripCoreTests: XCTestCase {
 
     /// Runs real containers with every installed container tool, using exactly the commands GitStrip
     /// builds. Slow and needs the tools running, so it only runs with GITSTRIP_LIVE_SANDBOX=1.
+    func testBuiltInSandboxCommandLines() throws {
+        let helper = Sandbox.Installed(runtime: .builtIn, executable: URL(fileURLWithPath: "/Applications/GitStrip.app/Contents/Helpers/gitstrip-vm"))
+        let project = URL(fileURLWithPath: "/tmp/sandbox project/project")
+        let run = Sandbox.runCommand(helper, project: project, containerName: "gitstrip-sandbox-ab12", options: Sandbox.Options(),
+                                     workdir: "/work/app", shellCommand: "npm install && npm start")
+        XCTAssertEqual(run, ["/Applications/GitStrip.app/Contents/Helpers/gitstrip-vm", "run", "--name", "gitstrip-sandbox-ab12",
+                             "--project", "/tmp/sandbox project/project", "--workdir", "/work/app",
+                             "--image", "docker.io/library/node:lts", "--cpus", "2", "--memory-gb", "3", "--user", "node",
+                             "--", "bash", "-lc", "npm install && npm start"])
+        let offline = Sandbox.runCommand(helper, project: project, containerName: "x", options: Sandbox.Options(image: Sandbox.images[1], network: false))
+        XCTAssertTrue(offline.contains("--offline"))
+        XCTAssertTrue(offline.contains("--tty"), "an interactive shell needs the terminal")
+        XCTAssertFalse(offline.contains("--user"), "the Python image has no unprivileged user")
+        XCTAssertFalse(offline.contains { $0.hasPrefix("--publish") })
+        XCTAssertEqual(Sandbox.stopCommand(helper, containerName: "x"), [], "the helper is stopped with SIGTERM")
+
+        XCTAssertEqual(Sandbox.builtInAddress(in: "GitStrip VM: preparing…\nGitStrip VM: address 192.168.64.3\nlistening\n"), "192.168.64.3")
+        XCTAssertNil(Sandbox.builtInAddress(in: "echo GitStrip VM: address 1.2.3\n"))
+        XCTAssertNil(Sandbox.builtInAddress(in: "GitStrip VM: address 999.1.1.1\n"))
+        XCTAssertNil(Sandbox.builtInAddress(in: "  GitStrip VM: address 10.0.0.1 extra\n"))
+
+        // The start script prepares the helper and publishes nothing.
+        setenv("GITSTRIP_SANDBOX_DIR", temp.appendingPathComponent("sandboxes").path, 1)
+        defer { unsetenv("GITSTRIP_SANDBOX_DIR") }
+        try write("clean/app/package.json", "{}")
+        let installed = Sandbox.Installed(runtime: .builtIn, executable: URL(fileURLWithPath: "/usr/bin/true"))
+        let prepared = try Sandbox.prepare(cleaned: temp.appendingPathComponent("clean"), name: "builtin", installed: installed, options: Sandbox.Options())
+        let script = try String(contentsOf: prepared.script, encoding: .utf8)
+        let check = Process()
+        check.executableURL = URL(fileURLWithPath: "/bin/bash")
+        check.arguments = ["-n", prepared.script.path]
+        try check.run()
+        check.waitUntilExit()
+        XCTAssertEqual(check.terminationStatus, 0, "the start script is valid bash")
+        XCTAssertTrue(script.contains("/usr/bin/true prepare"), script)
+        XCTAssertTrue(script.contains("WANTED=\"\""), script)
+        XCTAssertTrue(script.contains("--user node --tty ") && script.contains(" -- bash"), script)
+    }
+
     func testLiveSandboxWithEveryInstalledContainerTool() throws {
         guard ProcessInfo.processInfo.environment["GITSTRIP_LIVE_SANDBOX"] == "1" else {
             throw XCTSkip("Set GITSTRIP_LIVE_SANDBOX=1 to run containers")
         }
-        let installed = Sandbox.detect()
+        // GITSTRIP_LIVE_SANDBOX_ONLY=builtIn (or docker, podman, appleContainer) tests one tool.
+        let only = ProcessInfo.processInfo.environment["GITSTRIP_LIVE_SANDBOX_ONLY"]
+        let installed = Sandbox.detect().filter { only == nil || $0.runtime.rawValue == only }
         XCTAssertFalse(installed.isEmpty, "no container tool installed")
         let project = temp.appendingPathComponent("live")
         try write("live/app/package.json", #"{"name":"live","scripts":{"start":"node server.js"}}"#)
         try write("live/app/server.js", #"require("http").createServer((q,r)=>r.end("sandbox ok")).listen(3999,"0.0.0.0")"#)
 
-        func run(_ args: [String], _ installed: Sandbox.Installed, wait: Bool = true) throws -> (Process, Pipe) {
+        func run(_ args: [String], _ installed: Sandbox.Installed, wait: Bool = true, log: URL? = nil) throws -> (Process, Pipe) {
             let process = Process()
             process.executableURL = URL(fileURLWithPath: args[0])
             process.arguments = Array(args.dropFirst())
             process.environment = ["PATH": Sandbox.toolPath(installed), "HOME": NSHomeDirectory()]
             let pipe = Pipe()
-            process.standardOutput = pipe
-            process.standardError = pipe
+            if let log {
+                fm.createFile(atPath: log.path, contents: nil)
+                let handle = try FileHandle(forWritingTo: log)
+                process.standardOutput = handle
+                process.standardError = handle
+            } else {
+                process.standardOutput = pipe
+                process.standardError = pipe
+            }
             process.standardInput = Pipe()
             try process.run()
             if wait { process.waitUntilExit() }
@@ -1003,25 +1051,37 @@ final class GitStripCoreTests: XCTestCase {
             let (_, o2) = try run(offline, tool)
             XCTAssertTrue(output(o2).contains("net=no"), "\(label) offline")
 
-            // A web server is reachable on 127.0.0.1, and Stop removes the container.
-            let port = Sandbox.freePorts([3999])
+            // A web server is reachable from this Mac (on 127.0.0.1, or at the built-in machine's own
+            // address), and Stop removes the container.
+            let builtIn = tool.runtime == .builtIn
+            let port = builtIn ? [3999] : Sandbox.freePorts([3999])
             XCTAssertEqual(port, [3999], "port 3999 is busy on this Mac")
             let serve = Sandbox.runCommand(tool, project: project, containerName: name + "-web", options: Sandbox.Options(),
                                            workdir: "/work/app", shellCommand: "npm start", publish: port)
-            let (server, _) = try run(serve, tool, wait: false)
+            let serverLog = temp.appendingPathComponent("server-\(tool.runtime.rawValue).log")
+            let (server, _) = try run(serve, tool, wait: false, log: serverLog)
             var body = ""
-            for _ in 0..<30 where body.isEmpty {
+            for _ in 0..<60 where body.isEmpty {
                 Thread.sleep(forTimeInterval: 1)
-                body = (try? String(contentsOf: URL(string: "http://127.0.0.1:3999/")!, encoding: .utf8)) ?? ""
+                let host = builtIn ? Sandbox.builtInAddress(in: (try? String(contentsOf: serverLog, encoding: .utf8)) ?? "") : "127.0.0.1"
+                guard let host else { continue }
+                body = (try? String(contentsOf: URL(string: "http://\(host):3999/")!, encoding: .utf8)) ?? ""
             }
-            XCTAssertEqual(body, "sandbox ok", "\(label) publishes on 127.0.0.1")
-            _ = try run(Sandbox.stopCommand(tool, containerName: name + "-web"), tool)
+            XCTAssertEqual(body, "sandbox ok", "\(label) web server reachable from the Mac")
+            let stop = Sandbox.stopCommand(tool, containerName: name + "-web")
+            if stop.isEmpty { server.terminate() } else { _ = try run(stop, tool) }
             for _ in 0..<20 where server.isRunning { Thread.sleep(forTimeInterval: 0.5) }
             XCTAssertFalse(server.isRunning, "\(label): stopping ends the run")
             Thread.sleep(forTimeInterval: 2)
-            let listing = tool.runtime == .appleContainer ? [tool.executable.path, "ls", "-a"] : [tool.executable.path, "ps", "-a"]
-            let (_, o3) = try run(listing, tool)
-            XCTAssertFalse(output(o3).contains(name), "\(label) left a container behind")
+            if builtIn {
+                let running = fm.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/GitStrip/VM/running")
+                let left = (try? fm.contentsOfDirectory(atPath: running.path)) ?? []
+                XCTAssertFalse(left.contains { $0.hasPrefix(name) }, "\(label) left a virtual machine behind: \(left)")
+            } else {
+                let listing = tool.runtime == .appleContainer ? [tool.executable.path, "ls", "-a"] : [tool.executable.path, "ps", "-a"]
+                let (_, o3) = try run(listing, tool)
+                XCTAssertFalse(output(o3).contains(name), "\(label) left a container behind")
+            }
             print("live sandbox: \(label) at \(tool.executable.path) passed")
         }
     }

@@ -12,6 +12,8 @@ final class SandboxRunner {
     private(set) var state: State = .idle
     private(set) var output = ""
     private(set) var publishedPorts: [Int] = []
+    /// Where the project's web server is reached: 127.0.0.1, or the built-in sandbox machine's own address.
+    private(set) var host = "127.0.0.1"
 
     @ObservationIgnored private var process: Process?
     @ObservationIgnored private var input: FileHandle?
@@ -31,7 +33,10 @@ final class SandboxRunner {
         // A fresh container name each run, so a stop from the previous run cannot hit this one.
         let name = "\(prepared.containerName)-\(UUID().uuidString.prefix(4).lowercased())"
         containerName = name
-        let ports = options.network ? Sandbox.freePorts(options.ports) : []
+        let builtIn = installed.runtime == .builtIn
+        host = "127.0.0.1"
+        // The built-in sandbox's machine has its own address, so ports in use on the Mac do not matter.
+        let ports = options.network ? (builtIn ? options.ports : Sandbox.freePorts(options.ports)) : []
         publishedPorts = ports
         let skipped = options.network ? options.ports.filter { !ports.contains($0) } : []
         let args = Sandbox.runCommand(installed, project: prepared.project, containerName: name, options: options,
@@ -43,10 +48,11 @@ final class SandboxRunner {
         let environment = ["PATH": Sandbox.toolPath(installed), "HOME": NSHomeDirectory(), "LANG": "en_GB.UTF-8"]
 
         Task.detached { [weak self] in
-            // Apple's container tool and Podman need their service running first.
-            let messages = LogBox()
-            let ready = Sandbox.readyService(installed) { messages.add($0) }
-            await self?.appendAll(messages.lines)
+            // Apple's container tool and Podman need their service running first; the built-in sandbox
+            // needs its Linux kernel. Progress is shown as it happens: the first time can take minutes.
+            let ready = Sandbox.readyService(installed) { line in
+                Task { @MainActor in self?.append(line) }
+            }
             guard ready else { await self?.failToStart(); return }
             await self?.launch(args, environment: environment)
         }
@@ -79,11 +85,11 @@ final class SandboxRunner {
             Task { @MainActor in
                 guard let self else { return }
                 if self.state == .stopped {
-                    self.append("[Stopped. The container has been deleted.]\n")
+                    self.append("[Stopped. The sandbox has been deleted.]\n")
                 } else {
                     self.state = .finished(status)
-                    self.append(status == 0 ? "\n[Finished. The container has been deleted.]\n"
-                                            : "\n[Ended with exit code \(status). The container has been deleted.]\n")
+                    self.append(status == 0 ? "\n[Finished. The sandbox has been deleted.]\n"
+                                            : "\n[Ended with exit code \(status). The sandbox has been deleted.]\n")
                 }
                 self.process = nil
                 self.input = nil
@@ -99,8 +105,6 @@ final class SandboxRunner {
             state = .finished(-1)
         }
     }
-
-    private func appendAll(_ lines: [String]) { lines.forEach(append) }
 
     private func failToStart() {
         append("[Could not start \(installed?.runtime.name ?? "the container tool").]\n")
@@ -118,8 +122,8 @@ final class SandboxRunner {
     func stop() {
         guard isRunning else { return }
         state = .stopped
-        append("\n[Stopping the container…]\n")
-        if let installed, let containerName {
+        append("\n[Stopping the sandbox…]\n")
+        if let installed, let containerName, !Sandbox.stopCommand(installed, containerName: containerName).isEmpty {
             let args = Sandbox.stopCommand(installed, containerName: containerName)
             let environment = ["PATH": Sandbox.toolPath(installed), "HOME": NSHomeDirectory()]
             let process = self.process
@@ -135,7 +139,11 @@ final class SandboxRunner {
     func clear() { if !isRunning { output = "" } }
 
     private func append(_ text: String) {
-        output += Self.stripTerminalCodes(text)
+        let clean = Self.stripTerminalCodes(text)
+        output += clean
+        if installed?.runtime == .builtIn, host == "127.0.0.1", let address = Sandbox.builtInAddress(in: clean) {
+            host = address
+        }
         if output.utf8.count > outputLimit {
             output = "[Earlier output removed]\n" + String(output.suffix(outputLimit * 3 / 4))
         }
@@ -151,13 +159,6 @@ final class SandboxRunner {
         return result.split(separator: "\n", omittingEmptySubsequences: false)
             .map { line in line.split(separator: "\r", omittingEmptySubsequences: false).last.map(String.init) ?? "" }
             .joined(separator: "\n")
-    }
-
-    private final class LogBox: @unchecked Sendable {
-        private let lock = NSLock()
-        private var stored: [String] = []
-        func add(_ line: String) { lock.lock(); stored.append(line); lock.unlock() }
-        var lines: [String] { lock.lock(); defer { lock.unlock() }; return stored }
     }
 
     nonisolated private static func runQuietly(_ args: [String], environment: [String: String]) -> Int32 {
