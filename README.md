@@ -1,8 +1,10 @@
 # GitStrip: protection from fake job interview malware
 
+<p align="center"><img src="docs/media/gitstrip-hero.svg" width="100%" alt="Don't take the bait: a recruiter's coding test can hide malware that runs the moment you use git. GitStrip finds the hooks, cuts them out, and leaves a clean copy that is safe to open."></p>
+
 **A recruiter sent you a coding test, take-home task or GitHub repository? Check it with GitStrip before you open it, run `npm install`, or switch branches.**
 
-[**Download GitStrip for macOS**](https://github.com/GitStrip/gitstrip/releases/latest) · free and open source · signed and notarised · macOS 14 or later on Apple silicon
+[**Download GitStrip for macOS**](https://github.com/GitStrip/gitstrip/releases/latest) · free and open source · signed and notarised · macOS 14 or later on Apple silicon · [two-page overview (PDF)](docs/GitStrip-overview.pdf)
 
 GitStrip is a free macOS app that protects software developers from the **fake job interview scam** (also tracked as *Contagious Interview*), where a "recruiter" hands you a project that installs malware the moment you use it. It checks an archive, project folder or repository link for anything that would run code on your Mac by itself — **malicious git hooks**, git settings that run commands, **VS Code tasks** that run when a folder opens, AI-assistant settings, npm install scripts and files that hide code — **before** you extract it, open it in an editor or run a single git command. Drag the file in, read what it finds (shown as plain text, never run), decide what to keep, and save a cleaned copy.
 

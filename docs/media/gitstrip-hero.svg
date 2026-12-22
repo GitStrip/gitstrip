@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="title desc">
+  <title id="title">GitStrip: don't take the bait</title>
+  <desc id="desc">A recruiter's take-home task arrives as a zip with fishing hooks hanging from it. GitStrip's scissors cut the hooks off, and what is left is a clean project folder under a green shield, safe to open.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0A1628"/>
+      <stop offset="1" stop-color="#0F2D4A"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.82" cy="0.18" r="0.6">
+      <stop offset="0" stop-color="#1FC7A6" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#1FC7A6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="brand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D9332A"/>
+      <stop offset="1" stop-color="#73121A"/>
+    </linearGradient>
+    <linearGradient id="shield" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2EE6BF"/>
+      <stop offset="1" stop-color="#0E9C80"/>
+    </linearGradient>
+    <linearGradient id="cardDanger" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3A1E24"/>
+      <stop offset="1" stop-color="#22141F"/>
+    </linearGradient>
+    <linearGradient id="cardNeutral" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1B2E47"/>
+      <stop offset="1" stop-color="#132338"/>
+    </linearGradient>
+    <linearGradient id="cardSafe" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#103B3E"/>
+      <stop offset="1" stop-color="#0D2A33"/>
+    </linearGradient>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#FFFFFF" fill-opacity="0.05"/>
+    </pattern>
+    <!-- A fishing hook hanging from its eye at (0,0). -->
+    <g id="hook">
+      <circle cx="0" cy="0" r="4.5" fill="none" stroke="#FF8A3D" stroke-width="3.5"/>
+      <path d="M0 4.5 V30 A12 12 0 1 1 -24 30 V24" fill="none" stroke="#FF8A3D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M-24 24 L-17 30" fill="none" stroke="#FF8A3D" stroke-width="4.5" stroke-linecap="round"/>
+    </g>
+    <!-- Scissors centred on (0,0), about 80 units tall. -->
+    <g id="scissors" fill="none" stroke="#FFFFFF" stroke-linecap="round">
+      <path d="M-9 10 L22 -40" stroke-width="9"/>
+      <path d="M9 10 L-22 -40" stroke-width="9"/>
+      <circle cx="-17" cy="24" r="12" stroke-width="7"/>
+      <circle cx="17" cy="24" r="12" stroke-width="7"/>
+      <circle cx="0" cy="-4" r="3.2" fill="#B3261E" stroke="none"/>
+    </g>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <rect width="1280" height="640" fill="url(#dots)"/>
+  <rect width="1280" height="640" fill="url(#glow)"/>
+
+  <!-- Logo and name -->
+  <g transform="translate(64 48)">
+    <rect width="60" height="60" rx="14" fill="url(#brand)"/>
+    <g transform="translate(30 31) scale(0.46)"><use href="#scissors"/></g>
+    <text x="78" y="41" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="32" font-weight="700" fill="#FFFFFF" letter-spacing="-0.5">GitStrip</text>
+  </g>
+  <g transform="translate(1216 78)" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text font-size="19" fill="#8FA6C1">Free · Open source · macOS</text>
+  </g>
+
+  <!-- Headline -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="64" y="196" font-size="66" font-weight="800" fill="#FFFFFF" letter-spacing="-1.5">Don’t take the bait.</text>
+    <text x="64" y="244" font-size="25" fill="#C4D3E6">A recruiter’s coding test can hide malware that runs the moment you use git.</text>
+    <text x="64" y="279" font-size="25" fill="#C4D3E6">GitStrip finds the hooks and <tspan fill="#2EE6BF" font-weight="700">cuts them out first</tspan>.</text>
+  </g>
+
+  <!-- Step 1: the bait -->
+  <g filter="url(#soft)">
+    <rect x="64" y="322" width="340" height="262" rx="22" fill="url(#cardDanger)" stroke="#FF8A3D" stroke-opacity="0.35" stroke-width="1.5"/>
+  </g>
+  <g>
+    <!-- zip file -->
+    <path d="M190 344 h66 l24 24 v58 a6 6 0 0 1 -6 6 h-84 a6 6 0 0 1 -6 -6 v-76 a6 6 0 0 1 6 -6 z" fill="#E9EEF5"/>
+    <path d="M256 344 v18 a6 6 0 0 0 6 6 h18" fill="#C9D3E0"/>
+    <g fill="#5B6B80">
+      <rect x="224" y="350" width="8" height="6" rx="1.5"/><rect x="232" y="358" width="8" height="6" rx="1.5"/>
+      <rect x="224" y="366" width="8" height="6" rx="1.5"/><rect x="232" y="374" width="8" height="6" rx="1.5"/>
+      <rect x="224" y="382" width="8" height="6" rx="1.5"/><rect x="226" y="392" width="12" height="16" rx="3"/>
+    </g>
+    <text x="232" y="425" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#5B6B80">.zip</text>
+    <!-- lines and hooks hanging below -->
+    <g stroke="#E9EEF5" stroke-opacity="0.55" stroke-width="1.6">
+      <line x1="196" y1="432" x2="196" y2="446"/><line x1="240" y1="432" x2="240" y2="454"/><line x1="274" y1="432" x2="274" y2="444"/>
+    </g>
+    <g transform="translate(196 450) scale(0.9)"><use href="#hook"/></g>
+    <g transform="translate(240 458) rotate(-6) scale(0.9)"><use href="#hook"/></g>
+    <g transform="translate(274 448) rotate(6) scale(0.9)"><use href="#hook"/></g>
+  </g>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="92" y="534" font-size="23" font-weight="700" fill="#FFFFFF"><tspan fill="#FF8A3D">1</tspan>  The bait</text>
+    <text x="92" y="563" font-size="17" fill="#C4D3E6">Git hooks, editor tasks, other branches</text>
+  </g>
+
+  <!-- Arrow -->
+  <g fill="none" stroke="#8FA6C1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.8">
+    <path d="M420 432 H458"/><path d="M448 422 L458 432 L448 442"/>
+  </g>
+
+  <!-- Step 2: GitStrip cuts -->
+  <g filter="url(#soft)">
+    <rect x="474" y="322" width="340" height="262" rx="22" fill="url(#cardNeutral)" stroke="#8FA6C1" stroke-opacity="0.3" stroke-width="1.5"/>
+  </g>
+  <g>
+    <line x1="604" y1="344" x2="604" y2="380" stroke="#E9EEF5" stroke-opacity="0.55" stroke-width="1.6"/>
+    <rect x="584" y="372" width="96" height="96" rx="22" fill="url(#brand)"/>
+    <g transform="translate(632 422) scale(0.82)"><use href="#scissors"/></g>
+    <!-- snipped end and a falling hook -->
+    <g opacity="0.9" transform="translate(726 438) rotate(38)">
+      <line x1="0" y1="-22" x2="0" y2="-6" stroke="#E9EEF5" stroke-opacity="0.45" stroke-width="1.6"/>
+      <use href="#hook"/>
+    </g>
+    <g stroke="#8FA6C1" stroke-opacity="0.5" stroke-width="2.5" stroke-linecap="round">
+      <line x1="700" y1="404" x2="712" y2="412"/><line x1="694" y1="420" x2="706" y2="428"/>
+    </g>
+    <text x="760" y="372" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="700" fill="#FF8A3D" opacity="0.9" transform="rotate(8 760 372)">snip!</text>
+  </g>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="502" y="534" font-size="23" font-weight="700" fill="#FFFFFF"><tspan fill="#FF6B5E">2</tspan>  GitStrip cuts them out</text>
+    <text x="502" y="563" font-size="17" fill="#C4D3E6">Shown as plain text. Nothing runs.</text>
+  </g>
+
+  <!-- Arrow -->
+  <g fill="none" stroke="#8FA6C1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.8">
+    <path d="M830 432 H868"/><path d="M858 422 L868 432 L858 442"/>
+  </g>
+
+  <!-- Step 3: safe -->
+  <g filter="url(#soft)">
+    <rect x="884" y="322" width="340" height="262" rx="22" fill="url(#cardSafe)" stroke="#2EE6BF" stroke-opacity="0.4" stroke-width="1.5"/>
+  </g>
+  <g>
+    <!-- folder -->
+    <path d="M968 368 h40 l12 12 h56 a8 8 0 0 1 8 8 v66 a8 8 0 0 1 -8 8 h-108 a8 8 0 0 1 -8 -8 v-78 a8 8 0 0 1 8 -8 z" fill="#2B5D73"/>
+    <path d="M960 396 h124 v58 a8 8 0 0 1 -8 8 h-108 a8 8 0 0 1 -8 -8 z" fill="#3B7A94"/>
+    <!-- shield -->
+    <g transform="translate(1092 420)">
+      <path d="M0 -52 L44 -36 V2 C44 32 24 50 0 60 C-24 50 -44 32 -44 2 V-36 Z" fill="url(#shield)" stroke="#0A1628" stroke-width="4"/>
+      <path d="M-18 4 L-5 17 L20 -12" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g fill="#2EE6BF">
+      <circle cx="944" cy="360" r="3"/><circle cx="1150" cy="352" r="2.5"/><circle cx="1158" cy="470" r="3"/>
+    </g>
+  </g>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="912" y="534" font-size="23" font-weight="700" fill="#FFFFFF"><tspan fill="#2EE6BF">3</tspan>  Safe to open</text>
+    <text x="912" y="563" font-size="17" fill="#C4D3E6">A clean copy, re-checked from scratch</text>
+  </g>
+
+  <text x="640" y="618" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#8FA6C1">github.com/GitStrip/gitstrip</text>
+</svg>

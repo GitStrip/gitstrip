@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>GitStrip: protection from fake job interview malware</title>
+<!-- Source of docs/GitStrip-overview.pdf. Regenerate with Scripts/make-promo.sh. -->
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #14233A;
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; font-size: 9.6pt; line-height: 1.4; }
+  .page { width: 210mm; height: 297mm; position: relative; overflow: hidden; page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .band { background: linear-gradient(135deg, #0A1628, #0F2D4A); color: #fff; padding: 11mm 16mm 8mm; }
+  .band .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15pt; }
+  .logo { width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(#D9332A, #73121A); display: grid; place-items: center; }
+  .band h1 { font-size: 23pt; line-height: 1.12; margin: 6mm 0 2.5mm; letter-spacing: -0.5px; }
+  .band p.lead { font-size: 11pt; color: #C4D3E6; margin: 0; max-width: 165mm; }
+  .hero { display: block; width: 150mm; margin: 6mm auto 0; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+  .content { padding: 6.5mm 16mm 0; }
+  h2 { font-size: 13pt; margin: 0 0 2.5mm; color: #0F2D4A; letter-spacing: -0.2px; }
+  h2 .tag { display: inline-block; font-size: 8pt; font-weight: 700; color: #fff; background: #0E9C80; border-radius: 4px; padding: 1px 6px; margin-right: 6px; vertical-align: 2px; }
+  h2 .tag.warn { background: #D9532A; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
+  ol, ul { margin: 0; padding-left: 5mm; }
+  li { margin: 0 0 1.2mm; }
+  .card { background: #F3F6FA; border: 1px solid #DCE4EE; border-radius: 8px; padding: 3.5mm 4.5mm; }
+  .card.safe { background: #EAF8F4; border-color: #BFE9DD; }
+  .card.warn { background: #FFF3EC; border-color: #FFD6BF; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 8.8pt; background: #E6ECF3; border-radius: 3px; padding: 0 3px; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.4pt; }
+  th, td { text-align: left; vertical-align: top; padding: 1.8mm 2.5mm; border-bottom: 1px solid #DCE4EE; }
+  th { background: #0F2D4A; color: #fff; font-weight: 600; }
+  th:first-child { border-top-left-radius: 6px; } th:last-child { border-top-right-radius: 6px; }
+  td:first-child { font-weight: 600; width: 33%; }
+  .footer { position: absolute; left: 16mm; right: 16mm; bottom: 9mm; display: flex; justify-content: space-between; font-size: 8.5pt; color: #5B6B80; border-top: 1px solid #DCE4EE; padding-top: 3mm; }
+  .cta { background: linear-gradient(135deg, #0A1628, #0F2D4A); color: #fff; border-radius: 10px; padding: 5mm 6mm; display: flex; justify-content: space-between; align-items: center; gap: 6mm; }
+  .cta strong { font-size: 13pt; }
+  .cta .url { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #2EE6BF; font-size: 11pt; white-space: nowrap; }
+  .muted { color: #5B6B80; }
+  .spacer { height: 4.5mm; }
+</style>
+</head>
+<body>
+
+<!-- Page 1 -->
+<section class="page">
+  <div class="band">
+    <div class="brand">
+      <span class="logo"><svg width="20" height="20" viewBox="-40 -48 80 90"><g fill="none" stroke="#fff" stroke-linecap="round"><path d="M-9 10 L22 -40" stroke-width="9"/><path d="M9 10 L-22 -40" stroke-width="9"/><circle cx="-17" cy="24" r="12" stroke-width="7"/><circle cx="17" cy="24" r="12" stroke-width="7"/></g></svg></span>
+      GitStrip
+    </div>
+    <h1>Protection from fake job interview malware</h1>
+    <p class="lead">A free, open source Mac app that checks a recruiter’s coding test, take-home task or repository for code that would run by itself, and removes it before the developer opens the project.</p>
+    <img class="hero" src="../media/gitstrip-hero.svg" alt="Don't take the bait: GitStrip cuts the hooks out of a recruiter's zip and leaves a clean copy, safe to open.">
+  </div>
+
+  <div class="content">
+    <div class="cols">
+      <div>
+        <h2><span class="tag warn">THE SCAM</span>How it works</h2>
+        <ol>
+          <li>A “recruiter” offers a well-paid remote role, often in crypto or web3, and moves quickly to a technical test.</li>
+          <li>The test arrives as a zip, a private repository or a GitHub, GitLab or Bitbucket link.</li>
+          <li>Hidden inside: a <strong>git hook</strong> that runs on the first <code>git checkout</code>, a <strong>VS Code task</strong> that runs when the folder opens, an <strong>npm install script</strong>, or a payload on another branch (“now run <code>git checkout docs</code>”).</li>
+          <li>The malware steals SSH keys, browser passwords and crypto wallets, as the developer, without a prompt.</li>
+        </ol>
+        <p class="muted" style="margin:2mm 0 0">Security researchers track these campaigns under names such as <em>Contagious Interview</em>.</p>
+      </div>
+      <div>
+        <h2><span class="tag">GITSTRIP</span>What it does</h2>
+        <ul>
+          <li><strong>Reads, never runs.</strong> Every finding is shown as plain text, with hidden characters made visible.</li>
+          <li><strong>Strips by default.</strong> Hooks, risky git settings, editor and AI-assistant auto-run files, bundled environments and files that hide code are removed from a clean copy.</li>
+          <li><strong>Checks every branch.</strong> Other branches, tags and stashes are read too, and anything they would bring is named.</li>
+          <li><strong>Holds the original.</strong> A malicious download is moved to a holding area, with an encrypted evidence record.</li>
+          <li><strong>Runs it safely.</strong> A built-in Linux sandbox lets the project run without seeing the Mac’s files or accounts.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <div class="card warn">
+      <h2 style="margin-bottom:1.5mm">Signs a developer is being targeted</h2>
+      <ul style="columns:2; column-gap:8mm">
+        <li>First contact on LinkedIn, Telegram, Discord, Slack or email, then urgency.</li>
+        <li>Instructions to clone, <code>npm install</code>, open in VS Code or switch branch.</li>
+        <li>A “quick fix” or “run it so we can see it working” before any interview.</li>
+        <li>The project only works after running something the candidate cannot read first.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>GitStrip · free and open source (MIT) · District5 Ltd</span><span>github.com/GitStrip/gitstrip</span></div>
+</section>
+
+<!-- Page 2 -->
+<section class="page">
+  <div class="content" style="padding-top:12mm">
+    <h2>What GitStrip checks</h2>
+    <table>
+      <tr><th>Where code hides</th><th>What GitStrip does</th></tr>
+      <tr><td>Git hooks and settings</td><td>Empties every hooks folder (submodules, worktrees, bare and disguised repositories included) and rebuilds every git config from a short safe list, so settings that run commands are dropped.</td></tr>
+      <tr><td>Other branches, tags and stashes</td><td>Reads them without checking anything out and names what each would bring onto disk. For links, downloads and scans every branch.</td></tr>
+      <tr><td>Editors and AI assistants</td><td>Removes VS Code, JetBrains, dev container and AI-assistant settings (tasks, MCP servers, hooks, instruction files), and warns about projects editors build as soon as they open.</td></tr>
+      <tr><td>Package managers</td><td>Shows npm install scripts with the files they run; removes package-manager settings, bundled <code>node_modules</code> and Python environments.</td></tr>
+      <tr><td>Files that hide code</td><td>Finds programs disguised as images or data, scripts after the end of an image, PDF JavaScript, Office macros and encoded payloads in text files.</td></tr>
+      <tr><td>Archives inside archives</td><td>Opens them up to six levels deep, found by contents as well as name; anything it cannot open is removed.</td></tr>
+    </table>
+    <p class="muted" style="margin:2mm 0 4.5mm">The full rule catalogue is published as <code>rules.json</code> for other scanners, CI checks and editor extensions to reuse.</p>
+
+    <div class="cols">
+      <div class="card safe">
+        <h2>If you think you have been targeted</h2>
+        <ol>
+          <li>Do not open, extract or run the project. Drop it on GitStrip.</li>
+          <li>If something already ran: from another device, change passwords, move crypto, and revoke SSH keys and access tokens.</li>
+          <li>Run <strong>Check This Mac</strong> for traces of the malware these scams install.</li>
+          <li>Use GitStrip’s evidence record to send one PDF report to the police or national fraud service, the job site and your bank.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h2>For job sites, universities and security teams</h2>
+        <ul>
+          <li>Link to GitStrip in candidate safety guidance and recruiter-fraud warnings.</li>
+          <li>Use the <code>gitstrip-scan</code> command line tool (macOS and Linux) to check submissions or reported repositories in bulk.</li>
+          <li>Report new tricks through the repository’s issue templates; each becomes a rule and a test case.</li>
+          <li>Reuse this overview freely.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <div class="card">
+      <h2>Built to be trusted</h2>
+      <ul style="columns:2; column-gap:8mm">
+        <li>Free and open source under the MIT licence.</li>
+        <li>Signed by District5 Ltd and notarised by Apple.</li>
+        <li>No account and no analytics; every check runs on the Mac.</li>
+        <li>Every rule has a harmless test case; git tricks are confirmed against real git.</li>
+      </ul>
+    </div>
+    <div class="spacer"></div>
+    <div class="cta">
+      <div><strong>Download GitStrip for macOS</strong><br><span style="color:#C4D3E6">macOS 14 or later on Apple silicon · built-in sandbox on macOS 26</span></div>
+      <div class="url">github.com/GitStrip/gitstrip</div>
+    </div>
+  </div>
+  <div class="footer"><span>GitStrip · free and open source (MIT) · District5 Ltd</span><span>github.com/GitStrip/gitstrip</span></div>
+</section>
+
+</body>
+</html>
