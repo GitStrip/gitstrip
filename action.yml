@@ -1,5 +1,5 @@
 name: GitStrip check
-description: Fails the job when a repository, folder, archive or link contains git hooks, editor tasks, install scripts or other code that runs by itself.
+description: Fails the job if a repository or archive has git hooks, editor tasks, install scripts or other code that runs by itself.
 author: District5 Ltd
 branding:
   icon: shield
