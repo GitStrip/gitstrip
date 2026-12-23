@@ -21,6 +21,8 @@ final class DownloadsWatcher {
         didSet { UserDefaults.standard.set(notifyClean, forKey: "notifyClean") }
     }
     private(set) var isRunning = false
+    /// Watched folders macOS will not let GitStrip read (Files and Folders access refused).
+    private(set) var unreadable: [URL] = []
     var onItem: ((URL) -> Void)?
 
     private var stream: FSEventStreamRef?
@@ -76,7 +78,28 @@ final class DownloadsWatcher {
         FSEventStreamStart(s)
         stream = s
         isRunning = true
+        // FSEvents reports new files without asking macOS for access, so the "GitStrip would like to
+        // access files in your Downloads folder" prompt would otherwise appear only when the first
+        // download is opened, after it has arrived. Ask now instead. On first launch this waits for
+        // the welcome guide's page that explains it (WelcomeView calls checkAccess()).
+        if UserDefaults.standard.bool(forKey: "welcomeShown") { checkAccess() }
     }
+
+    /// Lists each watched folder, which makes macOS ask for access if it has not been decided yet,
+    /// and records the folders GitStrip cannot read. Runs off the main thread: the prompt waits for an answer.
+    func checkAccess() {
+        guard isEnabled else { unreadable = []; return }
+        let folders = self.folders
+        Task.detached(priority: .userInitiated) {
+            let refused = folders.filter { (try? FileManager.default.contentsOfDirectory(atPath: $0.path)) == nil }
+            await MainActor.run { self.unreadable = refused }
+        }
+    }
+
+    /// After a refusal, notices when access is turned on in System Settings.
+    func recheckIfRefused() { if !unreadable.isEmpty { checkAccess() } }
+
+    static let filesAndFoldersSettings = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_FilesAndFolders")!
 
     func stop() {
         guard let s = stream else { return }
@@ -85,6 +108,7 @@ final class DownloadsWatcher {
         FSEventStreamRelease(s)
         stream = nil
         isRunning = false
+        unreadable = []
     }
 
     private func received(_ paths: [String], _ flags: [FSEventStreamEventFlags]) {

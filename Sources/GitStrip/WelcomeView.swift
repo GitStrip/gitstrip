@@ -47,6 +47,8 @@ struct WelcomeView: View {
             }
             .padding(36)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // Ask for Downloads access here, beside the explanation, rather than after the first download.
+            .onChange(of: page) { _, new in if new == 1 { model.watcher.checkAccess() } }
 
             HStack(spacing: 6) {
                 ForEach(pages.indices, id: \.self) { i in
@@ -74,6 +76,7 @@ struct WelcomeView: View {
 
     private func finish() {
         UserDefaults.standard.set(true, forKey: "welcomeShown")
+        model.watcher.checkAccess()
         dismiss()
     }
 }

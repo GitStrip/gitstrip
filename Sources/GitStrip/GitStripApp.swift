@@ -84,7 +84,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
                 // menu bar menu opens without activating the app), so a change in System Settings shows.
                 for name in [NSApplication.didBecomeActiveNotification, NSMenu.didBeginTrackingNotification] {
                     NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in
-                        MainActor.assumeIsolated { model.refreshNotificationPermission() }
+                        MainActor.assumeIsolated { model.refreshNotificationPermission(); model.watcher.recheckIfRefused() }
                     }
                 }
                 model.refreshNotificationPermission()
@@ -151,6 +151,9 @@ struct MenuBarContent: View {
 
     var body: some View {
         Text(model.watcher.isRunning ? "Checking new files in Downloads" : "Automatic checks are off")
+        if model.watcher.isRunning && !model.watcher.unreadable.isEmpty {
+            Button("GitStrip Cannot See Downloads — Allow…") { NSWorkspace.shared.open(DownloadsWatcher.filesAndFoldersSettings) }
+        }
         if model.watcher.isRunning && model.notificationsAllowed == false {
             Button("Notifications Are Off — Turn On…") { NSWorkspace.shared.open(Notifier.settingsURL) }
         }
