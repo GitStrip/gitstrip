@@ -29,8 +29,8 @@ public enum Sandbox {
 
         public var name: String {
             switch self {
-            case .builtIn: return "Built in (virtual machine)"
-            case .appleContainer: return "Apple container"
+            case .builtIn: return loc("Built in (virtual machine)")
+            case .appleContainer: return loc("Apple container")
             case .docker: return "Docker"
             case .podman: return "Podman"
             }
@@ -102,11 +102,11 @@ public enum Sandbox {
     }
 
     public static let images: [Image] = [
-        Image(name: "Node.js (LTS) — also has Python 3 and git", reference: "docker.io/library/node:lts", user: "node"),
+        Image(name: loc("Node.js (LTS) — also has Python 3 and git"), reference: "docker.io/library/node:lts", user: "node"),
         Image(name: "Python 3", reference: "docker.io/library/python:3", user: nil),
         Image(name: "Go", reference: "docker.io/library/golang:1", user: nil),
         Image(name: "Ruby", reference: "docker.io/library/ruby:3", user: nil),
-        Image(name: "PHP with Composer", reference: "docker.io/library/composer:latest", user: nil),
+        Image(name: loc("PHP with Composer"), reference: "docker.io/library/composer:latest", user: nil),
     ]
 
     /// Common development-server ports, published on 127.0.0.1 only.
@@ -311,17 +311,17 @@ public enum Sandbox {
             return streamLines([exe, "prepare"], environment: environment, log: log) == 0
         case .appleContainer:
             if run(["system", "status"]) == 0 { return true }
-            log("Starting Apple's container service (the first time, it downloads a small Linux kernel)…\n")
+            log(loc("Starting Apple's container service (the first time, it downloads a small Linux kernel)…") + "\n")
             return run(["system", "start", "--enable-kernel-install"]) == 0 || run(["system", "start"]) == 0
         case .podman:
             if run(["info"]) == 0 { return true }
             if run(["machine", "start"]) == 0 { return true }
-            log("Setting up Podman's Linux machine for the first time (a download of about 1 GB)…\n")
+            log(loc("Setting up Podman's Linux machine for the first time (a download of about 1 GB)…") + "\n")
             _ = run(["machine", "init"])
             return run(["machine", "start"]) == 0
         case .docker:
             if run(["info"]) == 0 { return true }
-            log("Docker is not running. Start Docker Desktop, OrbStack or Colima, then run this again.\n")
+            log(loc("Docker is not running. Start Docker Desktop, OrbStack or Colima, then run this again.") + "\n")
             return false
         }
     }
@@ -509,16 +509,16 @@ public enum Sandbox {
 
     /// Container tools GitStrip can use, for people who have none.
     public static let installOptions: [InstallOption] = [
-        InstallOption(name: "Apple container (recommended)", url: "https://github.com/apple/container/releases",
-                      detail: "Free and open source, from Apple, for Apple silicon Macs. Each container runs in its own lightweight virtual machine. Install the signed package from the Releases page."),
+        InstallOption(name: loc("Apple container (recommended)"), url: "https://github.com/apple/container/releases",
+                      detail: loc("Free and open source, from Apple, for Apple silicon Macs. Each container runs in its own lightweight virtual machine. Install the signed package from the Releases page.")),
         InstallOption(name: "Docker Desktop", url: "https://www.docker.com/products/docker-desktop/",
-                      detail: "The most widely used option. Free for personal use and small businesses; larger companies need a paid plan."),
+                      detail: loc("The most widely used option. Free for personal use and small businesses; larger companies need a paid plan.")),
         InstallOption(name: "OrbStack", url: "https://orbstack.dev",
-                      detail: "A fast, light alternative to Docker Desktop. Free for personal use."),
+                      detail: loc("A fast, light alternative to Docker Desktop. Free for personal use.")),
         InstallOption(name: "Podman Desktop", url: "https://podman-desktop.io",
-                      detail: "Free and open source."),
+                      detail: loc("Free and open source.")),
         InstallOption(name: "Colima", url: "https://github.com/abiosoft/colima",
-                      detail: "Free and open source, installed with Homebrew (brew install colima docker), for people comfortable in Terminal."),
+                      detail: loc("Free and open source, installed with Homebrew (brew install colima docker), for people comfortable in Terminal.")),
     ]
 
     /// The command to run the start script by hand.

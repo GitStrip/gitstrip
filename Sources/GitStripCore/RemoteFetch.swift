@@ -27,13 +27,13 @@ public enum RemoteFetch {
 
         public var errorDescription: String? {
             switch self {
-            case .notALink: return "That does not look like a web link. Paste the full address, starting with https://."
+            case .notALink: return loc("That does not look like a web link. Paste the full address, starting with https://.")
             case .unsupported(let why): return why
             case .http(let code):
-                return code == 404 ? "The server says there is nothing at that address (404). The repository may be private, deleted, or the branch name may be wrong."
-                                   : "The download failed (HTTP \(code))."
-            case .tooLarge(let bytes): return "The download is larger than GitStrip's limit (\(ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)))."
-            case .notAnArchive(let type): return "The link did not lead to an archive GitStrip can check (the server sent \(type)). If it is a cloud-drive page, download the file in your browser and drop it on GitStrip without opening it."
+                return code == 404 ? loc("The server says there is nothing at that address (404). The repository may be private, deleted, or the branch name may be wrong.")
+                                   : loc("The download failed (HTTP \(code)).")
+            case .tooLarge(let bytes): return loc("The download is larger than GitStrip's limit (\(ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file))).")
+            case .notAnArchive(let type): return loc("The link did not lead to an archive GitStrip can check (the server sent \(type)). If it is a cloud-drive page, download the file in your browser and drop it on GitStrip without opening it.")
             }
         }
     }
@@ -51,7 +51,7 @@ public enum RemoteFetch {
         guard let url = URL(string: normalised), let scheme = url.scheme?.lowercased(), let host = url.host?.lowercased() else {
             throw Failure.notALink
         }
-        guard scheme == "https" || scheme == "http" else { throw Failure.unsupported("Only http and https links can be checked.") }
+        guard scheme == "https" || scheme == "http" else { throw Failure.unsupported(loc("Only http and https links can be checked.")) }
         let given = explicitRef?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
         var parts = url.path.split(separator: "/").map(String.init)
 
@@ -60,7 +60,7 @@ public enum RemoteFetch {
 
         switch host {
         case "github.com", "www.github.com":
-            guard parts.count >= 2 else { throw Failure.unsupported("That GitHub link does not name a repository (it should look like github.com/owner/project).") }
+            guard parts.count >= 2 else { throw Failure.unsupported(loc("That GitHub link does not name a repository (it should look like github.com/owner/project).")) }
             let owner = parts[0], name = repo(parts[1])
             var ref = given
             if ref == nil, parts.count >= 4, ["tree", "commit", "blob"].contains(parts[2]) { ref = parts[3...].joined(separator: "/") }
@@ -68,7 +68,7 @@ public enum RemoteFetch {
             return Target(host: .github, original: url, download: download, ref: ref, suggestedName: "\(name)-\(ref ?? "default").zip".sanitisedFileName)
         case "gitlab.com", "www.gitlab.com":
             if let dash = parts.firstIndex(of: "-") { parts = Array(parts[..<dash]) + Array(parts[(dash + 1)...]) }
-            guard parts.count >= 2 else { throw Failure.unsupported("That GitLab link does not name a project.") }
+            guard parts.count >= 2 else { throw Failure.unsupported(loc("That GitLab link does not name a project.")) }
             var ref = given
             var projectParts = parts
             if let t = parts.firstIndex(where: { $0 == "tree" || $0 == "commit" || $0 == "blob" }), t >= 2 {
@@ -81,7 +81,7 @@ public enum RemoteFetch {
             let download = URL(string: "https://gitlab.com/\(path)/-/archive/\(enc(r))/\(enc(name))-\(enc(r.replacingOccurrences(of: "/", with: "-"))).zip")!
             return Target(host: .gitlab, original: url, download: download, ref: ref, suggestedName: "\(name)-\(ref ?? "default").zip".sanitisedFileName)
         case "bitbucket.org", "www.bitbucket.org":
-            guard parts.count >= 2 else { throw Failure.unsupported("That Bitbucket link does not name a repository.") }
+            guard parts.count >= 2 else { throw Failure.unsupported(loc("That Bitbucket link does not name a repository.")) }
             let owner = parts[0], name = repo(parts[1])
             var ref = given
             if ref == nil, parts.count >= 4, ["src", "branch", "commits"].contains(parts[2]) { ref = parts[3] }
@@ -113,7 +113,7 @@ public enum RemoteFetch {
         let code = Int(String(decoding: out.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)) ?? 0
         p.waitUntilExit()
         guard p.terminationStatus == 0 else { throw p.terminationStatus == 63 ? Failure.tooLarge(byteLimit) : Failure.http(code) }
-        let contentType = "an unknown type"
+        let contentType = loc("an unknown type")
         #else
         var request = URLRequest(url: target.download, timeoutInterval: 60)
         // A generic client name: nothing about the person is sent.
@@ -154,7 +154,7 @@ public enum RemoteFetch {
         }
         try handle.write(contentsOf: buffer)
         try handle.close()
-        let contentType = http.value(forHTTPHeaderField: "Content-Type") ?? "an unknown type"
+        let contentType = http.value(forHTTPHeaderField: "Content-Type") ?? loc("an unknown type")
         #endif
 
         // Name the file after what it is, so the archive tool and the evidence record agree.
@@ -286,20 +286,20 @@ extension RemoteFetch {
         guard target.host != .direct else { return [] }
         func unchecked(_ why: String) -> [Finding] {
             [Finding(kind: .gitHistory, loophole: "git-history-unchecked", action: .none,
-                     relativePath: "", absolutePath: target.original, name: "Other branches not checked",
-                     trigger: "git checkout <branch>, or a link to another branch",
-                     summary: why + " Scammers often send a clean branch and then ask you to switch to another one. Check each branch's link with GitStrip before you use it.",
+                     relativePath: "", absolutePath: target.original, name: loc("Other branches not checked"),
+                     trigger: loc("git checkout <branch>, or a link to another branch"),
+                     summary: loc("\(why) Scammers often send a clean branch and then ask you to switch to another one. Check each branch's link with GitStrip before you use it."),
                      content: why, indicators: [], risk: .caution)]
         }
         let branches: Branches
         do { branches = try await list(target) } catch {
-            return unchecked("GitStrip could not list this repository's other branches (\(error.localizedDescription)).")
+            return unchecked(loc("GitStrip could not list this repository's other branches (\(error.localizedDescription))."))
         }
         let scanned = target.ref ?? branches.defaultBranch
         var others = branches.names.filter { $0 != scanned }
         let skipped = max(0, others.count - limit)
         others = Array(others.prefix(limit))
-        guard !others.isEmpty else { return skipped > 0 ? unchecked("This repository has more branches than GitStrip checks.") : [] }
+        guard !others.isEmpty else { return skipped > 0 ? unchecked(loc("This repository has more branches than GitStrip checks.")) : [] }
 
         var text = ""
         var indicators: [Indicator] = []
@@ -308,7 +308,7 @@ extension RemoteFetch {
         var failed: [String] = []
         var worst = RiskLevel.caution
         for (index, name) in others.enumerated() {
-            progress("Checking branch \(name) (\(index + 1) of \(others.count))…")
+            progress(loc("Checking branch \(name) (\(index + 1) of \(others.count))…"))
             do {
                 let branchTarget = try RemoteFetch.target(for: target.original.absoluteString, ref: name)
                 let file = try await fetch(branchTarget)
@@ -319,33 +319,33 @@ extension RemoteFetch {
                 let items = report.findings.filter { $0.strippable || $0.risk >= .high }
                 guard !items.isEmpty else { continue }
                 risky.append(name)
-                text += "Branch \(name):\n"; line += 1
+                text += loc("Branch \(name):") + "\n"; line += 1
                 for item in items.prefix(60) {
                     let title = LoopholeCatalogue.get(item.loopholeID).title
                     // Snapshots start with one "<repo>-<branch>/" folder; drop it so paths read as in the repository.
                     let path = item.relativePath.split(separator: "/", maxSplits: 1).dropFirst().first.map(String.init) ?? item.relativePath
                     text += "  • \(path) — \(title) (\(item.risk.label))\n"
-                    indicators.append(Indicator(ruleID: "branch-item", title: "\(path) — \(title)", detail: "On branch \(name).",
+                    indicators.append(Indicator(ruleID: "branch-item", title: "\(path) — \(title)", detail: loc("On branch \(name)."),
                                                 severity: item.risk, lines: [line]))
                     line += 1
                     worst = max(worst, item.risk)
                 }
-                if items.count > 60 { text += "  …and \(items.count - 60) more\n"; line += 1 }
+                if items.count > 60 { text += "  " + loc("…and \(items.count - 60) more") + "\n"; line += 1 }
                 text += "\n"; line += 1
             } catch {
                 failed.append(name)
             }
         }
-        if !failed.isEmpty { text += "Could not check: \(failed.joined(separator: ", ")).\n" }
-        if skipped > 0 { text += "Only the first \(limit) other branches were checked; \(skipped) more were not.\n" }
+        if !failed.isEmpty { text += loc("Could not check: \(failed.joined(separator: ", ")).") + "\n" }
+        if skipped > 0 { text += loc("Only the first \(limit) other branches were checked; \(skipped) more were not.") + "\n" }
         guard !risky.isEmpty else {
             return failed.isEmpty && skipped == 0 ? [] : unchecked(text.trimmingCharacters(in: .whitespacesAndNewlines))
         }
         return [Finding(
             kind: .gitHistory, loophole: "git-history", action: .none,
-            relativePath: "", absolutePath: target.original, name: "Risky content on other branches",
-            trigger: "git checkout \(risky.first!), or opening a link to that branch",
-            summary: "Other branches of this repository hold things that would run or hide code once they are on disk (\(risky.prefix(4).joined(separator: ", "))\(risky.count > 4 ? "…" : "")). Scammers often send a clean branch and then ask you to switch, for example git checkout docs. Do not clone this repository or switch to those branches.",
+            relativePath: "", absolutePath: target.original, name: loc("Risky content on other branches"),
+            trigger: loc("git checkout \(risky.first!), or opening a link to that branch"),
+            summary: loc("Other branches of this repository hold things that would run or hide code once they are on disk (\(risky.prefix(4).joined(separator: ", ") + (risky.count > 4 ? "…" : ""))). Scammers often send a clean branch and then ask you to switch, for example git checkout docs. Do not clone this repository or switch to those branches."),
             content: text, indicators: indicators.sorted { $0.severity > $1.severity },
             risk: max(worst, .high))]
     }

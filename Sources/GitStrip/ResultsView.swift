@@ -114,10 +114,10 @@ struct SummaryBanner: View {
     }
 
     private var stats: String {
-        var parts = ["\(report.scannedFileCount) files", "\(report.repositories.count) git folder(s)"]
-        if !report.nestedArchives.isEmpty { parts.append("\(report.nestedArchives.count) nested archive(s) opened and scanned") }
-        if report.inertSampleCount > 0 { parts.append("\(report.inertSampleCount) inactive .sample hook(s) — removed too when cleaning") }
-        if !report.informational.isEmpty { parts.append("\(report.informational.count) item(s) to read (not changed)") }
+        var parts = [String(localized: "\(report.scannedFileCount) files"), String(localized: "\(report.repositories.count) git folder(s)")]
+        if !report.nestedArchives.isEmpty { parts.append(String(localized: "\(report.nestedArchives.count) nested archive(s) opened and scanned")) }
+        if report.inertSampleCount > 0 { parts.append(String(localized: "\(report.inertSampleCount) inactive .sample hook(s) — removed too when cleaning")) }
+        if !report.informational.isEmpty { parts.append(String(localized: "\(report.informational.count) item(s) to read (not changed)")) }
         return parts.joined(separator: " · ")
     }
 }
@@ -129,7 +129,9 @@ struct CleanView: View {
         VStack(spacing: 12) {
             Image(systemName: "checkmark.seal.fill").font(.system(size: 56)).foregroundStyle(.green).accessibilityHidden(true)
             Text("Nothing that runs on its own").font(.title2.weight(.semibold))
-            Text("No hooks, hook redirects, unsafe git settings, editor or AI-assistant auto-run files, or files hiding code were found\(report.nestedArchives.isEmpty ? "" : ", including inside \(report.nestedArchives.count) nested archive(s)").")
+            Text(report.nestedArchives.isEmpty
+                 ? String(localized: "No hooks, hook redirects, unsafe git settings, editor or AI-assistant auto-run files, or files hiding code were found.")
+                 : String(localized: "No hooks, hook redirects, unsafe git settings, editor or AI-assistant auto-run files, or files hiding code were found, including inside \(report.nestedArchives.count) nested archive(s)."))
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 560)
             Text("GitStrip cannot tell whether the project's own code is malicious, and in fake interviews that is where malware usually hides. Read package.json scripts and start-up code, and run it only in a sandbox — a Linux container that cannot see your files, keys, passwords or wallets.")
@@ -154,10 +156,10 @@ struct FindingListView: View {
     var body: some View {
         @Bindable var model = model
         List(selection: $model.selectedID) {
-            section(report.gitFindings, "Git would run these — stripped by default")
-            section(report.toolingFindings, "Editor, AI and tool settings — stripped by default")
-            section(report.contentFindings, "Files that hide code — stripped by default")
-            section(report.informational, "Read before running — warnings, not changed")
+            section(report.gitFindings, String(localized: "Git would run these — stripped by default"))
+            section(report.toolingFindings, String(localized: "Editor, AI and tool settings — stripped by default"))
+            section(report.contentFindings, String(localized: "Files that hide code — stripped by default"))
+            section(report.informational, String(localized: "Read before running — warnings, not changed"))
         }
         .listStyle(.sidebar)
     }
@@ -196,13 +198,13 @@ struct FindingRow: View {
             Spacer(minLength: 4)
             if finding.strippable {
                 let keep = model.decisions[finding.id] == .keep
-                Text(keep ? "KEEP" : "STRIP")
+                (keep ? Text("KEEP") : Text("STRIP"))
                     .font(.caption2.weight(.heavy))
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
                     .background(Capsule().fill(keep ? Color.orange.opacity(0.25) : Color.green.opacity(0.25)))
             } else {
-                Text(finding.kind == .archiveWarning ? "WARNING" : "READ")
+                (finding.kind == .archiveWarning ? Text("WARNING") : Text("READ"))
                     .font(.caption2.weight(.heavy))
                     .foregroundStyle(finding.kind == .archiveWarning ? Color.red : Color.secondary)
             }
@@ -210,7 +212,14 @@ struct FindingRow: View {
         .padding(.vertical, 3)
         // VoiceOver reads one sentence per row; the risk is spoken, not only shown as a colour.
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "\(finding.risk.label): \(finding.name), \(finding.location). \(finding.strippable ? (model.decisions[finding.id] == .keep ? "Will be kept" : "Will be stripped") : (finding.kind == .archiveWarning ? "Warning" : "Read only"))"))
+        .accessibilityLabel(Text(verbatim: accessibilityText))
+    }
+
+    private var accessibilityText: String {
+        let state = finding.strippable
+            ? (model.decisions[finding.id] == .keep ? String(localized: "Will be kept") : String(localized: "Will be stripped"))
+            : (finding.kind == .archiveWarning ? String(localized: "Warning") : String(localized: "Read only"))
+        return String(localized: "\(finding.risk.label): \(finding.name), \(finding.location). \(state)")
     }
 }
 
@@ -247,12 +256,12 @@ struct FindingDetailView: View {
                 .font(.callout.monospaced())
                 .foregroundStyle(.secondary)
                 .textSelection(.enabled)
-            Text(verbatim: "Rule: \(finding.loophole.title) (\(finding.loopholeID)) — \(actionText)")
+            Text(verbatim: String(localized: "Rule: \(finding.loophole.title) (\(finding.loopholeID)) — \(actionText)"))
                 .font(.callout.monospaced())
                 .foregroundStyle(.secondary)
                 .textSelection(.enabled)
             HStack(spacing: 14) {
-                Label { Text(verbatim: "Runs on: " + finding.trigger) } icon: { Image(systemName: "bolt.fill") }
+                Label { Text(verbatim: String(localized: "Runs on: \(finding.trigger)")) } icon: { Image(systemName: "bolt.fill") }
             }
             .font(.callout.weight(.medium))
             facts
@@ -261,10 +270,10 @@ struct FindingDetailView: View {
 
     private var actionText: String {
         switch finding.action {
-        case .delete: return "stripping deletes it"
-        case .replaceWithEmptyFolder: return "stripping replaces the link with an empty folder (git's default)"
-        case .rebuildConfig: return "stripping rebuilds it from GitStrip's safe list"
-        case .none: return "not changed by GitStrip"
+        case .delete: return String(localized: "stripping deletes it")
+        case .replaceWithEmptyFolder: return String(localized: "stripping replaces the link with an empty folder (git's default)")
+        case .rebuildConfig: return String(localized: "stripping rebuilds it from GitStrip's safe list")
+        case .none: return String(localized: "not changed by GitStrip")
         }
     }
 
@@ -272,12 +281,12 @@ struct FindingDetailView: View {
         var items: [String] = []
         if finding.byteSize > 0 { items.append(ByteCountFormatter.string(fromByteCount: Int64(finding.byteSize), countStyle: .file)) }
         if case .gitHook = finding.kind, finding.isKnownHook {
-            items.append(finding.isExecutable ? "executable — git will run it"
-                                              : "not marked executable — git skips it for now, but one chmod makes it live")
+            items.append(finding.isExecutable ? String(localized: "executable — git will run it")
+                                              : String(localized: "not marked executable — git skips it for now, but one chmod makes it live"))
         }
-        if let target = finding.symlinkTarget { items.append("link → \(target)") }
-        if finding.isBinary { items.append("compiled program — cannot be read as text") }
-        if finding.isTruncated { items.append("very large — only the first 2 MB is shown") }
+        if let target = finding.symlinkTarget { items.append(String(localized: "link → \(target)")) }
+        if finding.isBinary { items.append(String(localized: "compiled program — cannot be read as text")) }
+        if finding.isTruncated { items.append(String(localized: "very large — only the first 2 MB is shown")) }
         if !finding.sha256.isEmpty { items.append("SHA-256 \(finding.sha256.prefix(16))…") }
         return Text(verbatim: items.joined(separator: " · "))
             .font(.caption)
@@ -299,7 +308,7 @@ struct FindingDetailView: View {
             Button {
                 model.decide(finding, .strip)
             } label: {
-                Label(keep ? "Strip this (recommended)" : "Will be stripped ✓", systemImage: "scissors")
+                Label(keep ? String(localized: "Strip this (recommended)") : String(localized: "Will be stripped ✓"), systemImage: "scissors")
                     .frame(minWidth: 200)
             }
             .controlSize(.large)
@@ -309,7 +318,7 @@ struct FindingDetailView: View {
             Button(role: .destructive) {
                 model.decide(finding, .keep)
             } label: {
-                Label(keep ? "Kept — can still run" : "Keep it…", systemImage: "exclamationmark.triangle")
+                Label(keep ? String(localized: "Kept — can still run") : String(localized: "Keep it…"), systemImage: "exclamationmark.triangle")
             }
             .controlSize(.large)
             .tint(.orange)
@@ -326,7 +335,7 @@ struct FindingDetailView: View {
                     Image(systemName: indicator.severity.symbol).foregroundStyle(indicator.severity.colour)
                     Text(verbatim: indicator.title).font(.callout.weight(.semibold))
                     ForEach(indicator.lines.prefix(10), id: \.self) { line in
-                        Button("\(line)") {
+                        Button(String(line)) {
                             withAnimation { proxy.scrollTo("line-\(line)", anchor: .center) }
                         }
                         .buttonStyle(.link)
@@ -387,7 +396,7 @@ struct CodeView: View {
 
     private func display(_ line: String) -> String {
         guard line.count > Self.maxLineLength else { return line }
-        return String(line.prefix(Self.maxLineLength)) + "  … [line continues for \(line.count - Self.maxLineLength) more characters]"
+        return String(line.prefix(Self.maxLineLength)) + String(localized: "  … [line continues for \(line.count - Self.maxLineLength) more characters]")
     }
 }
 
@@ -403,8 +412,8 @@ struct ActionBar: View {
         let isArchive = model.workspace?.isArchive ?? true
         HStack(spacing: 12) {
             if report.strippable.isEmpty {
-                Text(isArchive ? "Nothing to strip. You can still save a hardened copy: configs rebuilt, .sample hooks removed, executable bits cleared."
-                               : "Nothing to strip in this folder.")
+                (isArchive ? Text("Nothing to strip. You can still save a hardened copy: configs rebuilt, .sample hooks removed, executable bits cleared.")
+                           : Text("Nothing to strip in this folder."))
                     .font(.callout)
                     .foregroundStyle(.secondary)
             } else {
@@ -430,7 +439,7 @@ struct ActionBar: View {
                 Button {
                     model.stripAndSave()
                 } label: {
-                    Label(isArchive ? "Strip & Save Clean Copy…" : "Strip in Place…", systemImage: "scissors")
+                    Label(isArchive ? String(localized: "Strip & Save Clean Copy…") : String(localized: "Strip in Place…"), systemImage: "scissors")
                 }
                 .controlSize(.large)
                 .buttonStyle(.borderedProminent)
@@ -449,7 +458,7 @@ struct HeldBanner: View {
         HStack(spacing: 10) {
             if let item = model.held {
                 Image(systemName: "archivebox.fill").foregroundStyle(.white)
-                Text(verbatim: "Moved to GitStrip's holding area from \(item.originalPath). Deleting it permanently is recommended.")
+                Text(verbatim: String(localized: "Moved to GitStrip's holding area from \(item.originalPath). Deleting it permanently is recommended."))
                     .foregroundStyle(.white).font(.callout.weight(.semibold)).lineLimit(2)
                 Spacer()
                 Button("Delete Permanently") { model.deleteHeldPermanently() }

@@ -13,6 +13,10 @@ import GitStripCore
 // Exit status: 0 nothing strippable found (or verified clean), 1 something found, 2 error.
 // With --fail-on <risk>, 1 means a finding at that risk or above (strippable or not).
 
+// The scanner's output stays in English, including finding texts from GitStripCore, so scripts,
+// the GitHub Action and the editor extensions always read the same words.
+Localisation.isEnabled = false
+
 func usage() -> Never {
     FileHandle.standardError.write(Data("""
     usage: gitstrip-scan <archive-or-folder-or-link> [--ref <branch>] [--strip-to <output-archive>] [--report <file.pdf>] [--notes <text>] [--quiet]

@@ -61,7 +61,7 @@ public enum HistoryScanner {
         let repoLabel = relative(gitDir, to: layerRoot)
         guard let git = gitExecutable() else {
             return [unchecked(gitDir: gitDir, layerRoot: layerRoot, container: container,
-                              reason: "Git is not installed on this Mac, so GitStrip could not read this repository's other branches, tags and stashes.")]
+                              reason: loc("Git is not installed on this Mac, so GitStrip could not read this repository's other branches, tags and stashes."))]
         }
         do {
             let session = try Session(git: git, gitDir: gitDir, limits: limits, scanArchives: scanArchives)
@@ -69,16 +69,16 @@ public enum HistoryScanner {
             return try session.run(repoLabel: repoLabel, layerRoot: layerRoot, container: container, removed: removed)
         } catch {
             return [unchecked(gitDir: gitDir, layerRoot: layerRoot, container: container,
-                              reason: "GitStrip could not read this repository's history (\(error.localizedDescription)).")]
+                              reason: loc("GitStrip could not read this repository's history (\(error.localizedDescription))."))]
         }
     }
 
     static func unchecked(gitDir: URL, layerRoot: URL, container: String, reason: String) -> Finding {
         var finding = Finding(
             kind: .gitHistory, loophole: "git-history-unchecked", action: .none,
-            relativePath: relative(gitDir, to: layerRoot), absolutePath: gitDir, name: "Other branches not checked",
-            trigger: "git checkout <branch>, git switch, git stash pop",
-            summary: reason + " Scammers often show you a clean branch and then ask you to switch to another one. Do not switch branches, pop stashes or restore files in this repository.",
+            relativePath: relative(gitDir, to: layerRoot), absolutePath: gitDir, name: loc("Other branches not checked"),
+            trigger: loc("git checkout <branch>, git switch, git stash pop"),
+            summary: loc("\(reason) Scammers often show you a clean branch and then ask you to switch to another one. Do not switch branches, pop stashes or restore files in this repository."),
             content: reason, indicators: [], risk: .caution)
         finding.container = container
         return finding
@@ -212,7 +212,7 @@ public enum HistoryScanner {
             let errText = String(decoding: err.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
             process.waitUntilExit()
             if process.terminationStatus != 0 && !allowFailure {
-                throw GitError(message: errText.split(separator: "\n").first.map(String.init) ?? "git exited with \(process.terminationStatus)")
+                throw GitError(message: errText.split(separator: "\n").first.map(String.init) ?? loc("git exited with \(Int(process.terminationStatus))"))
             }
             return data
         }
@@ -232,7 +232,7 @@ public enum HistoryScanner {
             let currentBranch = currentRef()
             if currentBranch == nil, let detached = String(decoding: try gitOutput(["rev-parse", "--verify", "-q", "HEAD"], allowFailure: true), as: UTF8.self)
                 .split(separator: "\n").first, !detached.isEmpty {
-                sources.append(("HEAD (detached)", String(detached)))
+                sources.append((Session.detachedLabel, String(detached)))
             }
             // Older stashes live only in the stash's reflog.
             let stashes = String(decoding: try gitOutput(["log", "-g", "--format=%H", "refs/stash"], allowFailure: true), as: UTF8.self)
@@ -254,11 +254,11 @@ public enum HistoryScanner {
                 if source.label == currentLabel { headTree = tree }
                 for item in try riskyItems(tree: tree, depth: 0) { note(item, source.label) }
             }
-            if currentBranch == nil, let detached = sources.first(where: { $0.label == "HEAD (detached)" }) { headTree = try rootTree(of: detached.oid) }
+            if currentBranch == nil, let detached = sources.first(where: { $0.label == Session.detachedLabel }) { headTree = try rootTree(of: detached.oid) }
 
             // The staging area: `git checkout -- .` restores from here.
             let staged = try stagedEntries()
-            for item in try riskyItems(paths: staged) { note(item, "the staging area") }
+            for item in try riskyItems(paths: staged) { note(item, Session.stagingLabel) }
 
             // Files GitStrip removes from the working tree that git still has.
             let worktreeRoot = gitDirWorktreeRoot(layerRoot: layerRoot, repoLabel: repoLabel)
@@ -273,7 +273,7 @@ public enum HistoryScanner {
             // What is on disk already is covered by the working-tree scan (and, if GitStrip removes it,
             // by "comes back"). Report everything else: other branches, tags and stashes, and anything on
             // the current branch or in the staging area that is not on disk — git checkout -- . restores it.
-            let currentSources = Set([currentLabel, "HEAD (detached)", "the staging area"].compactMap { $0 })
+            let currentSources = Set([currentLabel, Session.detachedLabel, Session.stagingLabel].compactMap { $0 })
             let worktreeURL = worktreeRoot.isEmpty ? layerRoot : layerRoot.appendingPathComponent(worktreeRoot)
             func onDisk(_ path: String) -> Bool {
                 let trimmed = path.hasSuffix("/") ? String(path.dropLast()) : path
@@ -290,53 +290,59 @@ public enum HistoryScanner {
             var line = 1
             func add(_ s: String) { text += s + "\n"; line += 1 }
             if !elsewhere.isEmpty {
-                add("Git would put these on disk (shown with the branches, tags or stashes that hold them):")
+                add(loc("Git would put these on disk (shown with the branches, tags or stashes that hold them):"))
                 add("")
                 for item in elsewhere.prefix(limits.maxItems) {
                     let labels = where_[item] ?? []
-                    let shownLabels = labels.prefix(6).joined(separator: ", ") + (labels.count > 6 ? " and \(labels.count - 6) more" : "")
+                    let firstLabels = labels.prefix(6).joined(separator: ", ")
+                    let shownLabels = labels.count > 6 ? loc("\(firstLabels) and \(labels.count - 6) more") : firstLabels
                     indicators.append(Indicator(ruleID: "history-item", title: "\(item.path) — \(item.reason)",
-                                                detail: "On \(shownLabels).", severity: item.severity, lines: [line]))
-                    add("• \(item.path)\n    \(item.reason)\n    on \(shownLabels)")
+                                                detail: loc("On \(shownLabels)."), severity: item.severity, lines: [line]))
+                    add("• \(item.path)\n    \(item.reason)\n    " + loc("on \(shownLabels)"))
                     line += 1
                 }
-                if elsewhere.count > limits.maxItems { add("…and \(elsewhere.count - limits.maxItems) more.") }
+                if elsewhere.count > limits.maxItems { add(loc("…and \(elsewhere.count - limits.maxItems) more.")) }
                 add("")
             }
             if !comesBack.isEmpty {
-                add("Removed from the cleaned copy, but still tracked by git. `git checkout -- .`, `git stash`, `git reset --hard` or switching branches puts them back:")
+                add(loc("Removed from the cleaned copy, but still tracked by git. `git checkout -- .`, `git stash`, `git reset --hard` or switching branches puts them back:"))
                 add("")
                 for path in comesBack.prefix(100) { add("• \(path)") }
-                indicators.append(Indicator(ruleID: "history-comes-back", title: "\(comesBack.count) removed item(s) are still tracked by git",
-                                            detail: "Ordinary git commands restore them.", severity: .high, lines: []))
+                indicators.append(Indicator(ruleID: "history-comes-back", title: loc("\(comesBack.count) removed item(s) are still tracked by git"),
+                                            detail: loc("Ordinary git commands restore them."), severity: .high, lines: []))
                 add("")
             }
-            if truncatedRefs { add("Only the first \(limits.maxRefs) branches, tags and stashes were checked.") }
-            if blobBudget <= 0 { add("The repository is large: some files were checked by name only.") }
+            if truncatedRefs { add(loc("Only the first \(limits.maxRefs) branches, tags and stashes were checked.")) }
+            if blobBudget <= 0 { add(loc("The repository is large: some files were checked by name only.")) }
 
             let worst = indicators.map(\.severity).max() ?? .caution
             let branchNames = Set(elsewhere.flatMap { where_[$0] ?? [] }).sorted()
             let summary: String
             if !elsewhere.isEmpty {
-                summary = "Other branches, tags or stashes in this repository hold things that would run or hide code once git puts them on disk (\(branchNames.prefix(4).joined(separator: ", "))\(branchNames.count > 4 ? "…" : "")). Scammers often show you a clean branch and then ask you to switch to another one, for example git checkout docs. Do not switch branches, pop stashes or restore files in this repository; GitStrip cannot remove what is stored in git's history."
+                summary = loc("Other branches, tags or stashes in this repository hold things that would run or hide code once git puts them on disk (\(branchNames.prefix(4).joined(separator: ", ") + (branchNames.count > 4 ? "…" : ""))). Scammers often show you a clean branch and then ask you to switch to another one, for example git checkout docs. Do not switch branches, pop stashes or restore files in this repository; GitStrip cannot remove what is stored in git's history.")
             } else {
-                summary = "GitStrip removed these from the files on disk, but git still tracks them, so ordinary git commands bring them back. Do not restore files, stash or switch branches in this repository."
+                summary = loc("GitStrip removed these from the files on disk, but git still tracks them, so ordinary git commands bring them back. Do not restore files, stash or switch branches in this repository.")
             }
             var finding = Finding(
                 kind: .gitHistory, loophole: "git-history", action: .none,
                 relativePath: repoLabel, absolutePath: URL(fileURLWithPath: repoLabel, relativeTo: layerRoot),
-                name: elsewhere.isEmpty ? "Removed files still tracked by git" : "Risky content on other branches",
-                trigger: "git checkout <branch>, git switch, git stash pop, git checkout -- .",
+                name: elsewhere.isEmpty ? loc("Removed files still tracked by git") : loc("Risky content on other branches"),
+                trigger: loc("git checkout <branch>, git switch, git stash pop, git checkout -- ."),
                 summary: summary, content: text, indicators: indicators.sorted { $0.severity > $1.severity },
                 risk: elsewhere.isEmpty ? .high : max(worst, .high))
             finding.container = container
             return [finding]
         }
 
+        /// Where an item was found, as shown to people. The same function and labels are used on both
+        /// sides of every comparison, so translating them changes nothing in the logic.
+        static let detachedLabel = loc("HEAD (detached)")
+        static let stagingLabel = loc("the staging area")
+
         static func label(for ref: String) -> String {
-            for (prefix, kind) in [("refs/heads/", "branch "), ("refs/remotes/", "remote branch "), ("refs/tags/", "tag ")] where ref.hasPrefix(prefix) {
-                return kind + ref.dropFirst(prefix.count)
-            }
+            if ref.hasPrefix("refs/heads/") { return loc("branch \(String(ref.dropFirst("refs/heads/".count)))") }
+            if ref.hasPrefix("refs/remotes/") { return loc("remote branch \(String(ref.dropFirst("refs/remotes/".count)))") }
+            if ref.hasPrefix("refs/tags/") { return loc("tag \(String(ref.dropFirst("refs/tags/".count)))") }
             if ref == "refs/stash" { return "stash@{0}" }
             return ref
         }
@@ -500,7 +506,7 @@ public enum HistoryScanner {
             let files = Set(names.filter { !$0.1 }.map { $0.0 })
             let dirs = Set(names.filter { $0.1 }.map { $0.0 })
             if files.contains("HEAD") && (dirs.contains("objects") || dirs.contains("refs") || files.contains("commondir")) {
-                return ("a git repository folder: git commands run inside it would use its own config and hooks", .critical)
+                return (loc("a git repository folder: git commands run inside it would use its own config and hooks"), .critical)
             }
             if files.contains("pyvenv.cfg") || dirs.contains("conda-meta") {
                 return (LoopholeCatalogue.get("python-venv").title, .high)
@@ -510,7 +516,7 @@ public enum HistoryScanner {
 
         static func folderRule(_ name: String) -> (String, RiskLevel)? {
             if Scanner.projectHookFolders.contains(name.lowercased()) {
-                return ("a hook folder: its files become live hooks once core.hooksPath points at it", .high)
+                return (loc("a hook folder: its files become live hooks once core.hooksPath points at it"), .high)
             }
             guard let rule = ToolRule.match(name: name, isDirectory: true) else { return nil }
             let loophole = LoopholeCatalogue.get(rule.loophole)
@@ -527,7 +533,7 @@ public enum HistoryScanner {
                 let target = String(decoding: object.data, as: UTF8.self)
                 if Session.linkEscapes(target, depth: depth) {
                     let secret = Heuristics.analyse(target).contains { $0.ruleID == "credentials" }
-                    return Item(path: name, reason: "a link to \(target), outside the project", severity: secret ? .critical : .high)
+                    return Item(path: name, reason: loc("a link to \(target), outside the project"), severity: secret ? .critical : .high)
                 }
                 return nil
             }
@@ -554,7 +560,7 @@ public enum HistoryScanner {
             let namedArchive = ArchiveTool.suffix(of: URL(fileURLWithPath: name)) != nil
             guard namedArchive || blobBudget > 0 else { return nil }
             guard let size = try catFile?.size(oid), size > 0, size <= limits.maxBlobSize else {
-                if namedArchive { verdict = ("an archive too large to check here", .high) }
+                if namedArchive { verdict = (loc("an archive too large to check here"), .high) }
                 return verdict
             }
             // Read the start first: most files are rejected from their first bytes.
@@ -562,7 +568,7 @@ public enum HistoryScanner {
             blobBudget -= head.data.count
             guard let signature = Session.archiveSuffix(head.data) else { return nil }
             guard scanArchives, archivesOpened < limits.maxArchives else {
-                verdict = ("an archive (\(signature)) GitStrip did not open here", .high)
+                verdict = (loc("an archive (\(signature)) GitStrip did not open here"), .high)
                 return verdict
             }
             archivesOpened += 1
@@ -580,9 +586,9 @@ public enum HistoryScanner {
                 if serious.isEmpty { return nil }
                 let worst = serious.map(\.risk).max() ?? .caution
                 let kinds = Set(serious.map { LoopholeCatalogue.get($0.loopholeID).title }).sorted().prefix(4).joined(separator: "; ")
-                verdict = ("an archive (\(signature)) holding \(serious.count) item(s) GitStrip would remove: \(kinds)", worst >= .high ? .critical : .high)
+                verdict = (loc("an archive (\(signature)) holding \(serious.count) item(s) GitStrip would remove: \(kinds)"), worst >= .high ? .critical : .high)
             } catch {
-                verdict = ("an archive (\(signature)) that could not be checked", .high)
+                verdict = (loc("an archive (\(signature)) that could not be checked"), .high)
             }
             return verdict
         }
@@ -637,7 +643,7 @@ public enum HistoryScanner {
             // read(upToCount:) would wait for the full count, which a short reply never reaches.
             while buffer.count < count {
                 let more = output.availableData
-                guard !more.isEmpty else { throw GitError(message: "git cat-file stopped") }
+                guard !more.isEmpty else { throw GitError(message: loc("git cat-file stopped")) }
                 buffer.append(more)
             }
         }

@@ -22,7 +22,9 @@ public enum SampleExport {
         try fm.copyItem(at: held, to: sample)
         try? fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: sample.path)
 
-        var readme = """
+        let exported = ISO8601DateFormatter().string(from: Date())
+        let version = GitStripInfo.version
+        var readme = loc("""
         GitStrip malware sample
         =======================
 
@@ -32,24 +34,33 @@ public enum SampleExport {
         Zip password: \(password)
 
         Original name: \(originalName)
-        Exported: \(ISO8601DateFormatter().string(from: Date())) by GitStrip \(GitStripInfo.version)
+        Exported: \(exported) by GitStrip \(version)
 
-        """
+        """)
         if let record {
-            readme += """
+            let firstSeen = ISO8601DateFormatter().string(from: record.createdAt)
+            let notAvailable = loc("n/a")
+            let sha256 = record.source.digests?.sha256 ?? notAvailable
+            let sha1 = record.source.digests?.sha1 ?? notAvailable
+            let md5 = record.source.digests?.md5 ?? notAvailable
+            let size = record.source.byteSize
+            let findingCount = record.findings.count
+            let seriousCount = record.findings.filter { $0.risk >= .high }.count
+            readme += loc("""
             Evidence record: \(record.id)
-            First seen by GitStrip: \(ISO8601DateFormatter().string(from: record.createdAt))
-            SHA-256: \(record.source.digests?.sha256 ?? "n/a")
-            SHA-1:   \(record.source.digests?.sha1 ?? "n/a")
-            MD5:     \(record.source.digests?.md5 ?? "n/a")
-            Size:    \(record.source.byteSize) bytes
-            Findings: \(record.findings.count) (\(record.findings.filter { $0.risk >= .high }.count) high or critical)
+            First seen by GitStrip: \(firstSeen)
+            SHA-256: \(sha256)
+            SHA-1:   \(sha1)
+            MD5:     \(md5)
+            Size:    \(size) bytes
+            Findings: \(findingCount) (\(seriousCount) high or critical)
 
-            """
+            """)
             for f in record.findings.prefix(40) {
                 readme += "  - [\(f.risk.label)] \(f.loopholeTitle): \(f.location)\n"
             }
         }
+
         try readme.write(to: stage.appendingPathComponent("README.txt"), atomically: true, encoding: .utf8)
 
         if fm.fileExists(atPath: output.path) { try fm.removeItem(at: output) }
@@ -65,7 +76,7 @@ public enum SampleExport {
         let message = err.fileHandleForReading.readDataToEndOfFile()
         p.waitUntilExit()
         guard p.terminationStatus == 0 else {
-            throw GitStripError.archiveTool("zip failed: \(String(decoding: message, as: UTF8.self))")
+            throw GitStripError.archiveTool(loc("zip failed: \(String(decoding: message, as: UTF8.self))"))
         }
         try? fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: output.path)
     }

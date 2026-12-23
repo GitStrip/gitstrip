@@ -26,9 +26,9 @@ public enum Retention {
 
     public static func label(_ days: Int) -> String {
         switch days {
-        case 365: return "1 year"
-        case let d where d % 30 == 0: return "\(d / 30) months"
-        default: return "\(days) days"
+        case 365: return loc("1 year")
+        case let d where d % 30 == 0: return loc("\(d / 30) months")
+        default: return loc("\(days) days")
         }
     }
 }

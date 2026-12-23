@@ -20,6 +20,30 @@ enum ContentInspector {
         case zip = "zip archive", gzip = "gzip data", bzip2 = "bzip2 data", xz = "xz data", sevenZip = "7z archive"
         case rar = "rar archive", pdf = "PDF", png = "PNG image", jpeg = "JPEG image", gif = "GIF image"
         case webp = "WebP image", ole = "Office (OLE) document", wasm = "WebAssembly module", java = "Java class"
+
+        /// The name shown to people (the raw value stays English).
+        var label: String {
+            switch self {
+            case .macho: return loc("Mach-O program")
+            case .elf: return loc("ELF program")
+            case .pe: return loc("Windows program")
+            case .script: return loc("script (#!)")
+            case .zip: return loc("zip archive")
+            case .gzip: return loc("gzip data")
+            case .bzip2: return loc("bzip2 data")
+            case .xz: return loc("xz data")
+            case .sevenZip: return loc("7z archive")
+            case .rar: return loc("rar archive")
+            case .pdf: return loc("PDF")
+            case .png: return loc("PNG image")
+            case .jpeg: return loc("JPEG image")
+            case .gif: return loc("GIF image")
+            case .webp: return loc("WebP image")
+            case .ole: return loc("Office (OLE) document")
+            case .wasm: return loc("WebAssembly module")
+            case .java: return loc("Java class")
+            }
+        }
     }
 
     static func kind(of head: [UInt8]) -> Kind? {
@@ -60,16 +84,17 @@ enum ContentInspector {
         "png": [.png], "jpg": [.jpeg], "jpeg": [.jpeg], "gif": [.gif], "webp": [.webp], "pdf": [.pdf],
     ]
 
+    /// What each runnable file type is, for display (localised).
     static let runnableExtensions: [String: String] = [
-        "command": "Terminal script (runs when double-clicked)", "tool": "Terminal script (runs when double-clicked)",
-        "terminal": "Terminal settings file (can run a command)", "scpt": "AppleScript", "applescript": "AppleScript",
-        "scptd": "AppleScript bundle", "workflow": "Automator workflow", "pkg": "macOS installer package",
-        "mpkg": "macOS installer package", "dmg": "Disk image", "app": "macOS application",
-        "fileloc": "Location file (can open an app)", "inetloc": "Internet location file", "webloc": "Web location file",
-        "exe": "Windows program", "scr": "Windows screensaver program", "bat": "Windows batch script",
-        "cmd": "Windows batch script", "ps1": "PowerShell script", "vbs": "VBScript", "vbe": "VBScript",
-        "js.lnk": "Windows shortcut", "lnk": "Windows shortcut", "msi": "Windows installer", "hta": "HTML application",
-        "jse": "JScript", "wsf": "Windows script", "reg": "Windows registry file",
+        "command": loc("Terminal script (runs when double-clicked)"), "tool": loc("Terminal script (runs when double-clicked)"),
+        "terminal": loc("Terminal settings file (can run a command)"), "scpt": loc("AppleScript"), "applescript": loc("AppleScript"),
+        "scptd": loc("AppleScript bundle"), "workflow": loc("Automator workflow"), "pkg": loc("macOS installer package"),
+        "mpkg": loc("macOS installer package"), "dmg": loc("Disk image"), "app": loc("macOS application"),
+        "fileloc": loc("Location file (can open an app)"), "inetloc": loc("Internet location file"), "webloc": loc("Web location file"),
+        "exe": loc("Windows program"), "scr": loc("Windows screensaver program"), "bat": loc("Windows batch script"),
+        "cmd": loc("Windows batch script"), "ps1": loc("PowerShell script"), "vbs": loc("VBScript"), "vbe": loc("VBScript"),
+        "js.lnk": loc("Windows shortcut"), "lnk": loc("Windows shortcut"), "msi": loc("Windows installer"), "hta": loc("HTML application"),
+        "jse": loc("JScript"), "wsf": loc("Windows script"), "reg": loc("Windows registry file"),
     ]
 
     static let macroExtensions: Set<String> = ["docm", "dotm", "xlsm", "xltm", "xlam", "pptm", "potm", "ppam", "sldm"]
@@ -96,13 +121,13 @@ enum ContentInspector {
         var hits: [Hit] = []
 
         if let what = runnableExtensions[ext] {
-            hits.append(Hit(loophole: "macos-runnable", title: "\(what): .\(ext)",
-                            detail: "Runs or opens a program when double-clicked. Not needed to review code.",
+            hits.append(Hit(loophole: "macos-runnable", title: loc("\(what): .\(ext)"),
+                            detail: loc("Runs or opens a program when double-clicked. Not needed to review code."),
                             severity: .high, evidence: ""))
         }
         if macroExtensions.contains(ext) || name == "vbaproject.bin" {
-            hits.append(Hit(loophole: "office-macros", title: "Office macros (\(name))",
-                            detail: "This file holds Office macros, which run code when enabled.", severity: .high, evidence: ""))
+            hits.append(Hit(loophole: "office-macros", title: loc("Office macros (\(name))"),
+                            detail: loc("This file holds Office macros, which run code when enabled."), severity: .high, evidence: ""))
         }
 
         guard size > 0, let handle = try? FileHandle(forReadingFrom: url) else { return hits }
@@ -117,25 +142,25 @@ enum ContentInspector {
             let isArchiveOrScript = [.zip, .gzip, .bzip2, .xz, .sevenZip, .rar, .script].contains(actual)
             if dataExtensions.contains(ext), isProgram || isArchiveOrScript || (expected[ext].map { !$0.contains(actual) } ?? false) {
                 if !(ext == "svg" && actual == .script) {
-                    hits.append(Hit(loophole: "disguised-file", title: "Named .\(ext) but is really a \(actual.rawValue)",
-                                    detail: "The file's contents do not match its name. Project code can load a disguised file and run it while it looks like an asset.",
+                    hits.append(Hit(loophole: "disguised-file", title: loc("Named .\(ext) but is really a \(actual.label)"),
+                                    detail: loc("The file's contents do not match its name. Project code can load a disguised file and run it while it looks like an asset."),
                                     severity: isProgram || actual == .script ? .critical : .high, evidence: ""))
                 }
             } else if isProgram {
-                hits.append(Hit(loophole: "embedded-executable", title: "Compiled program (\(actual.rawValue))",
-                                detail: isExecutable ? "Marked as executable." : "A compiled program inside a source project.",
+                hits.append(Hit(loophole: "embedded-executable", title: loc("Compiled program (\(actual.label))"),
+                                detail: isExecutable ? loc("Marked as executable.") : loc("A compiled program inside a source project."),
                                 severity: .high, evidence: ""))
             }
             if actual == .ole, containsMacroMarkers(handle: handle, head: headData, size: size) {
-                hits.append(Hit(loophole: "office-macros", title: "Office document with VBA macros",
-                                detail: "An old-format Office file containing a VBA project.", severity: .high, evidence: ""))
+                hits.append(Hit(loophole: "office-macros", title: loc("Office document with VBA macros"),
+                                detail: loc("An old-format Office file containing a VBA project."), severity: .high, evidence: ""))
             }
         }
 
         // Content-specific checks need the whole file (capped).
         guard size <= maxInspectBytes else {
             if actual == nil && head.contains(0) {
-                hits.append(opaque(isExecutable: isExecutable, note: "too large to inspect fully"))
+                hits.append(opaque(isExecutable: isExecutable, note: loc("too large to inspect fully")))
             }
             return hits
         }
@@ -146,10 +171,10 @@ enum ContentInspector {
         switch actual {
         case .png, .jpeg, .gif:
             if let end = imageEnd(bytes, kind: actual!), bytes.count - end > 16 {
-                hits.append(appendedDataHit(Data(bytes[end...]), offset: end, what: "image"))
+                hits.append(appendedDataHit(Data(bytes[end...]), offset: end, isPDF: false))
             } else if imageEnd(bytes, kind: actual!) == nil {
-                hits.append(Hit(loophole: "opaque-binary", title: "Malformed \(actual!.rawValue)",
-                                detail: "The image structure is broken, so GitStrip cannot tell where the image ends and other data begins.",
+                hits.append(Hit(loophole: "opaque-binary", title: loc("Malformed \(actual!.label)"),
+                                detail: loc("The image structure is broken, so GitStrip cannot tell where the image ends and other data begins."),
                                 severity: .high, evidence: ""))
             }
             return hits
@@ -157,13 +182,13 @@ enum ContentInspector {
             let found = pdfActiveNames(bytes)
             if !found.isEmpty {
                 let launch = found.contains("/Launch") || found.contains("/EmbeddedFile") || found.contains("/JavaScript") || found.contains("/JS")
-                hits.append(Hit(loophole: "pdf-active-content", title: "PDF with " + found.sorted().joined(separator: ", "),
-                                detail: "These PDF features can run script, open programs, submit data or carry hidden files.",
-                                severity: launch ? .critical : .high, evidence: "Active PDF names found: " + found.sorted().joined(separator: " ")))
+                hits.append(Hit(loophole: "pdf-active-content", title: loc("PDF with \(found.sorted().joined(separator: ", "))"),
+                                detail: loc("These PDF features can run script, open programs, submit data or carry hidden files."),
+                                severity: launch ? .critical : .high, evidence: loc("Active PDF names found: \(found.sorted().joined(separator: " "))")))
             }
             if let eof = lastRange(of: Array("%%EOF".utf8), in: bytes), bytes.count - eof > 64,
                bytes[eof...].contains(where: { $0 > 0x20 }) {
-                hits.append(appendedDataHit(Data(bytes[eof...]), offset: eof, what: "PDF"))
+                hits.append(appendedDataHit(Data(bytes[eof...]), offset: eof, isPDF: true))
             }
             return hits
         case .some(let k) where recognisedBinary.contains(k) || isArchiveKind(k):
@@ -189,33 +214,40 @@ enum ContentInspector {
             let patterns = [#"<script\b"#, #"\bon[a-z]+\s*="#, #"javascript\s*:"#, #"<foreignObject\b"#, #"<iframe\b"#, #"<embed\b"#]
             let matched = patterns.filter { text.range(of: $0, options: [.regularExpression, .caseInsensitive]) != nil }
             if !matched.isEmpty {
-                hits.append(Hit(loophole: "svg-script", title: "SVG with script or event handlers",
-                                detail: "Runs JavaScript when opened in a browser or served by the app.",
-                                severity: .high, evidence: "Matched: " + matched.joined(separator: ", ")))
+                hits.append(Hit(loophole: "svg-script", title: loc("SVG with script or event handlers"),
+                                detail: loc("Runs JavaScript when opened in a browser or served by the app."),
+                                severity: .high, evidence: loc("Matched: \(matched.joined(separator: ", "))")))
             }
         }
         for payload in encodedPayloads(text).prefix(20) {
-            hits.append(Hit(loophole: "encoded-payload", title: "Line \(payload.line): encoded data that \(payload.what)",
-                            detail: "A long base64 or hex string in a data file that turns into code or a program when decoded. This is how payloads are smuggled in innocent-looking files.",
-                            severity: .critical, evidence: "Line \(payload.line): \(payload.what)"))
+            hits.append(Hit(loophole: "encoded-payload", title: loc("Line \(payload.line): encoded data that \(payload.what)"),
+                            detail: loc("A long base64 or hex string in a data file that turns into code or a program when decoded. This is how payloads are smuggled in innocent-looking files."),
+                            severity: .critical, evidence: loc("Line \(payload.line): \(payload.what)")))
         }
         let bidi = bidiLines(text)
         if !bidi.isEmpty {
-            hits.append(Hit(loophole: "hidden-unicode", title: "Direction-changing characters on line(s) " + bidi.prefix(10).map(String.init).joined(separator: ", "),
-                            detail: "Bidirectional control characters make text display in a different order from how it is read by programs.",
+            hits.append(Hit(loophole: "hidden-unicode", title: loc("Direction-changing characters on line(s) \(bidi.prefix(10).map(String.init).joined(separator: ", "))"),
+                            detail: loc("Bidirectional control characters make text display in a different order from how it is read by programs."),
                             severity: .high, evidence: ""))
         }
         return hits
     }
 
     private static func opaque(isExecutable: Bool, note: String?) -> Hit {
-        Hit(loophole: "opaque-binary",
-            title: "Unrecognised binary data" + (note.map { " (\($0))" } ?? "") + (isExecutable ? ", marked executable" : ""),
-            detail: "Not text and not a format GitStrip can check, so it could contain anything. A code review does not need it.",
+        let title: String
+        switch (note, isExecutable) {
+        case (nil, false): title = loc("Unrecognised binary data")
+        case (nil, true): title = loc("Unrecognised binary data, marked executable")
+        case (let note?, false): title = loc("Unrecognised binary data (\(note))")
+        case (let note?, true): title = loc("Unrecognised binary data (\(note)), marked executable")
+        }
+        return Hit(loophole: "opaque-binary",
+            title: title,
+            detail: loc("Not text and not a format GitStrip can check, so it could contain anything. A code review does not need it."),
             severity: isExecutable ? .high : .caution, evidence: "")
     }
 
-    private static func appendedDataHit(_ trailer: Data, offset: Int, what: String) -> Hit {
+    private static func appendedDataHit(_ trailer: Data, offset: Int, isPDF: Bool) -> Hit {
         let trailerKind = kind(of: [UInt8](trailer.prefix(16)))
         let strings = TextSanitiser.printableStrings(in: trailer, minimumLength: 6, limit: 400)
         let indicators = Heuristics.analyse(strings.joined(separator: "\n"))
@@ -223,11 +255,18 @@ enum ContentInspector {
         if trailerKind != nil || indicators.contains(where: { $0.severity >= .high }) || !encodedPayloads(strings.joined(separator: "\n")).isEmpty {
             severity = .critical
         }
+        let title: String
+        switch (isPDF, trailerKind) {
+        case (false, nil): title = loc("\(trailer.count) bytes hidden after the end of the image")
+        case (false, let k?): title = loc("\(trailer.count) bytes hidden after the end of the image (\(k.label))")
+        case (true, nil): title = loc("\(trailer.count) bytes hidden after the end of the PDF")
+        case (true, let k?): title = loc("\(trailer.count) bytes hidden after the end of the PDF (\(k.label))")
+        }
         return Hit(loophole: "image-appended-data",
-                   title: "\(trailer.count) bytes hidden after the end of the \(what)\(trailerKind.map { " (\($0.rawValue))" } ?? "")",
-                   detail: "Viewers ignore these bytes. They can carry a payload that project code extracts and runs.",
+                   title: title,
+                   detail: loc("Viewers ignore these bytes. They can carry a payload that project code extracts and runs."),
                    severity: severity,
-                   evidence: "Hidden data begins at byte \(offset) (SHA-256 \(Hashing.sha256(trailer))).\nReadable strings in it:\n" + strings.prefix(200).joined(separator: "\n"))
+                   evidence: loc("Hidden data begins at byte \(offset) (SHA-256 \(Hashing.sha256(trailer))).\nReadable strings in it:\n\(strings.prefix(200).joined(separator: "\n"))"))
     }
 
     static func isArchiveKind(_ k: Kind) -> Bool { [.zip, .gzip, .bzip2, .xz, .sevenZip, .rar].contains(k) }
@@ -332,14 +371,14 @@ enum ContentInspector {
     private static func describeDecoded(_ data: Data) -> String? {
         let head = [UInt8](data.prefix(64))
         if let k = kind(of: head), ![.png, .jpeg, .gif, .webp, .pdf].contains(k) {
-            return "decodes to a \(k.rawValue)"
+            return loc("decodes to a \(k.label)")
         }
         if recognisedBinarySignature(head) { return nil }
         guard isMostlyPrintable(data.prefix(64 * 1024)) else { return nil }
         let decodedText = String(decoding: data.prefix(256 * 1024), as: UTF8.self)
         let serious = Heuristics.analyse(decodedText).filter { $0.severity >= .high && $0.ruleID != "obfuscation" }
         guard let top = serious.max(by: { $0.severity < $1.severity }) else { return nil }
-        return "decodes to code that " + top.title.prefix(1).lowercased() + top.title.dropFirst()
+        return loc("decodes to code that \(top.title.prefix(1).lowercased() + top.title.dropFirst())")
     }
 
     /// Offset just past the image's real end, or nil if the end cannot be found.

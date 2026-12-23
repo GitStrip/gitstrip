@@ -1,0 +1,54 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSDesktopFolderUsageDescription" : {
+      "comment" : "Shown when GitStrip first asks for access to the Desktop (Info.plist).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitStrip checks archives saved to the Desktop (if you turn that on) and looks for projects that run code when opened."
+          }
+        }
+      }
+    },
+    "NSDocumentsFolderUsageDescription" : {
+      "comment" : "Shown when GitStrip first asks for access to Documents (Info.plist).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Check This Mac” looks in Documents for projects whose editor settings run code when the folder is opened. Nothing is changed."
+          }
+        }
+      }
+    },
+    "NSDownloadsFolderUsageDescription" : {
+      "comment" : "Shown when GitStrip first asks for access to Downloads (Info.plist).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitStrip checks new archives in Downloads for git hooks and other code that runs by itself, and moves malicious ones to its holding area."
+          }
+        }
+      }
+    },
+    "NSHumanReadableCopyright" : {
+      "comment" : "Copyright line in Finder's Get Info and the About window (Info.plist).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "© 2026 District5 Ltd. MIT licence. Checks downloaded projects for code that runs by itself."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

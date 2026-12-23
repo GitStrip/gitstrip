@@ -110,7 +110,7 @@ struct DropZoneView: View {
             GroupBox {
                 BackgroundSettingsView().frame(maxWidth: .infinity, alignment: .leading).padding(4)
             } label: {
-                Label(model.watcher.isRunning ? "Watching Downloads" : "Automatic checks are off", systemImage: model.watcher.isRunning ? "eye.fill" : "eye.slash")
+                Label(model.watcher.isRunning ? String(localized: "Watching Downloads") : String(localized: "Automatic checks are off"), systemImage: model.watcher.isRunning ? "eye.fill" : "eye.slash")
             }
             .frame(maxWidth: 720)
 
@@ -136,7 +136,7 @@ struct DoneView: View {
                             .font(.system(size: 48))
                             .foregroundStyle(clean ? .green : .orange)
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(clean ? "Clean copy ready — nothing left that runs on its own" : "Done, but not everything was removed")
+                            (clean ? Text("Clean copy ready — nothing left that runs on its own") : Text("Done, but not everything was removed"))
                                 .font(.title.weight(.semibold))
                             Text(verbatim: done.outputURL.path)
                                 .font(.callout.monospaced())
@@ -148,7 +148,9 @@ struct DoneView: View {
                     GroupBox("Verification") {
                         VStack(alignment: .leading, spacing: 6) {
                             if done.unexpectedRemaining.isEmpty {
-                                Label("GitStrip reopened the \(done.isFolder ? "folder" : "saved archive") from scratch, including every nested archive, and found nothing left to strip other than what you chose to keep.",
+                                Label(done.isFolder
+                                      ? String(localized: "GitStrip reopened the folder from scratch, including every nested archive, and found nothing left to strip other than what you chose to keep.")
+                                      : String(localized: "GitStrip reopened the saved archive from scratch, including every nested archive, and found nothing left to strip other than what you chose to keep."),
                                       systemImage: "checkmark.circle.fill")
                                     .foregroundStyle(.green)
                             } else {
@@ -194,7 +196,8 @@ struct DoneView: View {
                     if let record = model.record {
                         GroupBox {
                             VStack(alignment: .leading, spacing: 8) {
-                                Text("GitStrip saved a record of this archive (hashes, file list and the suspicious code as plain text) \(record.expiresAt.map { "until " + $0.formatted(date: .abbreviated, time: .omitted) } ?? "until you delete it"). Add who sent it and how, then save a PDF to report it to the police, the job site and your bank.")
+                                (record.expiresAt.map { Text("GitStrip saved a record of this archive (hashes, file list and the suspicious code as plain text) until \($0.formatted(date: .abbreviated, time: .omitted)). Add who sent it and how, then save a PDF to report it to the police, the job site and your bank.") }
+                                 ?? Text("GitStrip saved a record of this archive (hashes, file list and the suspicious code as plain text) until you delete it. Add who sent it and how, then save a PDF to report it to the police, the job site and your bank."))
                                     .font(.callout)
                                 if model.held != nil {
                                     Text("The original is still in the holding area. We recommend deleting it permanently.")
@@ -204,7 +207,7 @@ struct DoneView: View {
                                     TakedownLinksView(record: record).padding(.top, 4)
                                 }
                                 HStack {
-                                    Button(record.incident.isEmpty ? "Add Report Details…" : "Edit Report Details…") { model.showReportForm = true }
+                                    Button(record.incident.isEmpty ? String(localized: "Add Report Details…") : String(localized: "Edit Report Details…")) { model.showReportForm = true }
                                     if model.held != nil {
                                         Button("Delete Original Permanently") { model.deleteHeldPermanently() }
                                     }

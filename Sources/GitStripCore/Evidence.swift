@@ -6,7 +6,7 @@ import Foundation
 public enum GitStripInfo {
     public static let version = "2.3.0"
     /// One line saying what GitStrip is, printed at the top of every PDF report.
-    public static let tagline = "A free Mac app that finds hidden git hooks and other auto-run code in downloaded projects — before you open them."
+    public static var tagline: String { loc("A free Mac app that finds hidden git hooks and other auto-run code in downloaded projects — before you open them.") }
     /// Where people can get GitStrip. PLACEHOLDER: replace with the real download page before release.
     public static let homepage = "https://github.com/GitStrip/gitstrip"
 }
@@ -236,6 +236,22 @@ public struct IncidentDetails: Codable, Sendable, Equatable {
     public static let deliveryMethods = ["File sent directly in a chat", "Email attachment", "Download link (URL)",
                                          "Git repository link (GitHub, GitLab, Bitbucket…)", "Cloud drive link (Google Drive, Dropbox, OneDrive…)",
                                          "Asked to download during a video call", "Other"]
+
+    /// The words to show for a stored platform or delivery method. Records keep the English value
+    /// (it is the picker's tag), so changing the app's language never orphans an answer.
+    public static func displayName(_ value: String) -> String {
+        switch value {
+        case "Email": return loc("Email")
+        case "Other": return loc("Other")
+        case "File sent directly in a chat": return loc("File sent directly in a chat")
+        case "Email attachment": return loc("Email attachment")
+        case "Download link (URL)": return loc("Download link (URL)")
+        case "Git repository link (GitHub, GitLab, Bitbucket…)": return loc("Git repository link (GitHub, GitLab, Bitbucket…)")
+        case "Cloud drive link (Google Drive, Dropbox, OneDrive…)": return loc("Cloud drive link (Google Drive, Dropbox, OneDrive…)")
+        case "Asked to download during a video call": return loc("Asked to download during a video call")
+        default: return value
+        }
+    }
 }
 
 public struct QuarantineInfo: Codable, Sendable, Equatable {
@@ -399,7 +415,7 @@ public final class EvidenceStore: @unchecked Sendable {
         #if canImport(AppKit)
         guard let rep = NSBitmapImageRep(data: imageData) ?? NSImage(data: imageData).flatMap({ $0.tiffRepresentation }).flatMap(NSBitmapImageRep.init(data:)),
               let png = rep.representation(using: .png, properties: [:]) else {
-            throw GitStripError.archiveTool("That file is not an image GitStrip can read.")
+            throw GitStripError.archiveTool(loc("That file is not an image GitStrip can read."))
         }
         let (pixelWidth, pixelHeight) = (rep.pixelsWide, rep.pixelsHigh)
         let folder = attachmentsFolder(for: recordID)
@@ -412,7 +428,7 @@ public final class EvidenceStore: @unchecked Sendable {
         return .init(id: id, file: file, caption: caption, addedAt: Date(), sha256: Hashing.sha256(png),
                      pixelWidth: pixelWidth, pixelHeight: pixelHeight)
         #else
-        throw GitStripError.archiveTool("Screenshots can only be added in the Mac app.")
+        throw GitStripError.archiveTool(loc("Screenshots can only be added in the Mac app."))
         #endif
     }
 

@@ -280,8 +280,8 @@ public final class Scanner {
             let file = gitDir.appendingPathComponent(name)
             guard isRegularFile(file) else { continue }
             addSimple(kind: .gitOther, loophole: "git-alternates", action: .delete, url: file, name: file.lastPathComponent,
-                      repository: repo, trigger: "any git command that reads history",
-                      summary: "Makes git read objects from another folder, so the history you see may not be what is in the archive. Stripping deletes it.",
+                      repository: repo, trigger: loc("any git command that reads history"),
+                      summary: loc("Makes git read objects from another folder, so the history you see may not be what is in the archive. Stripping deletes it."),
                       content: TextSanitiser.decode(readPrefix(file)).text, risk: .caution)
         }
 
@@ -297,7 +297,7 @@ public final class Scanner {
                 guard ["git-rebase-todo", "git-rebase-todo.backup", "todo", "done", "abort-safety", "head-name", "onto"].contains(base) else { continue }
                 text += "───── \(relative(todo)) ─────\n" + TextSanitiser.decode(readPrefix(todo)).text + "\n"
             }
-            if text.isEmpty { text = "(\(name) holds no readable to-do list)\n" }
+            if text.isEmpty { text = loc("(\(name) holds no readable to-do list)") + "\n" }
             let decoded = TextSanitiser.decode(Data(text.utf8))
             let execLines = decoded.text.components(separatedBy: "\n").enumerated().compactMap { index, line -> Int? in
                 let word = line.trimmingCharacters(in: .whitespaces).split(separator: " ").first.map { $0.lowercased() }
@@ -305,15 +305,15 @@ public final class Scanner {
             }
             var indicators = Heuristics.analyse(decoded.text, hiddenCharacterLines: decoded.hiddenCharacterLines)
             if !execLines.isEmpty {
-                indicators.insert(Indicator(ruleID: "sequencer-exec", title: "The saved to-do list runs shell commands (exec)",
-                                            detail: "git rebase --continue runs each exec line as a shell command, as you.",
+                indicators.insert(Indicator(ruleID: "sequencer-exec", title: loc("The saved to-do list runs shell commands (exec)"),
+                                            detail: loc("git rebase --continue runs each exec line as a shell command, as you."),
                                             severity: .critical, lines: execLines), at: 0)
             }
             findings.append(Finding(
                 kind: .gitOther, loophole: "git-sequencer-state", action: .delete,
                 relativePath: relative(dir), absolutePath: dir, name: name + "/", repository: repo,
-                trigger: "git rebase --continue, git cherry-pick --continue or git revert --continue (git status suggests it)",
-                summary: "This repository is in the middle of an interrupted rebase, cherry-pick or revert. Continuing it carries out the saved to-do list, and exec lines in that list run shell commands. A downloaded project never needs this. Stripping deletes the saved state, so there is nothing to continue.",
+                trigger: loc("git rebase --continue, git cherry-pick --continue or git revert --continue (git status suggests it)"),
+                summary: loc("This repository is in the middle of an interrupted rebase, cherry-pick or revert. Continuing it carries out the saved to-do list, and exec lines in that list run shell commands. A downloaded project never needs this. Stripping deletes the saved state, so there is nothing to continue."),
                 content: decoded.text, byteSize: files(in: dir).reduce(0) { $0 + fileSize($1) }, indicators: indicators,
                 risk: execLines.isEmpty ? Heuristics.risk(baseline: .caution, indicators: indicators, isBinary: false) : .critical))
         }
@@ -337,7 +337,7 @@ public final class Scanner {
             if isInsideRoot(resolved) && isRegularFile(resolved) {
                 data = readPrefix(resolved)
             } else {
-                unreadableReason = "[This hook is a link to \(target), which is outside the project, so it cannot be inspected. A hook that points outside the project should not be trusted.]"
+                unreadableReason = loc("[This hook is a link to \(target), which is outside the project, so it cannot be inspected. A hook that points outside the project should not be trusted.]")
             }
         } else {
             data = readPrefix(url)
@@ -347,8 +347,8 @@ public final class Scanner {
         let content = unreadableReason ?? decoded.text
         var indicators = Heuristics.analyse(content, hiddenCharacterLines: decoded.hiddenCharacterLines)
         if let target = symlinkTarget {
-            indicators.insert(Indicator(ruleID: "symlink", title: "This hook is a symbolic link to \(target)",
-                                        detail: "The code lives somewhere else, where it is easy to overlook.",
+            indicators.insert(Indicator(ruleID: "symlink", title: loc("This hook is a symbolic link to \(target)"),
+                                        detail: loc("The code lives somewhere else, where it is easy to overlook."),
                                         severity: .high, lines: []), at: 0)
         }
 
@@ -356,18 +356,18 @@ public final class Scanner {
         let trigger: String
         switch kind {
         case .projectHook:
-            trigger = "once core.hooksPath points at this folder (husky or an install script does this) — then on " + (hookTrigger ?? "git commands")
-            summary = "A hook kept in a project folder rather than in .git/hooks. Git ignores it until something sets core.hooksPath to this folder — husky does that on npm install, and a malicious install script can do the same. Husky itself is a real, popular tool: check that this only runs linters or tests."
+            trigger = loc("once core.hooksPath points at this folder (husky or an install script does this) — then on \(hookTrigger ?? loc("git commands"))")
+            summary = loc("A hook kept in a project folder rather than in .git/hooks. Git ignores it until something sets core.hooksPath to this folder — husky does that on npm install, and a malicious install script can do the same. Husky itself is a real, popular tool: check that this only runs linters or tests.")
         case .customHooksPathHook:
-            trigger = hookTrigger ?? "when called by another hook"
-            summary = "This file is in a folder that this repository's git config points hooks at (core.hooksPath), so git runs it instead of the normal hooks folder. Redirecting hooks hides them from anyone who only checks .git/hooks."
+            trigger = hookTrigger ?? loc("when called by another hook")
+            summary = loc("This file is in a folder that this repository's git config points hooks at (core.hooksPath), so git runs it instead of the normal hooks folder. Redirecting hooks hides them from anyone who only checks .git/hooks.")
         default:
             if known {
                 trigger = hookTrigger!
-                summary = "An active git hook. Git runs it automatically, with your full user permissions, without asking. Git never copies hooks when you clone, so a hook that arrives inside a download was put there on purpose by whoever made the archive."
+                summary = loc("An active git hook. Git runs it automatically, with your full user permissions, without asking. Git never copies hooks when you clone, so a hook that arrives inside a download was put there on purpose by whoever made the archive.")
             } else {
-                trigger = "not run by git directly — probably called by another hook"
-                summary = "Not a standard hook name. Files like this are usually helper scripts or payloads that another hook runs. Git itself ignores it, but nothing legitimate needs it in the hooks folder."
+                trigger = loc("not run by git directly — probably called by another hook")
+                summary = loc("Not a standard hook name. Files like this are usually helper scripts or payloads that another hook runs. Git itself ignores it, but nothing legitimate needs it in the hooks folder.")
             }
         }
 
@@ -396,24 +396,24 @@ public final class Scanner {
         var text = "hooks → \(target)\n\n"
         if inside && isDirectory(resolved) {
             let targetFiles = files(in: resolved)
-            text += "Git would run these files from \(relative(resolved)):\n"
+            text += loc("Git would run these files from \(relative(resolved)):") + "\n"
             for file in targetFiles {
                 text += "\n───── \(relative(file)) ─────\n" + TextSanitiser.decode(readPrefix(file)).text + "\n"
             }
-            if targetFiles.isEmpty { text += "(the folder is empty today — anything put there later would run)\n" }
+            if targetFiles.isEmpty { text += loc("(the folder is empty today — anything put there later would run)") + "\n" }
         } else {
-            text += "The link points outside the project, so its contents cannot be inspected.\n"
+            text += loc("The link points outside the project, so its contents cannot be inspected.") + "\n"
         }
         let decoded = TextSanitiser.decode(Data(text.utf8))
         var indicators = Heuristics.analyse(decoded.text, hiddenCharacterLines: decoded.hiddenCharacterLines)
-        indicators.insert(Indicator(ruleID: "hooks-symlink", title: "The hooks folder is a link to \(target)",
-                                    detail: "Git follows the link and runs whatever is in that folder, while .git/hooks looks empty.",
+        indicators.insert(Indicator(ruleID: "hooks-symlink", title: loc("The hooks folder is a link to \(target)"),
+                                    detail: loc("Git follows the link and runs whatever is in that folder, while .git/hooks looks empty."),
                                     severity: .critical, lines: [1]), at: 0)
         findings.append(Finding(
             kind: .gitSymlink, loophole: "git-hooks-symlink", action: .replaceWithEmptyFolder,
-            relativePath: relative(link), absolutePath: link, name: "hooks (link)", repository: repository,
-            trigger: "every git command that runs hooks — commit, checkout, merge, push and more",
-            summary: "This repository's hooks folder is a symbolic link to another folder, so git runs the files there as hooks. Stripping deletes the link and puts an empty, real hooks folder in its place.",
+            relativePath: relative(link), absolutePath: link, name: loc("hooks (link)"), repository: repository,
+            trigger: loc("every git command that runs hooks — commit, checkout, merge, push and more"),
+            summary: loc("This repository's hooks folder is a symbolic link to another folder, so git runs the files there as hooks. Stripping deletes the link and puts an empty, real hooks folder in its place."),
             content: decoded.text, symlinkTarget: target, indicators: indicators, risk: .critical))
     }
 
@@ -423,12 +423,16 @@ public final class Scanner {
         let isConfig = link.lastPathComponent == "config"
         findings.append(Finding(
             kind: .gitSymlink, loophole: "git-symlink", action: .delete,
-            relativePath: relative(link), absolutePath: link, name: link.lastPathComponent + " (link)", repository: repository,
-            trigger: "any git command in this repository",
-            summary: "Git does not create symbolic links inside its own folder. This one points to \(target)\(inside ? "" : ", outside the archive"). Stripping deletes it\(isConfig ? "; a safe config is re-created in its place" : "").",
+            relativePath: relative(link), absolutePath: link, name: loc("\(link.lastPathComponent) (link)"), repository: repository,
+            trigger: loc("any git command in this repository"),
+            summary: inside
+                ? (isConfig ? loc("Git does not create symbolic links inside its own folder. This one points to \(target). Stripping deletes it; a safe config is re-created in its place.")
+                            : loc("Git does not create symbolic links inside its own folder. This one points to \(target). Stripping deletes it."))
+                : (isConfig ? loc("Git does not create symbolic links inside its own folder. This one points to \(target), outside the archive. Stripping deletes it; a safe config is re-created in its place.")
+                            : loc("Git does not create symbolic links inside its own folder. This one points to \(target), outside the archive. Stripping deletes it.")),
             content: "\(link.lastPathComponent) → \(target)", symlinkTarget: target,
-            indicators: [Indicator(ruleID: "git-symlink", title: "Symbolic link inside a git folder",
-                                   detail: "Can make git read settings or files from somewhere else.", severity: .high, lines: [1])],
+            indicators: [Indicator(ruleID: "git-symlink", title: loc("Symbolic link inside a git folder"),
+                                   detail: loc("Can make git read settings or files from somewhere else."), severity: .high, lines: [1])],
             risk: isConfig ? .critical : .high))
     }
 
@@ -437,12 +441,14 @@ public final class Scanner {
         let (target, _, inside) = describeLinkTarget(link)
         findings.append(Finding(
             kind: .gitSymlink, loophole: "git-folder-symlink", action: .delete,
-            relativePath: relative(link), absolutePath: link, name: ".git (link)",
-            trigger: "any git command run in this folder",
-            summary: "This project's .git is a link to \(target)\(inside ? "" : ", outside the archive"). Git would use that folder's hooks and config. Stripping deletes the link.",
+            relativePath: relative(link), absolutePath: link, name: loc(".git (link)"),
+            trigger: loc("any git command run in this folder"),
+            summary: inside
+                ? loc("This project's .git is a link to \(target). Git would use that folder's hooks and config. Stripping deletes the link.")
+                : loc("This project's .git is a link to \(target), outside the archive. Git would use that folder's hooks and config. Stripping deletes the link."),
             content: ".git → \(target)", symlinkTarget: target,
-            indicators: [Indicator(ruleID: "git-folder-symlink", title: ".git is a symbolic link",
-                                   detail: "Git uses whatever git folder the link points at.", severity: .high, lines: [1])],
+            indicators: [Indicator(ruleID: "git-folder-symlink", title: loc(".git is a symbolic link"),
+                                   detail: loc("Git uses whatever git folder the link points at."), severity: .high, lines: [1])],
             risk: .high))
     }
 
@@ -492,12 +498,12 @@ public final class Scanner {
         guard let target = outside else { return }
 
         addSimple(kind: .gitLink, loophole: "git-link-outside", action: .delete, url: url,
-                  name: url.lastPathComponent.lowercased() == ".git" ? ".git (pointer)" : "commondir",
-                  repository: "", trigger: "any git command run in this folder",
-                  summary: "This file tells git to use the git folder at \(target), which is outside the archive. Any hooks there would run, and GitStrip cannot check them. Stripping deletes this pointer, so git no longer treats the folder as a repository.",
+                  name: url.lastPathComponent.lowercased() == ".git" ? loc(".git (pointer)") : "commondir",
+                  repository: "", trigger: loc("any git command run in this folder"),
+                  summary: loc("This file tells git to use the git folder at \(target), which is outside the archive. Any hooks there would run, and GitStrip cannot check them. Stripping deletes this pointer, so git no longer treats the folder as a repository."),
                   content: decoded.text, risk: .high,
-                  indicators: [Indicator(ruleID: "git-link-outside", title: "Uses a git folder outside the archive",
-                                         detail: "Git would read settings and hooks from \(target).", severity: .high, lines: [1])])
+                  indicators: [Indicator(ruleID: "git-link-outside", title: loc("Uses a git folder outside the archive"),
+                                         detail: loc("Git would read settings and hooks from \(target)."), severity: .high, lines: [1])])
     }
 
     // MARK: - Git config
@@ -518,8 +524,8 @@ public final class Scanner {
         var oddities: [Int] = parsed.entries.filter { $0.sameLineAsHeader || $0.continued }.map(\.line) + parsed.errorLines
         if parsed.hadByteOrderMark { oddities.append(1) }
         if !oddities.isEmpty {
-            indicators.append(Indicator(ruleID: "config-formatting", title: "Written in an unusual way that can hide settings",
-                                        detail: "Settings on the same line as their [section], values continued with a backslash, a byte-order mark or lines git would reject.",
+            indicators.append(Indicator(ruleID: "config-formatting", title: loc("Written in an unusual way that can hide settings"),
+                                        detail: loc("Settings on the same line as their [section], values continued with a backslash, a byte-order mark or lines git would reject."),
                                         severity: .high, lines: Array(Set(oddities)).sorted()))
         }
         for found in Heuristics.analyse(decoded.text, hiddenCharacterLines: decoded.hiddenCharacterLines) where found.severity >= .high {
@@ -537,8 +543,8 @@ public final class Scanner {
                 if !entry.value.hasPrefix("~") && isInsideRoot(target) && isRegularFile(target) {
                     scanConfigFile(target, gitDir: gitDir, loophole: "git-config-include", depth: depth + 1)
                 } else {
-                    indicators.append(Indicator(ruleID: "include-outside", title: "Includes a file GitStrip cannot read: \(entry.value)",
-                                                detail: "The include line is dropped by the rebuild.", severity: .high, lines: [entry.line]))
+                    indicators.append(Indicator(ruleID: "include-outside", title: loc("Includes a file GitStrip cannot read: \(entry.value)"),
+                                                detail: loc("The include line is dropped by the rebuild."), severity: .high, lines: [entry.line]))
                 }
             }
         }
@@ -549,19 +555,19 @@ public final class Scanner {
         let summary: String
         switch loophole {
         case "git-config-worktree":
-            summary = "A config.worktree file. Git reads it when extensions.worktreeConfig is on, and it can hold any setting — including hook redirects. Stripping deletes it."
+            summary = loc("A config.worktree file. Git reads it when extensions.worktreeConfig is on, and it can hold any setting — including hook redirects. Stripping deletes it.")
         case "git-config-include":
-            summary = "A config file pulled in by include.path. It can contain any setting. Stripping deletes it (the include line is dropped from the main config too)."
+            summary = loc("A config file pulled in by include.path. It can contain any setting. Stripping deletes it (the include line is dropped from the main config too).")
         default:
-            summary = "This repository's config has \(dropped) setting(s) that are not on GitStrip's safe list. Stripping rewrites the file keeping only the repository format, remotes, branches, submodule URLs and a few core switches — nothing that can run a program."
+            summary = loc("This repository's config has \(dropped) setting(s) that are not on GitStrip's safe list. Stripping rewrites the file keeping only the repository format, remotes, branches, submodule URLs and a few core switches — nothing that can run a program.")
         }
         findings.append(Finding(
             kind: .gitConfig, loophole: isMainConfig && dropped == 0 ? "git-config-formatting" : loophole,
             action: isMainConfig ? .rebuildConfig : .delete,
             relativePath: relative(file), absolutePath: file,
-            name: isMainConfig ? "config (\(dropped) setting\(dropped == 1 ? "" : "s") dropped)" : file.lastPathComponent,
+            name: isMainConfig ? (dropped == 1 ? loc("config (1 setting dropped)") : loc("config (\(dropped) settings dropped)")) : file.lastPathComponent,
             repository: relative(gitDir),
-            trigger: "every git command in this repository reads it",
+            trigger: loc("every git command in this repository reads it"),
             summary: summary, content: decoded.text, isTruncated: decoded.isTruncated, byteSize: fileSize(file),
             indicators: indicators.sorted { $0.severity > $1.severity },
             risk: Heuristics.risk(baseline: .info, indicators: indicators, isBinary: false),
@@ -571,15 +577,15 @@ public final class Scanner {
     /// Scans the folder `core.hooksPath` points at, if it is inside the project.
     private func scanHooksPath(_ value: String, gitDir: URL, line: Int) -> [Indicator] {
         if value.hasPrefix("/") || value.hasPrefix("~") || value.contains("$") {
-            return [Indicator(ruleID: "hookspath-outside", title: "Hooks folder is outside the project: \(value)",
-                              detail: "GitStrip cannot see what is in it. The setting is dropped by the rebuild.",
+            return [Indicator(ruleID: "hookspath-outside", title: loc("Hooks folder is outside the project: \(value)"),
+                              detail: loc("GitStrip cannot see what is in it. The setting is dropped by the rebuild."),
                               severity: .high, lines: [line])]
         }
         let base = gitDir.lastPathComponent.lowercased() == ".git" ? gitDir.deletingLastPathComponent() : gitDir
         let dir = base.appendingPathComponent(value).standardizedFileURL
         guard isInsideRoot(dir) else {
-            return [Indicator(ruleID: "hookspath-outside", title: "Hooks folder resolves outside the archive: \(value)",
-                              detail: "The setting is dropped by the rebuild.", severity: .high, lines: [line])]
+            return [Indicator(ruleID: "hookspath-outside", title: loc("Hooks folder resolves outside the archive: \(value)"),
+                              detail: loc("The setting is dropped by the rebuild."), severity: .high, lines: [line])]
         }
         for file in files(in: dir) where !file.lastPathComponent.hasSuffix(".sample") {
             addHookFinding(kind: .customHooksPathHook, loophole: "git-config", url: file, repository: relative(gitDir), baseline: .high)
@@ -601,24 +607,24 @@ public final class Scanner {
             if rule.loophole == "python-venv" {
                 // What runs on start-up: .pth files (lines starting with "import" are executed) and customize modules.
                 let startup = all.filter { $0.pathExtension == "pth" || ["sitecustomize.py", "usercustomize.py"].contains($0.lastPathComponent) }
-                text = "\(all.count) files. A Python environment shipped with the project.\n"
-                if startup.isEmpty { text += "No .pth or customize files found.\n" }
+                text = loc("\(all.count) files. A Python environment shipped with the project.") + "\n"
+                if startup.isEmpty { text += loc("No .pth or customize files found.") + "\n" }
                 for file in startup.prefix(40) where !isSymlink(file) {
                     let body = TextSanitiser.decode(readPrefix(file)).text
                     // site.py executes .pth lines that start with "import"; other lines only extend sys.path.
                     let runs = file.pathExtension != "pth" || body.components(separatedBy: "\n").contains { $0.hasPrefix("import ") || $0.hasPrefix("import\t") }
                     if runs && extra.isEmpty {
-                        extra.append(Indicator(ruleID: "python-startup-code", title: "Code that runs whenever this environment's Python starts",
-                                               detail: "\(relative(file)) is executed by Python at start-up — including when an editor starts it to read its version.",
+                        extra.append(Indicator(ruleID: "python-startup-code", title: loc("Code that runs whenever this environment's Python starts"),
+                                               detail: loc("\(relative(file)) is executed by Python at start-up — including when an editor starts it to read its version."),
                                                severity: .high, lines: []))
                     }
-                    text += "\n───── \(relative(file)) (runs whenever this environment's Python starts) ─────\n" + body + "\n"
+                    text += "\n───── " + loc("\(relative(file)) (runs whenever this environment's Python starts)") + " ─────\n" + body + "\n"
                 }
             } else if rule.loophole == "node-modules" {
                 let packages = (try? fm.contentsOfDirectory(atPath: url.path))?.filter { !$0.hasPrefix(".") }.sorted() ?? []
-                text = "\(all.count) files, \(packages.count) top-level packages:\n" + packages.prefix(400).joined(separator: "\n")
+                text = loc("\(all.count) files, \(packages.count) top-level packages:") + "\n" + packages.prefix(400).joined(separator: "\n")
             } else {
-                text = "\(all.count) file(s) in \(relative(url)):\n" + all.prefix(200).map { "  " + relative($0) }.joined(separator: "\n") + "\n"
+                text = loc("\(all.count) file(s) in \(relative(url)):") + "\n" + all.prefix(200).map { "  " + relative($0) }.joined(separator: "\n") + "\n"
                 var budget = 256 * 1024
                 for file in all where budget > 0 && !isSymlink(file) {
                     let data = readPrefix(file).prefix(budget)
@@ -638,7 +644,7 @@ public final class Scanner {
             kind: .toolConfig, loophole: rule.loophole, action: .delete,
             relativePath: relative(url), absolutePath: url, name: url.lastPathComponent + (isDirectory(url) ? "/" : ""),
             trigger: rule.trigger,
-            summary: loophole.risk + " Not needed to review the code. Stripping deletes it from the cleaned copy.",
+            summary: loc("\(loophole.risk) Not needed to review the code. Stripping deletes it from the cleaned copy."),
             content: decoded.text, byteSize: size, indicators: indicators,
             risk: Heuristics.risk(baseline: loophole.severity >= .high ? .caution : .info, indicators: indicators, isBinary: false)))
     }
@@ -648,16 +654,16 @@ public final class Scanner {
     private func addBundleFinding(_ bundle: URL) {
         guard seenPaths.insert(comparablePath(bundle)).inserted else { return }
         let ext = bundle.pathExtension.lowercased()
-        let what = ContentInspector.runnableExtensions[ext] ?? "macOS bundle"
+        let what = ContentInspector.runnableExtensions[ext] ?? loc("macOS bundle")
         let all = files(in: bundle)
         findings.append(Finding(
             kind: .suspiciousFile, loophole: "macos-runnable", action: .delete,
             relativePath: relative(bundle), absolutePath: bundle, name: bundle.lastPathComponent,
-            trigger: "double-clicking it",
-            summary: "A \(what) inside a source project. Double-clicking it runs a program. Not needed to review code; stripping deletes it.",
-            content: "\(what) containing \(all.count) file(s):\n" + all.prefix(300).map { "  " + relative($0) }.joined(separator: "\n"),
+            trigger: loc("double-clicking it"),
+            summary: loc("A \(what) inside a source project. Double-clicking it runs a program. Not needed to review code; stripping deletes it."),
+            content: loc("\(what) containing \(all.count) file(s):") + "\n" + all.prefix(300).map { "  " + relative($0) }.joined(separator: "\n"),
             byteSize: all.reduce(0) { $0 + fileSize($1) },
-            indicators: [Indicator(ruleID: "macos-runnable", title: what, detail: "Runs a program when opened.", severity: .high, lines: [])],
+            indicators: [Indicator(ruleID: "macos-runnable", title: what, detail: loc("Runs a program when opened."), severity: .high, lines: [])],
             risk: .high))
     }
 
@@ -668,15 +674,15 @@ public final class Scanner {
         let decoded = TextSanitiser.decode(readPrefix(url))
         var text = hits.map { "• " + $0.title }.joined(separator: "\n") + "\n"
         for hit in hits where !hit.evidence.isEmpty { text += "\n" + hit.evidence + "\n" }
-        text += "\n───── File contents (as text) ─────\n" + decoded.text
+        text += "\n───── " + loc("File contents (as text)") + " ─────\n" + decoded.text
         let shown = TextSanitiser.decode(Data(text.utf8))
         var indicators = hits.map { Indicator(ruleID: $0.loophole, title: $0.title, detail: $0.detail, severity: $0.severity, lines: []) }
         indicators += Heuristics.analyse(shown.text, hiddenCharacterLines: shown.hiddenCharacterLines).filter { $0.severity >= .high }
         findings.append(Finding(
             kind: .suspiciousFile, loophole: primary.loophole, action: .delete,
             relativePath: relative(url), absolutePath: url, name: url.lastPathComponent,
-            trigger: "when project code, a viewer or a double-click opens it",
-            summary: LoopholeCatalogue.get(primary.loophole).risk + " Not needed to review code; stripping deletes it from the cleaned copy.",
+            trigger: loc("when project code, a viewer or a double-click opens it"),
+            summary: loc("\(LoopholeCatalogue.get(primary.loophole).risk) Not needed to review code; stripping deletes it from the cleaned copy."),
             content: shown.text, isBinary: decoded.isBinary, isTruncated: decoded.isTruncated, byteSize: size,
             isExecutable: isExecutable(url), indicators: indicators,
             risk: Heuristics.risk(baseline: primary.severity, indicators: indicators, isBinary: false),
@@ -690,11 +696,13 @@ public final class Scanner {
         let secret = Heuristics.analyse(target).contains { $0.ruleID == "credentials" }
         findings.append(Finding(
             kind: .suspiciousFile, loophole: "symlink-outside", action: .delete,
-            relativePath: relative(link), absolutePath: link, name: link.lastPathComponent + " (link)",
-            trigger: "when the project, a script or an editor opens this file",
-            summary: "This file is a link to \(target), outside the project. Opening it reads (or writes) that file instead\(secret ? " — and the target looks like a secret" : ""). Stripping deletes the link.",
-            content: "\(relative(link)) → \(target)\nResolves to: \(resolved.path)", symlinkTarget: target,
-            indicators: [Indicator(ruleID: "symlink-outside", title: "Link to \(target)", detail: "Points outside the project.",
+            relativePath: relative(link), absolutePath: link, name: loc("\(link.lastPathComponent) (link)"),
+            trigger: loc("when the project, a script or an editor opens this file"),
+            summary: secret
+                ? loc("This file is a link to \(target), outside the project. Opening it reads (or writes) that file instead — and the target looks like a secret. Stripping deletes the link.")
+                : loc("This file is a link to \(target), outside the project. Opening it reads (or writes) that file instead. Stripping deletes the link."),
+            content: "\(relative(link)) → \(target)\n" + loc("Resolves to: \(resolved.path)"), symlinkTarget: target,
+            indicators: [Indicator(ruleID: "symlink-outside", title: loc("Link to \(target)"), detail: loc("Points outside the project."),
                                    severity: secret ? .critical : .high, lines: [1])],
             risk: secret ? .critical : .high))
     }
@@ -704,13 +712,13 @@ public final class Scanner {
         for scalar in name.unicodeScalars {
             let v = scalar.value
             if (0x202A...0x202E).contains(v) || (0x2066...0x2069).contains(v) || v == 0x061C || v == 0x200E || v == 0x200F {
-                return String(format: "contains the direction-changing character U+%04X", v)
+                return loc("contains the direction-changing character \(String(format: "U+%04X", v))")
             }
-            if v < 0x20 || v == 0x7F { return String(format: "contains the control character 0x%02X", v) }
-            if (0x200B...0x200D).contains(v) || v == 0xFEFF || v == 0x2060 { return String(format: "contains the invisible character U+%04X", v) }
+            if v < 0x20 || v == 0x7F { return loc("contains the control character \(String(format: "0x%02X", v))") }
+            if (0x200B...0x200D).contains(v) || v == 0xFEFF || v == 0x2060 { return loc("contains the invisible character \(String(format: "U+%04X", v))") }
         }
-        if name.contains("          ") { return "contains a long run of spaces that can push the real extension out of view" }
-        if name.hasSuffix(" ") || name.hasSuffix(".") && name.count > 1 && name != ".." { return "ends with a space or dot" }
+        if name.contains("          ") { return loc("contains a long run of spaces that can push the real extension out of view") }
+        if name.hasSuffix(" ") || name.hasSuffix(".") && name.count > 1 && name != ".." { return loc("ends with a space or dot") }
         return nil
     }
 
@@ -720,11 +728,11 @@ public final class Scanner {
         findings.append(Finding(
             kind: .suspiciousFile, loophole: "deceptive-filename", action: .delete,
             relativePath: TextSanitiser.decode(Data(relative(url).utf8)).text, absolutePath: url, name: visible,
-            trigger: "when you open it believing it is something else",
-            summary: "This name \(reason). Names like this are used to disguise what a file really is. Stripping deletes it.",
-            content: "Name as stored, with hidden characters shown: \(visible)",
+            trigger: loc("when you open it believing it is something else"),
+            summary: loc("This name \(reason). Names like this are used to disguise what a file really is. Stripping deletes it."),
+            content: loc("Name as stored, with hidden characters shown: \(visible)"),
             byteSize: fileSize(url),
-            indicators: [Indicator(ruleID: "deceptive-filename", title: "Deceptive file name", detail: reason, severity: .high, lines: [1])],
+            indicators: [Indicator(ruleID: "deceptive-filename", title: loc("Deceptive file name"), detail: reason, severity: .high, lines: [1])],
             risk: .high, sha256: isDirectory(url) ? "" : Hashing.sha256(of: url)))
     }
 
@@ -733,9 +741,9 @@ public final class Scanner {
         findings.append(Finding(
             kind: .suspiciousFile, loophole: "macos-metadata", action: .delete,
             relativePath: relative(url), absolutePath: url, name: url.lastPathComponent,
-            trigger: "never on its own — some tools restore it as hidden file attributes",
-            summary: "macOS metadata left by the archiving tool. Not part of the project; stripping deletes it.",
-            content: isDirectory(url) ? "Folder of AppleDouble metadata files." : TextSanitiser.decode(readPrefix(url)).text,
+            trigger: loc("never on its own — some tools restore it as hidden file attributes"),
+            summary: loc("macOS metadata left by the archiving tool. Not part of the project; stripping deletes it."),
+            content: isDirectory(url) ? loc("Folder of AppleDouble metadata files.") : TextSanitiser.decode(readPrefix(url)).text,
             isBinary: !isDirectory(url), byteSize: fileSize(url),
             indicators: [], risk: .info))
     }
@@ -748,8 +756,8 @@ public final class Scanner {
         var indicators = Heuristics.analyse(decoded.text, hiddenCharacterLines: decoded.hiddenCharacterLines)
         let payloads = ContentInspector.encodedPayloads(decoded.text)
         if !payloads.isEmpty {
-            indicators.insert(Indicator(ruleID: "encoded-payload", title: "Encoded data that " + (payloads.first?.what ?? "decodes to code"),
-                                        detail: "A long base64 or hex string that turns into code or a program when decoded.",
+            indicators.insert(Indicator(ruleID: "encoded-payload", title: loc("Encoded data that \(payloads.first?.what ?? loc("decodes to code"))"),
+                                        detail: loc("A long base64 or hex string that turns into code or a program when decoded."),
                                         severity: .critical, lines: payloads.map(\.line)), at: 0)
         }
         guard ContentInspector.sourceRedFlags(indicators) else { return }
@@ -758,8 +766,8 @@ public final class Scanner {
         findings.append(Finding(
             kind: .suspiciousSource, loophole: "suspicious-source", action: .none,
             relativePath: relative(url), absolutePath: url, name: url.lastPathComponent,
-            trigger: "when you run the project, its tests or its build",
-            summary: "This source file contains patterns that are strongly associated with malware (see the flagged lines). It is part of the project, so GitStrip does not change it — but do not run the project until you understand these lines.",
+            trigger: loc("when you run the project, its tests or its build"),
+            summary: loc("This source file contains patterns that are strongly associated with malware (see the flagged lines). It is part of the project, so GitStrip does not change it — but do not run the project until you understand these lines."),
             content: decoded.text, isTruncated: decoded.isTruncated, byteSize: size, isExecutable: isExecutable(url),
             indicators: shown, risk: Heuristics.risk(baseline: .high, indicators: shown, isBinary: false),
             sha256: Hashing.sha256(of: url)))
@@ -790,11 +798,11 @@ public final class Scanner {
         }
         guard let distribution, !Scanner.isOfficialGradle(distribution.value) else { return }
         addSimple(kind: .toolConfig, loophole: "gradle-wrapper-url", action: .delete, url: url, name: url.lastPathComponent,
-                  repository: "", trigger: "importing the project in IntelliJ or Android Studio, or running ./gradlew",
-                  summary: "This Gradle wrapper downloads Gradle itself from \(distribution.value), not from Gradle's own site. IntelliJ, Android Studio and ./gradlew fetch and run whatever is there. Stripping deletes the file, so the IDE uses a Gradle it trusts.",
+                  repository: "", trigger: loc("importing the project in IntelliJ or Android Studio, or running ./gradlew"),
+                  summary: loc("This Gradle wrapper downloads Gradle itself from \(distribution.value), not from Gradle's own site. IntelliJ, Android Studio and ./gradlew fetch and run whatever is there. Stripping deletes the file, so the IDE uses a Gradle it trusts."),
                   content: text, risk: .critical,
-                  indicators: [Indicator(ruleID: "gradle-wrapper-url", title: "Gradle downloaded from \(distribution.value)",
-                                         detail: "The official address is \(Scanner.officialGradleDistributions)", severity: .critical, lines: [distribution.line])])
+                  indicators: [Indicator(ruleID: "gradle-wrapper-url", title: loc("Gradle downloaded from \(distribution.value)"),
+                                         detail: loc("The official address is \(Scanner.officialGradleDistributions)"), severity: .critical, lines: [distribution.line])])
     }
 
     static func isOfficialGradle(_ url: String) -> Bool {
@@ -824,13 +832,14 @@ public final class Scanner {
                     if isInsideRoot(custom), isRegularFile(custom), !scripts.contains(custom) { scripts.append(custom) }
                 }
                 if !scripts.isEmpty || procMacro {
-                    editors.append("VS Code with the Rust extension runs \(scripts.isEmpty ? "this crate's code-generating macros" : "the build script") when the folder opens")
+                    editors.append(scripts.isEmpty ? loc("VS Code with the Rust extension runs this crate's code-generating macros when the folder opens")
+                                                    : loc("VS Code with the Rust extension runs the build script when the folder opens"))
                     shown += [cargo] + scripts
                 }
             }
             let gradle = entry.files.filter { $0.lastPathComponent.lowercased().contains("gradle") }
             if !gradle.isEmpty {
-                editors.append("IntelliJ and Android Studio run the Gradle build scripts when they import the project")
+                editors.append(loc("IntelliJ and Android Studio run the Gradle build scripts when they import the project"))
                 shown += gradle
             }
             guard !shown.isEmpty, seenPaths.insert(comparablePath(dir) + "/#editor-build").inserted else { continue }
@@ -844,9 +853,9 @@ public final class Scanner {
             findings.append(Finding(
                 kind: .autoRun, loophole: "editor-auto-build", action: .none,
                 relativePath: relative(first), absolutePath: first,
-                name: (relative(dir).isEmpty || dir == root ? "Project" : relative(dir)) + ": runs when opened in an editor",
-                trigger: "opening the folder in VS Code (Rust) or IntelliJ / Android Studio (Gradle), once you trust it",
-                summary: "Opening this project in these editors runs the project's own build code before you have chosen to run anything: " + editors.joined(separator: "; ") + ". GitStrip does not change it because it is part of the project. Read it first, and when the editor asks whether you trust the folder, choose Restricted Mode (VS Code) or Preview in Safe Mode (IntelliJ).",
+                name: relative(dir).isEmpty || dir == root ? loc("Project: runs when opened in an editor") : loc("\(relative(dir)): runs when opened in an editor"),
+                trigger: loc("opening the folder in VS Code (Rust) or IntelliJ / Android Studio (Gradle), once you trust it"),
+                summary: loc("Opening this project in these editors runs the project's own build code before you have chosen to run anything: \(editors.joined(separator: "; ")). GitStrip does not change it because it is part of the project. Read it first, and when the editor asks whether you trust the folder, choose Restricted Mode (VS Code) or Preview in Safe Mode (IntelliJ)."),
                 content: decoded.text, byteSize: shown.reduce(0) { $0 + fileSize($1) }, indicators: indicators,
                 risk: Heuristics.risk(baseline: .caution, indicators: indicators, isBinary: false)))
         }
@@ -867,7 +876,7 @@ public final class Scanner {
         }
         guard !found.isEmpty else { return }
 
-        var text = "// Lifecycle scripts from package.json — npm, yarn and pnpm run these automatically on install.\n"
+        var text = "// " + loc("Lifecycle scripts from package.json — npm, yarn and pnpm run these automatically on install.") + "\n"
         for (key, value) in found { text += "\"\(key)\": \(quoted(value))\n" }
 
         let packageDir = url.deletingLastPathComponent()
@@ -887,8 +896,8 @@ public final class Scanner {
             kind: .autoRun, loophole: "npm-lifecycle", action: .none,
             relativePath: relative(url), absolutePath: url,
             name: "package.json: " + found.map(\.0).joined(separator: ", "),
-            trigger: "npm install, yarn or pnpm install",
-            summary: "These scripts run automatically when you install the project's dependencies — before you have run any of the code yourself. Fake-interview projects often hide malware here or in a file these scripts load. GitStrip does not change package.json: read it, or install with npm install --ignore-scripts.",
+            trigger: loc("npm install, yarn or pnpm install"),
+            summary: loc("These scripts run automatically when you install the project's dependencies — before you have run any of the code yourself. Fake-interview projects often hide malware here or in a file these scripts load. GitStrip does not change package.json: read it, or install with npm install --ignore-scripts."),
             content: decoded.text, byteSize: fileSize(url), indicators: indicators,
             risk: Heuristics.risk(baseline: .info, indicators: indicators, isBinary: false)))
     }
@@ -901,15 +910,15 @@ public final class Scanner {
         }
         guard !bad.isEmpty else { return }
         let indicators = bad.map {
-            Indicator(ruleID: "gitmodules-url", title: "\($0.fullKey) = \($0.value)",
-                      detail: "Not a plain URL or update mode. Values like this have been used to run commands in older git versions.",
+            Indicator(ruleID: "gitmodules-url", title: loc("\($0.fullKey) = \($0.value)"),
+                      detail: loc("Not a plain URL or update mode. Values like this have been used to run commands in older git versions."),
                       severity: .high, lines: [$0.line])
         }
         findings.append(Finding(
             kind: .autoRun, loophole: "gitmodules-url", action: .none,
             relativePath: relative(url), absolutePath: url, name: ".gitmodules",
-            trigger: "git submodule update / git clone --recurse-submodules",
-            summary: "This .gitmodules has submodule settings that are not plain URLs. Do not run git submodule update in this project, and keep git up to date.",
+            trigger: loc("git submodule update / git clone --recurse-submodules"),
+            summary: loc("This .gitmodules has submodule settings that are not plain URLs. Do not run git submodule update in this project, and keep git up to date."),
             content: TextSanitiser.decode(raw).text, byteSize: fileSize(url), indicators: indicators, risk: .high))
     }
 
@@ -995,8 +1004,8 @@ public enum GitStripError: LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .notAFolder(let path): return "\(path) is not a folder."
-        case .unsupported(let name): return "\(name) is not a supported archive. Drop a .zip, .tar, .tar.gz, .tgz, .tar.bz2, .tar.xz, .7z or .rar file, or a folder."
+        case .notAFolder(let path): return loc("\(path) is not a folder.")
+        case .unsupported(let name): return loc("\(name) is not a supported archive. Drop a .zip, .tar, .tar.gz, .tgz, .tar.bz2, .tar.xz, .7z or .rar file, or a folder.")
         case .archiveTool(let message), .overLimits(let message): return message
         }
     }

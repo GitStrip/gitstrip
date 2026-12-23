@@ -11,10 +11,10 @@ public enum RiskLevel: Int, Comparable, Sendable, CaseIterable, Codable {
 
     public var label: String {
         switch self {
-        case .info: return "Info"
-        case .caution: return "Caution"
-        case .high: return "High risk"
-        case .critical: return "Critical"
+        case .info: return loc("Info")
+        case .caution: return loc("Caution")
+        case .high: return loc("High risk")
+        case .critical: return loc("Critical")
         }
     }
 }
@@ -52,20 +52,20 @@ public enum FindingKind: String, Sendable, Equatable, Codable {
 
     public var label: String {
         switch self {
-        case .gitHook: return "Git hook"
-        case .customHooksPathHook: return "Git hook (redirected folder)"
-        case .projectHook: return "Project hook folder"
-        case .gitConfig: return "Git config"
-        case .gitSymlink: return "Link inside git folder"
-        case .gitLink: return "Git link outside the archive"
-        case .gitOther: return "Git folder file"
-        case .unreadableArchive: return "Archive that cannot be opened"
-        case .toolConfig: return "Editor / tool config"
-        case .autoRun: return "Runs on install"
-        case .archiveWarning: return "Archive warning"
-        case .suspiciousFile: return "File hiding code"
-        case .suspiciousSource: return "Suspicious source code"
-        case .gitHistory: return "Git history"
+        case .gitHook: return loc("Git hook")
+        case .customHooksPathHook: return loc("Git hook (redirected folder)")
+        case .projectHook: return loc("Project hook folder")
+        case .gitConfig: return loc("Git config")
+        case .gitSymlink: return loc("Link inside git folder")
+        case .gitLink: return loc("Git link outside the archive")
+        case .gitOther: return loc("Git folder file")
+        case .unreadableArchive: return loc("Archive that cannot be opened")
+        case .toolConfig: return loc("Editor / tool config")
+        case .autoRun: return loc("Runs on install")
+        case .archiveWarning: return loc("Archive warning")
+        case .suspiciousFile: return loc("File hiding code")
+        case .suspiciousSource: return loc("Suspicious source code")
+        case .gitHistory: return loc("Git history")
         }
     }
 }

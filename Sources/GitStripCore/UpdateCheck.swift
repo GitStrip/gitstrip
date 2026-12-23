@@ -60,21 +60,21 @@ public enum UpdateCheck {
     }
 
     public static func checkOutcome(feed: String = feedURL, current: String = GitStripInfo.version) async -> Outcome {
-        guard !feed.contains("["), let url = URL(string: feed), url.scheme == "https" else { return .couldNotCheck("No update address is set.") }
+        guard !feed.contains("["), let url = URL(string: feed), url.scheme == "https" else { return .couldNotCheck(loc("No update address is set.")) }
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
         request.setValue("GitStrip/\(current)", forHTTPHeaderField: "User-Agent")
         let session = URLSession(configuration: .ephemeral)
         defer { session.finishTasksAndInvalidate() }
         let data: Data, response: URLResponse
         do { (data, response) = try await session.data(for: request) } catch {
-            return .couldNotCheck("Could not reach the update address: \(error.localizedDescription)")
+            return .couldNotCheck(loc("Could not reach the update address: \(error.localizedDescription)"))
         }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        guard status == 200 else { return .couldNotCheck("The update address answered with HTTP \(status).") }
+        guard status == 200 else { return .couldNotCheck(loc("The update address answered with HTTP \(status).")) }
         guard data.count < 64 * 1024, let release = try? JSONDecoder().decode(Release.self, from: data) else {
-            return .couldNotCheck("The update file could not be read.")
+            return .couldNotCheck(loc("The update file could not be read."))
         }
-        guard isAllowedPage(release.url) else { return .couldNotCheck("The update file points outside \(allowedPagePrefix), so it was ignored.") }
+        guard isAllowedPage(release.url) else { return .couldNotCheck(loc("The update file points outside \(allowedPagePrefix), so it was ignored.")) }
         return isNewer(release.version, than: current) ? .newer(release) : .upToDate
     }
 }

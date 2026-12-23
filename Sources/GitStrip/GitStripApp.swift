@@ -140,7 +140,7 @@ struct MenuBarLabel: View {
 
     var body: some View {
         Image(systemName: model.pending.isEmpty ? (model.watcher.isRunning ? "scissors" : "scissors.badge.ellipsis") : "exclamationmark.shield.fill")
-            .accessibilityLabel(model.pending.isEmpty ? "GitStrip" : "GitStrip: \(model.pending.count) malicious download(s) to review")
+            .accessibilityLabel(model.pending.isEmpty ? "GitStrip" : loc("GitStrip: \(model.pending.count) malicious download(s) to review"))
             .onAppear { model.openMainWindow = { openWindow(id: "main") } }
     }
 }
@@ -149,7 +149,7 @@ struct MenuBarContent: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        Text(model.watcher.isRunning ? "Checking new files in Downloads" : "Automatic checks are off")
+        Text(model.watcher.isRunning ? loc("Checking new files in Downloads") : loc("Automatic checks are off"))
         if model.watcher.isRunning && !model.watcher.unreadable.isEmpty {
             Button("GitStrip Cannot See Downloads — Allow…") { NSWorkspace.shared.open(DownloadsWatcher.filesAndFoldersSettings) }
         }

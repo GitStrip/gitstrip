@@ -88,7 +88,7 @@ struct MacCheckView: View {
                         NSPasteboard.general.setString(text(result), forType: .string)
                     }
                     if let record = model.record {
-                        Button(added ? "Added to the Report" : "Add to Report for \(record.source.name)") {
+                        Button(added ? String(localized: "Added to the Report") : String(localized: "Add to Report for \(record.source.name)")) {
                             var r = record
                             r.macCheck = result
                             model.updateRecord(r)
@@ -116,9 +116,9 @@ struct MacCheckView: View {
     }
 
     private func text(_ r: MacCheck.Result) -> String {
-        var lines = ["GitStrip Mac check — \(r.ranAt.formatted(date: .long, time: .shortened))", r.summary, ""]
+        var lines = [String(localized: "GitStrip Mac check — \(r.ranAt.formatted(date: .long, time: .shortened))"), r.summary, ""]
         for i in r.items { lines.append("[\(i.level.label)] \(i.title)\n  \(i.detail)\(i.path.map { "\n  \($0)" } ?? "")") }
-        lines.append("\nChecked:")
+        lines.append("\n" + String(localized: "Checked:"))
         lines += r.checks.map { "- " + $0 }
         return lines.joined(separator: "\n")
     }

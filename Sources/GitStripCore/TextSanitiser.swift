@@ -19,11 +19,11 @@ public enum TextSanitiser {
         let slice = data.prefix(maxBytes)
         let head = slice.prefix(8192)
 
-        if let kind = binaryKind(of: Data(head)) ?? (head.contains(0) ? "unknown binary format" : nil) {
+        if let kind = binaryKind(of: Data(head)) ?? (head.contains(0) ? loc("unknown binary format") : nil) {
             let strings = printableStrings(in: Data(slice), minimumLength: 6, limit: 3000)
-            var text = "[Binary file: \(kind)]\n"
-            text += "[It cannot be shown as text. These are the readable strings inside it:]\n\n"
-            text += strings.isEmpty ? "(no readable strings)" : strings.joined(separator: "\n")
+            var text = loc("[Binary file: \(kind)]") + "\n"
+            text += loc("[It cannot be shown as text. These are the readable strings inside it:]") + "\n\n"
+            text += strings.isEmpty ? loc("(no readable strings)") : strings.joined(separator: "\n")
             return DecodedText(text: text, isBinary: true, isTruncated: truncated, hiddenCharacterLines: [])
         }
 
@@ -39,15 +39,15 @@ public enum TextSanitiser {
             switch (bytes[0], bytes[1], bytes[2], bytes[3]) {
             case (0xCF, 0xFA, 0xED, 0xFE), (0xCE, 0xFA, 0xED, 0xFE),
                  (0xFE, 0xED, 0xFA, 0xCF), (0xFE, 0xED, 0xFA, 0xCE):
-                return "Mach-O program (compiled macOS executable)"
+                return loc("Mach-O program (compiled macOS executable)")
             case (0xCA, 0xFE, 0xBA, 0xBE):
-                return "Mach-O universal program (compiled macOS executable)"
+                return loc("Mach-O universal program (compiled macOS executable)")
             case (0x7F, 0x45, 0x4C, 0x46):
-                return "ELF program (compiled Linux executable)"
+                return loc("ELF program (compiled Linux executable)")
             default: break
             }
         }
-        if bytes[0] == 0x4D && bytes[1] == 0x5A { return "Windows program (PE executable)" }
+        if bytes[0] == 0x4D && bytes[1] == 0x5A { return loc("Windows program (PE executable)") }
         return nil
     }
 

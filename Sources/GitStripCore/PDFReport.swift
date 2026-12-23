@@ -78,9 +78,9 @@ public enum PDFReport {
         let data = NSMutableData()
         var box = page
         let info: [CFString: Any] = [
-            kCGPDFContextTitle: "GitStrip evidence report — \(record.source.name)",
+            kCGPDFContextTitle: loc("GitStrip evidence report — \(record.source.name)"),
             kCGPDFContextCreator: "GitStrip \(record.toolVersion) — \(GitStripInfo.homepage)",
-            kCGPDFContextSubject: "Suspicious archive analysis",
+            kCGPDFContextSubject: loc("Suspicious archive analysis"),
         ]
         guard let consumer = CGDataConsumer(data: data as CFMutableData),
               let ctx = CGContext(consumer: consumer, mediaBox: &box, info as CFDictionary) else { return Data() }
@@ -122,11 +122,11 @@ public enum PDFReport {
             drawFooter(page: ranges.count + offset + 1, of: total, generated: generated, version: record.toolVersion, in: ctx)
             let heading = NSMutableAttributedString()
             let deco = Decoration(.ruleBelow, Palette.accent)
-            heading.append(NSAttributedString(string: "Screenshot \(index + 1) of \(record.incident.screenshots.count)\n",
+            heading.append(NSAttributedString(string: loc("Screenshot \(index + 1) of \(record.incident.screenshots.count)") + "\n",
                                               attributes: Style.heading.attributes.merging([decorationKey: deco]) { $1 }))
             heading.append(NSAttributedString(string: "\n", attributes: [.font: NSFont.systemFont(ofSize: 6)]))
             if !shot.caption.isEmpty { heading.append(NSAttributedString(string: shot.caption + "\n", attributes: Style.body.attributes)) }
-            heading.append(NSAttributedString(string: "Added \(format(shot.addedAt)) · \(shot.pixelWidth) × \(shot.pixelHeight) px\nSHA-256 \(shot.sha256)\n",
+            heading.append(NSAttributedString(string: loc("Added \(format(shot.addedAt)) · \(shot.pixelWidth) × \(shot.pixelHeight) px") + "\nSHA-256 \(shot.sha256)\n",
                                               attributes: Style.small.attributes))
             let headRect = CGRect(x: margin, y: page.height - margin - 120, width: page.width - margin * 2, height: 98)
             let headFrame = CTFramesetterCreateFrame(CTFramesetterCreateWithAttributedString(heading), CFRange(), CGPath(rect: headRect, transform: nil), nil)
@@ -213,8 +213,8 @@ public enum PDFReport {
     // MARK: Page furniture
 
     private static func verdict(_ r: EvidenceRecord) -> (String, NSColor) {
-        if r.flaggedMalicious { return ("MALICIOUS", Palette.risk(.critical)) }
-        guard let risk = r.overallRisk else { return ("NOTHING FOUND", Palette.clean) }
+        if r.flaggedMalicious { return (loc("MALICIOUS"), Palette.risk(.critical)) }
+        guard let risk = r.overallRisk else { return (loc("NOTHING FOUND"), Palette.clean) }
         return (risk.label.uppercased(), Palette.risk(risk))
     }
 
@@ -233,11 +233,11 @@ public enum PDFReport {
 
         // Brand block: what GitStrip is, and where to get it.
         drawText("GitStrip", font: .systemFont(ofSize: 15, weight: .heavy), colour: white, at: CGPoint(x: margin, y: top - 38), in: ctx)
-        drawText("EVIDENCE REPORT", font: .systemFont(ofSize: 8.5, weight: .semibold), colour: Palette.accentLight, kern: 1.6,
+        drawText(loc("EVIDENCE REPORT"), font: .systemFont(ofSize: 8.5, weight: .semibold), colour: Palette.accentLight, kern: 1.6,
                  at: CGPoint(x: margin + 74, y: top - 37), in: ctx)
         drawText(GitStripInfo.tagline, font: .systemFont(ofSize: 8.5), colour: soft,
                  at: CGPoint(x: margin, y: top - 56), maxWidth: width, in: ctx)
-        drawText("Get GitStrip: \(GitStripInfo.homepage)", font: .systemFont(ofSize: 8.5, weight: .semibold), colour: Palette.accentLight,
+        drawText(loc("Get GitStrip: \(GitStripInfo.homepage)"), font: .systemFont(ofSize: 8.5, weight: .semibold), colour: Palette.accentLight,
                  at: CGPoint(x: margin, y: top - 69), maxWidth: width, in: ctx)
 
         // Verdict pill, top right.
@@ -256,15 +256,16 @@ public enum PDFReport {
         // The item.
         drawText(r.source.name, font: .systemFont(ofSize: 22, weight: .bold), colour: white,
                  at: CGPoint(x: margin, y: top - 114), maxWidth: width, in: ctx)
-        drawText("Analysis of a suspicious \(r.source.isArchive ? "archive" : "folder") for git hooks and other code that runs by itself",
+        drawText(r.source.isArchive ? loc("Analysis of a suspicious archive for git hooks and other code that runs by itself")
+                                     : loc("Analysis of a suspicious folder for git hooks and other code that runs by itself"),
                  font: .systemFont(ofSize: 10.5), colour: soft, at: CGPoint(x: margin, y: top - 134), maxWidth: width, in: ctx)
-        let facts = "Analysed \(shortDate(r.createdAt))   ·   \(r.findings.count) finding(s)   ·   Record \(r.id)"
+        let facts = loc("Analysed \(shortDate(r.createdAt))   ·   \(r.findings.count) finding(s)   ·   Record \(r.id)")
         drawText(facts, font: .systemFont(ofSize: 8.5), colour: soft, at: CGPoint(x: margin, y: top - 160), maxWidth: width, in: ctx)
     }
 
     private static func drawHeader(_ r: EvidenceRecord, in ctx: CGContext) {
         let y = page.height - margin + 4
-        drawText("GitStrip evidence report", font: .systemFont(ofSize: 8, weight: .semibold), colour: Palette.navy, at: CGPoint(x: margin, y: y), in: ctx)
+        drawText(loc("GitStrip evidence report"), font: .systemFont(ofSize: 8, weight: .semibold), colour: Palette.navy, at: CGPoint(x: margin, y: y), in: ctx)
         let (label, colour) = verdict(r)
         let font = NSFont.systemFont(ofSize: 8)
         let right = line(r.source.name + "  ·  " + label, font: font, colour: Palette.muted)
@@ -283,11 +284,11 @@ public enum PDFReport {
         let y = margin - 8
         ctx.setFillColor(Palette.rule.cgColor)
         ctx.fill(CGRect(x: margin, y: y + 12, width: page.width - margin * 2, height: 0.75))
-        drawText("Generated \(generated) by GitStrip \(version) · Get it: \(GitStripInfo.homepage)",
+        drawText(loc("Generated \(generated) by GitStrip \(version) · Get it: \(GitStripInfo.homepage)"),
                  font: .systemFont(ofSize: 7), colour: Palette.muted, at: CGPoint(x: margin, y: y), maxWidth: page.width - margin * 2 - 70, in: ctx)
-        drawText("Contains personal details given by the person reporting — share only with those handling the case.",
+        drawText(loc("Contains personal details given by the person reporting — share only with those handling the case."),
                  font: .systemFont(ofSize: 7), colour: Palette.muted, at: CGPoint(x: margin, y: y - 9), maxWidth: page.width - margin * 2 - 70, in: ctx)
-        let pageLine = line("Page \(number) of \(total)", font: .systemFont(ofSize: 7.5, weight: .semibold), colour: Palette.slate)
+        let pageLine = line(loc("Page \(number) of \(total)"), font: .systemFont(ofSize: 7.5, weight: .semibold), colour: Palette.slate)
         let width = CGFloat(CTLineGetTypographicBounds(pageLine, nil, nil, nil))
         ctx.textPosition = CGPoint(x: page.width - margin - width, y: y)
         CTLineDraw(pageLine, ctx)
@@ -402,94 +403,97 @@ public enum PDFReport {
         }
 
         // Opening statement.
-        add("This report was produced by GitStrip \(r.toolVersion), which reads files without running them. Code is reproduced as plain text, with invisible characters shown as ⟦U+XXXX⟧ markers. Web and email addresses are written in defanged form (hxxps://example[.]com) so they cannot be clicked.", .intro)
+        add(loc("This report was produced by GitStrip \(r.toolVersion), which reads files without running them. Code is reproduced as plain text, with invisible characters shown as ⟦U+XXXX⟧ markers. Web and email addresses are written in defanged form (hxxps://example[.]com) so they cannot be clicked."), .intro)
         spacer(12)
 
         if r.flaggedMalicious {
             let red = Palette.risk(.critical)
-            add("GitStrip treated this file as malicious: it contains code or tricks that would run on the recipient's computer without their knowledge.",
+            add(loc("GitStrip treated this file as malicious: it contains code or tricks that would run on the recipient's computer without their knowledge."),
                 .banner, Decoration(.fillWithBar, Palette.tint(red, 0.12), bar: red), colour: red.blended(withFraction: 0.25, of: .black))
             spacer(14)
         }
 
-        heading("Summary")
+        heading(loc("Summary"))
         let counts = Dictionary(grouping: r.findings, by: \.risk)
+        let breakdown = RiskLevel.allCases.reversed().map { loc("\(counts[$0]?.count ?? 0) \($0.label.lowercased())") }.joined(separator: ", ")
+        let overallRating = loc("Overall rating")
         var summary: [(String, String)] = [
-            ("Item checked", r.source.name),
-            ("Location", r.source.path),
+            (loc("Item checked"), r.source.name),
+            (loc("Location"), r.source.path),
         ]
         if let link = r.fetchedFrom {
-            summary.append(("Downloaded by GitStrip from", IndicatorExtractor.defang(link)))
-            summary.append(("Branch, tag or commit", r.fetchedRef ?? "The repository's default branch"))
+            summary.append((loc("Downloaded by GitStrip from"), IndicatorExtractor.defang(link)))
+            summary.append((loc("Branch, tag or commit"), r.fetchedRef ?? loc("The repository's default branch")))
         }
         summary += [
-            ("Type", r.source.isArchive ? "Archive" : "Folder"),
-            ("Size", ByteCountFormatter.string(fromByteCount: r.source.byteSize, countStyle: .file) + " (\(r.source.byteSize) bytes)"),
-            ("Last modified", r.source.modified.map(format) ?? "Unknown"),
-            ("Analysed", format(r.createdAt)),
-            ("Record kept until", r.expiresAt.map(format) ?? "Kept until the person reporting deletes it"),
-            ("Files scanned", "\(r.scannedFileCount)"),
-            ("Git repositories", r.repositories.isEmpty ? "None" : r.repositories.joined(separator: "\n")),
-            ("Nested archives", "\(r.nestedArchives.count)"),
-            ("Findings", "\(r.findings.count) in total: " + RiskLevel.allCases.reversed().map { "\(counts[$0]?.count ?? 0) \($0.label.lowercased())" }.joined(separator: ", ")),
-            ("Overall rating", r.overallRisk?.label ?? "Nothing found"),
+            (loc("Type"), r.source.isArchive ? loc("Archive") : loc("Folder")),
+            (loc("Size"), loc("\(ByteCountFormatter.string(fromByteCount: r.source.byteSize, countStyle: .file)) (\(r.source.byteSize) bytes)")),
+            (loc("Last modified"), r.source.modified.map(format) ?? loc("Unknown")),
+            (loc("Analysed"), format(r.createdAt)),
+            (loc("Record kept until"), r.expiresAt.map(format) ?? loc("Kept until the person reporting deletes it")),
+            (loc("Files scanned"), "\(r.scannedFileCount)"),
+            (loc("Git repositories"), r.repositories.isEmpty ? loc("None") : r.repositories.joined(separator: "\n")),
+            (loc("Nested archives"), "\(r.nestedArchives.count)"),
+            (loc("Findings"), loc("\(r.findings.count) in total: \(breakdown)")),
+            (overallRating, r.overallRisk?.label ?? loc("Nothing found")),
         ]
-        table(summary, valueColours: ["Overall rating": Palette.risk(r.overallRisk)])
+        table(summary, valueColours: [overallRating: Palette.risk(r.overallRisk)])
 
         if let d = r.source.digests {
-            heading("File hashes")
+            heading(loc("File hashes"))
             table([("MD5", d.md5), ("SHA-1", d.sha1), ("SHA-256", d.sha256)], mono: true)
         }
 
         if !r.nestedArchives.isEmpty {
-            heading("Nested archives")
-            table(r.nestedArchives.enumerated().map { k, n in ("Archive \(k + 1)", n.chain + " (\(n.entryCount) entries)" + (n.digests.map { "\nSHA-256 \($0.sha256)" } ?? "")) })
+            heading(loc("Nested archives"))
+            table(r.nestedArchives.enumerated().map { k, n in (loc("Archive \(k + 1)"), loc("\(n.chain) (\(n.entryCount) entries)") + (n.digests.map { "\nSHA-256 \($0.sha256)" } ?? "")) })
         }
 
         // The person's account: every question, with the answer given.
-        heading("Account from the person reporting", newPage: true)
+        heading(loc("Account from the person reporting"), newPage: true)
         let i = r.incident
         if i.isEmpty && r.notes.isEmpty {
-            note("The person reporting has not added any details in GitStrip's report form.")
+            note(loc("The person reporting has not added any details in GitStrip's report form."))
         } else {
-            note("Answers given by the person who received the file, in their own words. GitStrip has not verified them.")
+            note(loc("Answers given by the person who received the file, in their own words. GitStrip has not verified them."))
             for section in IncidentQuestions.sections(i, notes: r.notes) {
                 subheading(section.title)
                 for item in section.items {
                     let deco = Decoration(.hairlineBelow, Palette.rule)
                     keep {
                         add(item.question, .question, deco)
-                        if let answer = item.answer { add(answer, .answer, deco) } else { add("Not answered", .unanswered, deco) }
+                        if let answer = item.answer { add(answer, .answer, deco) } else { add(loc("Not answered"), .unanswered, deco) }
                     }
                     spacer(9)
                 }
                 spacer(4)
             }
             if !i.screenshots.isEmpty {
-                subheading("Screenshots")
-                add("\(i.screenshots.count) screenshot(s) supplied, each on its own page at the end of this report:", .body)
+                subheading(loc("Screenshots"))
+                add(loc("\(i.screenshots.count) screenshot(s) supplied, each on its own page at the end of this report:"), .body)
                 for (n, s) in i.screenshots.enumerated() {
-                    add("\(n + 1). " + (s.caption.isEmpty ? "No caption" : s.caption) + " — added \(shortDate(s.addedAt))", .bullet)
+                    let caption = s.caption.isEmpty ? loc("No caption") : s.caption
+                    add(loc("\(n + 1). \(caption) — added \(shortDate(s.addedAt))"), .bullet)
                 }
                 spacer(8)
             }
         }
 
         let region = ReportingRegion.region(i.country ?? regionID)
-        heading("Where to report this")
-        add("For someone living in: \(region.name)", .intro)
+        heading(loc("Where to report this"))
+        add(loc("For someone living in: \(region.name)"), .intro)
         spacer(8)
         for c in region.contacts {
             let deco = Decoration(.fillWithBar, Palette.stripe, bar: Palette.accent)
             keep {
                 add(c.name, .contactName, deco)
                 add(c.what, .contactBody, deco)
-                let reach = [c.displayURL, c.phone.map { "Phone \($0)" }].compactMap { $0 }.joined(separator: "   ·   ")
+                let reach = [c.displayURL, c.phone.map { loc("Phone \($0)") }].compactMap { $0 }.joined(separator: "   ·   ")
                 if !reach.isEmpty { add(reach, .contactReach, deco) }
             }
             spacer(12)
         }
-        subheading("Wherever they live")
+        subheading(loc("Wherever they live"))
         keep {
         for c in ReportingRegion.everywhere {
             let b = NSMutableAttributedString(string: "●  ", attributes: Style.bullet.attributes.merging([.foregroundColor: Palette.accent]) { $1 })
@@ -498,14 +502,14 @@ public enum PDFReport {
             out.append(b)
         }
         spacer(4)
-        add("Emergency: \(region.emergency). Contact details checked \(ReportingRegion.checked); services change, so check the official website.", .small)
+        add(loc("Emergency: \(region.emergency). Contact details checked \(ReportingRegion.checked); services change, so check the official website."), .small)
         }
         spacer(12)
 
         let takedown = Takedown.relevant(for: r)
         if !takedown.isEmpty {
-            heading("Getting it taken down")
-            add("Reports to the platforms involved get the repository, account or advert removed before it reaches the next person. Addresses checked \(Takedown.checked).", .intro)
+            heading(loc("Getting it taken down"))
+            add(loc("Reports to the platforms involved get the repository, account or advert removed before it reaches the next person. Addresses checked \(Takedown.checked)."), .intro)
             spacer(8)
             for d in takedown {
                 let deco = Decoration(.fillWithBar, Palette.stripe, bar: Palette.navy)
@@ -519,8 +523,8 @@ public enum PDFReport {
         }
 
         if let check = r.macCheck {
-            heading("Check of the reporter's Mac")
-            add("GitStrip looked for traces of the malware families known from fake-interview scams on \(format(check.ranAt)). It reads files, programs and connections only; it is not an antivirus and cannot prove a computer is clean.", .intro)
+            heading(loc("Check of the reporter's Mac"))
+            add(loc("GitStrip looked for traces of the malware families known from fake-interview scams on \(format(check.ranAt)). It reads files, programs and connections only; it is not an antivirus and cannot prove a computer is clean."), .intro)
             spacer(8)
             let colour: NSColor = check.worst == .known ? Palette.risk(.critical) : check.worst == .review ? Palette.risk(.caution) : Palette.risk(.info)
             note(check.summary, colour: Palette.tint(colour, 0.12), bar: colour)
@@ -534,55 +538,59 @@ public enum PDFReport {
                 }
                 spacer(8)
             }
-            subheading("What was checked")
+            subheading(loc("What was checked"))
             keep { for c in check.checks { add("●  " + c, .bullet) } }
             spacer(12)
         }
 
         if let q = r.quarantine {
-            heading("Original file")
+            heading(loc("Original file"))
+            let status = loc("Status")
             switch q.status {
             case .held:
-                table([("Status", "In GitStrip's holding area"), ("Moved from", q.originalPath), ("Moved on", format(q.movedAt))],
-                      valueColours: ["Status": Palette.risk(.caution)])
+                table([(status, loc("In GitStrip's holding area")), (loc("Moved from"), q.originalPath), (loc("Moved on"), format(q.movedAt))],
+                      valueColours: [status: Palette.risk(.caution)])
             case .restored:
-                table([("Status", "Moved back by the user"), ("Location", q.originalPath), ("Moved to holding area", format(q.movedAt)),
-                       ("Moved back", q.changedAt.map(format) ?? "Unknown")], valueColours: ["Status": Palette.risk(.high)])
+                table([(status, loc("Moved back by the user")), (loc("Location"), q.originalPath), (loc("Moved to holding area"), format(q.movedAt)),
+                       (loc("Moved back"), q.changedAt.map(format) ?? loc("Unknown"))], valueColours: [status: Palette.risk(.high)])
             case .deleted:
-                table([("Status", "Permanently deleted by the user"), ("Was at", q.originalPath), ("Moved to holding area", format(q.movedAt)),
-                       ("Deleted", q.changedAt.map(format) ?? "Unknown")], valueColours: ["Status": Palette.clean])
+                table([(status, loc("Permanently deleted by the user")), (loc("Was at"), q.originalPath), (loc("Moved to holding area"), format(q.movedAt)),
+                       (loc("Deleted"), q.changedAt.map(format) ?? loc("Unknown"))], valueColours: [status: Palette.clean])
             }
         }
 
         if !r.indicators.isEmpty {
-            heading("Indicators of compromise")
-            add("Addresses found in the files, defanged. Investigators can use these to link this case to others.", .intro)
+            heading(loc("Indicators of compromise"))
+            add(loc("Addresses found in the files, defanged. Investigators can use these to link this case to others."), .intro)
             spacer(6)
-            let groups: [(String, [String])] = [
-                ("Domains", r.indicators.domains), ("URLs", r.indicators.urls), ("IP addresses", r.indicators.ipAddresses),
-                ("Email addresses", r.indicators.emailAddresses), ("Browser extension IDs", r.indicators.browserExtensionIDs),
+            // The last value says whether to defang: browser extension IDs are not addresses.
+            let groups: [(String, [String], Bool)] = [
+                (loc("Domains"), r.indicators.domains, true), (loc("URLs"), r.indicators.urls, true),
+                (loc("IP addresses"), r.indicators.ipAddresses, true), (loc("Email addresses"), r.indicators.emailAddresses, true),
+                (loc("Browser extension IDs"), r.indicators.browserExtensionIDs, false),
             ]
-            for (title, values) in groups where !values.isEmpty {
-                subheading("\(title) (\(values.count))")
+            for (title, values, defang) in groups where !values.isEmpty {
+                subheading(loc("\(title) (\(values.count))"))
                 let deco = Decoration(.fill, Palette.codeFill)
-                keep { for v in values.prefix(500) { add(title.hasPrefix("Browser") ? v : IndicatorExtractor.defang(v), .codeBlock, deco) } }
+                keep { for v in values.prefix(500) { add(defang ? IndicatorExtractor.defang(v) : v, .codeBlock, deco) } }
                 spacer(10)
             }
         }
 
         if let o = r.outcome {
-            heading("Action taken")
+            heading(loc("Action taken"))
+            let verification = loc("Verification")
             table([
-                ("Cleaned copy", o.cleanedCopy),
-                ("Completed", format(o.completedAt)),
-                ("Verification", o.verifiedClean ? "Passed: re-opened from scratch, nothing left to strip" : "Items remained after stripping"),
-                ("Removed", "\(o.removed.count) item(s)"),
-                ("Kept by the user", o.kept.isEmpty ? "Nothing" : o.kept.joined(separator: "\n")),
-            ], valueColours: ["Verification": o.verifiedClean ? Palette.clean : Palette.risk(.critical)])
+                (loc("Cleaned copy"), o.cleanedCopy),
+                (loc("Completed"), format(o.completedAt)),
+                (verification, o.verifiedClean ? loc("Passed: re-opened from scratch, nothing left to strip") : loc("Items remained after stripping")),
+                (loc("Removed"), loc("\(o.removed.count) item(s)")),
+                (loc("Kept by the user"), o.kept.isEmpty ? loc("Nothing") : o.kept.joined(separator: "\n")),
+            ], valueColours: [verification: o.verifiedClean ? Palette.clean : Palette.risk(.critical)])
         }
 
-        heading("Findings", newPage: true)
-        if r.findings.isEmpty { add("No hooks or code that runs by itself were found.", .body) }
+        heading(loc("Findings"), newPage: true)
+        if r.findings.isEmpty { add(loc("No hooks or code that runs by itself were found."), .body) }
         for (index, f) in r.findings.enumerated() {
             layout.keepWithNext[out.length] = 200
             let findingStart = headingStart ?? out.length
@@ -595,8 +603,9 @@ public enum PDFReport {
             out.append(s)
             add(f.loopholeTitle, .findingSub, head)
             spacer(9)
-            var facts = [("Type", FindingKind(rawValue: f.kind)?.label ?? f.kind), ("Runs on", f.trigger), ("Size", "\(f.byteSize) bytes" + (f.isExecutable ? ", executable" : ""))]
-            if let t = f.symlinkTarget { facts.append(("Link to", IndicatorExtractor.defang(t))) }
+            var facts = [(loc("Type"), FindingKind(rawValue: f.kind)?.label ?? f.kind), (loc("Runs on"), f.trigger),
+                         (loc("Size"), f.isExecutable ? loc("\(f.byteSize) bytes, executable") : loc("\(f.byteSize) bytes"))]
+            if let t = f.symlinkTarget { facts.append((loc("Link to"), IndicatorExtractor.defang(t))) }
             if !f.sha256.isEmpty { facts.append(("SHA-256", f.sha256)) }
             table(facts)
             add(f.summary, .body)
@@ -604,33 +613,34 @@ public enum PDFReport {
             for ind in f.indicators {
                 let lines = ind.lines.prefix(20).map(String.init).joined(separator: ", ")
                 let b = NSMutableAttributedString(string: "●  ", attributes: Style.bullet.attributes.merging([.foregroundColor: Palette.risk(ind.severity)]) { $1 })
-                b.append(NSAttributedString(string: ind.title + (lines.isEmpty ? "" : "  (line \(lines))") + "\n", attributes: Style.bullet.attributes))
+                b.append(NSAttributedString(string: (lines.isEmpty ? ind.title : loc("\(ind.title)  (line \(lines))")) + "\n", attributes: Style.bullet.attributes))
                 out.append(b)
             }
             layout.groups.append(NSRange(location: findingStart, length: out.length - findingStart))
             spacer(8)
             layout.keepWithNext[out.length] = 80
-            add("Contents, as plain text", .label)
+            add(loc("Contents, as plain text"), .label)
             spacer(6)
             let code = Decoration(.fillWithBar, Palette.codeFill, bar: Palette.rule)
             let lines = f.content.components(separatedBy: "\n")
             let width = String(min(lines.count, maxLinesPerFinding)).count
             for (n, text) in lines.prefix(maxLinesPerFinding).enumerated() {
-                let shown = text.count > 2000 ? String(text.prefix(2000)) + " … [\(text.count - 2000) more characters]" : text
+                let shown = text.count > 2000 ? String(text.prefix(2000)) + loc(" … [\(text.count - 2000) more characters]") : text
                 let number = String(repeating: " ", count: max(0, width - String(n + 1).count)) + "\(n + 1)  "
                 let ln = NSMutableAttributedString(string: number, attributes: Style.codeBlock.attributes.merging([.foregroundColor: Palette.muted, decorationKey: code]) { $1 })
                 ln.append(NSAttributedString(string: shown + "\n", attributes: Style.codeBlock.attributes.merging([decorationKey: code]) { $1 }))
                 out.append(ln)
             }
             if lines.count > maxLinesPerFinding || f.contentTruncated {
-                add("[Contents truncated in this report. The full text is in the evidence record.]", .small)
+                add(loc("[Contents truncated in this report. The full text is in the evidence record.]"), .small)
             }
             spacer(20)
         }
 
         if !r.archiveEntries.isEmpty {
-            heading("Appendix: archive listing", newPage: true)
-            add("\(r.archiveEntries.count) entries\(r.archiveEntriesTruncated ? " (truncated)" : ""), as listed by the archive itself.", .intro)
+            heading(loc("Appendix: archive listing"), newPage: true)
+            add(r.archiveEntriesTruncated ? loc("\(r.archiveEntries.count) entries (truncated), as listed by the archive itself.")
+                                           : loc("\(r.archiveEntries.count) entries, as listed by the archive itself."), .intro)
             spacer(8)
             let deco = Decoration(.fill, Palette.codeFill)
             var listing = Style.codeBlock.attributes
@@ -643,7 +653,7 @@ public enum PDFReport {
                 listing[.paragraphStyle] = p
             }
             for e in r.archiveEntries.prefix(maxListing) { out.append(NSAttributedString(string: e + "\n", attributes: listing)) }
-            if r.archiveEntries.count > maxListing { add("[\(r.archiveEntries.count - maxListing) more entries in the evidence record.]", .small) }
+            if r.archiveEntries.count > maxListing { add(loc("[\(r.archiveEntries.count - maxListing) more entries in the evidence record.]"), .small) }
         }
         layout.groups.sort { $0.location < $1.location }
         return (out, layout)
@@ -710,17 +720,32 @@ public enum PDFReport {
         CTLineDraw(l, ctx)
     }
 
-    static func shortDate(_ date: Date) -> String {
+    /// The language the report is written in: the app's language, or British English.
+    private static var reportLanguage: String? {
+        guard Localisation.isEnabled, let language = Bundle.main.preferredLocalizations.first,
+              !language.hasPrefix("en"), language != "Base" else { return nil }
+        return language
+    }
+
+    /// Dates in English keep their fixed British form; in another language they follow its conventions.
+    private static func dateFormatter(english: String, template: String) -> DateFormatter {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "en_GB")
-        f.dateFormat = "d MMMM yyyy, HH:mm zzz"
-        return f.string(from: date)
+        if let language = reportLanguage {
+            f.locale = Locale(identifier: language)
+            f.setLocalizedDateFormatFromTemplate(template)
+        } else {
+            f.locale = Locale(identifier: "en_GB")
+            f.dateFormat = english
+        }
+        return f
+    }
+
+    static func shortDate(_ date: Date) -> String {
+        dateFormatter(english: "d MMMM yyyy, HH:mm zzz", template: "dMMMMyyyyHHmmzzz").string(from: date)
     }
 
     static func format(_ date: Date) -> String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_GB")
-        f.dateFormat = "d MMM yyyy HH:mm:ss zzz"
+        let f = dateFormatter(english: "d MMM yyyy HH:mm:ss zzz", template: "dMMMyyyyHHmmsszzz")
         let utc = ISO8601DateFormatter().string(from: date)
         return "\(f.string(from: date)) (\(utc))"
     }

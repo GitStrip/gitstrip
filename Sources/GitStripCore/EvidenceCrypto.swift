@@ -45,8 +45,8 @@ public enum EvidenceCrypto {
                 #else
                 let message = "error \(status)"
                 #endif
-                return "GitStrip could not use its evidence key in your keychain (\(message))."
-            case .damaged: return "This evidence file is damaged or was encrypted with a different key."
+                return loc("GitStrip could not use its evidence key in your keychain (\(message)).")
+            case .damaged: return loc("This evidence file is damaged or was encrypted with a different key.")
             }
         }
     }

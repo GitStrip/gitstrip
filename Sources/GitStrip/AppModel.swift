@@ -147,7 +147,7 @@ final class AppModel {
 
     func chooseFile() {
         let panel = NSOpenPanel()
-        panel.title = "Choose an archive or folder to check"
+        panel.title = loc("Choose an archive or folder to check")
         panel.canChooseFiles = true
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = false
@@ -162,7 +162,7 @@ final class AppModel {
         reset(showNext: false)
         origin = .user
         originalURL = url
-        phase = .working("Opening \(url.lastPathComponent) and every archive inside it…")
+        phase = .working(loc("Opening \(url.lastPathComponent) and every archive inside it…"))
         Task {
             do {
                 let result = try await AppModel.scan(url, quarantine: quarantine, evidence: evidence, holdFolders: false)
@@ -185,28 +185,40 @@ final class AppModel {
         }
         reset(showNext: false)
         origin = .user
-        let what = target.host == .direct ? target.download.host ?? "the link" : "\(target.original.path.dropFirst()) (\(target.ref ?? "default branch"))"
-        phase = .working("Downloading \(what)…")
+        let path = String(target.original.path.dropFirst())
+        let downloading: String
+        if target.host == .direct {
+            downloading = target.download.host.map { loc("Downloading \($0)…") } ?? loc("Downloading the link…")
+        } else if let ref = target.ref {
+            downloading = loc("Downloading \(path) (\(ref))…")
+        } else {
+            downloading = loc("Downloading \(path) (default branch)…")
+        }
+        phase = .working(downloading)
         Task {
             do {
                 let file = try await RemoteFetch.download(target)
                 fetchedFolder = file.deletingLastPathComponent()
                 watcher.ignore(file)
                 // The scam often hinges on another branch ("now git checkout docs"), so check them all.
-                phase = .working("Checking the repository's other branches…")
+                phase = .working(loc("Checking the repository's other branches…"))
                 let others = await RemoteFetch.otherBranchFindings(target, progress: { message in
                     Task { @MainActor [weak self] in self?.phase = .working(message) }
                 })
-                phase = .working("Checking \(file.lastPathComponent) and every archive inside it…")
+                phase = .working(loc("Checking \(file.lastPathComponent) and every archive inside it…"))
                 let result = try await AppModel.scan(file, quarantine: quarantine, evidence: evidence, holdFolders: false,
                                                      fetchedFrom: target.original.absoluteString, fetchedRef: target.ref,
                                                      extraFindings: others)
                 show(result, originalURL: file)
                 if target.host != .direct {
-                    linkNote = "This is a snapshot of \(target.ref ?? "the default branch") without git history, so it has no git hooks of its own. GitStrip checked its code for editor tasks, package scripts and hidden code, and checked the repository's other branches the same way (see \"Risky content on other branches\" if any of them hold something). The cleaned copy is of \(target.ref ?? "the default branch") only."
+                    if let ref = target.ref {
+                        linkNote = loc("This is a snapshot of \(ref) without git history, so it has no git hooks of its own. GitStrip checked its code for editor tasks, package scripts and hidden code, and checked the repository's other branches the same way (see \"Risky content on other branches\" if any of them hold something). The cleaned copy is of \(ref) only.")
+                    } else {
+                        linkNote = loc("This is a snapshot of the default branch without git history, so it has no git hooks of its own. GitStrip checked its code for editor tasks, package scripts and hidden code, and checked the repository's other branches the same way (see \"Risky content on other branches\" if any of them hold something). The cleaned copy is of the default branch only.")
+                    }
                 }
             } catch {
-                phase = .failed("Could not check the link: \(error.localizedDescription)")
+                phase = .failed(loc("Could not check the link: \(error.localizedDescription)"))
             }
         }
     }
@@ -246,8 +258,8 @@ final class AppModel {
                 recentChecks.insert(RecentCheck(name: url.lastPathComponent, date: Date(), malicious: malicious), at: 0)
                 if recentChecks.count > 10 { recentChecks.removeLast() }
                 if malicious {
-                    Notifier.post(title: "Malicious file moved out of \(url.deletingLastPathComponent().lastPathComponent)",
-                                  body: "\(url.lastPathComponent) contains code that would run on your Mac. GitStrip moved it to its holding area. Click to review it.",
+                    Notifier.post(title: loc("Malicious file moved out of \(url.deletingLastPathComponent().lastPathComponent)"),
+                                  body: loc("\(url.lastPathComponent) contains code that would run on your Mac. GitStrip moved it to its holding area. Click to review it."),
                                   id: result.record.id)
                     if isBusy {
                         pending.append(PendingDetection(workspace: result.workspace, report: result.report, record: result.record,
@@ -261,19 +273,19 @@ final class AppModel {
                 } else {
                     result.workspace.cleanUp()
                     if watcher.notifyClean {
-                        let found = result.report.findings.isEmpty ? "Nothing found that runs on its own."
-                            : "\(result.report.findings.count) lower-risk item(s). Drop it on GitStrip to review before using it."
-                        Notifier.post(title: "Checked \(url.lastPathComponent)", body: found, id: result.record.id)
+                        let found = result.report.findings.isEmpty ? loc("Nothing found that runs on its own.")
+                            : loc("\(result.report.findings.count) lower-risk item(s). Drop it on GitStrip to review before using it.")
+                        Notifier.post(title: loc("Checked \(url.lastPathComponent)"), body: found, id: result.record.id)
                     }
                 }
             } catch let error as GitStripError where error.isUnreadableArchive {
                 // A download that GitStrip's extractor refuses may still open in Archive Utility — and
                 // breaking scanners is exactly what a crafted archive would try. Move it out of the way.
-                let reason = "GitStrip could not open it safely: \(error.localizedDescription)"
+                let reason = loc("GitStrip could not open it safely: \(error.localizedDescription)")
                 if let item = try? quarantine.hold(url, id: UUID().uuidString, reason: reason) {
-                    recentChecks.insert(RecentCheck(name: url.lastPathComponent + " (unreadable — moved)", date: Date(), malicious: true), at: 0)
-                    Notifier.post(title: "Moved \(url.lastPathComponent) to the holding area",
-                                  body: "GitStrip could not open it safely. Archives built to break scanners often still open in Archive Utility, so do not extract it another way.",
+                    recentChecks.insert(RecentCheck(name: loc("\(url.lastPathComponent) (unreadable — moved)"), date: Date(), malicious: true), at: 0)
+                    Notifier.post(title: loc("Moved \(url.lastPathComponent) to the holding area"),
+                                  body: loc("GitStrip could not open it safely. Archives built to break scanners often still open in Archive Utility, so do not extract it another way."),
                                   id: item.id)
                     if !isBusy {
                         reset(showNext: false)
@@ -291,27 +303,27 @@ final class AppModel {
     func holdUnreadable() {
         guard let url = unreadableURL else { return }
         do {
-            _ = try quarantine.hold(url, id: UUID().uuidString, reason: "GitStrip could not open it safely.")
+            _ = try quarantine.hold(url, id: UUID().uuidString, reason: loc("GitStrip could not open it safely."))
             unreadableURL = nil
-            phase = .failed(Self.unreadableMessage(name: url.lastPathComponent, error: GitStripError.archiveTool("could not be opened safely."), moved: true))
+            phase = .failed(Self.unreadableMessage(name: url.lastPathComponent, error: GitStripError.archiveTool(loc("could not be opened safely.")), moved: true))
         } catch {
             NSAlert(error: error).runModal()
         }
     }
 
     static func unreadableMessage(name: String, error: Error, moved: Bool) -> String {
-        var text = "\(name): \(error.localizedDescription)"
+        var text = loc("\(name): \(error.localizedDescription)")
         if moved {
-            text += "\n\nGitStrip moved it to its holding area (Evidence ▸ Holding area), where it is deleted after \(Retention.label(Retention.days)). An archive that cannot be opened safely may have been built to slip past scanners while still opening in Archive Utility or unzip. Do not extract it another way."
+            text += "\n\n" + loc("GitStrip moved it to its holding area (Evidence ▸ Holding area), where it is deleted after \(Retention.label(Retention.days)). An archive that cannot be opened safely may have been built to slip past scanners while still opening in Archive Utility or unzip. Do not extract it another way.")
         }
         return text
     }
 
     private func unreadableNotice(_ url: URL, _ error: Error) {
-        recentChecks.insert(RecentCheck(name: url.lastPathComponent + " (could not be checked)", date: Date(), malicious: false), at: 0)
+        recentChecks.insert(RecentCheck(name: loc("\(url.lastPathComponent) (could not be checked)"), date: Date(), malicious: false), at: 0)
         let tooBig: Bool = { if case GitStripError.overLimits = error { return true }; return false }()
-        Notifier.post(title: tooBig ? "\(url.lastPathComponent) is too large to check automatically" : "Could not check \(url.lastPathComponent)",
-                      body: tooBig ? "Drop it on GitStrip to check it before extracting it." : "Treat it as unsafe until you have checked it: \(error.localizedDescription)",
+        Notifier.post(title: tooBig ? loc("\(url.lastPathComponent) is too large to check automatically") : loc("Could not check \(url.lastPathComponent)"),
+                      body: tooBig ? loc("Drop it on GitStrip to check it before extracting it.") : loc("Treat it as unsafe until you have checked it: \(error.localizedDescription)"),
                       id: UUID().uuidString)
     }
 
@@ -453,10 +465,10 @@ final class AppModel {
         guard let item = held else { return }
         let alert = NSAlert()
         alert.alertStyle = .warning
-        alert.messageText = "Delete \(item.originalName) permanently?"
-        alert.informativeText = "It will not go to the Bin. GitStrip's evidence record (hashes, file list and the suspicious code as text) is kept for \(Retention.label(Retention.days)), or until you delete it if you choose “Keep until I delete it”. If the police, a security researcher or your employer may want the original file itself, keep it in the holding area for now, or use “Export Sample for Investigators” first."
-        alert.addButton(withTitle: "Delete Permanently")
-        alert.addButton(withTitle: "Cancel")
+        alert.messageText = loc("Delete \(item.originalName) permanently?")
+        alert.informativeText = loc("It will not go to the Bin. GitStrip's evidence record (hashes, file list and the suspicious code as text) is kept for \(Retention.label(Retention.days)), or until you delete it if you choose “Keep until I delete it”. If the police, a security researcher or your employer may want the original file itself, keep it in the holding area for now, or use “Export Sample for Investigators” first.")
+        alert.addButton(withTitle: loc("Delete Permanently"))
+        alert.addButton(withTitle: loc("Cancel"))
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         do {
             try quarantine.delete(item)
@@ -471,10 +483,10 @@ final class AppModel {
         guard let item = held else { return }
         let alert = NSAlert()
         alert.alertStyle = .critical
-        alert.messageText = "Move \(item.originalName) back to its original location?"
-        alert.informativeText = "GitStrip found code in this file that would run on your Mac (\(item.reason)). Anyone who extracts it — or a browser or app that extracts it automatically — gets that code back. The cleaned copy GitStrip makes is the safe one to use.\n\nIt will go back to:\n\(item.originalPath)"
-        alert.addButton(withTitle: "Leave It in the Holding Area")
-        let restore = alert.addButton(withTitle: "Move It Back — I Understand the Risk")
+        alert.messageText = loc("Move \(item.originalName) back to its original location?")
+        alert.informativeText = loc("GitStrip found code in this file that would run on your Mac (\(item.reason)). Anyone who extracts it — or a browser or app that extracts it automatically — gets that code back. The cleaned copy GitStrip makes is the safe one to use.\n\nIt will go back to:\n\(item.originalPath)")
+        alert.addButton(withTitle: loc("Leave It in the Holding Area"))
+        let restore = alert.addButton(withTitle: loc("Move It Back — I Understand the Risk"))
         restore.hasDestructiveAction = true
         guard alert.runModal() == .alertSecondButtonReturn else { return }
         do {
@@ -486,7 +498,7 @@ final class AppModel {
             NSWorkspace.shared.activateFileViewerSelecting([url])
         } catch {
             let message = NSAlert(error: error)
-            message.informativeText += "\n\nUse “Restore To…” in the Evidence window to choose another folder."
+            message.informativeText += "\n\n" + loc("Use “Restore To…” in the Evidence window to choose another folder.")
             message.runModal()
         }
     }
@@ -496,16 +508,16 @@ final class AppModel {
         if chooseLocation {
             let panel = NSSavePanel()
             panel.nameFieldStringValue = item.originalName
-            panel.title = "Restore to…"
+            panel.title = loc("Restore to…")
             guard panel.runModal() == .OK, let url = panel.url else { return }
             destination = url
         } else {
             let alert = NSAlert()
             alert.alertStyle = .critical
-            alert.messageText = "Move \(item.originalName) back?"
-            alert.informativeText = "GitStrip found code in it that would run on your Mac (\(item.reason)). It will go back to \(item.originalPath)."
-            alert.addButton(withTitle: "Cancel")
-            alert.addButton(withTitle: "Move It Back").hasDestructiveAction = true
+            alert.messageText = loc("Move \(item.originalName) back?")
+            alert.informativeText = loc("GitStrip found code in it that would run on your Mac (\(item.reason)). It will go back to \(item.originalPath).")
+            alert.addButton(withTitle: loc("Cancel"))
+            alert.addButton(withTitle: loc("Move It Back")).hasDestructiveAction = true
             guard alert.runModal() == .alertSecondButtonReturn else { return }
         }
         do {
@@ -521,10 +533,10 @@ final class AppModel {
 
     func delete(_ item: Quarantine.Item) {
         let alert = NSAlert()
-        alert.messageText = "Delete \(item.originalName) permanently?"
-        alert.informativeText = "The evidence record stays until it expires."
-        alert.addButton(withTitle: "Delete Permanently")
-        alert.addButton(withTitle: "Cancel")
+        alert.messageText = loc("Delete \(item.originalName) permanently?")
+        alert.informativeText = loc("The evidence record stays until it expires.")
+        alert.addButton(withTitle: loc("Delete Permanently"))
+        alert.addButton(withTitle: loc("Cancel"))
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         do {
             try quarantine.delete(item)
@@ -589,8 +601,8 @@ final class AppModel {
     func checkExpiries(now: Date = Date()) {
         for var r in evidence.all(now: now) where !r.expiryWarned {
             guard let expires = r.expiresAt, expires.timeIntervalSince(now) < Retention.warnBefore else { continue }
-            Notifier.post(title: "Evidence for \(r.source.name) will be deleted soon",
-                          body: "On \(expires.formatted(date: .abbreviated, time: .omitted)). Save the PDF report now, or open Evidence and choose “Keep until I delete it”.",
+            Notifier.post(title: loc("Evidence for \(r.source.name) will be deleted soon"),
+                          body: loc("On \(expires.formatted(date: .abbreviated, time: .omitted)). Save the PDF report now, or open Evidence and choose “Keep until I delete it”."),
                           id: r.id)
             r.expiryWarned = true
             if record?.id == r.id { updateRecord(r) } else { try? evidence.save(r) }
@@ -611,9 +623,9 @@ final class AppModel {
     func exportPDF(_ record: EvidenceRecord) {
         let record = (self.record?.id == record.id ? self.record : nil) ?? evidence.load(record.id) ?? record
         let panel = NSSavePanel()
-        panel.title = "Save evidence report"
-        panel.message = "A PDF of everything GitStrip found and everything you told it. Code is printed as text and web addresses are defanged."
-        panel.nameFieldStringValue = "GitStrip report - \(ArchiveTool.splitName(URL(fileURLWithPath: record.source.name)).base).pdf"
+        panel.title = loc("Save evidence report")
+        panel.message = loc("A PDF of everything GitStrip found and everything you told it. Code is printed as text and web addresses are defanged.")
+        panel.nameFieldStringValue = loc("GitStrip report - \(ArchiveTool.splitName(URL(fileURLWithPath: record.source.name)).base).pdf")
         panel.allowedContentTypes = [.pdf]
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
@@ -628,13 +640,13 @@ final class AppModel {
     func exportSample(_ item: Quarantine.Item) {
         let alert = NSAlert()
         alert.alertStyle = .warning
-        alert.messageText = "Export a copy of the malicious file?"
-        alert.informativeText = "GitStrip will save it inside a zip locked with the password “infected” — the standard way to send malware to the police, your employer's security team or researchers (such as MalwareBazaar). Nothing can extract or run it by accident while it stays zipped.\n\nOnly send it to people who asked for it, and never unzip it on a computer you use."
-        alert.addButton(withTitle: "Choose Where to Save…")
-        alert.addButton(withTitle: "Cancel")
+        alert.messageText = loc("Export a copy of the malicious file?")
+        alert.informativeText = loc("GitStrip will save it inside a zip locked with the password “infected” — the standard way to send malware to the police, your employer's security team or researchers (such as MalwareBazaar). Nothing can extract or run it by accident while it stays zipped.\n\nOnly send it to people who asked for it, and never unzip it on a computer you use.")
+        alert.addButton(withTitle: loc("Choose Where to Save…"))
+        alert.addButton(withTitle: loc("Cancel"))
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         let panel = NSSavePanel()
-        panel.title = "Save malware sample"
+        panel.title = loc("Save malware sample")
         panel.nameFieldStringValue = "\(ArchiveTool.splitName(URL(fileURLWithPath: item.originalName)).base)-sample-password-infected.zip"
         panel.allowedContentTypes = [.zip]
         guard panel.runModal() == .OK, let url = panel.url else { return }
@@ -651,7 +663,7 @@ final class AppModel {
     /// Picks any project (a cleaned copy, usually) to open in a sandbox.
     func chooseSandboxProject() {
         let panel = NSOpenPanel()
-        panel.title = "Choose a cleaned project to try in a sandbox"
+        panel.title = loc("Choose a cleaned project to try in a sandbox")
         panel.canChooseFiles = true
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = false
@@ -660,9 +672,9 @@ final class AppModel {
 
     func exportJSON(_ record: EvidenceRecord) {
         let panel = NSSavePanel()
-        panel.title = "Save evidence record"
-        panel.message = "The full record as JSON text, for investigators."
-        panel.nameFieldStringValue = "GitStrip record - \(record.id).json"
+        panel.title = loc("Save evidence record")
+        panel.message = loc("The full record as JSON text, for investigators.")
+        panel.nameFieldStringValue = loc("GitStrip record - \(record.id).json")
         panel.allowedContentTypes = [.json]
         guard panel.runModal() == .OK, let url = panel.url else { return }
         if let data = try? EvidenceStore.encoder.encode(record) {
@@ -721,7 +733,7 @@ final class AppModel {
 
     func chooseScreenshots() {
         let panel = NSOpenPanel()
-        panel.title = "Add screenshots or photos"
+        panel.title = loc("Add screenshots or photos")
         panel.allowedContentTypes = [.image]
         panel.allowsMultipleSelection = true
         guard panel.runModal() == .OK else { return }
@@ -750,27 +762,27 @@ final class AppModel {
     private func confirmKeep(_ finding: Finding) -> Bool {
         let alert = NSAlert()
         alert.alertStyle = .critical
-        alert.messageText = "Keep \(finding.name)?"
+        alert.messageText = loc("Keep \(finding.name)?")
         var text: String
         switch finding.kind {
         case .gitConfig where finding.action == .rebuildConfig:
-            text = "If you keep it, this git config is left exactly as it is, including the settings GitStrip flagged. Git can run those settings as commands (\(finding.trigger.lowercased()))."
+            text = loc("If you keep it, this git config is left exactly as it is, including the settings GitStrip flagged. Git can run those settings as commands (\(finding.trigger.lowercased())).")
         case .unreadableArchive:
-            text = "If you keep it, this archive stays in the cleaned copy. GitStrip could not look inside it, so it may contain hooks or anything else."
+            text = loc("If you keep it, this archive stays in the cleaned copy. GitStrip could not look inside it, so it may contain hooks or anything else.")
         case .toolConfig:
-            text = "If you keep it, this stays in the cleaned copy and your editor, AI assistant or package manager may run commands from it (\(finding.trigger.lowercased())). You do not need it to read or review the code."
+            text = loc("If you keep it, this stays in the cleaned copy and your editor, AI assistant or package manager may run commands from it (\(finding.trigger.lowercased())). You do not need it to read or review the code.")
         case .suspiciousFile:
-            text = "If you keep it, this file stays in the cleaned copy. GitStrip found signs that it hides code or a program. Opening or running it could start that code."
+            text = loc("If you keep it, this file stays in the cleaned copy. GitStrip found signs that it hides code or a program. Opening or running it could start that code.")
         default:
-            text = "If you keep it, this code stays in the cleaned copy and git will run it automatically on: \(finding.trigger)."
+            text = loc("If you keep it, this code stays in the cleaned copy and git will run it automatically on: \(finding.trigger).")
         }
-        text += "\n\nAnything that runs, runs as you, with access to everything you can access: your SSH keys, saved browser passwords, crypto wallets, cloud credentials and source code. It does not ask permission and usually shows nothing on screen."
+        text += "\n\n" + loc("Anything that runs, runs as you, with access to everything you can access: your SSH keys, saved browser passwords, crypto wallets, cloud credentials and source code. It does not ask permission and usually shows nothing on screen.")
         if finding.risk >= .high {
-            text += "\n\nGitStrip rated this \(finding.risk.label.uppercased()). Only keep it if you know exactly what every line does."
+            text += "\n\n" + loc("GitStrip rated this \(finding.risk.label.uppercased()). Only keep it if you know exactly what every line does.")
         }
         alert.informativeText = text
-        alert.addButton(withTitle: "Strip it")                          // default (Return)
-        let keep = alert.addButton(withTitle: "Keep it — I understand the risk")
+        alert.addButton(withTitle: loc("Strip it"))                          // default (Return)
+        let keep = alert.addButton(withTitle: loc("Keep it — I understand the risk"))
         keep.hasDestructiveAction = true
         return alert.runModal() == .alertSecondButtonReturn
     }
@@ -785,11 +797,11 @@ final class AppModel {
         if !kept.isEmpty {
             let alert = NSAlert()
             alert.alertStyle = .critical
-            alert.messageText = "\(kept.count) item(s) will be kept and can still run"
-            alert.informativeText = kept.map { "• \($0.location) (\($0.risk.label))" }.joined(separator: "\n")
-                + "\n\nThe cleaned copy will NOT be free of auto-run code. Are you sure?"
-            alert.addButton(withTitle: "Go back")
-            alert.addButton(withTitle: "Continue and keep them")
+            alert.messageText = loc("\(kept.count) item(s) will be kept and can still run")
+            alert.informativeText = kept.map { loc("• \($0.location) (\($0.risk.label))") }.joined(separator: "\n")
+                + "\n\n" + loc("The cleaned copy will NOT be free of auto-run code. Are you sure?")
+            alert.addButton(withTitle: loc("Go back"))
+            alert.addButton(withTitle: loc("Continue and keep them"))
             guard alert.runModal() == .alertSecondButtonReturn else { return }
         }
 
@@ -800,8 +812,8 @@ final class AppModel {
         let originalFolder = (originalURL ?? workspace.source).deletingLastPathComponent()
         if workspace.isArchive || folderHeld {
             let panel = NSSavePanel()
-            panel.title = "Save the cleaned copy"
-            panel.message = held == nil ? "The original is not changed." : "The original is in GitStrip's holding area and is not changed."
+            panel.title = loc("Save the cleaned copy")
+            panel.message = held == nil ? loc("The original is not changed.") : loc("The original is in GitStrip's holding area and is not changed.")
             panel.nameFieldStringValue = workspace.isArchive ? Workspace.defaultOutputName(for: workspace.source)
                                                              : (originalURL?.lastPathComponent ?? "project") + "-hooks-stripped.zip"
             let downloads = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first
@@ -813,15 +825,15 @@ final class AppModel {
         } else {
             let alert = NSAlert()
             alert.alertStyle = .warning
-            alert.messageText = "Strip \(chosen.count) item(s) from this folder?"
-            alert.informativeText = "This changes \(workspace.source.lastPathComponent) in place and cannot be undone:\n\n• the chosen items are deleted permanently\n• every git config is rebuilt from GitStrip's safe list (unless you kept it)\n• all .sample hooks are deleted and every hooks folder is left empty\n• executable permission is removed from every file (use chmod +x on scripts you have read)\n• pipes, sockets and device files are deleted\n• archives inside the folder that changed are rewritten"
-            alert.addButton(withTitle: "Cancel")
-            alert.addButton(withTitle: "Strip in place")
+            alert.messageText = loc("Strip \(chosen.count) item(s) from this folder?")
+            alert.informativeText = loc("This changes \(workspace.source.lastPathComponent) in place and cannot be undone:\n\n• the chosen items are deleted permanently\n• every git config is rebuilt from GitStrip's safe list (unless you kept it)\n• all .sample hooks are deleted and every hooks folder is left empty\n• executable permission is removed from every file (use chmod +x on scripts you have read)\n• pipes, sockets and device files are deleted\n• archives inside the folder that changed are rewritten")
+            alert.addButton(withTitle: loc("Cancel"))
+            alert.addButton(withTitle: loc("Strip in place"))
             guard alert.runModal() == .alertSecondButtonReturn else { return }
             output = workspace.source
         }
 
-        phase = .working("Stripping \(chosen.count) item(s)…")
+        phase = .working(loc("Stripping \(chosen.count) item(s)…"))
         let keptLocations = Set(kept.map { "\($0.location)|\($0.name)" })
         let keptList = kept.map(\.location)
         let heldFolder = folderHeld ? held.map { quarantine.heldURL($0) } : nil
@@ -864,7 +876,7 @@ final class AppModel {
                 }
                 phase = .done
             } catch {
-                phase = .failed("Stripping failed: \(error.localizedDescription)\n\nNothing was saved. If this was a folder, some items may already have been removed — drop it again to re-check.")
+                phase = .failed(loc("Stripping failed: \(error.localizedDescription)\n\nNothing was saved. If this was a folder, some items may already have been removed — drop it again to re-check."))
             }
         }
     }

@@ -13,30 +13,30 @@ public enum Takedown {
         public var id: String { url }
     }
 
-    public static let github = Destination(name: "GitHub", what: "Report the repository and the account: on the account's page choose Block or report ▸ Report abuse, and say it delivers malware in a fake job interview.",
+    public static let github = Destination(name: "GitHub", what: loc("Report the repository and the account: on the account's page choose Block or report ▸ Report abuse, and say it delivers malware in a fake job interview."),
                                            url: "https://support.github.com/contact/report-abuse")
-    public static let gitlab = Destination(name: "GitLab", what: "Use Report abuse on the user's profile or the project, and say it delivers malware.",
+    public static let gitlab = Destination(name: "GitLab", what: loc("Use Report abuse on the user's profile or the project, and say it delivers malware."),
                                            url: "https://docs.gitlab.com/user/report_abuse/")
-    public static let bitbucket = Destination(name: "Bitbucket (Atlassian)", what: "Report malware hosted on Bitbucket Cloud with the repository link.",
+    public static let bitbucket = Destination(name: "Bitbucket (Atlassian)", what: loc("Report malware hosted on Bitbucket Cloud with the repository link."),
                                               url: "https://www.atlassian.com/trust/report-abuse")
-    public static let linkedInJob = Destination(name: "LinkedIn — job advert", what: "On the job post choose More ▸ Report this job and pick the scam option.",
+    public static let linkedInJob = Destination(name: loc("LinkedIn — job advert"), what: loc("On the job post choose More ▸ Report this job and pick the scam option."),
                                                 url: "https://www.linkedin.com/help/linkedin/answer/a513290")
-    public static let linkedInProfile = Destination(name: "LinkedIn — fake profile", what: "On the recruiter's profile choose More ▸ Report / Block ▸ Report ▸ fake account.",
+    public static let linkedInProfile = Destination(name: loc("LinkedIn — fake profile"), what: loc("On the recruiter's profile choose More ▸ Report / Block ▸ Report ▸ fake account."),
                                                     url: "https://www.linkedin.com/help/linkedin/answer/a1338436")
-    public static let discord = Destination(name: "Discord", what: "Report the account and messages to Discord Trust & Safety.",
+    public static let discord = Destination(name: "Discord", what: loc("Report the account and messages to Discord Trust & Safety."),
                                             url: "https://discord.com/safety/360044103651-reporting-abusive-behavior-to-discord")
-    public static let npm = Destination(name: "npm", what: "If a package in the project is malicious, use Report malware on the package's npm page.",
+    public static let npm = Destination(name: "npm", what: loc("If a package in the project is malicious, use Report malware on the package's npm page."),
                                         url: "https://docs.npmjs.com/reporting-malware-in-an-npm-package/")
-    public static let pypi = Destination(name: "PyPI", what: "If a Python package is malicious, use Report project as malware on its PyPI page.",
+    public static let pypi = Destination(name: "PyPI", what: loc("If a Python package is malicious, use Report project as malware on its PyPI page."),
                                          url: "https://pypi.org/security/")
-    public static let malwareBazaar = Destination(name: "MalwareBazaar (abuse.ch)", what: "Share the sample with researchers so security products learn to block it. Export it from GitStrip's holding area first (a zip with the password “infected”). Uploading needs a free abuse.ch account.",
+    public static let malwareBazaar = Destination(name: "MalwareBazaar (abuse.ch)", what: loc("Share the sample with researchers so security products learn to block it. Export it from GitStrip's holding area first (a zip with the password “infected”). Uploading needs a free abuse.ch account."),
                                                   url: "https://bazaar.abuse.ch/upload/")
-    public static let safeBrowsingMalware = Destination(name: "Google Safe Browsing", what: "Report web addresses that serve malware, so browsers warn other people.",
+    public static let safeBrowsingMalware = Destination(name: "Google Safe Browsing", what: loc("Report web addresses that serve malware, so browsers warn other people."),
                                                         url: "https://safebrowsing.google.com/safebrowsing/report_badware/")
 
     /// VirusTotal's page for a file hash. Opening it sends only the hash, never the file.
     public static func virusTotal(sha256: String) -> Destination {
-        Destination(name: "VirusTotal", what: "Look up the file's SHA-256 to see whether security vendors already know it. Only the hash is sent.",
+        Destination(name: "VirusTotal", what: loc("Look up the file's SHA-256 to see whether security vendors already know it. Only the hash is sent."),
                     url: "https://www.virustotal.com/gui/file/\(sha256)")
     }
 

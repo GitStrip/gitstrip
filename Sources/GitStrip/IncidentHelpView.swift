@@ -7,20 +7,20 @@ struct IncidentHelpView: View {
     @Environment(\.dismiss) private var dismiss
 
     private let steps: [(String, String)] = [
-        ("Stop using the project",
-         "Do not run any more git, npm or editor commands inside it. Move the folder somewhere you will not open by accident, or delete it once you have kept a copy for evidence (zipped, never extracted)."),
-        ("Disconnect anything valuable first",
-         "If you hold crypto, move funds to a brand-new wallet created on a different, clean device. Wallet theft usually happens within minutes, so do this before anything else."),
-        ("Change passwords and revoke tokens — from another device",
-         "Assume everything saved in your browsers is known: change those passwords and sign out of all sessions. Revoke and reissue GitHub/GitLab tokens, SSH keys (remove the old public key from every service), npm tokens, cloud keys (AWS, GCP, Azure) and API keys in .env files."),
-        ("Look for anything left behind",
-         "Check ~/Library/LaunchAgents, /Library/LaunchAgents and /Library/LaunchDaemons for unfamiliar files; run crontab -l; check ~/.zshrc, ~/.zprofile, ~/.bashrc and ~/.bash_profile for lines you did not add; check System Settings → General → Login Items. Look in your home folder and /tmp for odd hidden folders and node or python processes in Activity Monitor."),
-        ("Scan the Mac",
-         "Use “Check This Mac” below for traces of the malware families used in these scams, then run a reputable macOS malware scanner as well. If you find something, or you are unsure, the safest option is to back up your documents (not applications or dotfiles) and reinstall macOS."),
-        ("Turn on extra protection",
-         "Enable two-factor authentication everywhere (preferably passkeys or a hardware key) and watch for login alerts and unexpected repository activity for the next few weeks."),
-        ("Report it",
-         "Report the fake recruiter and company to the job site or LinkedIn, and to the police or fraud service for your country (below). If it involved your employer's machine or accounts, tell their security team straight away."),
+        (loc("Stop using the project"),
+         loc("Do not run any more git, npm or editor commands inside it. Move the folder somewhere you will not open by accident, or delete it once you have kept a copy for evidence (zipped, never extracted).")),
+        (loc("Disconnect anything valuable first"),
+         loc("If you hold crypto, move funds to a brand-new wallet created on a different, clean device. Wallet theft usually happens within minutes, so do this before anything else.")),
+        (loc("Change passwords and revoke tokens — from another device"),
+         loc("Assume everything saved in your browsers is known: change those passwords and sign out of all sessions. Revoke and reissue GitHub/GitLab tokens, SSH keys (remove the old public key from every service), npm tokens, cloud keys (AWS, GCP, Azure) and API keys in .env files.")),
+        (loc("Look for anything left behind"),
+         loc("Check ~/Library/LaunchAgents, /Library/LaunchAgents and /Library/LaunchDaemons for unfamiliar files; run crontab -l; check ~/.zshrc, ~/.zprofile, ~/.bashrc and ~/.bash_profile for lines you did not add; check System Settings → General → Login Items. Look in your home folder and /tmp for odd hidden folders and node or python processes in Activity Monitor.")),
+        (loc("Scan the Mac"),
+         loc("Use “Check This Mac” below for traces of the malware families used in these scams, then run a reputable macOS malware scanner as well. If you find something, or you are unsure, the safest option is to back up your documents (not applications or dotfiles) and reinstall macOS.")),
+        (loc("Turn on extra protection"),
+         loc("Enable two-factor authentication everywhere (preferably passkeys or a hardware key) and watch for login alerts and unexpected repository activity for the next few weeks.")),
+        (loc("Report it"),
+         loc("Report the fake recruiter and company to the job site or LinkedIn, and to the police or fraud service for your country (below). If it involved your employer's machine or accounts, tell their security team straight away.")),
     ]
 
     var body: some View {
@@ -46,7 +46,7 @@ struct IncidentHelpView: View {
                     }
                     ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
                         HStack(alignment: .top, spacing: 12) {
-                            Text("\(index + 1)")
+                            Text(verbatim: "\(index + 1)")
                                 .font(.headline)
                                 .frame(width: 28, height: 28)
                                 .background(Circle().fill(Color.accentColor.opacity(0.18)))

@@ -61,7 +61,7 @@ public final class Workspace: @unchecked Sendable {
         var isDir: ObjCBool = false
         guard fm.fileExists(atPath: self.source.path, isDirectory: &isDir) else {
             try? fm.removeItem(at: tempDir)
-            throw GitStripError.archiveTool("\(source.lastPathComponent) could not be found.")
+            throw GitStripError.archiveTool(loc("\(source.lastPathComponent) could not be found."))
         }
         if isDir.boolValue {
             isArchive = false
@@ -102,7 +102,7 @@ public final class Workspace: @unchecked Sendable {
         let listing = try ArchiveTool.list(file)
         totalDeclaredBytes += listing.declaredBytes
         if listing.names.count > Workspace.maxEntries || listing.declaredBytes > byteLimit || totalDeclaredBytes > byteLimit {
-            throw GitStripError.overLimits("\(displayName) declares \(listing.names.count) entries and \(ByteCountFormatter.string(fromByteCount: listing.declaredBytes, countStyle: .file)) — over GitStrip's limits (\(Workspace.maxEntries) entries, \(ByteCountFormatter.string(fromByteCount: byteLimit, countStyle: .file)) in total). It may be an archive bomb; it was not extracted.")
+            throw GitStripError.overLimits(loc("\(displayName) declares \(listing.names.count) entries and \(ByteCountFormatter.string(fromByteCount: listing.declaredBytes, countStyle: .file)) — over GitStrip's limits (\(Workspace.maxEntries) entries, \(ByteCountFormatter.string(fromByteCount: byteLimit, countStyle: .file)) in total). It may be an archive bomb; it was not extracted."))
         }
 
         // Duplicate names, and names that collide on a Mac (case and Unicode normalisation are ignored there).
@@ -113,12 +113,12 @@ public final class Workspace: @unchecked Sendable {
         }
         let collisions = groups.values.filter { $0.count > 1 }.sorted { $0[0] < $1[0] }
         if !collisions.isEmpty {
-            let text = "Entries that overwrite each other when extracted on a Mac:\n\n"
+            let text = loc("Entries that overwrite each other when extracted on a Mac:") + "\n\n"
                 + collisions.prefix(500).map { $0.map { "  " + TextSanitiser.decode(Data($0.utf8)).text }.joined(separator: "\n") }.joined(separator: "\n\n")
             let touchesGit = collisions.joined().contains { $0.lowercased().contains(".git/") }
             addArchiveWarning(file, displayName: displayName, container: container, loophole: "archive-name-collision",
-                              title: "\(collisions.count) set(s) of colliding names",
-                              summary: "This archive has entries whose names are the same, or differ only in upper/lower case or Unicode form. On a Mac they overwrite each other, and which one survives depends on the tool. The cleaned copy only contains what GitStrip extracted and checked — never extract the original with another tool.",
+                              title: loc("\(collisions.count) set(s) of colliding names"),
+                              summary: loc("This archive has entries whose names are the same, or differ only in upper/lower case or Unicode form. On a Mac they overwrite each other, and which one survives depends on the tool. The cleaned copy only contains what GitStrip extracted and checked — never extract the original with another tool."),
                               content: text, risk: touchesGit ? .critical : .high)
         }
 
@@ -128,38 +128,38 @@ public final class Workspace: @unchecked Sendable {
             var text = ""
             let structure = ZipStructure.inspect(file)
             for m in structure.mismatches.prefix(500) {
-                text += "  central directory: \(m.central)\n  local header:      \(m.local ?? "(missing or unreadable)")\n\n"
+                text += "  " + loc("central directory: \(m.central)") + "\n  " + loc("local header:      \(m.local ?? loc("(missing or unreadable)"))") + "\n\n"
             }
             if !structure.unreferencedLocal.isEmpty {
-                text += "Local headers no central entry points at (seen only by streaming tools):\n"
+                text += loc("Local headers no central entry points at (seen only by streaming tools):") + "\n"
                 text += structure.unreferencedLocal.prefix(500).map { "  " + $0 }.joined(separator: "\n") + "\n\n"
             }
             if let streamed = try? ArchiveTool.list(file, streaming: true) {
                 let a = Set(listing.names), b = Set(streamed.names)
                 if a != b || listing.names.count != streamed.names.count {
-                    text += "libarchive lists different entries when reading the file from the end and from the start.\n"
+                    text += loc("libarchive lists different entries when reading the file from the end and from the start.") + "\n"
                     let onlyA = a.subtracting(b).sorted(), onlyB = b.subtracting(a).sorted()
-                    if !onlyA.isEmpty { text += "Only when read from the end:\n" + onlyA.prefix(500).map { "  " + $0 }.joined(separator: "\n") + "\n" }
-                    if !onlyB.isEmpty { text += "Only when read from the start:\n" + onlyB.prefix(500).map { "  " + $0 }.joined(separator: "\n") + "\n" }
-                    text += "Entry counts: \(listing.names.count) and \(streamed.names.count).\n"
+                    if !onlyA.isEmpty { text += loc("Only when read from the end:") + "\n" + onlyA.prefix(500).map { "  " + $0 }.joined(separator: "\n") + "\n" }
+                    if !onlyB.isEmpty { text += loc("Only when read from the start:") + "\n" + onlyB.prefix(500).map { "  " + $0 }.joined(separator: "\n") + "\n" }
+                    text += loc("Entry counts: \(listing.names.count) and \(streamed.names.count).") + "\n"
                 }
             }
             if !text.isEmpty {
-                text = "This zip names different files depending on which part of it a tool reads.\n\n" + text
-                    + "\nGitStrip extracted and checked: the local-header names (what was actually written to disk).\n"
+                text = loc("This zip names different files depending on which part of it a tool reads.") + "\n\n" + text
+                    + "\n" + loc("GitStrip extracted and checked: the local-header names (what was actually written to disk).") + "\n"
                 let decoded = TextSanitiser.decode(Data(text.utf8))
                 var indicators: [Indicator] = []
                 let gitLines = decoded.text.components(separatedBy: "\n").enumerated()
                     .filter { $0.element.lowercased().contains(".git/") || $0.element.lowercased().contains(".git\\") }.map { $0.offset + 1 }
                 if !gitLines.isEmpty {
-                    indicators.append(Indicator(ruleID: "archive-differential", title: "Hidden entries involve git files",
-                                                detail: "Hooks or git config that only some tools would extract.", severity: .critical, lines: gitLines))
+                    indicators.append(Indicator(ruleID: "archive-differential", title: loc("Hidden entries involve git files"),
+                                                detail: loc("Hooks or git config that only some tools would extract."), severity: .critical, lines: gitLines))
                 }
-                indicators.append(Indicator(ruleID: "archive-differential", title: "Zip lists disagree",
-                                            detail: "This never happens by accident.", severity: .critical, lines: []))
+                indicators.append(Indicator(ruleID: "archive-differential", title: loc("Zip lists disagree"),
+                                            detail: loc("This never happens by accident."), severity: .critical, lines: []))
                 addArchiveWarning(file, displayName: displayName, container: container, loophole: "archive-differential",
-                                  title: "Zip contents differ between tools",
-                                  summary: "A crafted zip can show one set of files to some tools and a different set to others. This is never accidental. The cleaned copy is built only from what GitStrip extracted and checked, so it is safe; the ORIGINAL is not — do not extract it with any other tool, and treat the sender as malicious.",
+                                  title: loc("Zip contents differ between tools"),
+                                  summary: loc("A crafted zip can show one set of files to some tools and a different set to others. This is never accidental. The cleaned copy is built only from what GitStrip extracted and checked, so it is safe; the ORIGINAL is not — do not extract it with any other tool, and treat the sender as malicious."),
                                   content: decoded.text, risk: .critical, indicators: indicators)
             }
         }
@@ -171,7 +171,7 @@ public final class Workspace: @unchecked Sendable {
         var finding = Finding(
             kind: .archiveWarning, loophole: loophole, action: .none,
             relativePath: displayName, absolutePath: file, name: title,
-            trigger: "extracting the original archive with another tool", summary: summary, content: content,
+            trigger: loc("extracting the original archive with another tool"), summary: summary, content: content,
             indicators: indicators.isEmpty ? [Indicator(ruleID: loophole, title: title, detail: summary, severity: risk, lines: [])] : indicators,
             risk: risk, sha256: Hashing.sha256(of: file))
         finding.container = container
@@ -188,12 +188,12 @@ public final class Workspace: @unchecked Sendable {
 
             if layer.depth + 1 > Workspace.maxDepth {
                 addUnreadable(file, layer: layer, severity: .high,
-                              reason: "It is nested more than \(Workspace.maxDepth) archives deep, which GitStrip does not open. Deep nesting is a common way to hide things from scanners.")
+                              reason: loc("It is nested more than \(Workspace.maxDepth) archives deep, which GitStrip does not open. Deep nesting is a common way to hide things from scanners."))
                 continue
             }
             if layers.count >= Workspace.maxNestedArchives {
                 addUnreadable(file, layer: layer, severity: .high,
-                              reason: "The archive holds more than \(Workspace.maxNestedArchives) archives, so GitStrip stopped opening them.")
+                              reason: loc("The archive holds more than \(Workspace.maxNestedArchives) archives, so GitStrip stopped opening them."))
                 continue
             }
 
@@ -208,13 +208,14 @@ public final class Workspace: @unchecked Sendable {
             } catch {
                 try? fm.removeItem(at: dest)
                 let message = error.localizedDescription
-                let locked = message.localizedCaseInsensitiveContains("password")
-                let hostile = message.localizedCaseInsensitiveContains("hallmark") || message.localizedCaseInsensitiveContains("bomb")
+                let failure = ArchiveTool.failure(of: error)
+                let locked = failure == .locked
+                let hostile = failure == .hostile
                 addUnreadable(file, layer: layer, severity: locked || hostile ? .high : .caution,
                               reason: locked
-                                ? "It is password-protected, so its contents cannot be checked. Anything could be inside, including git hooks."
+                                ? loc("It is password-protected, so its contents cannot be checked. Anything could be inside, including git hooks.")
                                 : hostile ? message
-                                : "It could not be opened (\(message)). It may be damaged, a format GitStrip cannot read, or a single compressed file rather than an archive.")
+                                : loc("It could not be opened (\(message)). It may be damaged, a format GitStrip cannot read, or a single compressed file rather than an archive."))
             }
         }
     }
@@ -236,11 +237,11 @@ public final class Workspace: @unchecked Sendable {
         var finding = Finding(
             kind: .unreadableArchive, loophole: "nested-archive-unreadable", action: .delete,
             relativePath: relative(file, to: layer.root), absolutePath: file, name: file.lastPathComponent,
-            trigger: "nothing runs until it is extracted — then anything inside would be live",
-            summary: "An archive inside the archive that GitStrip could not check. " + reason + " Stripping deletes this archive from the cleaned copy.",
-            content: "[\(file.lastPathComponent) — \(size) bytes — not opened]\n\n\(reason)",
+            trigger: loc("nothing runs until it is extracted — then anything inside would be live"),
+            summary: loc("An archive inside the archive that GitStrip could not check. \(reason) Stripping deletes this archive from the cleaned copy."),
+            content: loc("[\(file.lastPathComponent) — \(size) bytes — not opened]") + "\n\n\(reason)",
             byteSize: size,
-            indicators: [Indicator(ruleID: "unreadable-archive", title: "Nested archive could not be checked",
+            indicators: [Indicator(ruleID: "unreadable-archive", title: loc("Nested archive could not be checked"),
                                    detail: reason, severity: severity, lines: [])],
             risk: severity, sha256: Hashing.sha256(of: file))
         finding.container = layer.chain
@@ -326,7 +327,7 @@ public final class Workspace: @unchecked Sendable {
             touched.append(sample)
             sampleCount += 1
         }
-        if sampleCount > 0 { notes.append("Removed \(sampleCount) inactive .sample hook file(s) so every hooks folder is empty.") }
+        if sampleCount > 0 { notes.append(loc("Removed \(sampleCount) inactive .sample hook file(s) so every hooks folder is empty.")) }
 
         // 3. Every git folder: rebuild config from the safe list and make sure hooks is an empty real folder.
         var rebuilt = 0
@@ -367,7 +368,7 @@ public final class Workspace: @unchecked Sendable {
                 touched.append(hooks)
             }
         }
-        if rebuilt > 0 { notes.append("Rebuilt \(rebuilt) git config file(s) from the safe list.") }
+        if rebuilt > 0 { notes.append(loc("Rebuilt \(rebuilt) git config file(s) from the safe list.")) }
 
         // 4. Permissions and special files. Every executable bit is removed — #! scripts included — so
         // nothing in the cleaned copy runs with a double-click or ./name. (An extensionless #! script
@@ -399,8 +400,8 @@ public final class Workspace: @unchecked Sendable {
                 }
             }
         }
-        if cleared > 0 { notes.append("Removed executable permission from \(cleared) file(s). Nothing in the cleaned copy can be run with a double-click; use chmod +x on scripts you have read and trust.") }
-        if special > 0 { notes.append("Deleted \(special) special file(s) (pipes, sockets or devices).") }
+        if cleared > 0 { notes.append(loc("Removed executable permission from \(cleared) file(s). Nothing in the cleaned copy can be run with a double-click; use chmod +x on scripts you have read and trust.")) }
+        if special > 0 { notes.append(loc("Deleted \(special) special file(s) (pipes, sockets or devices).")) }
 
         // 5. Repack changed nested archives from the deepest up.
         var dirty = Set<Int>()
@@ -423,11 +424,11 @@ public final class Workspace: @unchecked Sendable {
             try fm.moveItem(at: temp, to: target)
             dirty.insert(parent)
             if disguised {
-                notes.append("\(layer.chain) is an archive disguised with another file extension. It was cleaned and kept under the same name (written as zip).")
+                notes.append(loc("\(layer.chain) is an archive disguised with another file extension. It was cleaned and kept under the same name (written as zip)."))
             } else if !sameFormat {
-                notes.append("\(layer.chain) could not be written back in its own format, so it was repacked as \(target.lastPathComponent).")
+                notes.append(loc("\(layer.chain) could not be written back in its own format, so it was repacked as \(target.lastPathComponent)."))
             } else {
-                notes.append("Repacked nested archive \(layer.chain).")
+                notes.append(loc("Repacked nested archive \(layer.chain)."))
             }
         }
 

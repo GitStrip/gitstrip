@@ -60,14 +60,14 @@ public final class Quarantine: @unchecked Sendable {
         let critical = serious.filter { $0.risk == .critical }.count
         let hooks = serious.filter { $0.kind == .gitHook || $0.kind == .customHooksPathHook }.count
         var parts: [String] = []
-        if high > 0 { parts.append("\(high) high-risk finding(s)\(critical > 0 ? ", \(critical) critical" : "")") }
-        if hooks > 0 { parts.append("\(hooks) live git hook(s)") }
+        if high > 0 { parts.append(critical > 0 ? loc("\(high) high-risk finding(s), \(critical) critical") : loc("\(high) high-risk finding(s)")) }
+        if hooks > 0 { parts.append(loc("\(hooks) live git hook(s)")) }
         return parts.joined(separator: "; ")
     }
 
     /// "is malicious" when something is rated high or critical, otherwise a plainer description.
     public static func headline(_ report: ScanReport) -> String {
-        serious(report).contains { $0.risk >= .high } ? "is malicious" : "contains live git hooks"
+        serious(report).contains { $0.risk >= .high } ? loc("is malicious") : loc("contains live git hooks")
     }
 
     private func folder(_ id: String) -> URL { directory.appendingPathComponent(id, isDirectory: true) }
@@ -79,7 +79,7 @@ public final class Quarantine: @unchecked Sendable {
     public func hold(_ url: URL, id: String, reason: String, now: Date = Date()) throws -> Item {
         var isDir: ObjCBool = false
         guard fm.fileExists(atPath: url.path, isDirectory: &isDir) else {
-            throw GitStripError.archiveTool("\(url.lastPathComponent) is no longer where it was.")
+            throw GitStripError.archiveTool(loc("\(url.lastPathComponent) is no longer where it was."))
         }
         for dir in [directory, folder(id)] {
             try fm.createDirectory(at: dir, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
@@ -124,7 +124,7 @@ public final class Quarantine: @unchecked Sendable {
         let original = destination ?? URL(fileURLWithPath: item.originalPath)
         let parent = original.deletingLastPathComponent()
         guard fm.fileExists(atPath: parent.path) else {
-            throw GitStripError.archiveTool("The folder it came from (\(parent.path)) no longer exists.")
+            throw GitStripError.archiveTool(loc("The folder it came from (\(parent.path)) no longer exists."))
         }
         var target = original
         if fm.fileExists(atPath: target.path) {

@@ -165,15 +165,36 @@ public enum ArchiveTool {
         return String(decoding: data, as: UTF8.self)
     }
 
+    /// Why an archive could not be opened, decided from bsdtar's own (English) output rather than
+    /// from the message shown to people, which may be translated.
+    enum Failure { case locked, hostile }
+
+    private static let failureLock = NSLock()
+    nonisolated(unsafe) private static var failures: [String: Failure] = [:]
+
+    /// Whether `error` came from a password-protected archive, or from one built to attack the extractor.
+    static func failure(of error: Error) -> Failure? {
+        if case GitStripError.overLimits = error { return .hostile }
+        guard case GitStripError.archiveTool(let message) = error else { return nil }
+        failureLock.lock(); defer { failureLock.unlock() }
+        return failures[message]
+    }
+
+    private static func noting(_ failure: Failure, _ message: String) -> GitStripError {
+        failureLock.lock(); defer { failureLock.unlock() }
+        failures[message] = failure
+        return .archiveTool(message)
+    }
+
     static func describe(_ raw: String, what: String) -> GitStripError {
         let message = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         if message.localizedCaseInsensitiveContains("encrypt") || message.localizedCaseInsensitiveContains("passphrase") {
-            return .archiveTool("\(what) is password-protected, so it cannot be checked. Treat it as unsafe.")
+            return noting(.locked, loc("\(what) is password-protected, so it cannot be checked. Treat it as unsafe."))
         }
         if message.contains("..") || message.localizedCaseInsensitiveContains("absolute") || message.localizedCaseInsensitiveContains("symlink") {
-            return .archiveTool("\(what) contains entries that try to write outside the folder it is extracted into (\(message)). That is a hallmark of a malicious archive — do not extract it with any tool.")
+            return noting(.hostile, loc("\(what) contains entries that try to write outside the folder it is extracted into (\(message)). That is a hallmark of a malicious archive — do not extract it with any tool."))
         }
-        return .archiveTool("Could not process \(what): \(message.isEmpty ? "bsdtar failed" : message)")
+        return .archiveTool(loc("Could not process \(what): \(message.isEmpty ? loc("bsdtar failed") : message)"))
     }
 
     private static func run(_ args: [String], what: String) throws {

@@ -58,6 +58,53 @@ rm -rf "$(dirname "$ICONSET")"
 
 cp "$VM_BIN/gitstrip-vm" "$APP/Contents/Helpers/gitstrip-vm"
 
+# Translations. Localization/Localizable.xcstrings (refreshed by Scripts/update-strings.sh) holds the app's
+# text and Localization/InfoPlist.xcstrings the permission prompts; each becomes <lang>.lproj/*.strings.
+# Unfinished translations (any state other than "translated", or empty) are left out, so a missing one
+# falls back to English rather than showing a blank.
+LANGUAGES=(en es pt-BR fr de hi uk zh-Hans ja ko)   # keep in step with Scripts/update-strings.sh
+LOC_TMP="$(mktemp -d)"
+for catalogue in Localization/Localizable.xcstrings Localization/InfoPlist.xcstrings; do
+    python3 -I - "$catalogue" "$LOC_TMP/$(basename "$catalogue")" <<'PY'
+import json, sys
+doc = json.load(open(sys.argv[1], encoding="utf-8"))
+source = doc.get("sourceLanguage", "en")
+
+def units(node):
+    if isinstance(node, dict):
+        if "stringUnit" in node:
+            yield node["stringUnit"]
+        for value in node.values():
+            yield from units(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from units(value)
+
+for entry in doc.get("strings", {}).values():
+    locs = entry.get("localizations", {})
+    for lang in list(locs):
+        if lang == source:
+            continue
+        found = list(units(locs[lang]))
+        if not found or any(u.get("state") != "translated" or not u.get("value") for u in found):
+            del locs[lang]
+json.dump(doc, open(sys.argv[2], "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+PY
+    xcrun xcstringstool compile "$LOC_TMP/$(basename "$catalogue")" --output-directory "$APP/Contents/Resources" >/dev/null
+done
+rm -rf "$LOC_TMP"
+for lang in "${LANGUAGES[@]}"; do mkdir -p "$APP/Contents/Resources/$lang.lproj"; done
+# The English permission texts in Info.plist come from the same catalogue.
+infoplist_en() {
+    python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["strings"][sys.argv[2]]["localizations"]["en"]["stringUnit"]["value"])' \
+        Localization/InfoPlist.xcstrings "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'
+}
+DOWNLOADS_USAGE="$(infoplist_en NSDownloadsFolderUsageDescription)"
+DESKTOP_USAGE="$(infoplist_en NSDesktopFolderUsageDescription)"
+DOCUMENTS_USAGE="$(infoplist_en NSDocumentsFolderUsageDescription)"
+COPYRIGHT="$(infoplist_en NSHumanReadableCopyright)"
+LOCALIZATIONS_XML="$(printf '<string>%s</string>' "${LANGUAGES[@]}")"
+
 cp LICENSE "$APP/Contents/Resources/LICENSE.txt"
 # The helper includes open source packages whose licences ask for their notices to travel with it.
 NOTICES="$APP/Contents/Resources/ThirdPartyNotices.txt"
@@ -100,10 +147,13 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>SUScheduledCheckInterval</key><integer>86400</integer>
     <key>SUEnableSystemProfiling</key><false/>
     <key>SUVerifyUpdateBeforeExtraction</key><true/>
-    <key>NSHumanReadableCopyright</key><string>© 2026 District5 Ltd. MIT licence. Checks downloaded projects for code that runs by itself.</string>
-    <key>NSDownloadsFolderUsageDescription</key><string>GitStrip checks new archives in Downloads for git hooks and other code that runs by itself, and moves malicious ones to its holding area.</string>
-    <key>NSDesktopFolderUsageDescription</key><string>GitStrip checks archives saved to the Desktop (if you turn that on) and looks for projects that run code when opened.</string>
-    <key>NSDocumentsFolderUsageDescription</key><string>“Check This Mac” looks in Documents for projects whose editor settings run code when the folder is opened. Nothing is changed.</string>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleLocalizations</key><array>${LOCALIZATIONS_XML}</array>
+    <key>CFBundleAllowMixedLocalizations</key><true/>
+    <key>NSHumanReadableCopyright</key><string>${COPYRIGHT}</string>
+    <key>NSDownloadsFolderUsageDescription</key><string>${DOWNLOADS_USAGE}</string>
+    <key>NSDesktopFolderUsageDescription</key><string>${DESKTOP_USAGE}</string>
+    <key>NSDocumentsFolderUsageDescription</key><string>${DOCUMENTS_USAGE}</string>
     <key>CFBundleDocumentTypes</key>
     <array>
         <dict>

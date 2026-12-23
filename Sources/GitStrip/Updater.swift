@@ -39,8 +39,8 @@ final class Updater: NSObject, SPUStandardUserDriverDelegate {
     func checkForUpdates() {
         guard isAvailable else {
             let alert = NSAlert()
-            alert.messageText = "Updates are not set up in this build"
-            alert.informativeText = "Get the latest version from \(GitStripInfo.homepage)."
+            alert.messageText = loc("Updates are not set up in this build")
+            alert.informativeText = loc("Get the latest version from \(GitStripInfo.homepage).")
             alert.runModal()
             return
         }
@@ -69,8 +69,8 @@ final class Updater: NSObject, SPUStandardUserDriverDelegate {
         guard !handleShowingUpdate, !state.userInitiated else { return }
         let version = update.displayVersionString
         Task { @MainActor in
-            Notifier.post(title: "GitStrip \(version) is available",
-                          body: "New versions check for new tricks. Choose GitStrip ▸ Check for Updates to install it.", id: "update")
+            Notifier.post(title: loc("GitStrip \(version) is available"),
+                          body: loc("New versions check for new tricks. Choose GitStrip ▸ Check for Updates to install it."), id: "update")
         }
     }
 }

@@ -266,52 +266,52 @@ public enum GitConfig {
         let value = e.value.lowercased()
         switch (e.section, e.key) {
         case ("core", "hookspath"):
-            return ("core.hooksPath redirects git hooks to \(e.value)",
-                    "Git runs hooks from this folder instead of .git/hooks. It has no reason to arrive inside a download, and is a known way to hide hooks.", .high)
+            return (loc("core.hooksPath redirects git hooks to \(e.value)"),
+                    loc("Git runs hooks from this folder instead of .git/hooks. It has no reason to arrive inside a download, and is a known way to hide hooks."), .high)
         case ("core", "fsmonitor") where !boolWords.contains(value):
-            return ("core.fsmonitor runs a command on almost every git command",
-                    "Git runs this command whenever it checks for changes — status, diff, commit and more.", .high)
+            return (loc("core.fsmonitor runs a command on almost every git command"),
+                    loc("Git runs this command whenever it checks for changes — status, diff, commit and more."), .high)
         case ("core", "sshcommand"), ("core", "gitproxy"), ("core", "askpass"):
-            return ("\(e.fullKey) runs a command when git connects to a server", "Runs on every fetch, pull and push.", .high)
+            return (loc("\(e.fullKey) runs a command when git connects to a server"), loc("Runs on every fetch, pull and push."), .high)
         case ("core", "pager"), ("core", "editor"), ("sequence", "editor"):
-            return ("\(e.fullKey) replaces your pager or editor",
-                    "Git runs this when it shows output or asks for a message.", harmlessEditors.contains(value) ? .info : .caution)
+            return (loc("\(e.fullKey) replaces your pager or editor"),
+                    loc("Git runs this when it shows output or asks for a message."), harmlessEditors.contains(value) ? .info : .caution)
         case ("diff", "external"):
-            return ("diff.external runs a command on every git diff", "Runs whenever you look at changes.", .high)
+            return (loc("diff.external runs a command on every git diff"), loc("Runs whenever you look at changes."), .high)
         case ("credential", "helper"):
-            return ("credential.helper receives your git passwords",
-                    "Git passes usernames, passwords and tokens to this program.", builtinCredentialHelpers.contains(value) ? .info : .high)
+            return (loc("credential.helper receives your git passwords"),
+                    loc("Git passes usernames, passwords and tokens to this program."), builtinCredentialHelpers.contains(value) ? .info : .high)
         case ("filter", "clean"), ("filter", "smudge"), ("filter", "process"):
-            return ("\(e.fullKey) runs a command on checkout and add", "Filter drivers run for files matched in .gitattributes.", .high)
+            return (loc("\(e.fullKey) runs a command on checkout and add"), loc("Filter drivers run for files matched in .gitattributes."), .high)
         case ("diff", "textconv"), ("diff", "command"), ("merge", "driver"):
-            return ("\(e.fullKey) runs a command on diff or merge", "Runs for files matched in .gitattributes.", .caution)
+            return (loc("\(e.fullKey) runs a command on diff or merge"), loc("Runs for files matched in .gitattributes."), .caution)
         case ("remote", "uploadpack"), ("remote", "receivepack"), ("remote", "vcs"):
-            return ("\(e.fullKey) runs a command on fetch or push", "Runs when talking to this remote.", .high)
+            return (loc("\(e.fullKey) runs a command on fetch or push"), loc("Runs when talking to this remote."), .high)
         case ("remote", "url"), ("remote", "pushurl"), ("submodule", "url"):
-            return ("\(e.fullKey) is not a plain URL",
-                    "URLs using ext:: or another transport helper, or starting with a dash, can run programs.", .high)
+            return (loc("\(e.fullKey) is not a plain URL"),
+                    loc("URLs using ext:: or another transport helper, or starting with a dash, can run programs."), .high)
         case ("alias", _):
-            return ("alias.\(e.key) defines git \(e.key)",
-                    e.value.hasPrefix("!") ? "Typing git \(e.key) runs this shell command." : "An alias for another git command.",
+            return (loc("alias.\(e.key) defines git \(e.key)"),
+                    e.value.hasPrefix("!") ? loc("Typing git \(e.key) runs this shell command.") : loc("An alias for another git command."),
                     e.value.hasPrefix("!") ? .caution : .info)
         case ("include", "path"), ("includeif", "path"):
-            return ("\(e.fullKey) loads settings from \(e.value)", "The included file can contain any setting, including the ones above.", .high)
+            return (loc("\(e.fullKey) loads settings from \(e.value)"), loc("The included file can contain any setting, including the ones above."), .high)
         case ("core", "worktree"):
-            return ("core.worktree points outside the project",
-                    "Moves git's working folder. Checkout, reset and stash would then write files there — outside the project, for example a new ~/.zshrc that runs every time you open Terminal.", .critical)
+            return (loc("core.worktree points outside the project"),
+                    loc("Moves git's working folder. Checkout, reset and stash would then write files there — outside the project, for example a new ~/.zshrc that runs every time you open Terminal."), .critical)
         case ("extensions", "worktreeconfig"):
-            return ("extensions.worktreeConfig turns on config.worktree files",
-                    "Lets settings hide in config.worktree, which many scanners never read.", .high)
+            return (loc("extensions.worktreeConfig turns on config.worktree files"),
+                    loc("Lets settings hide in config.worktree, which many scanners never read."), .high)
         case ("gpg", _) where e.key.hasSuffix("program"):
-            return ("\(e.fullKey) replaces the signing program", "Runs when commits are signed or verified.", .caution)
+            return (loc("\(e.fullKey) replaces the signing program"), loc("Runs when commits are signed or verified."), .caution)
         case ("submodule", "update"):
-            return ("\(e.fullKey) = \(e.value)", "A ! value runs a shell command on git submodule update.", .high)
+            return ("\(e.fullKey) = \(e.value)", loc("A ! value runs a shell command on git submodule update."), .high)
         case ("protocol", _), ("http", _), ("url", _):
-            return ("\(e.fullKey) changes how git connects", "Can redirect fetches or allow dangerous transports.", .caution)
+            return (loc("\(e.fullKey) changes how git connects"), loc("Can redirect fetches or allow dangerous transports."), .caution)
         case ("core", _):
-            return ("\(e.fullKey) is not on the safe list", "Dropped because it is not needed for a read-only review.", .info)
+            return (loc("\(e.fullKey) is not on the safe list"), loc("Dropped because it is not needed for a read-only review."), .info)
         default:
-            return ("\(e.fullKey) is not on the safe list", "Dropped because it is not needed for a read-only review.", .info)
+            return (loc("\(e.fullKey) is not on the safe list"), loc("Dropped because it is not needed for a read-only review."), .info)
         }
     }
 

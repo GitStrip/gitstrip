@@ -22,7 +22,7 @@ struct RulesView: View {
             Divider()
             List {
                 ForEach(LoopholeGroup.allCases, id: \.self) { group in
-                    Section(group.rawValue) {
+                    Section(group.label) {
                         ForEach(LoopholeCatalogue.group(group), id: \.id) { LoopholeRow(loophole: $0) }
                     }
                 }
@@ -41,7 +41,7 @@ struct LoopholeRow: View {
                 Image(systemName: loophole.severity.symbol).foregroundStyle(loophole.severity.colour)
                 Text(verbatim: loophole.title).font(.body.weight(.semibold))
                 Spacer()
-                Text(verbatim: loophole.handling.rawValue.uppercased())
+                Text(verbatim: loophole.handling.label.uppercased())
                     .font(.caption2.weight(.heavy))
                     .padding(.horizontal, 6).padding(.vertical, 2)
                     .background(Capsule().fill(colour.opacity(0.22)))
@@ -114,7 +114,7 @@ struct EvidenceView: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: current.source.name).font(.headline)
-                        Text(current.incident.isEmpty ? "No report details yet." : "Report details added.")
+                        (current.incident.isEmpty ? Text("No report details yet.") : Text("Report details added."))
                             .font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
@@ -148,7 +148,7 @@ struct EvidenceView: View {
                             .accessibilityLabel(Text((record.overallRisk ?? .info).label))
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: record.source.name).font(.body.weight(.semibold))
-                            Text(verbatim: "\(record.createdAt.formatted(date: .abbreviated, time: .shortened)) · \(record.findings.count) finding(s)\(record.flaggedMalicious ? " · malicious" : "")\(record.incident.isEmpty ? "" : " · details added") · \(daysLeft(record))")
+                            Text(verbatim: summary(record))
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer()
@@ -179,11 +179,21 @@ struct EvidenceView: View {
 
     private func reload() { records = model.evidence.all() }
 
+    /// Date · finding count · flags · when it is deleted, each part translated on its own.
+    private func summary(_ record: EvidenceRecord) -> String {
+        var parts = [record.createdAt.formatted(date: .abbreviated, time: .shortened),
+                     String(localized: "\(record.findings.count) finding(s)")]
+        if record.flaggedMalicious { parts.append(String(localized: "malicious")) }
+        if !record.incident.isEmpty { parts.append(String(localized: "details added")) }
+        parts.append(daysLeft(record))
+        return parts.joined(separator: " · ")
+    }
+
     private func daysLeft(_ record: EvidenceRecord) -> String {
-        guard let expires = record.expiresAt else { return "kept until you delete it" }
+        guard let expires = record.expiresAt else { return String(localized: "kept until you delete it") }
         // The same wording as the holding area, so a record and its held file read alike.
         let hours = Int(expires.timeIntervalSinceNow / 3600)
-        if hours < 24 { return hours <= 1 ? "deleted within the hour" : "deleted in \(hours) hours" }
-        return "deleted \(expires.formatted(date: .abbreviated, time: .omitted))"
+        if hours < 24 { return hours <= 1 ? String(localized: "deleted within the hour") : String(localized: "deleted in \(hours) hours") }
+        return String(localized: "deleted \(expires.formatted(date: .abbreviated, time: .omitted))")
     }
 }

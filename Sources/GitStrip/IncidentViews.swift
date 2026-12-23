@@ -26,7 +26,11 @@ struct HeldNoticeView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("**GitStrip has moved it out of the way.** It is no longer at:")
                         Text(verbatim: item.originalPath).font(.callout.monospaced()).textSelection(.enabled)
-                        Text("It is in GitStrip's holding area, under a name Finder will not open, \(model.deletionDate(item).map { "and will be deleted automatically on " + $0.formatted(date: .long, time: .omitted) } ?? "and is kept until you delete it").")
+                        if let date = model.deletionDate(item) {
+                            Text("It is in GitStrip's holding area, under a name Finder will not open, and will be deleted automatically on \(date.formatted(date: .long, time: .omitted)).")
+                        } else {
+                            Text("It is in GitStrip's holding area, under a name Finder will not open, and is kept until you delete it.")
+                        }
                         Text("**We recommend deleting it permanently.** GitStrip has already kept everything needed for a report — hashes, the file list and the code it found, as plain text. You can still save a cleaned copy to look at the project safely.")
                     }
                     .font(.callout)
@@ -74,8 +78,10 @@ struct HeldNoticeView: View {
     }
 
     private var title: String {
-        let name = model.held?.originalName ?? model.source?.lastPathComponent ?? "This file"
-        return "\(name) " + (model.report.map(Quarantine.headline) ?? "is malicious")
+        let name = model.held?.originalName ?? model.source?.lastPathComponent ?? String(localized: "This file")
+        let headline = model.report.map(Quarantine.headline) ?? String(localized: "is malicious")
+        return String(localized: "\(name) \(headline)",
+                      comment: "Title: a file name, then “is malicious” or “contains live git hooks”")
     }
 }
 
@@ -118,13 +124,13 @@ struct ReportFormView: View {
                 }
                 Section("How the file reached you") {
                     Picker("First contact on", selection: $d.platform) {
-                        Text("—").tag("")
-                        ForEach(IncidentDetails.platforms, id: \.self) { Text($0).tag($0) }
+                        Text(verbatim: "—").tag("")
+                        ForEach(IncidentDetails.platforms, id: \.self) { Text(IncidentDetails.displayName($0)).tag($0) }
                     }
                     TextField("Job offered", text: $d.jobTitle, prompt: Text("Job or project they offered"))
                     Picker("Delivered by", selection: $d.deliveryMethod) {
-                        Text("—").tag("")
-                        ForEach(IncidentDetails.deliveryMethods, id: \.self) { Text($0).tag($0) }
+                        Text(verbatim: "—").tag("")
+                        ForEach(IncidentDetails.deliveryMethods, id: \.self) { Text(IncidentDetails.displayName($0)).tag($0) }
                     }
                     TextField("Link", text: $d.downloadURL, prompt: Text("Download or repository link, if there was one"))
                     OptionalDatePicker(title: "First contact", date: $d.firstContact)
@@ -253,14 +259,14 @@ struct ScreenshotThumb: View {
 }
 
 struct OptionalDatePicker: View {
-    let title: String
+    let title: LocalizedStringKey
     @Binding var date: Date?
 
     var body: some View {
         HStack {
             Toggle(title, isOn: Binding(get: { date != nil }, set: { date = $0 ? (date ?? Date()) : nil }))
             if date != nil {
-                DatePicker("", selection: Binding(get: { date ?? Date() }, set: { date = $0 }), displayedComponents: [.date, .hourAndMinute])
+                DatePicker(String(), selection: Binding(get: { date ?? Date() }, set: { date = $0 }), displayedComponents: [.date, .hourAndMinute])
                     .labelsHidden()
             }
         }
@@ -285,7 +291,7 @@ struct HoldingAreaList: View {
                     Image(systemName: item.isFolder ? "folder.fill.badge.minus" : "archivebox.fill").foregroundStyle(.red)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: item.originalName).font(.body.weight(.semibold))
-                        Text(verbatim: "From \(item.originalPath) · \(item.reason) · \(model.deletionDate(item).map { "deleted " + $0.formatted(date: .abbreviated, time: .omitted) } ?? "kept until you delete it")")
+                        Text(verbatim: heldSummary(item))
                             .font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                     }
                     Spacer()
@@ -304,6 +310,12 @@ struct HoldingAreaList: View {
     }
 
     private func reload() { items = model.quarantine.all(pinned: model.evidence.pinnedIDs()) }
+
+    private func heldSummary(_ item: Quarantine.Item) -> String {
+        let when = model.deletionDate(item).map { String(localized: "deleted \($0.formatted(date: .abbreviated, time: .omitted))") }
+            ?? String(localized: "kept until you delete it")
+        return String(localized: "From \(item.originalPath) · \(item.reason) · \(when)")
+    }
 }
 
 // MARK: - Background settings
@@ -374,9 +386,9 @@ struct UpdateSettingsView: View {
                 .disabled(!updater.isAvailable)
             Toggle("Download and install new versions automatically", isOn: Binding(get: { installs }, set: { installs = $0; updater.automaticallyInstalls = $0 }))
                 .disabled(!updater.isAvailable || !checks)
-            Text(updater.isAvailable
-                 ? "GitStrip downloads one small file from GitHub to see whether a newer version exists; nothing about you or your files is sent. An update is installed only if it carries GitStrip's own signature and Apple's notarisation."
-                 : "Updates are not set up in this build. Get new versions from \(GitStripInfo.homepage).")
+            (updater.isAvailable
+                 ? Text("GitStrip downloads one small file from GitHub to see whether a newer version exists; nothing about you or your files is sent. An update is installed only if it carries GitStrip's own signature and Apple's notarisation.")
+                 : Text("Updates are not set up in this build. Get new versions from \(GitStripInfo.homepage)."))
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             Button("Check Now") { updater.checkForUpdates() }.disabled(!updater.isAvailable)
         }

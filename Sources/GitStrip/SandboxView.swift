@@ -49,7 +49,7 @@ struct SandboxView: View {
                 Spacer()
                 Button("Close") { runner.stop(); dismiss() }
                 if prepared == nil && !installed.isEmpty {
-                    Button(preparing ? "Setting Up…" : "Set Up Sandbox") { setUp() }
+                    Button(preparing ? String(localized: "Setting Up…") : String(localized: "Set Up Sandbox")) { setUp() }
                         .keyboardShortcut(.defaultAction)
                         .disabled(preparing || runtime == nil)
                 }
@@ -131,7 +131,7 @@ struct SandboxView: View {
     }
 
     private var settingsSummary: Text {
-        Text(verbatim: "\(runtime?.runtime.name ?? "") · \(image.name) · \(network ? "internet on" : "no internet")")
+        Text(verbatim: "\(runtime?.runtime.name ?? "") · \(image.name) · \(network ? String(localized: "internet on") : String(localized: "no internet"))")
     }
 
     // MARK: Running commands
@@ -166,7 +166,7 @@ struct SandboxView: View {
 
             ScrollViewReader { proxy in
                 ScrollView {
-                    Text(verbatim: runner.output.isEmpty ? "Output appears here." : runner.output)
+                    Text(verbatim: runner.output.isEmpty ? String(localized: "Output appears here.") : runner.output)
                         .font(.system(size: 11, design: .monospaced))
                         .foregroundStyle(runner.output.isEmpty ? .secondary : .primary)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -235,7 +235,7 @@ struct SandboxView: View {
         NSPasteboard.general.setString(text, forType: .string)
     }
 
-    private func bullet(_ text: String) -> some View {
+    private func bullet(_ text: LocalizedStringKey) -> some View {
         Label { Text(text).fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: "circle.fill").font(.system(size: 5)).accessibilityHidden(true) }
     }
 

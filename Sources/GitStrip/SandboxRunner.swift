@@ -46,7 +46,9 @@ final class SandboxRunner {
                                       workdir: prepared.workdir, shellCommand: command, publish: ports)
         append("$ \(command)\n")
         if !skipped.isEmpty {
-            append("(Not publishing port\(skipped.count == 1 ? "" : "s") \(skipped.map(String.init).joined(separator: ", ")): already in use on this Mac.)\n")
+            let list = skipped.map(String.init).joined(separator: ", ")
+            append((skipped.count == 1 ? loc("(Not publishing port \(list): already in use on this Mac.)")
+                                       : loc("(Not publishing ports \(list): already in use on this Mac.)")) + "\n")
         }
         let environment = ["PATH": Sandbox.toolPath(installed), "HOME": NSHomeDirectory(), "LANG": "en_GB.UTF-8"]
 
@@ -91,18 +93,18 @@ final class SandboxRunner {
             Task { @MainActor in
                 guard let self else { return }
                 if self.state == .stopped {
-                    self.append("[Stopped. The sandbox has been deleted.]\n")
+                    self.append(loc("[Stopped. The sandbox has been deleted.]") + "\n")
                 } else {
                     self.state = .finished(status)
-                    self.append(status == 0 ? "\n[Finished. The sandbox has been deleted.]\n"
-                                            : "\n[Ended with exit code \(status). The sandbox has been deleted.]\n")
+                    self.append("\n" + (status == 0 ? loc("[Finished. The sandbox has been deleted.]")
+                                                   : loc("[Ended with exit code \(Int(status)). The sandbox has been deleted.]")) + "\n")
                 }
                 switch removed {
                 case .success(let paths) where !paths.isEmpty:
-                    self.append("[While it ran, the project wrote \(paths.count) item(s) into its copy that could run on your Mac. GitStrip removed them:\n"
+                    self.append(loc("[While it ran, the project wrote \(paths.count) item(s) into its copy that could run on your Mac. GitStrip removed them:") + "\n"
                                 + paths.prefix(50).map { "  " + $0 }.joined(separator: "\n") + "]\n")
                 case .failure(let error):
-                    self.append("[Could not re-check the project copy: \(error.localizedDescription). Do not open the sandbox folder in an editor or use git in it.]\n")
+                    self.append(loc("[Could not re-check the project copy: \(error.localizedDescription). Do not open the sandbox folder in an editor or use git in it.]") + "\n")
                 default:
                     break
                 }
@@ -116,13 +118,13 @@ final class SandboxRunner {
             input = inPipe.fileHandleForWriting
             state = .running
         } catch {
-            append("Could not start \(args[0]): \(error.localizedDescription)\n")
+            append(loc("Could not start \(args[0]): \(error.localizedDescription)") + "\n")
             state = .finished(-1)
         }
     }
 
     private func failToStart() {
-        append("[Could not start \(installed?.runtime.name ?? "the container tool").]\n")
+        append((installed.map { loc("[Could not start \($0.runtime.name).]") } ?? loc("[Could not start the container tool.]")) + "\n")
         state = .finished(-1)
     }
 
@@ -137,7 +139,7 @@ final class SandboxRunner {
     func stop() {
         guard isRunning else { return }
         state = .stopped
-        append("\n[Stopping the sandbox…]\n")
+        append("\n" + loc("[Stopping the sandbox…]") + "\n")
         if let installed, let containerName, !Sandbox.stopCommand(installed, containerName: containerName).isEmpty {
             let args = Sandbox.stopCommand(installed, containerName: containerName)
             let environment = ["PATH": Sandbox.toolPath(installed), "HOME": NSHomeDirectory()]
@@ -160,7 +162,7 @@ final class SandboxRunner {
             host = address
         }
         if output.utf8.count > outputLimit {
-            output = "[Earlier output removed]\n" + String(output.suffix(outputLimit * 3 / 4))
+            output = loc("[Earlier output removed]") + "\n" + String(output.suffix(outputLimit * 3 / 4))
         }
     }
 
