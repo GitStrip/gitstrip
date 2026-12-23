@@ -49922,6 +49922,70 @@
         }
       }
     },
+    "Only the first %lld other branches were checked; at least %lld more were not.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur die ersten %lld anderen Branches wurden geprüft, mindestens %lld weitere nicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Only the first %1$lld other branches were checked; at least %2$lld more were not."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo se han comprobado las primeras %lld ramas; al menos otras %lld no."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seules les %lld premières autres branches ont été vérifiées ; au moins %lld de plus ne l’ont pas été."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सिर्फ़ पहली %lld दूसरी branches जाँची गईं; कम से कम %lld और नहीं जाँची गईं।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほかのブランチのうち最初の %1$lld 個だけを確認しました。少なくともあと %2$lld 個は確認していません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 브랜치 중 처음 %lld개만 확인했으며, 최소 %lld개는 확인하지 않았습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Só os primeiros %lld outros branches foram verificados; pelo menos outros %lld não foram."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перевірено лише перші %lld інших гілок; ще щонайменше %lld не перевірено."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只检查了前 %lld 个其他分支；另有至少 %lld 个未检查。"
+          }
+        }
+      }
+    },
     "Only when read from the end:": {
       "localizations": {
         "de": {

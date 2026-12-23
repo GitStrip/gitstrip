@@ -1468,6 +1468,7 @@
     "Matches husky 9 byte for byte.": "husky 9 से बाइट-दर-बाइट मेल खाता है।",
     "Mentions crypto wallets": "क्रिप्टो वॉलेट का ज़िक्र करता है",
     "Names crypto wallets (MetaMask, Phantom, Exodus, Solana…). Stealers look for these, but so do legitimate web3 apps and some libraries, so on its own this is not proof.": "क्रिप्टो वॉलेट के नाम लेता है (MetaMask, Phantom, Exodus, Solana…)। चोरी करने वाले इन्हें खोजते हैं, पर असली web3 ऐप और कुछ लाइब्रेरी भी, इसलिए अकेले यह सबूत नहीं है।",
-    "when git runs a hook": "जब git कोई हुक चलाता है"
+    "when git runs a hook": "जब git कोई हुक चलाता है",
+    "Only the first %lld other branches were checked; at least %lld more were not.": "सिर्फ़ पहली %lld दूसरी branches जाँची गईं; कम से कम %lld और नहीं जाँची गईं।"
   }
 }

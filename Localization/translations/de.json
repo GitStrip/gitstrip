@@ -1528,7 +1528,8 @@
     "Matches husky 9 byte for byte.": "Stimmt Byte für Byte mit husky 9 überein.",
     "Mentions crypto wallets": "Erwähnt Krypto-Wallets",
     "Names crypto wallets (MetaMask, Phantom, Exodus, Solana…). Stealers look for these, but so do legitimate web3 apps and some libraries, so on its own this is not proof.": "Nennt Krypto-Wallets (MetaMask, Phantom, Exodus, Solana…). Datendiebe suchen danach, aber auch seriöse Web3-Apps und manche Bibliotheken, daher ist das allein kein Beweis.",
-    "when git runs a hook": "wenn git einen Hook ausführt"
+    "when git runs a hook": "wenn git einen Hook ausführt",
+    "Only the first %lld other branches were checked; at least %lld more were not.": "Nur die ersten %lld anderen Branches wurden geprüft, mindestens %lld weitere nicht."
   },
   "InfoPlist": {
     "NSDesktopFolderUsageDescription": "GitStrip prüft auf dem Schreibtisch gesicherte Archive (wenn du das einschaltest) und sucht nach Projekten, die beim Öffnen Code ausführen.",

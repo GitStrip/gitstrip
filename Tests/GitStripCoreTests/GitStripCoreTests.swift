@@ -677,6 +677,83 @@ final class GitStripCoreTests: XCTestCase {
         XCTAssertEqual(bbList, RemoteFetch.Branches(defaultBranch: "master", names: ["master", "docs"]))
     }
 
+    /// A fake branch API: `total` branches, `pageSize` to a page, answered from the page= in each address.
+    private func fakeBranchAPI(host: RemoteFetch.Host, total: Int, failFrom: Int? = nil,
+                               repeatFirstOnPage2: Bool = false) -> @Sendable (URL) async throws -> Data {
+        { url in
+            let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+            guard query.contains(where: { $0.name == "per_page" || $0.name == "pagelen" }) else {
+                return Data((host == .bitbucket ? #"{"mainbranch":{"name":"main"}}"# : #"{"default_branch":"main"}"#).utf8)
+            }
+            let page = Int(query.first { $0.name == "page" }?.value ?? "1")!
+            if let failFrom, page >= failFrom { throw RemoteFetch.Failure.http(500) }
+            let size = RemoteFetch.branchPageSize
+            var names = (0..<size).map { (page - 1) * size + $0 }.filter { $0 < total }.map { $0 == 0 ? "main" : "b\($0)" }
+            if repeatFirstOnPage2 && page == 2 { names.insert("b99", at: 0) }
+            let items = names.map { ["name": $0] }
+            if host == .bitbucket {
+                var object: [String: Any] = ["values": items]
+                if page * size < total { object["next"] = "https://api.bitbucket.org/next-page" }
+                return try JSONSerialization.data(withJSONObject: object)
+            }
+            return try JSONSerialization.data(withJSONObject: items)
+        }
+    }
+
+    func testBranchListsArePagedPastTheFirstHundred() async throws {
+        let gh = try RemoteFetch.target(for: "https://github.com/example/task")
+        let ghList = try await RemoteFetch.listBranches(gh, fetch: fakeBranchAPI(host: .github, total: 250))
+        XCTAssertEqual(ghList.names.count, 250)
+        XCTAssertEqual(ghList.defaultBranch, "main")
+        XCTAssertTrue(ghList.complete)
+        // Exactly a full last page: one more request finds the empty page and stops.
+        let exact = try await RemoteFetch.listBranches(gh, fetch: fakeBranchAPI(host: .github, total: 200))
+        XCTAssertEqual(exact.names.count, 200)
+        XCTAssertTrue(exact.complete)
+
+        let gl = try RemoteFetch.target(for: "https://gitlab.com/group/task")
+        let glList = try await RemoteFetch.listBranches(gl, fetch: fakeBranchAPI(host: .gitlab, total: 130))
+        XCTAssertEqual(glList.names.count, 130)
+
+        let bb = try RemoteFetch.target(for: "https://bitbucket.org/example/task")
+        let bbList = try await RemoteFetch.listBranches(bb, fetch: fakeBranchAPI(host: .bitbucket, total: 230))
+        XCTAssertEqual(bbList.names.count, 230)
+        XCTAssertTrue(bbList.complete)
+
+        XCTAssertEqual(RemoteFetch.branchPageURL(RemoteFetch.branchAPI(for: gh)!.branches, page: 3).absoluteString,
+                       "https://api.github.com/repos/example/task/branches?per_page=100&page=3")
+        // Names repeated across pages (the list changed while it was read) are listed once.
+        let repeated = try await RemoteFetch.listBranches(gh, fetch: fakeBranchAPI(host: .github, total: 150, repeatFirstOnPage2: true))
+        XCTAssertEqual(repeated.names.count, 150)
+    }
+
+    func testVeryLongOrBrokenBranchListsAreMarkedIncomplete() async throws {
+        let gh = try RemoteFetch.target(for: "https://github.com/example/task")
+        let huge = try await RemoteFetch.listBranches(gh, fetch: fakeBranchAPI(host: .github, total: 5000))
+        XCTAssertEqual(huge.names.count, RemoteFetch.branchPageSize * RemoteFetch.maxBranchPages)
+        XCTAssertFalse(huge.complete)
+        let broken = try await RemoteFetch.listBranches(gh, fetch: fakeBranchAPI(host: .github, total: 400, failFrom: 3))
+        XCTAssertEqual(broken.names.count, 200)
+        XCTAssertFalse(broken.complete)
+        // If even the first page cannot be read, the branches are reported as not checked.
+        do {
+            _ = try await RemoteFetch.listBranches(gh, fetch: fakeBranchAPI(host: .github, total: 10, failFrom: 1))
+            XCTFail("expected the first page to fail")
+        } catch {}
+
+        // The report says "at least" when the list was cut short.
+        let findings = await RemoteFetch.otherBranchFindings(
+            gh, limit: 0,
+            list: { _ in RemoteFetch.Branches(defaultBranch: "main", names: ["main", "a", "b"], complete: false) },
+            fetch: { _ in throw RemoteFetch.Failure.http(500) })
+        XCTAssertEqual(findings.first?.loopholeID, "git-history-unchecked")
+        let full = await RemoteFetch.otherBranchFindings(
+            gh, limit: 1,
+            list: { _ in RemoteFetch.Branches(defaultBranch: "main", names: ["main", "a", "b"], complete: false) },
+            fetch: { _ in throw RemoteFetch.Failure.http(500) })
+        XCTAssertTrue(full.first?.content.contains("at least 1 more were not") == true, full.first?.content ?? "")
+    }
+
     func testSandboxCopyIsRecleanedAfterARun() throws {
         // What a project could leave in its sandbox copy while it runs: a hook, a config command and an
         // editor task, all of which would run on the Mac once the copy is opened there.

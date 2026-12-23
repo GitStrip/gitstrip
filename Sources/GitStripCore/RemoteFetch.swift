@@ -191,7 +191,15 @@ extension RemoteFetch {
     public struct Branches: Sendable, Equatable {
         public let defaultBranch: String?
         public let names: [String]
+        /// False when the host has more branches than GitStrip lists (`maxBranchPages` pages), or a later
+        /// page could not be read: `names` is then only the start of the list.
+        public var complete: Bool = true
     }
+
+    /// Branches per API page (the most each host allows) and how many pages are read at most.
+    /// GitHub allows 60 unauthenticated API requests an hour, so the list stops at 1,000 branches.
+    static let branchPageSize = 100
+    static let maxBranchPages = 10
 
     /// The API addresses for a repository link: its details (for the default branch) and its branches.
     static func branchAPI(for target: Target) -> (repository: URL, branches: URL)? {
@@ -222,21 +230,42 @@ extension RemoteFetch {
 
     /// Reads the two API answers. Kept separate from the network so it can be tested.
     static func parseBranches(host: Host, repository: Data, branches: Data) -> Branches {
+        Branches(defaultBranch: parseDefaultBranch(host: host, repository: repository),
+                 names: parseBranchPage(host: host, data: branches).names)
+    }
+
+    static func parseDefaultBranch(host: Host, repository: Data) -> String? {
         let repo = (try? JSONSerialization.jsonObject(with: repository)) as? [String: Any]
-        let list = try? JSONSerialization.jsonObject(with: branches)
-        var defaultBranch: String?
-        var names: [String] = []
+        switch host {
+        case .github, .gitlab: return repo?["default_branch"] as? String
+        case .bitbucket: return (repo?["mainbranch"] as? [String: Any])?["name"] as? String
+        case .direct: return nil
+        }
+    }
+
+    /// One page of a branch list, and whether the host has another page after it. GitHub and GitLab
+    /// send a bare list (a full page means there may be more); Bitbucket says so with "next".
+    static func parseBranchPage(host: Host, data: Data) -> (names: [String], hasMore: Bool) {
+        let list = try? JSONSerialization.jsonObject(with: data)
         switch host {
         case .github, .gitlab:
-            defaultBranch = repo?["default_branch"] as? String
-            names = (list as? [[String: Any]])?.compactMap { $0["name"] as? String } ?? []
+            let items = (list as? [[String: Any]]) ?? []
+            return (items.compactMap { $0["name"] as? String }, items.count >= branchPageSize)
         case .bitbucket:
-            defaultBranch = (repo?["mainbranch"] as? [String: Any])?["name"] as? String
-            names = ((list as? [String: Any])?["values"] as? [[String: Any]])?.compactMap { $0["name"] as? String } ?? []
+            let object = list as? [String: Any]
+            let items = (object?["values"] as? [[String: Any]]) ?? []
+            return (items.compactMap { $0["name"] as? String }, object?["next"] is String && !items.isEmpty)
         case .direct:
-            break
+            return ([], false)
         }
-        return Branches(defaultBranch: defaultBranch, names: names)
+    }
+
+    /// The address of page `page` (counted from 1) of a branch list. Every host takes `page=`; for
+    /// Bitbucket this is used instead of following its "next" address, so only the host's own API is asked.
+    static func branchPageURL(_ first: URL, page: Int) -> URL {
+        guard page > 1, var parts = URLComponents(url: first, resolvingAgainstBaseURL: false) else { return first }
+        parts.queryItems = (parts.queryItems ?? []).filter { $0.name != "page" } + [URLQueryItem(name: "page", value: String(page))]
+        return parts.url ?? first
     }
 
     static func fetchJSON(_ url: URL) async throws -> Data {
@@ -264,11 +293,34 @@ extension RemoteFetch {
         #endif
     }
 
+    /// Lists a repository's branches, page by page, up to `maxBranchPages` pages. The first page must
+    /// load; if a later one fails, the branches found so far are returned and marked incomplete.
+    /// `fetch` is replaceable for tests (internal overload).
     public static func listBranches(_ target: Target) async throws -> Branches {
+        try await listBranches(target, fetch: { try await fetchJSON($0) })
+    }
+
+    static func listBranches(_ target: Target, fetch: @Sendable (URL) async throws -> Data) async throws -> Branches {
         guard let api = branchAPI(for: target) else { return Branches(defaultBranch: nil, names: []) }
-        async let repository = fetchJSON(api.repository)
-        async let branches = fetchJSON(api.branches)
-        return parseBranches(host: target.host, repository: try await repository, branches: try await branches)
+        async let repository = fetch(api.repository)
+        var names: [String] = []
+        var seen = Set<String>()
+        var complete = true
+        var page = 1
+        while true {
+            let data: Data
+            if page == 1 { data = try await fetch(api.branches) } else {
+                do { data = try await fetch(branchPageURL(api.branches, page: page)) } catch { complete = false; break }
+            }
+            let result = parseBranchPage(host: target.host, data: data)
+            // A list that changes while it is read can repeat a name across pages.
+            for name in result.names where seen.insert(name).inserted { names.append(name) }
+            guard result.hasMore else { break }
+            if page >= maxBranchPages { complete = false; break }
+            page += 1
+        }
+        return Branches(defaultBranch: parseDefaultBranch(host: target.host, repository: try await repository),
+                        names: names, complete: complete)
     }
 
     /// Scans every other branch of a linked repository and reports what they hold.
@@ -337,7 +389,11 @@ extension RemoteFetch {
             }
         }
         if !failed.isEmpty { text += loc("Could not check: \(failed.joined(separator: ", ")).") + "\n" }
-        if skipped > 0 { text += loc("Only the first \(limit) other branches were checked; \(skipped) more were not.") + "\n" }
+        if skipped > 0 {
+            text += (branches.complete
+                ? loc("Only the first \(limit) other branches were checked; \(skipped) more were not.")
+                : loc("Only the first \(limit) other branches were checked; at least \(skipped) more were not.")) + "\n"
+        }
         guard !risky.isEmpty else {
             return failed.isEmpty && skipped == 0 ? [] : unchecked(text.trimmingCharacters(in: .whitespacesAndNewlines))
         }

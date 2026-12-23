@@ -1432,7 +1432,8 @@
     "Matches husky 9 byte for byte.": "husky 9 と 1 バイトずつ一致します。",
     "Mentions crypto wallets": "暗号資産ウォレットに言及",
     "Names crypto wallets (MetaMask, Phantom, Exodus, Solana…). Stealers look for these, but so do legitimate web3 apps and some libraries, so on its own this is not proof.": "暗号資産ウォレット（MetaMask、Phantom、Exodus、Solana…）の名前を含みます。情報窃取型マルウェアはこれらを探しますが、正規の web3 アプリや一部のライブラリも同様なので、これだけでは証拠になりません。",
-    "when git runs a hook": "git がフックを実行するとき"
+    "when git runs a hook": "git がフックを実行するとき",
+    "Only the first %lld other branches were checked; at least %lld more were not.": "ほかのブランチのうち最初の %1$lld 個だけを確認しました。少なくともあと %2$lld 個は確認していません。"
   },
   "InfoPlist": {
     "NSDesktopFolderUsageDescription": "GitStrip は、デスクトップに保存されたアーカイブを確認し（オンにした場合）、開いたときにコードを実行するプロジェクトを探します。",

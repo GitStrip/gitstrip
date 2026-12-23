@@ -1432,7 +1432,8 @@
     "Matches husky 9 byte for byte.": "与 husky 9 逐字节一致。",
     "Mentions crypto wallets": "提到加密货币钱包",
     "Names crypto wallets (MetaMask, Phantom, Exodus, Solana…). Stealers look for these, but so do legitimate web3 apps and some libraries, so on its own this is not proof.": "提到加密货币钱包（MetaMask、Phantom、Exodus、Solana…）。窃密程序会寻找这些，但正规的 web3 应用和一些库也会，所以仅凭这一点不能证明什么。",
-    "when git runs a hook": "当 git 运行钩子时"
+    "when git runs a hook": "当 git 运行钩子时",
+    "Only the first %lld other branches were checked; at least %lld more were not.": "只检查了前 %lld 个其他分支；另有至少 %lld 个未检查。"
   },
   "InfoPlist": {
     "NSDesktopFolderUsageDescription": "GitStrip 会检查存储到桌面的压缩包（如果你打开了此功能），并查找打开时会运行代码的项目。",

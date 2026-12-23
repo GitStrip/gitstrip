@@ -1492,6 +1492,7 @@
     "Matches husky 9 byte for byte.": "Identique octet par octet à husky 9.",
     "Mentions crypto wallets": "Mentionne des portefeuilles crypto",
     "Names crypto wallets (MetaMask, Phantom, Exodus, Solana…). Stealers look for these, but so do legitimate web3 apps and some libraries, so on its own this is not proof.": "Nomme des portefeuilles crypto (MetaMask, Phantom, Exodus, Solana…). Les voleurs de données les recherchent, mais aussi des applis web3 légitimes et certaines bibliothèques : à lui seul, ce n’est pas une preuve.",
-    "when git runs a hook": "quand git exécute un hook"
+    "when git runs a hook": "quand git exécute un hook",
+    "Only the first %lld other branches were checked; at least %lld more were not.": "Seules les %lld premières autres branches ont été vérifiées ; au moins %lld de plus ne l’ont pas été."
   }
 }

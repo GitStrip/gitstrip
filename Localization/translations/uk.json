@@ -1548,6 +1548,7 @@
     "Matches husky 9 byte for byte.": "Збігається з husky 9 байт у байт.",
     "Mentions crypto wallets": "Згадує криптогаманці",
     "Names crypto wallets (MetaMask, Phantom, Exodus, Solana…). Stealers look for these, but so do legitimate web3 apps and some libraries, so on its own this is not proof.": "Називає криптогаманці (MetaMask, Phantom, Exodus, Solana…). Крадії даних шукають їх, але так само роблять легітимні web3-застосунки й деякі бібліотеки, тож саме по собі це не доказ.",
-    "when git runs a hook": "коли git запускає хук"
+    "when git runs a hook": "коли git запускає хук",
+    "Only the first %lld other branches were checked; at least %lld more were not.": "Перевірено лише перші %lld інших гілок; ще щонайменше %lld не перевірено."
   }
 }
