@@ -8,11 +8,15 @@ import GitStripCore
 // Scans an archive (and every archive inside it) or a folder. With --strip-to, writes a cleaned copy
 // and verifies it by opening it again from scratch. With --report, writes a PDF evidence report.
 // Each scan of an archive is also kept as an evidence record for 7 days (90 days by default; see README).
+// --json prints a machine-readable result (JSONReport) on standard output and everything else on
+// standard error; --fail-on, --skip and --no-record are for CI and editor extensions.
 // Exit status: 0 nothing strippable found (or verified clean), 1 something found, 2 error.
+// With --fail-on <risk>, 1 means a finding at that risk or above (strippable or not).
 
 func usage() -> Never {
     FileHandle.standardError.write(Data("""
     usage: gitstrip-scan <archive-or-folder-or-link> [--ref <branch>] [--strip-to <output-archive>] [--report <file.pdf>] [--notes <text>] [--quiet]
+                         [--json] [--fail-on caution|high|critical] [--skip <path>]... [--no-record]
            gitstrip-scan --list-rules | --list-rules-json
            gitstrip-scan --list-records
            gitstrip-scan --record-pdf <record-id> <file.pdf>
@@ -87,6 +91,10 @@ var reportTo: URL?
 var notes = ""
 var quiet = false
 var ref: String?
+var json = false
+var failOn: RiskLevel?
+var skips: [String] = []
+var keepRecord = true
 while let arg = args.first {
     args.removeFirst()
     func value() -> String { guard let v = args.first else { usage() }; args.removeFirst(); return v }
@@ -96,8 +104,21 @@ while let arg = args.first {
     case "--notes": notes = value()
     case "--quiet": quiet = true
     case "--ref": ref = value()
+    case "--json": json = true
+    case "--fail-on":
+        guard let level = JSONReport.risk(named: value()), level != .info else { usage() }
+        failOn = level
+    case "--skip": skips.append(value())
+    case "--no-record": keepRecord = false
     default: usage()
     }
+}
+
+/// Progress and the readable report. With --json they go to standard error, so standard output is only JSON.
+let jsonOutput = CommandLine.arguments.contains("--json")
+func print(_ items: Any..., separator: String = " ", terminator: String = "\n") {
+    let text = items.map { "\($0)" }.joined(separator: separator) + terminator
+    if jsonOutput { FileHandle.standardError.write(Data(text.utf8)) } else { Swift.print(text, terminator: "") }
 }
 
 func printReport(_ report: ScanReport) {
@@ -134,9 +155,19 @@ do {
     if let target, target.host != .direct {
         // The scam often hinges on another branch ("now git checkout docs"), so check them all.
         print("Checking the repository's other branches…")
-        report = report.adding(await RemoteFetch.otherBranchFindings(target, progress: { if !quiet { print("  \($0)") } }))
+        let showProgress = !quiet
+        report = report.adding(await RemoteFetch.otherBranchFindings(target, progress: { message in
+            if showProgress { FileHandle.standardError.write(Data("  \(message)\n".utf8)) }
+        }))
+    }
+    if !skips.isEmpty {
+        let kept = report.findings.filter { !JSONReport.isSkipped($0, by: skips) }
+        if kept.count != report.findings.count { print("Skipped \(report.findings.count - kept.count) finding(s) under: \(skips.joined(separator: ", "))") }
+        report = ScanReport(root: report.root, findings: kept, repositories: report.repositories, gitDirectories: report.gitDirectories,
+                            inertSamplePaths: report.inertSamplePaths, nestedArchives: report.nestedArchives, scannedFileCount: report.scannedFileCount)
     }
     printReport(report)
+    if json { Swift.print(JSONReport(report: report, target: input).encoded()) }
 
     let store = EvidenceStore()
     var record = EvidenceRecord(workspace: workspace, report: report)
@@ -144,6 +175,7 @@ do {
     record.fetchedFrom = target?.original.absoluteString
     record.fetchedRef = target?.ref
     var exitCode: Int32 = report.strippable.isEmpty ? 0 : 1
+    if let failOn { exitCode = report.findings.contains { $0.risk >= failOn } ? 1 : 0 }
 
     if let output = stripTo {
         guard workspace.isArchive else {
@@ -164,10 +196,10 @@ do {
         for f in after.strippable { print("  REMAINING: \(f.loopholeID): \(f.location)") }
         record.outcome = .init(cleanedCopy: output.path, removed: result.removed, kept: [],
                                verifiedClean: after.strippable.isEmpty, completedAt: Date())
-        exitCode = after.strippable.isEmpty ? 0 : 1
+        if failOn == nil { exitCode = after.strippable.isEmpty ? 0 : 1 }
     }
 
-    if workspace.isArchive {
+    if workspace.isArchive && keepRecord {
         try store.save(record)
         print("\nEvidence record \(record.id) kept until \(record.expiresAt.map { "\($0)" } ?? "deleted by you") in \(store.directory.path)")
     }
