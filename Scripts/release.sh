@@ -164,6 +164,7 @@ if (( PUBLISH )); then
     #   https://gitstrip.github.io/vscode/latest.json           (read by the VS Code extension)
     SITE_DIR="$(mktemp -d)/site"
     if gh repo clone GitStrip/gitstrip.github.io "$SITE_DIR" -- -q 2>/dev/null; then
+        mkdir -p "$SITE_DIR/static/jetbrains"
         extensions/jetbrains/make-update-xml.sh "$VERSION" 243 "$SITE_DIR/static/jetbrains/updatePlugins.xml"
         mkdir -p "$SITE_DIR/static/vscode"
         VSIX_SHA="$(cut -d' ' -f1 "$VSIX.sha256")"
