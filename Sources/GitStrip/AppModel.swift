@@ -207,8 +207,9 @@ final class AppModel {
     }
 
     /// Downloads a repository snapshot (or the file a direct link points to) and checks it. Nothing is
-    /// cloned and git is never run.
-    func openLink(_ text: String, ref: String?) {
+    /// cloned and git is never run. `checkOtherBranches` is false when the person asked for one branch
+    /// from a result's list of unchecked branches: they want that branch, quickly.
+    func openLink(_ text: String, ref: String?, checkOtherBranches: Bool = true) {
         if case .working = phase { return }
         let target: RemoteFetch.Target
         do { target = try RemoteFetch.target(for: text, ref: ref) } catch {
@@ -233,17 +234,22 @@ final class AppModel {
                 fetchedFolder = file.deletingLastPathComponent()
                 watcher.ignore(file)
                 // The scam often hinges on another branch ("now git checkout docs"), so check them all.
-                phase = .working(loc("Checking the repository's other branches…"))
-                let others = await RemoteFetch.otherBranchFindings(target, progress: { message in
-                    Task { @MainActor [weak self] in self?.phase = .working(message) }
-                })
+                var others: [Finding] = []
+                if checkOtherBranches {
+                    phase = .working(loc("Checking the repository's other branches…"))
+                    others = await RemoteFetch.otherBranchFindings(target, progress: { message in
+                        Task { @MainActor [weak self] in self?.phase = .working(message) }
+                    })
+                }
                 phase = .working(loc("Checking \(file.lastPathComponent) and every archive inside it…"))
                 let result = try await AppModel.scan(file, quarantine: quarantine, evidence: evidence, holdFolders: false,
                                                      fetchedFrom: target.original.absoluteString, fetchedRef: target.ref,
                                                      extraFindings: others)
                 show(result, originalURL: file)
                 if target.host != .direct {
-                    if let ref = target.ref {
+                    if !checkOtherBranches, let ref = target.ref {
+                        linkNote = loc("This is a snapshot of \(ref) without git history, so it has no git hooks of its own. GitStrip checked its code for editor tasks, package scripts and hidden code. Only this branch was checked this time.")
+                    } else if let ref = target.ref {
                         linkNote = loc("This is a snapshot of \(ref) without git history, so it has no git hooks of its own. GitStrip checked its code for editor tasks, package scripts and hidden code, and checked the repository's other branches the same way (see \"Risky content on other branches\" if any of them hold something). The cleaned copy is of \(ref) only.")
                     } else {
                         linkNote = loc("This is a snapshot of the default branch without git history, so it has no git hooks of its own. GitStrip checked its code for editor tasks, package scripts and hidden code, and checked the repository's other branches the same way (see \"Risky content on other branches\" if any of them hold something). The cleaned copy is of the default branch only.")

@@ -265,6 +265,10 @@ struct FindingDetailView: View {
                     header
                     explanation
                     if finding.strippable { decisionButtons }
+                    if finding.kind == .gitHistory, finding.absolutePath.scheme?.hasPrefix("http") == true,
+                       !finding.uncheckedBranches.isEmpty || finding.loopholeID == "git-history-unchecked" {
+                        UncheckedBranchesView(link: finding.absolutePath.absoluteString, branches: finding.uncheckedBranches)
+                    }
                     if !finding.indicators.isEmpty { indicatorList(proxy) }
                     codeSection
                 }
@@ -505,5 +509,65 @@ struct ActionBar: View {
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
         .background(.bar)
+    }
+}
+
+/// The other branches of a linked repository that GitStrip did not check, each with a button that
+/// checks just that branch. The scammer names the branch ("now git checkout docs"), so a search box
+/// finds it in a long list, and a name that is not listed can be checked too.
+struct UncheckedBranchesView: View {
+    @Environment(AppModel.self) private var model
+    let link: String
+    let branches: [String]
+    @State private var search = ""
+
+    private static let shown = 40
+
+    private var query: String { search.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var matches: [String] {
+        query.isEmpty ? branches : branches.filter { $0.localizedCaseInsensitiveContains(query) }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Check a branch").font(.headline)
+            Text(branches.isEmpty
+                 ? "If you were told to switch to a branch, type its name to check it before you use it."
+                 : "If you were told to switch to one of these branches, check it before you use it. Only that branch is downloaded and checked.")
+                .font(.caption).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            TextField(branches.isEmpty ? "Branch name" : "Find or type a branch name", text: $search)
+                .textFieldStyle(.roundedBorder)
+                .font(.body.monospaced())
+                .onSubmit { if !query.isEmpty { check(matches.count == 1 ? matches[0] : query) } }
+                .accessibilityLabel("Branch name")
+            if !query.isEmpty, !branches.contains(query) {
+                row(query, note: String(localized: "not in the list"))
+            }
+            ForEach(matches.prefix(Self.shown), id: \.self) { row($0) }
+            if matches.count > Self.shown {
+                Text("\(matches.count - Self.shown) more — type part of the name to find one.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.card))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.rule))
+    }
+
+    private func row(_ name: String, note: String? = nil) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: "arrow.triangle.branch").foregroundStyle(.secondary).accessibilityHidden(true)
+            Text(verbatim: name).font(.callout.monospaced()).lineLimit(1).truncationMode(.middle).textSelection(.enabled)
+            if let note { Text(verbatim: note).font(.caption).foregroundStyle(.secondary) }
+            Spacer()
+            Button("Check") { check(name) }
+                .accessibilityLabel(Text("Check branch \(name)"))
+        }
+    }
+
+    private func check(_ name: String) {
+        model.openLink(link, ref: name, checkOtherBranches: false)
     }
 }

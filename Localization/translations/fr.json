@@ -1493,6 +1493,15 @@
     "Mentions crypto wallets": "Mentionne des portefeuilles crypto",
     "Names crypto wallets (MetaMask, Phantom, Exodus, Solana…). Stealers look for these, but so do legitimate web3 apps and some libraries, so on its own this is not proof.": "Nomme des portefeuilles crypto (MetaMask, Phantom, Exodus, Solana…). Les voleurs de données les recherchent, mais aussi des applis web3 légitimes et certaines bibliothèques : à lui seul, ce n’est pas une preuve.",
     "when git runs a hook": "quand git exécute un hook",
-    "Only the first %lld other branches were checked; at least %lld more were not.": "Seules les %lld premières autres branches ont été vérifiées ; au moins %lld de plus ne l’ont pas été."
+    "Only the first %lld other branches were checked; at least %lld more were not.": "Seules les %lld premières autres branches ont été vérifiées ; au moins %lld de plus ne l’ont pas été.",
+    "%lld more — type part of the name to find one.": "%lld de plus — tapez une partie du nom pour en trouver une.",
+    "Branch name": "Nom de la branche",
+    "Check a branch": "Vérifier une branche",
+    "Check branch %@": "Vérifier la branche %@",
+    "Find or type a branch name": "Cherchez ou tapez le nom d’une branche",
+    "If you were told to switch to a branch, type its name to check it before you use it.": "Si l’on vous a demandé de passer sur une branche, tapez son nom pour la vérifier avant de l’utiliser.",
+    "If you were told to switch to one of these branches, check it before you use it. Only that branch is downloaded and checked.": "Si l’on vous a demandé de passer sur l’une de ces branches, vérifiez-la avant de l’utiliser. Seule cette branche est téléchargée et vérifiée.",
+    "not in the list": "absente de la liste",
+    "This is a snapshot of %@ without git history, so it has no git hooks of its own. GitStrip checked its code for editor tasks, package scripts and hidden code. Only this branch was checked this time.": "Ceci est un instantané de %@ sans historique git, il n’a donc pas de hooks git propres. GitStrip a vérifié son code à la recherche de tâches d’éditeur, de scripts de paquets et de code caché. Cette fois, seule cette branche a été vérifiée."
   }
 }

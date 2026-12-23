@@ -1529,7 +1529,16 @@
     "Mentions crypto wallets": "Erwähnt Krypto-Wallets",
     "Names crypto wallets (MetaMask, Phantom, Exodus, Solana…). Stealers look for these, but so do legitimate web3 apps and some libraries, so on its own this is not proof.": "Nennt Krypto-Wallets (MetaMask, Phantom, Exodus, Solana…). Datendiebe suchen danach, aber auch seriöse Web3-Apps und manche Bibliotheken, daher ist das allein kein Beweis.",
     "when git runs a hook": "wenn git einen Hook ausführt",
-    "Only the first %lld other branches were checked; at least %lld more were not.": "Nur die ersten %lld anderen Branches wurden geprüft, mindestens %lld weitere nicht."
+    "Only the first %lld other branches were checked; at least %lld more were not.": "Nur die ersten %lld anderen Branches wurden geprüft, mindestens %lld weitere nicht.",
+    "%lld more — type part of the name to find one.": "%lld weitere – gib einen Teil des Namens ein, um einen zu finden.",
+    "Branch name": "Branch-Name",
+    "Check a branch": "Einen Branch prüfen",
+    "Check branch %@": "Branch %@ prüfen",
+    "Find or type a branch name": "Branch-Namen suchen oder eingeben",
+    "If you were told to switch to a branch, type its name to check it before you use it.": "Wenn du zu einem Branch wechseln sollst, gib seinen Namen ein und prüfe ihn, bevor du ihn verwendest.",
+    "If you were told to switch to one of these branches, check it before you use it. Only that branch is downloaded and checked.": "Wenn du zu einem dieser Branches wechseln sollst, prüfe ihn, bevor du ihn verwendest. Nur dieser Branch wird heruntergeladen und geprüft.",
+    "not in the list": "nicht in der Liste",
+    "This is a snapshot of %@ without git history, so it has no git hooks of its own. GitStrip checked its code for editor tasks, package scripts and hidden code. Only this branch was checked this time.": "Dies ist ein Schnappschuss von %@ ohne Git-Verlauf, daher hat er keine eigenen Git-Hooks. GitStrip hat den Code auf Editor-Aufgaben, Paket-Skripte und versteckten Code geprüft. Diesmal wurde nur dieser Branch geprüft."
   },
   "InfoPlist": {
     "NSDesktopFolderUsageDescription": "GitStrip prüft auf dem Schreibtisch gesicherte Archive (wenn du das einschaltest) und sucht nach Projekten, die beim Öffnen Code ausführen.",

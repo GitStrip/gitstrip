@@ -1433,7 +1433,16 @@
     "Mentions crypto wallets": "提到加密货币钱包",
     "Names crypto wallets (MetaMask, Phantom, Exodus, Solana…). Stealers look for these, but so do legitimate web3 apps and some libraries, so on its own this is not proof.": "提到加密货币钱包（MetaMask、Phantom、Exodus、Solana…）。窃密程序会寻找这些，但正规的 web3 应用和一些库也会，所以仅凭这一点不能证明什么。",
     "when git runs a hook": "当 git 运行钩子时",
-    "Only the first %lld other branches were checked; at least %lld more were not.": "只检查了前 %lld 个其他分支；另有至少 %lld 个未检查。"
+    "Only the first %lld other branches were checked; at least %lld more were not.": "只检查了前 %lld 个其他分支；另有至少 %lld 个未检查。",
+    "%lld more — type part of the name to find one.": "还有 %lld 个——输入名称的一部分来查找。",
+    "Branch name": "分支名称",
+    "Check a branch": "检查分支",
+    "Check branch %@": "检查分支 %@",
+    "Find or type a branch name": "查找或输入分支名称",
+    "If you were told to switch to a branch, type its name to check it before you use it.": "如果有人让你切换到某个分支，请先输入它的名称进行检查，再使用它。",
+    "If you were told to switch to one of these branches, check it before you use it. Only that branch is downloaded and checked.": "如果有人让你切换到其中某个分支，请在使用前先检查它。只会下载并检查该分支。",
+    "not in the list": "不在列表中",
+    "This is a snapshot of %@ without git history, so it has no git hooks of its own. GitStrip checked its code for editor tasks, package scripts and hidden code. Only this branch was checked this time.": "这是 %@ 的快照，不含 git 历史，因此没有自己的 git 钩子。GitStrip 已检查其代码中的编辑器任务、包脚本和隐藏代码。这次只检查了这个分支。"
   },
   "InfoPlist": {
     "NSDesktopFolderUsageDescription": "GitStrip 会检查存储到桌面的压缩包（如果你打开了此功能），并查找打开时会运行代码的项目。",

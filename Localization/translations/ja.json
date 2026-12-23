@@ -1433,7 +1433,16 @@
     "Mentions crypto wallets": "暗号資産ウォレットに言及",
     "Names crypto wallets (MetaMask, Phantom, Exodus, Solana…). Stealers look for these, but so do legitimate web3 apps and some libraries, so on its own this is not proof.": "暗号資産ウォレット（MetaMask、Phantom、Exodus、Solana…）の名前を含みます。情報窃取型マルウェアはこれらを探しますが、正規の web3 アプリや一部のライブラリも同様なので、これだけでは証拠になりません。",
     "when git runs a hook": "git がフックを実行するとき",
-    "Only the first %lld other branches were checked; at least %lld more were not.": "ほかのブランチのうち最初の %1$lld 個だけを確認しました。少なくともあと %2$lld 個は確認していません。"
+    "Only the first %lld other branches were checked; at least %lld more were not.": "ほかのブランチのうち最初の %1$lld 個だけを確認しました。少なくともあと %2$lld 個は確認していません。",
+    "%lld more — type part of the name to find one.": "ほかに %lld 件 — 名前の一部を入力して探してください。",
+    "Branch name": "ブランチ名",
+    "Check a branch": "ブランチをチェック",
+    "Check branch %@": "ブランチ %@ をチェック",
+    "Find or type a branch name": "ブランチ名を検索または入力",
+    "If you were told to switch to a branch, type its name to check it before you use it.": "ブランチを切り替えるよう言われたら、使う前にその名前を入力してチェックしてください。",
+    "If you were told to switch to one of these branches, check it before you use it. Only that branch is downloaded and checked.": "これらのブランチのどれかに切り替えるよう言われたら、使う前にチェックしてください。そのブランチだけをダウンロードしてチェックします。",
+    "not in the list": "リストにありません",
+    "This is a snapshot of %@ without git history, so it has no git hooks of its own. GitStrip checked its code for editor tasks, package scripts and hidden code. Only this branch was checked this time.": "これは git 履歴のない %@ のスナップショットなので、独自の git フックはありません。GitStrip はコードにエディタのタスク、パッケージスクリプト、隠しコードがないかチェックしました。今回はこのブランチだけをチェックしました。"
   },
   "InfoPlist": {
     "NSDesktopFolderUsageDescription": "GitStrip は、デスクトップに保存されたアーカイブを確認し（オンにした場合）、開いたときにコードを実行するプロジェクトを探します。",

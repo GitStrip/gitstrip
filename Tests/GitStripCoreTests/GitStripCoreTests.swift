@@ -627,6 +627,21 @@ final class GitStripCoreTests: XCTestCase {
         XCTAssertFalse(finding.content.contains("Branch main"), "the branch already scanned is not repeated")
         XCTAssertFalse(finding.content.contains("Branch feature"), "a clean branch is not listed")
         XCTAssertTrue(finding.summary.contains("docs"))
+        XCTAssertEqual(finding.uncheckedBranches, [], "every branch was checked")
+
+        // Branches past the limit are listed with the risky ones, so the person can check them.
+        let limited = await RemoteFetch.otherBranchFindings(
+            target, limit: 1,
+            list: { _ in RemoteFetch.Branches(defaultBranch: "main", names: ["main", "docs", "feature", "extra"]) },
+            fetch: { branch in
+                let folder = base.appendingPathComponent("dl-\(UUID().uuidString)")
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                let file = folder.appendingPathComponent("\(branch.ref!).zip")
+                try FileManager.default.copyItem(at: base.appendingPathComponent("snapshots/\(branch.ref!).zip"), to: file)
+                return file
+            })
+        XCTAssertEqual(limited.first?.loopholeID, "git-history")
+        XCTAssertEqual(limited.first?.uncheckedBranches, ["feature", "extra"])
 
         // A link that cannot list its branches says so instead of staying silent.
         let failed = await RemoteFetch.otherBranchFindings(target, list: { _ in throw RemoteFetch.Failure.http(403) })
@@ -747,11 +762,13 @@ final class GitStripCoreTests: XCTestCase {
             list: { _ in RemoteFetch.Branches(defaultBranch: "main", names: ["main", "a", "b"], complete: false) },
             fetch: { _ in throw RemoteFetch.Failure.http(500) })
         XCTAssertEqual(findings.first?.loopholeID, "git-history-unchecked")
+        XCTAssertEqual(findings.first?.uncheckedBranches, ["a", "b"], "branches past the limit are listed so they can be checked")
         let full = await RemoteFetch.otherBranchFindings(
             gh, limit: 1,
             list: { _ in RemoteFetch.Branches(defaultBranch: "main", names: ["main", "a", "b"], complete: false) },
             fetch: { _ in throw RemoteFetch.Failure.http(500) })
         XCTAssertTrue(full.first?.content.contains("at least 1 more were not") == true, full.first?.content ?? "")
+        XCTAssertEqual(full.first?.uncheckedBranches, ["a", "b"], "a branch that failed to download is listed too")
     }
 
     func testSandboxCopyIsRecleanedAfterARun() throws {

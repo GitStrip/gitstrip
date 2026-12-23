@@ -146,6 +146,9 @@ public struct Finding: Identifiable, Sendable {
     public let risk: RiskLevel
     /// SHA-256 of the file as found (empty for folders and links).
     public let sha256: String
+    /// For a linked repository: the other branches GitStrip did not check (past its limit, or ones that
+    /// could not be downloaded), so the person can check the one they were told to use.
+    public var uncheckedBranches: [String] = []
 
     public var strippable: Bool { action != .none }
     public var loophole: Loophole { LoopholeCatalogue.get(loopholeID) }

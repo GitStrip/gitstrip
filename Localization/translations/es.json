@@ -1478,7 +1478,16 @@
     "Mentions crypto wallets": "Menciona carteras de criptomonedas",
     "Names crypto wallets (MetaMask, Phantom, Exodus, Solana…). Stealers look for these, but so do legitimate web3 apps and some libraries, so on its own this is not proof.": "Nombra carteras de criptomonedas (MetaMask, Phantom, Exodus, Solana…). Los ladrones de datos las buscan, pero también las apps web3 legítimas y algunas bibliotecas, así que por sí solo no es prueba.",
     "when git runs a hook": "cuando git ejecuta un hook",
-    "Only the first %lld other branches were checked; at least %lld more were not.": "Solo se han comprobado las primeras %lld ramas; al menos otras %lld no."
+    "Only the first %lld other branches were checked; at least %lld more were not.": "Solo se han comprobado las primeras %lld ramas; al menos otras %lld no.",
+    "%lld more — type part of the name to find one.": "%lld más: escribe parte del nombre para encontrar una.",
+    "Branch name": "Nombre de la rama",
+    "Check a branch": "Comprobar una rama",
+    "Check branch %@": "Comprobar la rama %@",
+    "Find or type a branch name": "Busca o escribe el nombre de una rama",
+    "If you were told to switch to a branch, type its name to check it before you use it.": "Si te dijeron que cambiaras a una rama, escribe su nombre para comprobarla antes de usarla.",
+    "If you were told to switch to one of these branches, check it before you use it. Only that branch is downloaded and checked.": "Si te dijeron que cambiaras a una de estas ramas, compruébala antes de usarla. Solo se descarga y comprueba esa rama.",
+    "not in the list": "no está en la lista",
+    "This is a snapshot of %@ without git history, so it has no git hooks of its own. GitStrip checked its code for editor tasks, package scripts and hidden code. Only this branch was checked this time.": "Esta es una instantánea de %@ sin historial de git, así que no tiene hooks de git propios. GitStrip comprobó su código en busca de tareas del editor, scripts de paquetes y código oculto. Esta vez solo se comprobó esta rama."
   },
   "InfoPlist": {
     "NSDesktopFolderUsageDescription": "GitStrip comprueba los archivos comprimidos guardados en el Escritorio (si activas esa opción) y busca proyectos que ejecutan código al abrirse.",

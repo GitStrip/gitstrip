@@ -336,12 +336,14 @@ extension RemoteFetch {
         progress: @Sendable (String) -> Void = { _ in }
     ) async -> [Finding] {
         guard target.host != .direct else { return [] }
-        func unchecked(_ why: String) -> [Finding] {
-            [Finding(kind: .gitHistory, loophole: "git-history-unchecked", action: .none,
+        func unchecked(_ why: String, branches: [String] = []) -> [Finding] {
+            var finding = Finding(kind: .gitHistory, loophole: "git-history-unchecked", action: .none,
                      relativePath: "", absolutePath: target.original, name: loc("Other branches not checked"),
                      trigger: loc("git checkout <branch>, or a link to another branch"),
                      summary: loc("\(why) Scammers often send a clean branch and then ask you to switch to another one. Check each branch's link with GitStrip before you use it."),
-                     content: why, indicators: [], risk: .caution)]
+                     content: why, indicators: [], risk: .caution)
+            finding.uncheckedBranches = branches
+            return [finding]
         }
         let branches: Branches
         do { branches = try await list(target) } catch {
@@ -350,8 +352,11 @@ extension RemoteFetch {
         let scanned = target.ref ?? branches.defaultBranch
         var others = branches.names.filter { $0 != scanned }
         let skipped = max(0, others.count - limit)
+        let beyondLimit = Array(others.dropFirst(limit))
         others = Array(others.prefix(limit))
-        guard !others.isEmpty else { return skipped > 0 ? unchecked(loc("This repository has more branches than GitStrip checks.")) : [] }
+        guard !others.isEmpty else {
+            return skipped > 0 ? unchecked(loc("This repository has more branches than GitStrip checks."), branches: beyondLimit) : []
+        }
 
         var text = ""
         var indicators: [Indicator] = []
@@ -394,15 +399,18 @@ extension RemoteFetch {
                 ? loc("Only the first \(limit) other branches were checked; \(skipped) more were not.")
                 : loc("Only the first \(limit) other branches were checked; at least \(skipped) more were not.")) + "\n"
         }
+        let notChecked = failed + beyondLimit
         guard !risky.isEmpty else {
-            return failed.isEmpty && skipped == 0 ? [] : unchecked(text.trimmingCharacters(in: .whitespacesAndNewlines))
+            return failed.isEmpty && skipped == 0 ? [] : unchecked(text.trimmingCharacters(in: .whitespacesAndNewlines), branches: notChecked)
         }
-        return [Finding(
+        var finding = Finding(
             kind: .gitHistory, loophole: "git-history", action: .none,
             relativePath: "", absolutePath: target.original, name: loc("Risky content on other branches"),
             trigger: loc("git checkout \(risky.first!), or opening a link to that branch"),
             summary: loc("Other branches of this repository hold things that would run or hide code once they are on disk (\(risky.prefix(4).joined(separator: ", ") + (risky.count > 4 ? "…" : ""))). Scammers often send a clean branch and then ask you to switch, for example git checkout docs. Do not clone this repository or switch to those branches."),
             content: text, indicators: indicators.sorted { $0.severity > $1.severity },
-            risk: max(worst, .high))]
+            risk: max(worst, .high))
+        finding.uncheckedBranches = notChecked
+        return [finding]
     }
 }

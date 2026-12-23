@@ -1549,6 +1549,15 @@
     "Mentions crypto wallets": "Згадує криптогаманці",
     "Names crypto wallets (MetaMask, Phantom, Exodus, Solana…). Stealers look for these, but so do legitimate web3 apps and some libraries, so on its own this is not proof.": "Називає криптогаманці (MetaMask, Phantom, Exodus, Solana…). Крадії даних шукають їх, але так само роблять легітимні web3-застосунки й деякі бібліотеки, тож саме по собі це не доказ.",
     "when git runs a hook": "коли git запускає хук",
-    "Only the first %lld other branches were checked; at least %lld more were not.": "Перевірено лише перші %lld інших гілок; ще щонайменше %lld не перевірено."
+    "Only the first %lld other branches were checked; at least %lld more were not.": "Перевірено лише перші %lld інших гілок; ще щонайменше %lld не перевірено.",
+    "%lld more — type part of the name to find one.": "Ще %lld — введіть частину назви, щоб знайти потрібну.",
+    "Branch name": "Назва гілки",
+    "Check a branch": "Перевірити гілку",
+    "Check branch %@": "Перевірити гілку %@",
+    "Find or type a branch name": "Знайдіть або введіть назву гілки",
+    "If you were told to switch to a branch, type its name to check it before you use it.": "Якщо вам сказали перейти на гілку, введіть її назву, щоб перевірити її перед використанням.",
+    "If you were told to switch to one of these branches, check it before you use it. Only that branch is downloaded and checked.": "Якщо вам сказали перейти на одну з цих гілок, перевірте її перед використанням. Завантажується й перевіряється лише ця гілка.",
+    "not in the list": "немає в списку",
+    "This is a snapshot of %@ without git history, so it has no git hooks of its own. GitStrip checked its code for editor tasks, package scripts and hidden code. Only this branch was checked this time.": "Це знімок %@ без історії git, тому власних git-хуків у ньому немає. GitStrip перевірив його код на завдання редактора, скрипти пакетів і прихований код. Цього разу перевірено лише цю гілку."
   }
 }

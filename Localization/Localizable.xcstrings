@@ -6396,6 +6396,64 @@
         }
       }
     },
+    "%lld more — type part of the name to find one.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld weitere – gib einen Teil des Namens ein, um einen zu finden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld más: escribe parte del nombre para encontrar una."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld de plus — tapez une partie du nom pour en trouver une."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld और — किसी को ढूँढने के लिए नाम का कुछ हिस्सा लिखें।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほかに %lld 件 — 名前の一部を入力して探してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld개 더 — 이름 일부를 입력해 찾으세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais %lld — digite parte do nome para encontrar um."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ще %lld — введіть частину назви, щоб знайти потрібну."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还有 %lld 个——输入名称的一部分来查找。"
+          }
+        }
+      }
+    },
     "%lld nested archive(s) opened and scanned": {
       "localizations": {
         "de": {
@@ -15080,6 +15138,64 @@
         }
       }
     },
+    "Branch name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Branch-Name"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre de la rama"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom de la branche"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ब्रांच का नाम"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブランチ名"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "브랜치 이름"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome do branch"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назва гілки"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分支名称"
+          }
+        }
+      }
+    },
     "Branch, tag or commit": {
       "localizations": {
         "de": {
@@ -17168,6 +17284,64 @@
         }
       }
     },
+    "Check a branch": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einen Branch prüfen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobar una rama"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier une branche"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कोई ब्रांच जाँचें"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブランチをチェック"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "브랜치 검사"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificar um branch"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перевірити гілку"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检查分支"
+          }
+        }
+      }
+    },
     "Check a link": {
       "localizations": {
         "de": {
@@ -17280,6 +17454,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "打开之前先检查"
+          }
+        }
+      }
+    },
+    "Check branch %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Branch %@ prüfen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobar la rama %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier la branche %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ब्रांच %@ जाँचें"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブランチ %@ をチェック"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 브랜치 검사"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificar o branch %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перевірити гілку %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检查分支 %@"
           }
         }
       }
@@ -29103,6 +29335,64 @@
         }
       }
     },
+    "Find or type a branch name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Branch-Namen suchen oder eingeben"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca o escribe el nombre de una rama"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cherchez ou tapez le nom d’une branche"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ब्रांच का नाम खोजें या लिखें"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブランチ名を検索または入力"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "브랜치 이름 찾기 또는 입력"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Procure ou digite o nome de um branch"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знайдіть або введіть назву гілки"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查找或输入分支名称"
+          }
+        }
+      }
+    },
     "Findings": {
       "localizations": {
         "de": {
@@ -38354,6 +38644,122 @@
           "stringUnit": {
             "state": "translated",
             "value": "如果保留，它会留在清理后的副本中，你的编辑器、AI 助手或包管理器可能会运行其中的命令（%@）。阅读或审查代码并不需要它。"
+          }
+        }
+      }
+    },
+    "If you were told to switch to a branch, type its name to check it before you use it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn du zu einem Branch wechseln sollst, gib seinen Namen ein und prüfe ihn, bevor du ihn verwendest."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si te dijeron que cambiaras a una rama, escribe su nombre para comprobarla antes de usarla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si l’on vous a demandé de passer sur une branche, tapez son nom pour la vérifier avant de l’utiliser."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अगर आपसे किसी ब्रांच पर जाने को कहा गया है, तो उसे इस्तेमाल करने से पहले उसका नाम लिखकर जाँचें।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブランチを切り替えるよう言われたら、使う前にその名前を入力してチェックしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "브랜치를 바꾸라는 말을 들었다면, 사용하기 전에 그 이름을 입력해 검사하세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se pediram para você mudar para um branch, digite o nome dele para verificá-lo antes de usar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Якщо вам сказали перейти на гілку, введіть її назву, щоб перевірити її перед використанням."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果有人让你切换到某个分支，请先输入它的名称进行检查，再使用它。"
+          }
+        }
+      }
+    },
+    "If you were told to switch to one of these branches, check it before you use it. Only that branch is downloaded and checked.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn du zu einem dieser Branches wechseln sollst, prüfe ihn, bevor du ihn verwendest. Nur dieser Branch wird heruntergeladen und geprüft."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si te dijeron que cambiaras a una de estas ramas, compruébala antes de usarla. Solo se descarga y comprueba esa rama."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si l’on vous a demandé de passer sur l’une de ces branches, vérifiez-la avant de l’utiliser. Seule cette branche est téléchargée et vérifiée."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अगर आपसे इनमें से किसी ब्रांच पर जाने को कहा गया है, तो इस्तेमाल करने से पहले उसे जाँचें। सिर्फ़ वही ब्रांच डाउनलोड करके जाँची जाती है।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これらのブランチのどれかに切り替えるよう言われたら、使う前にチェックしてください。そのブランチだけをダウンロードしてチェックします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 브랜치 중 하나로 바꾸라는 말을 들었다면, 사용하기 전에 검사하세요. 그 브랜치만 내려받아 검사합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se pediram para você mudar para um destes branches, verifique-o antes de usar. Só esse branch é baixado e verificado."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Якщо вам сказали перейти на одну з цих гілок, перевірте її перед використанням. Завантажується й перевіряється лише ця гілка."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果有人让你切换到其中某个分支，请在使用前先检查它。只会下载并检查该分支。"
           }
         }
       }
@@ -66962,6 +67368,64 @@
         }
       }
     },
+    "This is a snapshot of %@ without git history, so it has no git hooks of its own. GitStrip checked its code for editor tasks, package scripts and hidden code. Only this branch was checked this time.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dies ist ein Schnappschuss von %@ ohne Git-Verlauf, daher hat er keine eigenen Git-Hooks. GitStrip hat den Code auf Editor-Aufgaben, Paket-Skripte und versteckten Code geprüft. Diesmal wurde nur dieser Branch geprüft."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta es una instantánea de %@ sin historial de git, así que no tiene hooks de git propios. GitStrip comprobó su código en busca de tareas del editor, scripts de paquetes y código oculto. Esta vez solo se comprobó esta rama."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ceci est un instantané de %@ sans historique git, il n’a donc pas de hooks git propres. GitStrip a vérifié son code à la recherche de tâches d’éditeur, de scripts de paquets et de code caché. Cette fois, seule cette branche a été vérifiée."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह %@ का git इतिहास के बिना स्नैपशॉट है, इसलिए इसके अपने कोई git हुक नहीं हैं। GitStrip ने इसके कोड में एडिटर टास्क, पैकेज स्क्रिप्ट और छिपा कोड जाँचा। इस बार सिर्फ़ यही ब्रांच जाँची गई।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これは git 履歴のない %@ のスナップショットなので、独自の git フックはありません。GitStrip はコードにエディタのタスク、パッケージスクリプト、隠しコードがないかチェックしました。今回はこのブランチだけをチェックしました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이것은 git 기록이 없는 %@의 스냅숏이므로 자체 git 훅이 없습니다. GitStrip은 코드에서 편집기 작업, 패키지 스크립트, 숨겨진 코드를 검사했습니다. 이번에는 이 브랜치만 검사했습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este é um snapshot de %@ sem histórico do git, então não tem hooks do git próprios. O GitStrip verificou o código em busca de tarefas do editor, scripts de pacotes e código oculto. Desta vez, só este branch foi verificado."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Це знімок %@ без історії git, тому власних git-хуків у ньому немає. GitStrip перевірив його код на завдання редактора, скрипти пакетів і прихований код. Цього разу перевірено лише цю гілку."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这是 %@ 的快照，不含 git 历史，因此没有自己的 git 钩子。GitStrip 已检查其代码中的编辑器任务、包脚本和隐藏代码。这次只检查了这个分支。"
+          }
+        }
+      }
+    },
     "This is a snapshot of the default branch without git history, so it has no git hooks of its own. GitStrip checked its code for editor tasks, package scripts and hidden code, and checked the repository's other branches the same way (see \"Risky content on other branches\" if any of them hold something). The cleaned copy is of the default branch only.": {
       "localizations": {
         "de": {
@@ -82115,6 +82579,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "未被 GitStrip 更改"
+          }
+        }
+      }
+    },
+    "not in the list": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nicht in der Liste"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no está en la lista"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "absente de la liste"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सूची में नहीं"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リストにありません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "목록에 없음"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não está na lista"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "немає в списку"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不在列表中"
           }
         }
       }

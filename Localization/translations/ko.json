@@ -1433,7 +1433,16 @@
     "Mentions crypto wallets": "암호화폐 지갑을 언급함",
     "Names crypto wallets (MetaMask, Phantom, Exodus, Solana…). Stealers look for these, but so do legitimate web3 apps and some libraries, so on its own this is not proof.": "암호화폐 지갑(MetaMask, Phantom, Exodus, Solana…)을 언급합니다. 정보 탈취 악성코드가 이를 찾지만, 정상적인 web3 앱과 일부 라이브러리도 마찬가지이므로 이것만으로는 증거가 되지 않습니다.",
     "when git runs a hook": "git이 훅을 실행할 때",
-    "Only the first %lld other branches were checked; at least %lld more were not.": "다른 브랜치 중 처음 %lld개만 확인했으며, 최소 %lld개는 확인하지 않았습니다."
+    "Only the first %lld other branches were checked; at least %lld more were not.": "다른 브랜치 중 처음 %lld개만 확인했으며, 최소 %lld개는 확인하지 않았습니다.",
+    "%lld more — type part of the name to find one.": "%lld개 더 — 이름 일부를 입력해 찾으세요.",
+    "Branch name": "브랜치 이름",
+    "Check a branch": "브랜치 검사",
+    "Check branch %@": "%@ 브랜치 검사",
+    "Find or type a branch name": "브랜치 이름 찾기 또는 입력",
+    "If you were told to switch to a branch, type its name to check it before you use it.": "브랜치를 바꾸라는 말을 들었다면, 사용하기 전에 그 이름을 입력해 검사하세요.",
+    "If you were told to switch to one of these branches, check it before you use it. Only that branch is downloaded and checked.": "이 브랜치 중 하나로 바꾸라는 말을 들었다면, 사용하기 전에 검사하세요. 그 브랜치만 내려받아 검사합니다.",
+    "not in the list": "목록에 없음",
+    "This is a snapshot of %@ without git history, so it has no git hooks of its own. GitStrip checked its code for editor tasks, package scripts and hidden code. Only this branch was checked this time.": "이것은 git 기록이 없는 %@의 스냅숏이므로 자체 git 훅이 없습니다. GitStrip은 코드에서 편집기 작업, 패키지 스크립트, 숨겨진 코드를 검사했습니다. 이번에는 이 브랜치만 검사했습니다."
   },
   "InfoPlist": {
     "NSDesktopFolderUsageDescription": "GitStrip은 데스크탑에 저장된 아카이브를 확인하고(이 기능을 켠 경우), 열 때 코드를 실행하는 프로젝트를 찾습니다.",

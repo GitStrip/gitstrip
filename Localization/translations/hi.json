@@ -1469,6 +1469,15 @@
     "Mentions crypto wallets": "क्रिप्टो वॉलेट का ज़िक्र करता है",
     "Names crypto wallets (MetaMask, Phantom, Exodus, Solana…). Stealers look for these, but so do legitimate web3 apps and some libraries, so on its own this is not proof.": "क्रिप्टो वॉलेट के नाम लेता है (MetaMask, Phantom, Exodus, Solana…)। चोरी करने वाले इन्हें खोजते हैं, पर असली web3 ऐप और कुछ लाइब्रेरी भी, इसलिए अकेले यह सबूत नहीं है।",
     "when git runs a hook": "जब git कोई हुक चलाता है",
-    "Only the first %lld other branches were checked; at least %lld more were not.": "सिर्फ़ पहली %lld दूसरी branches जाँची गईं; कम से कम %lld और नहीं जाँची गईं।"
+    "Only the first %lld other branches were checked; at least %lld more were not.": "सिर्फ़ पहली %lld दूसरी branches जाँची गईं; कम से कम %lld और नहीं जाँची गईं।",
+    "%lld more — type part of the name to find one.": "%lld और — किसी को ढूँढने के लिए नाम का कुछ हिस्सा लिखें।",
+    "Branch name": "ब्रांच का नाम",
+    "Check a branch": "कोई ब्रांच जाँचें",
+    "Check branch %@": "ब्रांच %@ जाँचें",
+    "Find or type a branch name": "ब्रांच का नाम खोजें या लिखें",
+    "If you were told to switch to a branch, type its name to check it before you use it.": "अगर आपसे किसी ब्रांच पर जाने को कहा गया है, तो उसे इस्तेमाल करने से पहले उसका नाम लिखकर जाँचें।",
+    "If you were told to switch to one of these branches, check it before you use it. Only that branch is downloaded and checked.": "अगर आपसे इनमें से किसी ब्रांच पर जाने को कहा गया है, तो इस्तेमाल करने से पहले उसे जाँचें। सिर्फ़ वही ब्रांच डाउनलोड करके जाँची जाती है।",
+    "not in the list": "सूची में नहीं",
+    "This is a snapshot of %@ without git history, so it has no git hooks of its own. GitStrip checked its code for editor tasks, package scripts and hidden code. Only this branch was checked this time.": "यह %@ का git इतिहास के बिना स्नैपशॉट है, इसलिए इसके अपने कोई git हुक नहीं हैं। GitStrip ने इसके कोड में एडिटर टास्क, पैकेज स्क्रिप्ट और छिपा कोड जाँचा। इस बार सिर्फ़ यही ब्रांच जाँची गई।"
   }
 }
