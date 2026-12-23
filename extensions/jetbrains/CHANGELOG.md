@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.2
+
+- Released alongside GitStrip 2.4.2, which can check any branch it did not check by itself, shows the full path of what it checked, and no longer shows a clean result when a malicious branch sits beside a clean one.
+
 ## 2.4.1
 
 - Released alongside GitStrip 2.4.1, which reports fewer false alarms in ordinary web projects (husky, build output, bundled libraries) while still catching real threats.

@@ -250,7 +250,7 @@
       "title" : "Collects information about your computer"
     }
   ],
-  "generator" : "GitStrip 2.4.1",
+  "generator" : "GitStrip 2.4.2",
   "licence" : "MIT",
   "loopholes" : [
     {
