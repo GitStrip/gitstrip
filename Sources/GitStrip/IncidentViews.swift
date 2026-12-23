@@ -341,6 +341,7 @@ struct BackgroundSettingsView: View {
             }
             Toggle("Also check the Desktop", isOn: $watcher.watchDesktop).disabled(!watcher.isEnabled)
             Toggle("Notify me when a file is fine, too", isOn: $watcher.notifyClean).disabled(!watcher.isEnabled)
+            ProjectFoldersView(watcher: watcher)
             Toggle("Open GitStrip at login (keeps checking with the window closed)", isOn: $loginItem)
                 .onChange(of: loginItem) { _, on in
                     do { try LoginItem.set(on); loginError = nil } catch { loginError = error.localizedDescription; loginItem = LoginItem.isEnabled }
@@ -351,6 +352,50 @@ struct BackgroundSettingsView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .onAppear { model.refreshNotificationPermission() }
+    }
+}
+
+
+/// Folders where code arrives without passing through Downloads (git clone in Terminal, say).
+struct ProjectFoldersView: View {
+    @Bindable var watcher: DownloadsWatcher
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Also check new projects in these folders").padding(.top, 4)
+            ForEach(watcher.projectFolders, id: \.self) { folder in
+                HStack {
+                    Image(systemName: "folder")
+                    Text(verbatim: (folder.path as NSString).abbreviatingWithTildeInPath).lineLimit(1).truncationMode(.middle)
+                    Spacer()
+                    Button("Remove") { watcher.projectFolders.removeAll { $0 == folder } }.controlSize(.small)
+                }
+            }
+            HStack {
+                Button("Add Folder…", action: choose).controlSize(.small)
+                ForEach(watcher.suggestedProjectFolders.prefix(3), id: \.self) { folder in
+                    Button {
+                        watcher.projectFolders.append(folder)
+                    } label: {
+                        Text(verbatim: "+ " + (folder.path as NSString).abbreviatingWithTildeInPath)
+                    }.controlSize(.small)
+                }
+            }
+            Text("A repository cloned or unpacked into one of these folders (or one folder down) is checked as it arrives. GitStrip only warns you here; it never moves your own projects.")
+                .font(.caption).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .disabled(!watcher.isEnabled)
+    }
+
+    private func choose() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = true
+        panel.prompt = loc("Watch")
+        guard panel.runModal() == .OK else { return }
+        for url in panel.urls where !watcher.projectFolders.contains(url) { watcher.projectFolders.append(url) }
     }
 }
 

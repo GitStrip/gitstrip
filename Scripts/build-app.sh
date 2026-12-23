@@ -154,6 +154,16 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>NSDownloadsFolderUsageDescription</key><string>${DOWNLOADS_USAGE}</string>
     <key>NSDesktopFolderUsageDescription</key><string>${DESKTOP_USAGE}</string>
     <key>NSDocumentsFolderUsageDescription</key><string>${DOCUMENTS_USAGE}</string>
+    <key>NSServices</key>
+    <array>
+        <dict>
+            <key>NSMenuItem</key><dict><key>default</key><string>Check with GitStrip</string></dict>
+            <key>NSMessage</key><string>checkWithGitStrip</string>
+            <key>NSPortName</key><string>GitStrip</string>
+            <key>NSRequiredContext</key><dict/>
+            <key>NSSendFileTypes</key><array><string>public.folder</string><string>public.archive</string><string>public.data</string></array>
+        </dict>
+    </array>
     <key>CFBundleDocumentTypes</key>
     <array>
         <dict>

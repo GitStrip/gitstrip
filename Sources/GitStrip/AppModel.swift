@@ -233,11 +233,14 @@ final class AppModel {
 
     /// Called by the Downloads watcher for a new archive (or a folder a browser just unpacked).
     /// Checks run one at a time.
-    func scanInBackground(_ url: URL) {
+    func scanInBackground(_ url: URL, inProjectFolder: Bool = false) {
         guard !backgroundQueue.contains(url) else { return }
+        if inProjectFolder { projectFolderItems.insert(url) }
         backgroundQueue.append(url)
         runBackgroundQueue()
     }
+    /// Items from the person's project folders: folders among them are checked but never moved.
+    private var projectFolderItems: Set<URL> = []
 
     private func runBackgroundQueue() {
         guard !backgroundRunning, !backgroundQueue.isEmpty else { return }
@@ -251,16 +254,23 @@ final class AppModel {
     }
 
     private func backgroundScan(_ url: URL) async {
+        let inProjects = projectFolderItems.remove(url) != nil
         do {
-                let result = try await AppModel.scan(url, quarantine: quarantine, evidence: evidence, holdFolders: true,
+                let result = try await AppModel.scan(url, quarantine: quarantine, evidence: evidence, holdFolders: !inProjects,
                                                      byteLimit: AppModel.backgroundByteLimit)
                 let malicious = Quarantine.isMalicious(result.report)
                 recentChecks.insert(RecentCheck(name: url.lastPathComponent, date: Date(), malicious: malicious), at: 0)
                 if recentChecks.count > 10 { recentChecks.removeLast() }
-                if malicious {
+                if malicious && result.held == nil {
+                    Notifier.post(title: loc("Code that runs by itself in \(url.lastPathComponent)"),
+                                  body: loc("Do not open it, run git or install anything in it yet. Click to see what GitStrip found."),
+                                  id: result.record.id)
+                } else if malicious {
                     Notifier.post(title: loc("Malicious file moved out of \(url.deletingLastPathComponent().lastPathComponent)"),
                                   body: loc("\(url.lastPathComponent) contains code that would run on your Mac. GitStrip moved it to its holding area. Click to review it."),
                                   id: result.record.id)
+                }
+                if malicious {
                     if isBusy {
                         pending.append(PendingDetection(workspace: result.workspace, report: result.report, record: result.record,
                                                         held: result.held, originalURL: url))

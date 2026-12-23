@@ -20,12 +20,28 @@ final class DownloadsWatcher {
     var notifyClean: Bool {
         didSet { UserDefaults.standard.set(notifyClean, forKey: "notifyClean") }
     }
+    /// Folders where the person keeps projects (~/Code, say). Code often arrives there by `git clone`
+    /// without passing through Downloads. A new repository or archive in one is checked, but never
+    /// moved: it may be the person's own work.
+    var projectFolders: [URL] {
+        didSet {
+            UserDefaults.standard.set(projectFolders.map(\.path), forKey: "watchProjectFolders")
+            restart()
+        }
+    }
     private(set) var isRunning = false
     /// Watched folders macOS will not let GitStrip read (Files and Folders access refused).
     private(set) var unreadable: [URL] = []
-    var onItem: ((URL) -> Void)?
+    /// A new item to check, and whether it is in one of the project folders (rather than Downloads).
+    var onItem: ((URL, Bool) -> Void)?
 
     private var stream: FSEventStreamRef?
+    /// Directory-level events for the project folders (cheap even while builds write thousands of files).
+    private var projectStream: FSEventStreamRef?
+    /// The children of each project folder (and of grouping folders inside them) last seen, to spot new ones.
+    private var known: [String: Set<String>] = [:]
+    /// Items found in a project folder, still settling.
+    private var fromProjects: Set<String> = []
     /// Paths being watched for their download to finish: last size and modification date seen.
     private var settling: [String: (size: Int64, modified: Date, checks: Int)] = [:]
     /// Items already handed over (path + size + date), so one download is checked once.
@@ -40,6 +56,25 @@ final class DownloadsWatcher {
         isEnabled = d.object(forKey: "watchDownloads") as? Bool ?? true
         watchDesktop = d.object(forKey: "watchDesktop") as? Bool ?? false
         notifyClean = d.object(forKey: "notifyClean") as? Bool ?? false
+        projectFolders = (d.stringArray(forKey: "watchProjectFolders") ?? []).map { URL(fileURLWithPath: $0, isDirectory: true) }
+    }
+
+    /// Common places for projects that exist on this Mac and are not watched yet.
+    var suggestedProjectFolders: [URL] {
+        let home = FileManager.default.homeDirectoryForCurrentUser
+        let watched = Set(projectFolders.map { comparablePath($0) })
+        return ["Code", "Projects", "Developer", "src", "dev", "repos", "GitHub", "git", "workspace", "Sites"]
+            .map { home.appendingPathComponent($0, isDirectory: true) }
+            .filter { var d: ObjCBool = false; return FileManager.default.fileExists(atPath: $0.path, isDirectory: &d) && d.boolValue }
+            .filter { !watched.contains(comparablePath($0)) }
+    }
+
+    private var projectRoots: [URL] {
+        // For testing: GITSTRIP_PROJECT_DIR replaces the chosen project folders.
+        let env = ProcessInfo.processInfo.environment
+        if let override = env["GITSTRIP_PROJECT_DIR"], !override.isEmpty { return [canonicalURL(URL(fileURLWithPath: override, isDirectory: true))] }
+        if env["GITSTRIP_WATCH_DIR"]?.isEmpty == false { return [] }
+        return projectFolders.map(canonicalURL)
     }
 
     var folders: [URL] {
@@ -78,6 +113,7 @@ final class DownloadsWatcher {
         FSEventStreamStart(s)
         stream = s
         isRunning = true
+        startProjectStream()
         // FSEvents reports new files without asking macOS for access, so the "GitStrip would like to
         // access files in your Downloads folder" prompt would otherwise appear only when the first
         // download is opened, after it has arrived. Ask now instead. On first launch this waits for
@@ -89,7 +125,7 @@ final class DownloadsWatcher {
     /// and records the folders GitStrip cannot read. Runs off the main thread: the prompt waits for an answer.
     func checkAccess() {
         guard isEnabled else { unreadable = []; return }
-        let folders = self.folders
+        let folders = self.folders + self.projectRoots
         Task.detached(priority: .userInitiated) {
             let refused = folders.filter { (try? FileManager.default.contentsOfDirectory(atPath: $0.path)) == nil }
             await MainActor.run { self.unreadable = refused }
@@ -101,7 +137,71 @@ final class DownloadsWatcher {
 
     static let filesAndFoldersSettings = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_FilesAndFolders")!
 
+    private func startProjectStream() {
+        let roots = projectRoots
+        guard projectStream == nil, !roots.isEmpty else { return }
+        known = [:]
+        for root in roots { snapshot(root, depth: 0) }
+        var context = FSEventStreamContext(version: 0, info: Unmanaged.passUnretained(self).toOpaque(),
+                                           retain: nil, release: nil, copyDescription: nil)
+        let callback: FSEventStreamCallback = { _, info, _, rawPaths, _, _ in
+            guard let info else { return }
+            let watcher = Unmanaged<DownloadsWatcher>.fromOpaque(info).takeUnretainedValue()
+            let paths = Unmanaged<CFArray>.fromOpaque(rawPaths).takeUnretainedValue() as? [String] ?? []
+            MainActor.assumeIsolated { watcher.projectFoldersChanged(paths) }
+        }
+        let flags = UInt32(kFSEventStreamCreateFlagUseCFTypes)
+        guard let s = FSEventStreamCreate(nil, callback, &context, roots.map(\.path) as CFArray,
+                                          FSEventStreamEventId(kFSEventStreamEventIdSinceNow), 2.0, flags) else { return }
+        FSEventStreamSetDispatchQueue(s, .main)
+        FSEventStreamStart(s)
+        projectStream = s
+    }
+
+    /// Records a folder's children. A child folder that is not itself a repository (an organisation
+    /// folder such as ~/Code/acme) is recorded too, so a repository cloned into it is noticed.
+    private func snapshot(_ folder: URL, depth: Int) {
+        let fm = FileManager.default
+        guard let names = try? fm.contentsOfDirectory(atPath: folder.path) else { return }
+        known[comparablePath(folder)] = Set(names)
+        guard depth == 0 else { return }
+        for name in names where !name.hasPrefix(".") {
+            let child = folder.appendingPathComponent(name, isDirectory: true)
+            if isGroupingFolder(child) { snapshot(child, depth: 1) }
+        }
+    }
+
+    private func isGroupingFolder(_ url: URL) -> Bool {
+        var isDir: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue else { return false }
+        let markers = [".git", "package.json", "Cargo.toml", "go.mod", "pyproject.toml", "composer.json", "build.gradle", "pom.xml", "Package.swift"]
+        return !markers.contains { FileManager.default.fileExists(atPath: url.appendingPathComponent($0).path) }
+    }
+
+    private func projectFoldersChanged(_ paths: [String]) {
+        let roots = Set(projectRoots.map { comparablePath($0) })
+        for path in Set(paths.map { comparablePath(URL(fileURLWithPath: $0, isDirectory: true)) }) {
+            guard let before = known[path] else { continue }   // only project folders and grouping folders
+            let folder = URL(fileURLWithPath: path, isDirectory: true)
+            guard let now = try? FileManager.default.contentsOfDirectory(atPath: folder.path) else { continue }
+            known[path] = Set(now)
+            for name in Set(now).subtracting(before) where !name.hasPrefix(".") {
+                let item = folder.appendingPathComponent(name)
+                if roots.contains(path), isGroupingFolder(item) { snapshot(item, depth: 1) }
+                fromProjects.insert(item.path)
+                consider(item)
+            }
+        }
+    }
+
     func stop() {
+        if let p = projectStream {
+            FSEventStreamStop(p)
+            FSEventStreamInvalidate(p)
+            FSEventStreamRelease(p)
+            projectStream = nil
+            known = [:]
+        }
         guard let s = stream else { return }
         FSEventStreamStop(s)
         FSEventStreamInvalidate(s)
@@ -115,8 +215,12 @@ final class DownloadsWatcher {
         let roots = Set(folders.map { comparablePath($0) })
         for (path, flag) in zip(paths, flags) {
             let url = URL(fileURLWithPath: path)
-            // Only items directly inside a watched folder: that is where browsers and chat apps save.
-            guard roots.contains(comparablePath(url.deletingLastPathComponent())) else { continue }
+            // Items directly inside a watched folder (where browsers save), and files one folder down
+            // (where chat apps save: ~/Downloads/Telegram Desktop/, for example).
+            let parent = url.deletingLastPathComponent()
+            let isFile = flag & UInt32(kFSEventStreamEventFlagItemIsFile) != 0
+            guard roots.contains(comparablePath(parent))
+                    || (isFile && roots.contains(comparablePath(parent.deletingLastPathComponent()))) else { continue }
             let interesting = flag & UInt32(kFSEventStreamEventFlagItemCreated | kFSEventStreamEventFlagItemRenamed
                                             | kFSEventStreamEventFlagItemModified) != 0
             guard interesting, FileManager.default.fileExists(atPath: path) else { continue }
@@ -149,11 +253,12 @@ final class DownloadsWatcher {
                 return
             }
             settling[url.path] = nil
+            let inProjects = fromProjects.remove(url.path) != nil
             let key = "\(url.path)|\(size)|\(modified.timeIntervalSince1970)"
             guard !handled.contains(key) else { return }
-            if isDir ? folderLooksLikeAProject(url) : (ArchiveTool.isArchive(url) || ArchiveTool.looksLikeArchive(url)) {
+            if isDir ? folderLooksLikeAProject(url, archivesAtTop: inProjects) : (ArchiveTool.isArchive(url) || ArchiveTool.looksLikeArchive(url)) {
                 handled.insert(key)
-                onItem?(url)
+                onItem?(url, inProjects)
             }
         }
     }
@@ -169,7 +274,9 @@ final class DownloadsWatcher {
     }
 
     /// A new folder is worth checking if it holds a git folder or any editor/AI/tool settings near the top.
-    private func folderLooksLikeAProject(_ url: URL) -> Bool {
+    /// In Downloads, archives directly inside a new folder do not count: that is a chat app's download
+    /// folder (~/Downloads/Telegram Desktop), and each archive in it is checked, and moved, on its own.
+    private func folderLooksLikeAProject(_ url: URL, archivesAtTop: Bool) -> Bool {
         guard let e = FileManager.default.enumerator(at: url, includingPropertiesForKeys: [.isDirectoryKey], options: [],
                                                      errorHandler: { _, _ in true }) else { return false }
         var seen = 0
@@ -179,7 +286,8 @@ final class DownloadsWatcher {
             let name = item.lastPathComponent
             let isDir = (try? item.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true
             if name.lowercased() == ".git" || ToolRule.match(name: name, isDirectory: isDir) != nil
-                || Scanner.projectHookFolders.contains(name.lowercased()) || ArchiveTool.isArchive(item) {
+                || Scanner.projectHookFolders.contains(name.lowercased())
+                || (ArchiveTool.isArchive(item) && (archivesAtTop || e.level > 1)) {
                 return true
             }
         }

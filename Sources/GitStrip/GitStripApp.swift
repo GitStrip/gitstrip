@@ -62,6 +62,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         // Needed when launched as a bare executable (swift run) rather than from the .app bundle.
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
+        // Finder ▸ right-click ▸ Quick Actions (or Services) ▸ Check with GitStrip.
+        NSApp.servicesProvider = self
+        NSUpdateDynamicServices()
         MainActor.assumeIsolated {
             let model = AppModel.shared
             model.purgeExpired()
@@ -74,7 +77,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
                     AppModel.shared.checkExpiries()
                 }
             }
-            model.watcher.onItem = { url in model.scanInBackground(url) }
+            model.watcher.onItem = { url, inProjects in model.scanInBackground(url, inProjectFolder: inProjects) }
             model.watcher.restart()
             if Notifier.available {
                 UNUserNotificationCenter.current().delegate = self
@@ -111,6 +114,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
                                             withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
         completionHandler([.banner, .sound, .list])
+    }
+
+    /// The Finder service: checks the chosen folder or file, exactly as if it had been dropped on the window.
+    @objc func checkWithGitStrip(_ pasteboard: NSPasteboard, userData: String?, error: AutoreleasingUnsafeMutablePointer<NSString?>) {
+        guard let url = (pasteboard.readObjects(forClasses: [NSURL.self],
+                                                options: [.urlReadingFileURLsOnly: true]) as? [URL])?.first else {
+            error.pointee = loc("Choose a folder or a file to check.") as NSString
+            return
+        }
+        Task { @MainActor in
+            NSApp.activate(ignoringOtherApps: true)
+            AppModel.shared.open(url)
+        }
     }
 
     /// Files dropped on the Dock icon or opened with "Open With → GitStrip".
