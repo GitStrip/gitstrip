@@ -1,4 +1,5 @@
-// Update check against GitHub Releases (not the Marketplace). Uses Node's https module only.
+// Update check against a small manifest on gitstrip.github.io (not the Marketplace); the vsix
+// itself comes from GitHub Releases. Uses Node's https module only.
 // Nothing here imports `vscode`.
 
 import { createHash } from 'node:crypto';
@@ -7,10 +8,12 @@ import * as https from 'node:https';
 import * as os from 'node:os';
 import * as path from 'node:path';
 
-export const RELEASES_API = 'https://api.github.com/repos/GitStrip/gitstrip/releases/latest';
+export const MANIFEST_URL = 'https://gitstrip.github.io/vscode/latest.json';
 export const USER_AGENT = 'GitStrip-VSCode';
-/** Hosts a download may come from or be redirected to. GitHub serves release files from the last two. */
-export const ALLOWED_HOSTS = new Set(['api.github.com', 'github.com', 'objects.githubusercontent.com', 'release-assets.githubusercontent.com']);
+/** The only host the update manifest is read from. */
+export const MANIFEST_HOSTS: ReadonlySet<string> = new Set(['gitstrip.github.io']);
+/** Hosts the vsix may come from or be redirected to. GitHub serves release files from the last two. */
+export const DOWNLOAD_HOSTS: ReadonlySet<string> = new Set(['github.com', 'objects.githubusercontent.com', 'release-assets.githubusercontent.com']);
 
 const SEMVER = /^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/;
 
@@ -63,76 +66,53 @@ export function compareSemver(a: string, b: string): number {
     return 0;
 }
 
-/** Reads a `.sha256` file (`<hex>  <filename>`, `<hex> *<filename>` or just `<hex>`). */
-export function parseSha256File(text: string, expectedName: string): string | undefined {
-    for (const raw of text.split(/\r?\n/)) {
-        const line = raw.trim();
-        if (line === '') {
-            continue;
-        }
-        const m = /^([0-9a-fA-F]{64})(?:\s+\*?(.+))?$/.exec(line);
-        if (!m) {
-            return undefined;
-        }
-        if (m[2] !== undefined && path.basename(m[2].trim()) !== expectedName) {
-            continue;
-        }
-        return m[1].toLowerCase();
-    }
-    return undefined;
-}
-
-export interface UpdateAsset {
+export interface UpdateManifest {
     version: string;
+    url: string;
+    sha256: string;
+    /** The vsix file name, taken from the URL. */
     name: string;
-    vsixUrl: string;
-    shaUrl: string;
-    releaseUrl: string;
 }
 
-/** Finds `gitstrip-vscode-<version>.vsix` and its `.sha256` in a GitHub release. */
-export function findVsixAsset(release: unknown): UpdateAsset | undefined {
-    if (!release || typeof release !== 'object') {
+/**
+ * Checks the update manifest ({"version", "url", "sha256"}). Unknown extra fields are ignored.
+ * Returns undefined if anything is missing or not as expected.
+ */
+export function parseManifest(data: unknown): UpdateManifest | undefined {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
         return undefined;
     }
-    const r = release as { assets?: unknown; html_url?: unknown; draft?: unknown; prerelease?: unknown };
-    if (r.draft === true || r.prerelease === true || !Array.isArray(r.assets)) {
+    const d = data as Record<string, unknown>;
+    const { version, url, sha256 } = d;
+    if (typeof version !== 'string' || !SEMVER.test(version) || version.startsWith('v')) {
         return undefined;
     }
-    const assets = r.assets.flatMap((a): Array<{ name: string; url: string }> => {
-        const x = a as { name?: unknown; browser_download_url?: unknown } | null;
-        return typeof x?.name === 'string' && typeof x.browser_download_url === 'string' ? [{ name: x.name, url: x.browser_download_url }] : [];
-    });
-    let best: UpdateAsset | undefined;
-    for (const a of assets) {
-        const m = /^gitstrip-vscode-(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\.vsix$/.exec(a.name);
-        if (!m) {
-            continue;
-        }
-        const sha = assets.find((s) => s.name === `${a.name}.sha256`);
-        if (!sha || !isAllowedUrl(a.url) || !isAllowedUrl(sha.url)) {
-            continue;
-        }
-        if (!best || compareSemver(m[1], best.version) > 0) {
-            best = { version: m[1], name: a.name, vsixUrl: a.url, shaUrl: sha.url, releaseUrl: typeof r.html_url === 'string' ? r.html_url : 'https://github.com/GitStrip/gitstrip/releases/latest' };
-        }
+    if (typeof url !== 'string' || !isAllowedUrl(url, DOWNLOAD_HOSTS)) {
+        return undefined;
     }
-    return best;
+    const name = decodeURIComponent(new URL(url).pathname.split('/').pop() ?? '');
+    if (!/^[A-Za-z0-9._-]+\.vsix$/.test(name)) {
+        return undefined;
+    }
+    if (typeof sha256 !== 'string' || !/^[0-9a-fA-F]{64}$/.test(sha256)) {
+        return undefined;
+    }
+    return { version, url, sha256: sha256.toLowerCase(), name };
 }
 
-export function isAllowedUrl(url: string): boolean {
+export function isAllowedUrl(url: string, hosts: ReadonlySet<string>): boolean {
     try {
         const u = new URL(url);
-        return u.protocol === 'https:' && ALLOWED_HOSTS.has(u.hostname.toLowerCase()) && u.port === '' && u.username === '' && u.password === '';
+        return u.protocol === 'https:' && hosts.has(u.hostname.toLowerCase()) && u.port === '' && u.username === '' && u.password === '';
     } catch {
         return false;
     }
 }
 
 /** GET over HTTPS, following up to 5 redirects, each to an allowed host only. */
-export function httpsGet(url: string, maxBytes: number, accept = 'application/octet-stream', redirects = 5): Promise<Buffer> {
+export function httpsGet(url: string, hosts: ReadonlySet<string>, maxBytes: number, accept = 'application/octet-stream', redirects = 5): Promise<Buffer> {
     return new Promise((resolve, reject) => {
-        if (!isAllowedUrl(url)) {
+        if (!isAllowedUrl(url, hosts)) {
             reject(new Error(`refusing to download from ${url}`));
             return;
         }
@@ -145,7 +125,7 @@ export function httpsGet(url: string, maxBytes: number, accept = 'application/oc
                     return;
                 }
                 const next = new URL(res.headers.location, url).toString();
-                httpsGet(next, maxBytes, accept, redirects - 1).then(resolve, reject);
+                httpsGet(next, hosts, maxBytes, accept, redirects - 1).then(resolve, reject);
                 return;
             }
             if (status !== 200) {
@@ -171,29 +151,24 @@ export function httpsGet(url: string, maxBytes: number, accept = 'application/oc
     });
 }
 
-export async function fetchLatestAsset(): Promise<UpdateAsset | undefined> {
-    const body = await httpsGet(RELEASES_API, 2 * 1024 * 1024, 'application/vnd.github+json');
-    return findVsixAsset(JSON.parse(body.toString('utf8')));
+/** Reads the update manifest from gitstrip.github.io. Undefined if it is not valid. */
+export async function fetchManifest(): Promise<UpdateManifest | undefined> {
+    const body = await httpsGet(MANIFEST_URL, MANIFEST_HOSTS, 64 * 1024, 'application/json');
+    return parseManifest(JSON.parse(body.toString('utf8')));
 }
 
 export function sha256Hex(data: Buffer): string {
     return createHash('sha256').update(data).digest('hex');
 }
 
-/** Downloads the vsix and its checksum into a new private temporary folder and checks the hash. */
-export async function downloadVerified(asset: UpdateAsset): Promise<string> {
-    const shaText = (await httpsGet(asset.shaUrl, 64 * 1024, 'application/octet-stream')).toString('utf8');
-    const expected = parseSha256File(shaText, asset.name);
-    if (!expected) {
-        throw new Error('the checksum file could not be read');
-    }
-    const vsix = await httpsGet(asset.vsixUrl, 50 * 1024 * 1024, 'application/octet-stream');
-    const actual = sha256Hex(vsix);
-    if (actual !== expected) {
+/** Downloads the vsix into a new private temporary folder and checks it against the manifest's hash. */
+export async function downloadVerified(manifest: UpdateManifest): Promise<string> {
+    const vsix = await httpsGet(manifest.url, DOWNLOAD_HOSTS, 50 * 1024 * 1024, 'application/octet-stream');
+    if (sha256Hex(vsix) !== manifest.sha256) {
         throw new Error('the download does not match its checksum');
     }
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gitstrip-vscode-'));
-    const file = path.join(dir, asset.name);
+    const file = path.join(dir, manifest.name);
     fs.writeFileSync(file, vsix, { mode: 0o600, flag: 'wx' });
     return file;
 }

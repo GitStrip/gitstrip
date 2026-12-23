@@ -87,7 +87,7 @@
           "type": "boolean",
           "default": true,
           "scope": "application",
-          "markdownDescription": "Check GitHub at most once a day for a newer version of this extension. This is the extension's only network request."
+          "markdownDescription": "Check gitstrip.github.io at most once a day for a newer version of this extension. This, and the download if you choose Update, are the extension's only network requests."
         },
         "gitstrip.enabled": {
           "type": "boolean",

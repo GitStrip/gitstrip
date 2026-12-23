@@ -9,7 +9,7 @@ import { basicCheck } from './basicCheck';
 import { detailsHtml } from './details';
 import { decide, Finding, fingerprint, isUrgent, NEEDS_A_STEP, modalSummary, plainLine, resolveFindingFile, ScanResult, sortFindings } from './model';
 import { APP_PATH, findScanner, RunHandle, runScanner, ScanError } from './scanner';
-import { compareSemver, downloadVerified, fetchLatestAsset, UpdateAsset } from './updates';
+import { compareSemver, downloadVerified, fetchManifest, UpdateManifest } from './updates';
 
 const KNOWN_KEY = 'gitstrip.knownProjects';
 const LAST_UPDATE_KEY = 'gitstrip.lastUpdateCheck';
@@ -387,9 +387,9 @@ async function checkForUpdates(manual: boolean): Promise<void> {
     }
     await ctx.globalState.update(LAST_UPDATE_KEY, Date.now());
     const current = String(ctx.extension.packageJSON.version ?? '0.0.0');
-    let asset: UpdateAsset | undefined;
+    let asset: UpdateManifest | undefined;
     try {
-        asset = await fetchLatestAsset();
+        asset = await fetchManifest();
     } catch (err) {
         if (manual) {
             void vscode.window.showErrorMessage(`GitStrip could not check for updates: ${(err as Error).message}`);
@@ -404,7 +404,7 @@ async function checkForUpdates(manual: boolean): Promise<void> {
     }
     const choice = await vscode.window.showInformationMessage(`GitStrip extension ${asset.version} is available.`, 'Update', 'Release Notes');
     if (choice === 'Release Notes') {
-        void vscode.env.openExternal(vscode.Uri.parse(asset.releaseUrl));
+        void vscode.env.openExternal(vscode.Uri.parse('https://github.com/GitStrip/gitstrip/releases'));
         return;
     }
     if (choice !== 'Update') {

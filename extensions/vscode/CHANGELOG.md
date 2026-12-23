@@ -9,4 +9,4 @@ First release of the GitStrip extension for VS Code (and Cursor, Windsurf and VS
 - Warns with a modal message when something on disk would run by itself: git hooks, git settings that run commands, VS Code tasks that run when the folder opens, npm install scripts, AI-assistant and MCP settings, dev containers and more.
 - A read-only details view, Problems panel entries on the affected files, and a status bar shield.
 - “I Know This Project”, stored in your editor (never in the project), so you can keep working on your own projects; it warns again if anything changes.
-- Updates from GitHub Releases, checked at most once a day, verified by SHA-256 before installing.
+- Offers updates: at most once a day it reads a small manifest from gitstrip.github.io; if you choose Update, the new version is downloaded from GitHub Releases and checked against the manifest’s SHA-256 before installing.

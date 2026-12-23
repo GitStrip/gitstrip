@@ -39,20 +39,20 @@ For the same reason, the extension's settings can only be changed in your **user
 | `gitstrip.enabled` | `true` | Check every folder you open. |
 | `gitstrip.scannerPath` | empty | Full path to `gitstrip-scan`. Empty: your `PATH`, then `/Applications/GitStrip.app`. |
 | `gitstrip.scanTimeoutSeconds` | `120` | How long `gitstrip-scan` may run before the basic check is used instead. Very large folders can take several minutes. |
-| `gitstrip.checkForUpdates` | `true` | Check GitHub at most once a day for a newer version of this extension. |
+| `gitstrip.checkForUpdates` | `true` | Check gitstrip.github.io at most once a day for a newer version of this extension. |
 
 ## Privacy
 
-No telemetry, no analytics, no accounts. Nothing about your projects leaves your computer. The **only** network request is the optional update check: at most once a day it asks `api.github.com` for the latest GitStrip release. If you choose **Update**, it downloads the new `.vsix` and its `.sha256` checksum from GitHub over HTTPS, checks the hash, and installs it. Turn this off with `gitstrip.checkForUpdates`.
+No telemetry, no analytics, no accounts. Nothing about your projects leaves your computer. The **only** network requests are the optional update check — at most once a day it reads a small manifest, `https://gitstrip.github.io/vscode/latest.json`, which names the latest version — and, only if you choose **Update**, the download of the new `.vsix` from GitHub over HTTPS, which is checked against the SHA-256 in the manifest before it is installed. Turn the check off with `gitstrip.checkForUpdates`.
 
 ## Install
 
-The extension is published on [GitHub Releases](https://github.com/GitStrip/gitstrip/releases/latest), not the Marketplace. Download `gitstrip-vscode-2.3.0.vsix` (and, if you like, check it against `gitstrip-vscode-2.3.0.vsix.sha256` with `shasum -a 256 gitstrip-vscode-2.3.0.vsix`), then either:
+The extension is published on [GitHub Releases](https://github.com/GitStrip/gitstrip/releases/latest), not the Marketplace. Download `gitstrip-vscode-2.3.0.vsix` (and, if you like, compare `shasum -a 256 gitstrip-vscode-2.3.0.vsix` with the checksum on the release page), then either:
 
 - run `code --install-extension gitstrip-vscode-2.3.0.vsix`, or
 - in VS Code, open the **Extensions** view, click **…** at the top, choose **Install from VSIX…** and pick the file.
 
-It also works in **Cursor**, **Windsurf** and **VSCodium** the same way (`cursor --install-extension …`, `windsurf --install-extension …`, `codium --install-extension …`, or Install from VSIX in their Extensions view). Once installed, it updates itself from GitHub.
+It also works in **Cursor**, **Windsurf** and **VSCodium** the same way (`cursor --install-extension …`, `windsurf --install-extension …`, `codium --install-extension …`, or Install from VSIX in their Extensions view). Once installed, it offers updates itself.
 
 ## Building
 
@@ -60,10 +60,16 @@ It also works in **Cursor**, **Windsurf** and **VSCodium** the same way (`cursor
 npm install
 npm test          # compiles, then runs the unit tests with node:test
 npm run package   # writes gitstrip-vscode-<version>.vsix
-shasum -a 256 gitstrip-vscode-2.3.0.vsix > gitstrip-vscode-2.3.0.vsix.sha256
+shasum -a 256 gitstrip-vscode-2.3.0.vsix
 ```
 
-Attach both files to the GitHub release.
+Attach the `.vsix` to the GitHub release, then update `vscode/latest.json` on gitstrip.github.io:
+
+```json
+{"version": "2.3.0", "url": "https://github.com/GitStrip/gitstrip/releases/download/v2.3.0/gitstrip-vscode-2.3.0.vsix", "sha256": "<64 lowercase hex>"}
+```
+
+Extra fields are ignored, so more can be added later.
 
 ## Licence
 

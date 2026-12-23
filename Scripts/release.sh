@@ -159,16 +159,22 @@ if (( PUBLISH )); then
         echo "WARNING: could not clone GitStrip/homebrew-tap; update Casks/gitstrip.rb by hand." >&2
     fi
 
-    # The JetBrains custom plugin repository on the website: IDEs that added
-    # https://gitstrip.github.io/jetbrains/updatePlugins.xml update the plugin from it.
+    # Extension update feeds on the website, so extensions do not depend on where their code lives:
+    #   https://gitstrip.github.io/jetbrains/updatePlugins.xml  (JetBrains custom plugin repository)
+    #   https://gitstrip.github.io/vscode/latest.json           (read by the VS Code extension)
     SITE_DIR="$(mktemp -d)/site"
     if gh repo clone GitStrip/gitstrip.github.io "$SITE_DIR" -- -q 2>/dev/null; then
         extensions/jetbrains/make-update-xml.sh "$VERSION" 243 "$SITE_DIR/static/jetbrains/updatePlugins.xml"
-        git -C "$SITE_DIR" add static/jetbrains/updatePlugins.xml
-        git -C "$SITE_DIR" -c user.name="$(git config user.name)" -c user.email="$(git config user.email)" commit -qm "JetBrains plugin ${VERSION}" \
-            && git -C "$SITE_DIR" push -q && echo "Updated the JetBrains plugin repository"
+        mkdir -p "$SITE_DIR/static/vscode"
+        VSIX_SHA="$(cut -d' ' -f1 "$VSIX.sha256")"
+        printf '{"version": "%s", "url": "https://github.com/%s/releases/download/v%s/%s", "sha256": "%s"}\n' \
+            "$VERSION" "$REPO" "$VERSION" "$(basename "$VSIX")" "$VSIX_SHA" > "$SITE_DIR/static/vscode/latest.json"
+        python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$SITE_DIR/static/vscode/latest.json"
+        git -C "$SITE_DIR" add static/jetbrains/updatePlugins.xml static/vscode/latest.json
+        git -C "$SITE_DIR" -c user.name="$(git config user.name)" -c user.email="$(git config user.email)" commit -qm "Extensions ${VERSION}" \
+            && git -C "$SITE_DIR" push -q && echo "Updated the extension update feeds on the website"
     else
-        echo "WARNING: could not clone GitStrip/gitstrip.github.io; update static/jetbrains/updatePlugins.xml by hand." >&2
+        echo "WARNING: could not clone GitStrip/gitstrip.github.io; update static/jetbrains/updatePlugins.xml and static/vscode/latest.json by hand." >&2
     fi
     echo "The Linux scanner is built and attached by the 'Linux scanner' workflow in a few minutes."
 else
