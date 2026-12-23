@@ -1,0 +1,12 @@
+src/**
+out/test/**
+node_modules/**
+tools/**
+.vscode/**
+.gitignore
+tsconfig.json
+**/*.map
+**/*.ts
+*.vsix
+*.vsix.sha256
+package-lock.json

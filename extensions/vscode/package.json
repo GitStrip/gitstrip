@@ -1,0 +1,115 @@
+{
+  "name": "gitstrip",
+  "publisher": "gitstrip",
+  "displayName": "GitStrip – fake job interview malware check",
+  "description": "Warns you, before you trust a folder, when a project would run code by itself: git hooks, git settings that run commands, VS Code tasks that run on open, npm install scripts and AI-assistant settings. Made for recruiter take-home tasks.",
+  "version": "2.3.0",
+  "license": "MIT",
+  "author": "District5 Ltd",
+  "homepage": "https://github.com/GitStrip/gitstrip",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/GitStrip/gitstrip"
+  },
+  "bugs": {
+    "url": "https://github.com/GitStrip/gitstrip/issues"
+  },
+  "icon": "media/icon.png",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "security",
+    "malware",
+    "git hooks",
+    "fake job interview",
+    "scam"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "gitstrip.checkAgain",
+        "title": "Check This Folder Again",
+        "category": "GitStrip"
+      },
+      {
+        "command": "gitstrip.checkFolder",
+        "title": "Check a Folder…",
+        "category": "GitStrip"
+      },
+      {
+        "command": "gitstrip.showDetails",
+        "title": "Show Details",
+        "category": "GitStrip"
+      },
+      {
+        "command": "gitstrip.forgetKnownProjects",
+        "title": "Forget Known Projects",
+        "category": "GitStrip"
+      },
+      {
+        "command": "gitstrip.checkForUpdates",
+        "title": "Check for Extension Updates",
+        "category": "GitStrip"
+      }
+    ],
+    "configuration": {
+      "title": "GitStrip",
+      "properties": {
+        "gitstrip.scannerPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "Full path to `gitstrip-scan`. Leave empty to look for it on your `PATH`, then in `/Applications/GitStrip.app`. Only your user settings can change this; a project's own settings are ignored."
+        },
+        "gitstrip.scanTimeoutSeconds": {
+          "type": "number",
+          "default": 120,
+          "minimum": 5,
+          "maximum": 3600,
+          "scope": "application",
+          "markdownDescription": "How long to let `gitstrip-scan` run before stopping it and using the basic built-in check instead."
+        },
+        "gitstrip.checkForUpdates": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "markdownDescription": "Check GitHub at most once a day for a newer version of this extension. This is the extension's only network request."
+        },
+        "gitstrip.enabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "markdownDescription": "Check every folder you open. Only your user settings can change this; a project's own settings are ignored."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile",
+    "test": "node --test out/test/",
+    "package": "npm run compile && vsce package --no-dependencies -o gitstrip-vscode-$npm_package_version.vsix",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "~1.90.0",
+    "@vscode/vsce": "^3.0.0",
+    "typescript": "~5.9.3"
+  }
+}

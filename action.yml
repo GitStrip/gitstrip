@@ -1,0 +1,53 @@
+name: GitStrip check
+description: Fails the job when a repository, folder, archive or link contains git hooks, editor tasks, install scripts or other code that runs by itself.
+author: District5 Ltd
+branding:
+  icon: shield
+  color: red
+
+inputs:
+  path:
+    description: Folder, archive or link to scan.
+    default: "."
+  fail-on:
+    description: "Fail on findings at this risk or above: caution, high or critical."
+    default: high
+  skip:
+    description: Paths to leave out, one per line (for example a folder of deliberate test samples).
+    default: ""
+  version:
+    description: GitStrip version to use, such as 2.4.0. Defaults to the version this action was pinned to, or the latest release.
+    default: ""
+  scanner-path:
+    description: Use this gitstrip-scan binary instead of downloading one (for testing).
+    default: ""
+
+outputs:
+  findings:
+    description: Number of findings at or above fail-on.
+    value: ${{ steps.scan.outputs.findings }}
+  report:
+    description: Path to the JSON result (see JSONReport in the GitStrip repository).
+    value: ${{ steps.scan.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - name: Get gitstrip-scan
+      id: setup
+      shell: bash
+      env:
+        WANTED: ${{ inputs.version }}
+        ACTION_REF: ${{ github.action_ref }}
+        SCANNER: ${{ inputs.scanner-path }}
+      run: bash "$GITHUB_ACTION_PATH/ci/setup.sh"
+
+    - name: Scan
+      id: scan
+      shell: bash
+      env:
+        SCAN_PATH: ${{ inputs.path }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        SKIP: ${{ inputs.skip }}
+        SCANNER: ${{ steps.setup.outputs.scanner }}
+      run: bash "$GITHUB_ACTION_PATH/ci/scan.sh"

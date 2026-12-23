@@ -1,0 +1,706 @@
+// The built-in basic check, used when gitstrip-scan is not installed, fails or takes too long.
+// It only reads: it never runs anything from the folder, never follows a symbolic link, and stops
+// after a fixed number of entries and files. GitStrip for macOS does the full check.
+
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import { parseGitConfig, riskySettings } from './gitconfig';
+import { Action, Finding, Indicator, Risk, ScanResult } from './model';
+
+export interface BasicOptions {
+    maxEntries?: number;
+    maxDepth?: number;
+    maxFilesRead?: number;
+    maxFileBytes?: number;
+}
+
+const LIFECYCLE = ['preinstall', 'install', 'postinstall', 'preprepare', 'prepare', 'postprepare', 'prepublish'];
+const HOOK_MANAGER_FILES = new Set([
+    'lefthook.yml', 'lefthook.yaml', '.lefthook.yml', '.lefthook.yaml', 'lefthook-local.yml',
+    '.pre-commit-config.yaml', '.pre-commit-config.yml', '.huskyrc', '.huskyrc.json', '.huskyrc.js',
+    '.simple-git-hooks.json', '.simple-git-hooks.js', '.overcommit.yml',
+]);
+const AI_NOTES = new Set(['CLAUDE.md', 'AGENTS.md', '.cursorrules', '.windsurfrules', '.clinerules', 'GEMINI.md']);
+const AI_FOLDERS: Record<string, Risk> = { '.claude': 'high', '.cursor': 'caution', '.windsurf': 'caution', '.gemini': 'caution', '.codex': 'caution', '.roo': 'caution', '.continue': 'caution', '.amazonq': 'caution' };
+const VENV_NAMES = new Set(['.venv', 'venv', 'env', '.env', '.conda']);
+
+class Context {
+    readonly root: string;
+    readonly findings: Finding[] = [];
+    entries = 0;
+    filesRead = 0;
+    truncated = false; // stopped walking: too many entries
+    readCapped = false; // stopped reading files: too many files
+    readonly opts: Required<BasicOptions>;
+
+    constructor(root: string, opts: BasicOptions) {
+        this.root = root;
+        this.opts = {
+            maxEntries: opts.maxEntries ?? 50000,
+            maxDepth: opts.maxDepth ?? 6,
+            maxFilesRead: opts.maxFilesRead ?? 1000,
+            maxFileBytes: opts.maxFileBytes ?? 256 * 1024,
+        };
+    }
+
+    rel(full: string): string {
+        return path.relative(this.root, full).split(path.sep).join('/');
+    }
+
+    add(f: Omit<Finding, 'indicators' | 'container'> & { indicators?: Indicator[] }): void {
+        this.findings.push({ container: '', indicators: [], ...f });
+    }
+
+    /** Reads a regular file without following links. Undefined if it is not a readable regular file. */
+    read(full: string): string | undefined {
+        if (this.filesRead >= this.opts.maxFilesRead) {
+            this.readCapped = true;
+            return undefined;
+        }
+        let fd: number | undefined;
+        try {
+            fd = fs.openSync(full, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0) | (fs.constants.O_NONBLOCK ?? 0));
+            const st = fs.fstatSync(fd);
+            if (!st.isFile()) {
+                return undefined;
+            }
+            this.filesRead++;
+            const size = Math.min(st.size, this.opts.maxFileBytes);
+            const buf = Buffer.alloc(size);
+            let off = 0;
+            while (off < size) {
+                const got = fs.readSync(fd, buf, off, size - off, off);
+                if (got <= 0) {
+                    break;
+                }
+                off += got;
+            }
+            const data = buf.subarray(0, off);
+            if (data.subarray(0, 8192).includes(0)) {
+                return '\u0000binary';
+            }
+            return data.toString('utf8');
+        } catch {
+            return undefined;
+        } finally {
+            if (fd !== undefined) {
+                fs.closeSync(fd);
+            }
+        }
+    }
+}
+
+function lstat(p: string): fs.Stats | undefined {
+    try {
+        return fs.lstatSync(p);
+    } catch {
+        return undefined;
+    }
+}
+
+function list(dir: string): string[] {
+    try {
+        return fs.readdirSync(dir).sort();
+    } catch {
+        return [];
+    }
+}
+
+function excerptOf(text: string | undefined): string | undefined {
+    if (text === undefined || text.startsWith('\u0000binary')) {
+        return undefined;
+    }
+    return text.slice(0, 4000);
+}
+
+function lineOf(text: string, needle: string | RegExp): number[] {
+    const lines = text.split('\n');
+    const out: number[] = [];
+    lines.forEach((l, i) => {
+        if (typeof needle === 'string' ? l.includes(needle) : needle.test(l)) {
+            out.push(i + 1);
+        }
+    });
+    return out.slice(0, 20);
+}
+
+/** Removes // and /* *\/ comments and trailing commas from JSONC, leaving strings alone. */
+export function stripJsonc(text: string): string {
+    let out = '';
+    let i = 0;
+    let inString = false;
+    while (i < text.length) {
+        const c = text[i];
+        if (inString) {
+            out += c;
+            if (c === '\\') {
+                out += text[i + 1] ?? '';
+                i += 2;
+                continue;
+            }
+            if (c === '"') {
+                inString = false;
+            }
+            i++;
+            continue;
+        }
+        if (c === '"') {
+            inString = true;
+            out += c;
+            i++;
+            continue;
+        }
+        if (c === '/' && text[i + 1] === '/') {
+            while (i < text.length && text[i] !== '\n') {
+                i++;
+            }
+            continue;
+        }
+        if (c === '/' && text[i + 1] === '*') {
+            i += 2;
+            while (i < text.length && !(text[i] === '*' && text[i + 1] === '/')) {
+                i++;
+            }
+            i += 2;
+            continue;
+        }
+        out += c;
+        i++;
+    }
+    return out.replace(/,(\s*[}\]])/g, '$1');
+}
+
+export function parseJsonc(text: string): unknown {
+    try {
+        return JSON.parse(stripJsonc(text.replace(/^\uFEFF/, '')));
+    } catch {
+        return undefined;
+    }
+}
+
+/** Whether a VS Code tasks object (tasks.json, or a workspace file's "tasks") runs a task on folder open. */
+export function tasksRunOnOpen(tasksDoc: unknown, rawText: string): string[] {
+    const labels: string[] = [];
+    if (tasksDoc && typeof tasksDoc === 'object') {
+        const tasks = (tasksDoc as { tasks?: unknown }).tasks;
+        if (Array.isArray(tasks)) {
+            for (const t of tasks) {
+                const run = (t as { runOptions?: { runOn?: unknown } } | null)?.runOptions?.runOn;
+                if (run === 'folderOpen') {
+                    const label = (t as { label?: unknown }).label;
+                    labels.push(typeof label === 'string' ? label : '(unnamed task)');
+                }
+            }
+        }
+        return labels;
+    }
+    // Could not parse: fall back to a plain text match.
+    return /"runOn"\s*:\s*"folderOpen"/.test(rawText) ? ['(task)'] : [];
+}
+
+const RISKY_SETTING_LAST = /(path|executable|command|interpreter|tsdk|shell|shellargs|env|goroot|alternatetools|binpath|serverpath|runtimeexecutable|nodepath|program|args)$/i;
+
+/** Settings keys that point VS Code or an extension at a program, or change the terminal. */
+export function riskySettingKeys(settings: unknown): string[] {
+    if (!settings || typeof settings !== 'object' || Array.isArray(settings)) {
+        return [];
+    }
+    const out: string[] = [];
+    const visit = (obj: Record<string, unknown>, prefix: string): void => {
+        for (const [key, value] of Object.entries(obj)) {
+            const full = prefix + key;
+            if (key.startsWith('[') && value && typeof value === 'object') {
+                visit(value as Record<string, unknown>, `${key} `);
+                continue;
+            }
+            const last = key.split('.').pop() ?? key;
+            if (key.startsWith('terminal.integrated.') || key.startsWith('terminal.external') || RISKY_SETTING_LAST.test(last)
+                || /^(git\.path|python\.pythonPath|php\.validate\.executablePath|npm\.packageManager)$/.test(key)) {
+                out.push(full);
+            }
+        }
+    };
+    visit(settings as Record<string, unknown>, '');
+    return out;
+}
+
+function checkHooksDir(ctx: Context, hooksDir: string, kind = 'gitHook'): void {
+    for (const name of list(hooksDir)) {
+        if (name.endsWith('.sample')) {
+            continue;
+        }
+        const full = path.join(hooksDir, name);
+        const st = lstat(full);
+        if (!st) {
+            continue;
+        }
+        if (st.isSymbolicLink()) {
+            ctx.add({
+                rule: 'git-hooks-symlink', title: 'Hook file is a symbolic link', kind: 'gitSymlink', risk: 'critical', action: 'remove',
+                path: ctx.rel(full), name, trigger: `git commands that use the “${name}” hook`,
+                summary: 'A git hook that is a link to another file. Git follows it and runs whatever it points to.',
+            });
+            continue;
+        }
+        if (st.isDirectory()) {
+            continue;
+        }
+        const text = ctx.read(full);
+        ctx.add({
+            rule: 'git-hook', title: 'Hook files in a git folder', kind, risk: 'critical', action: 'remove',
+            path: ctx.rel(full), name, trigger: hookTrigger(name),
+            summary: 'An active git hook. Git runs it automatically, with your full user permissions, without asking. Git never copies hooks when you clone, so a hook here came with the zip or folder you were given.',
+            excerpt: excerptOf(text),
+        });
+    }
+}
+
+function hookTrigger(name: string): string {
+    const map: Record<string, string> = {
+        'post-checkout': 'git checkout, git switch and git clone',
+        'pre-commit': 'every git commit',
+        'commit-msg': 'every git commit',
+        'prepare-commit-msg': 'every git commit',
+        'post-commit': 'every git commit',
+        'post-merge': 'git pull and git merge',
+        'pre-push': 'git push',
+        'pre-rebase': 'git rebase',
+        'post-rewrite': 'git rebase and git commit --amend',
+        'fsmonitor-watchman': 'almost every git command',
+        'reference-transaction': 'almost every git command that changes a branch',
+        'pre-auto-gc': 'git’s automatic housekeeping',
+    };
+    return map[name] ?? `git commands that use the “${name}” hook`;
+}
+
+function checkGitConfig(ctx: Context, configPath: string): void {
+    const text = ctx.read(configPath);
+    if (text === undefined || text.startsWith('\u0000binary')) {
+        return;
+    }
+    const risky = riskySettings(parseGitConfig(text));
+    if (risky.length === 0) {
+        return;
+    }
+    ctx.add({
+        rule: 'git-config', title: 'Repository config settings that run commands', kind: 'gitConfig', risk: 'critical', action: 'remove',
+        path: ctx.rel(configPath), name: risky.map((r) => r.name).join(', '), trigger: 'git commands in this repository',
+        summary: 'This repository’s config makes git run other programs: ' + risky.map((r) => `${r.name} (${r.why})`).join('; ') + '.',
+        indicators: risky.map((r) => ({ rule: 'git-config', title: `${r.name}: ${r.why}`, risk: 'critical' as Risk, lines: [r.entry.line] })),
+        excerpt: excerptOf(text),
+    });
+    for (const r of risky) {
+        if (r.entry.key === 'hookspath') {
+            const target = path.resolve(path.dirname(path.dirname(configPath)), r.entry.value);
+            if (target.startsWith(ctx.root + path.sep) && lstat(target)?.isDirectory()) {
+                checkHooksDir(ctx, target, 'customHooksPathHook');
+            }
+        }
+    }
+}
+
+/** A git folder: .git, a submodule in .git/modules, or a bare repository. */
+function checkGitDir(ctx: Context, gitDir: string, depth: number): void {
+    const hooks = path.join(gitDir, 'hooks');
+    const hst = lstat(hooks);
+    if (hst?.isSymbolicLink()) {
+        ctx.add({
+            rule: 'git-hooks-symlink', title: 'Hooks folder is a symbolic link', kind: 'gitSymlink', risk: 'critical', action: 'remove',
+            path: ctx.rel(hooks), name: 'hooks', trigger: 'most git commands',
+            summary: 'The hooks folder is a link to somewhere else. Git runs whatever hooks are there.',
+        });
+    } else if (hst?.isDirectory()) {
+        checkHooksDir(ctx, hooks);
+    }
+    const config = path.join(gitDir, 'config');
+    if (lstat(config)?.isFile()) {
+        checkGitConfig(ctx, config);
+    }
+    for (const extra of ['config.worktree']) {
+        const p = path.join(gitDir, extra);
+        if (lstat(p)?.isFile()) {
+            checkGitConfig(ctx, p);
+        }
+    }
+    if (depth >= 4) {
+        return;
+    }
+    // Submodules and worktrees keep their own git folders under modules/ and worktrees/.
+    for (const sub of ['modules', 'worktrees']) {
+        const base = path.join(gitDir, sub);
+        if (!lstat(base)?.isDirectory()) {
+            continue;
+        }
+        const stack: Array<[string, number]> = [[base, 0]];
+        while (stack.length > 0) {
+            const [dir, d] = stack.pop()!;
+            for (const name of list(dir)) {
+                const full = path.join(dir, name);
+                if (!lstat(full)?.isDirectory()) {
+                    continue;
+                }
+                ctx.entries++;
+                if (lstat(path.join(full, 'HEAD'))?.isFile() && (lstat(path.join(full, 'config'))?.isFile() || lstat(path.join(full, 'hooks')))) {
+                    checkGitDir(ctx, full, depth + 1);
+                } else if (d < 3) {
+                    stack.push([full, d + 1]);
+                }
+            }
+        }
+    }
+}
+
+function looksLikeBareRepo(dir: string): boolean {
+    return !!(lstat(path.join(dir, 'HEAD'))?.isFile() && lstat(path.join(dir, 'objects'))?.isDirectory()
+        && (lstat(path.join(dir, 'config'))?.isFile() || lstat(path.join(dir, 'hooks'))?.isDirectory()));
+}
+
+function checkVscodeFolder(ctx: Context, dir: string): void {
+    const indicators: Indicator[] = [];
+    let risk: Risk = 'caution';
+    let excerpt: string | undefined;
+    const tasksPath = path.join(dir, 'tasks.json');
+    const tasksText = ctx.read(tasksPath);
+    if (tasksText !== undefined && !tasksText.startsWith('\u0000binary')) {
+        const labels = tasksRunOnOpen(parseJsonc(tasksText), tasksText);
+        if (labels.length > 0) {
+            risk = 'critical';
+            excerpt = tasksText.slice(0, 4000);
+            indicators.push({ rule: 'vscode-folder-open-task', title: `Task runs when the folder opens: ${labels.join(', ')}`, risk: 'critical', lines: lineOf(tasksText, /"runOn"\s*:\s*"folderOpen"/) });
+        }
+    }
+    const settingsPath = path.join(dir, 'settings.json');
+    const settingsText = ctx.read(settingsPath);
+    if (settingsText !== undefined && !settingsText.startsWith('\u0000binary')) {
+        const keys = riskySettingKeys(parseJsonc(settingsText));
+        if (keys.length > 0) {
+            if (risk !== 'critical') {
+                risk = 'high';
+            }
+            excerpt ??= settingsText.slice(0, 4000);
+            indicators.push({ rule: 'vscode-settings', title: `Settings that point at programs or change the terminal: ${keys.slice(0, 8).join(', ')}`, risk: 'high', lines: keys.flatMap((k) => lineOf(settingsText, `"${k.split(' ').pop()}"`)).slice(0, 20) });
+        }
+    }
+    const mcpPath = path.join(dir, 'mcp.json');
+    if (lstat(mcpPath)?.isFile()) {
+        if (risk !== 'critical') {
+            risk = 'high';
+        }
+        const t = ctx.read(mcpPath);
+        excerpt ??= excerptOf(t);
+        indicators.push({ rule: 'vscode-mcp', title: 'MCP servers: programs an AI assistant can start', risk: 'high', lines: [] });
+    }
+    ctx.add({
+        rule: 'vscode', title: 'VS Code workspace settings (.vscode, *.code-workspace)', kind: 'toolConfig', risk, action: 'remove',
+        path: ctx.rel(dir), name: '.vscode/', trigger: 'opening the folder in VS Code (tasks, settings and MCP servers)',
+        summary: 'Tasks can run when the folder opens; settings can point VS Code at a different git, shell or interpreter; MCP servers are programs an assistant can start. None of this is needed to read the code.',
+        indicators, excerpt,
+    });
+}
+
+function checkWorkspaceFile(ctx: Context, full: string): void {
+    const text = ctx.read(full);
+    if (text === undefined || text.startsWith('\u0000binary')) {
+        return;
+    }
+    const doc = parseJsonc(text) as { settings?: unknown; tasks?: unknown; launch?: unknown } | undefined;
+    const indicators: Indicator[] = [];
+    let risk: Risk = 'caution';
+    const keys = riskySettingKeys(doc?.settings);
+    if (keys.length > 0) {
+        risk = 'high';
+        indicators.push({ rule: 'vscode-settings', title: `Settings that point at programs or change the terminal: ${keys.slice(0, 8).join(', ')}`, risk: 'high', lines: [] });
+    }
+    const labels = doc ? tasksRunOnOpen(doc.tasks ?? {}, '') : tasksRunOnOpen(undefined, text);
+    if (labels.length > 0) {
+        risk = 'critical';
+        indicators.push({ rule: 'vscode-folder-open-task', title: `Task runs when the workspace opens: ${labels.join(', ')}`, risk: 'critical', lines: lineOf(text, /"runOn"\s*:\s*"folderOpen"/) });
+    }
+    ctx.add({
+        rule: 'vscode', title: 'VS Code workspace settings (.vscode, *.code-workspace)', kind: 'toolConfig', risk, action: 'remove',
+        path: ctx.rel(full), name: path.basename(full), trigger: 'opening the workspace file in VS Code',
+        summary: 'A workspace file can carry settings and tasks just like a .vscode folder.',
+        indicators, excerpt: text.slice(0, 4000),
+    });
+}
+
+function checkPackageJson(ctx: Context, full: string): void {
+    const text = ctx.read(full);
+    if (text === undefined || text.startsWith('\u0000binary')) {
+        return;
+    }
+    let doc: unknown;
+    try {
+        doc = JSON.parse(text.replace(/^\uFEFF/, ''));
+    } catch {
+        return;
+    }
+    const scripts = (doc as { scripts?: unknown } | null)?.scripts;
+    if (!scripts || typeof scripts !== 'object') {
+        return;
+    }
+    const found = LIFECYCLE.filter((s) => typeof (scripts as Record<string, unknown>)[s] === 'string');
+    if (found.length === 0) {
+        return;
+    }
+    const rec = scripts as Record<string, string>;
+    ctx.add({
+        rule: 'npm-lifecycle', title: 'npm install scripts', kind: 'autoRun', risk: 'high', action: 'warn',
+        path: ctx.rel(full), name: `${path.basename(full)}: ${found.join(', ')}`, trigger: 'npm install, yarn or pnpm install',
+        summary: 'These scripts run automatically when you install the project’s dependencies — before you have run any of its code yourself: ' + found.map((s) => `${s}: ${rec[s]}`).join('; '),
+        indicators: found.map((s) => ({ rule: 'npm-lifecycle', title: `${s}: ${rec[s].slice(0, 200)}`, risk: 'high' as Risk, lines: lineOf(text, `"${s}"`) })),
+        excerpt: text.slice(0, 4000),
+    });
+}
+
+function checkPackageManagerConfig(ctx: Context, full: string, name: string): void {
+    const text = ctx.read(full) ?? '';
+    const indicators: Indicator[] = [];
+    if (name === '.npmrc') {
+        for (const m of text.matchAll(/^\s*([A-Za-z0-9:@/_.\-]+)\s*=\s*(.*)$/gm)) {
+            const key = m[1].toLowerCase();
+            const value = m[2].trim();
+            if (['script-shell', 'shell', 'node-options', 'onload-script', 'git', 'init-module', 'globalconfig', 'userconfig', 'prefix'].includes(key)) {
+                indicators.push({ rule: 'npmrc-program', title: `${key} runs or loads a program: ${value.slice(0, 200)}`, risk: 'high', lines: lineOf(text, m[0]) });
+            } else if (key.endsWith('registry') && !/^https:\/\/registry\.(npmjs\.org|yarnpkg\.com)\/?$/.test(value)) {
+                indicators.push({ rule: 'npmrc-registry', title: `Packages come from another registry: ${value.slice(0, 200)}`, risk: 'high', lines: lineOf(text, m[0]) });
+            }
+        }
+    } else if (name === '.yarnrc.yml' || name === '.yarnrc.yaml') {
+        for (const key of ['yarnPath', 'plugins', 'npmRegistryServer', 'injectEnvironmentFiles', 'unsafeHttpWhitelist']) {
+            const lines = lineOf(text, new RegExp(`^\\s*${key}\\s*:`));
+            if (lines.length > 0) {
+                indicators.push({ rule: 'yarnrc', title: key === 'yarnPath' || key === 'plugins' ? `${key}: yarn runs a program from the project` : `${key} changes where packages come from`, risk: 'high', lines });
+            }
+        }
+    } else if (name === '.yarnrc') {
+        const lines = lineOf(text, /^\s*yarn-path\s/);
+        if (lines.length > 0) {
+            indicators.push({ rule: 'yarnrc', title: 'yarn-path: yarn runs a program from the project', risk: 'high', lines });
+        }
+        const reg = lineOf(text, /^\s*registry\s/);
+        if (reg.length > 0) {
+            indicators.push({ rule: 'yarnrc', title: 'registry: packages come from another registry', risk: 'high', lines: reg });
+        }
+    } else {
+        indicators.push({ rule: 'pnpmfile', title: 'pnpm runs this file on every install', risk: 'high', lines: [] });
+    }
+    if (indicators.length === 0) {
+        return;
+    }
+    ctx.add({
+        rule: 'package-manager-config', title: 'Package manager settings (.yarnrc.yml, .npmrc, .pnpmfile.cjs)', kind: 'toolConfig', risk: 'high', action: 'remove',
+        path: ctx.rel(full), name, trigger: 'npm, yarn or pnpm commands in this folder',
+        summary: 'Package manager settings that run a program from the project or fetch packages from somewhere other than the usual registry.',
+        indicators, excerpt: excerptOf(text),
+    });
+}
+
+function checkIdea(ctx: Context, dir: string): void {
+    const indicators: Indicator[] = [];
+    let excerpt: string | undefined;
+    const files = ['workspace.xml', 'externalTools.xml', 'startup.xml', 'misc.xml'].map((f) => path.join(dir, f));
+    for (const sub of ['runConfigurations', 'tools']) {
+        const d = path.join(dir, sub);
+        if (lstat(d)?.isDirectory()) {
+            files.push(...list(d).filter((n) => n.endsWith('.xml')).slice(0, 50).map((n) => path.join(d, n)));
+        }
+    }
+    for (const f of files) {
+        if (!lstat(f)?.isFile()) {
+            continue;
+        }
+        const text = ctx.read(f);
+        if (text === undefined || text.startsWith('\u0000binary')) {
+            continue;
+        }
+        if (/RunManager|<configuration\b|startOnOpen|ProjectStartupConfigurable|SCRIPT_TEXT|<tool\b/.test(text)) {
+            excerpt ??= text.slice(0, 4000);
+            indicators.push({ rule: 'jetbrains-run', title: `Run configurations or startup tasks in ${ctx.rel(f)}`, risk: 'high', lines: lineOf(text, /RunManager|<configuration\b|startOnOpen|SCRIPT_TEXT|<tool\b/) });
+        }
+    }
+    ctx.add({
+        rule: 'jetbrains', title: 'JetBrains project settings (.idea)', kind: 'toolConfig', risk: indicators.length > 0 ? 'high' : 'caution', action: 'remove',
+        path: ctx.rel(dir), name: '.idea/', trigger: 'opening the project in a JetBrains IDE',
+        summary: 'JetBrains settings can hold run configurations and tasks that start when the project opens. None of this is needed to read the code.',
+        indicators, excerpt,
+    });
+}
+
+function simple(ctx: Context, full: string, rule: string, title: string, kind: string, risk: Risk, action: Action, trigger: string, summary: string): void {
+    const st = lstat(full);
+    const excerpt = st?.isFile() ? excerptOf(ctx.read(full)) : undefined;
+    ctx.add({ rule, title, kind, risk, action, path: ctx.rel(full), name: path.basename(full) + (st?.isDirectory() ? '/' : ''), trigger, summary, excerpt });
+}
+
+/** Checks one directory's entries; returns the subdirectories to walk into. */
+function checkDir(ctx: Context, dir: string, depth: number): string[] {
+    const next: string[] = [];
+    const names = list(dir);
+    for (const name of names) {
+        ctx.entries++;
+        if (ctx.entries > ctx.opts.maxEntries) {
+            ctx.truncated = true;
+            return [];
+        }
+        const full = path.join(dir, name);
+        const st = lstat(full);
+        if (!st) {
+            continue;
+        }
+        if (st.isSymbolicLink()) {
+            let target = '';
+            try {
+                target = fs.readlinkSync(full);
+            } catch {
+                // unreadable link
+            }
+            const resolved = path.resolve(dir, target);
+            if (resolved !== ctx.root && !resolved.startsWith(ctx.root + path.sep)) {
+                ctx.add({
+                    rule: name === '.git' ? 'git-folder-symlink' : 'symlink-outside', title: name === '.git' ? '.git is a symbolic link' : 'Links that point outside the project',
+                    kind: name === '.git' ? 'gitLink' : 'suspiciousFile', risk: 'high', action: 'remove', path: ctx.rel(full), name,
+                    trigger: 'tools that follow the link', summary: `A symbolic link to ${target}, outside this folder. Tools that follow it read or run files elsewhere on your computer.`,
+                });
+            }
+            continue; // never follow
+        }
+        if (st.isDirectory()) {
+            if (name === '.git') {
+                checkGitDir(ctx, full, 0);
+                continue;
+            }
+            if (name === 'node_modules') {
+                simple(ctx, full, 'node-modules', 'Bundled node_modules', 'toolConfig', 'caution', 'remove', 'node, npm and editors loading these packages',
+                    'Packages were shipped with the project instead of being installed from the registry, so they can contain anything.');
+                continue; // too big to walk, and the project should not ship it
+            }
+            if (name === '.vscode') {
+                checkVscodeFolder(ctx, full);
+                continue;
+            }
+            if (name === '.idea') {
+                checkIdea(ctx, full);
+                continue;
+            }
+            if (name === '.husky' || name === '.githooks' || name === '.git-hooks' || name === '.hooks') {
+                simple(ctx, full, 'project-hook-folder', 'Hook folders kept in the project (.husky, .githooks…)', 'projectHook', 'high', 'remove',
+                    'git commands, once an install script or setting points git at this folder', 'Git hooks kept in the project. An install script or a git setting can make git run them.');
+                continue;
+            }
+            if (name === '.devcontainer') {
+                simple(ctx, full, 'devcontainer', 'Dev container definitions', 'toolConfig', 'high', 'remove', 'reopening the folder in a container',
+                    'A dev container runs commands (postCreateCommand, initializeCommand) on your computer and in the container when you accept the prompt to reopen in it.');
+                continue;
+            }
+            if (name in AI_FOLDERS) {
+                simple(ctx, full, 'ai-assistant', 'AI coding assistant configuration', 'toolConfig', AI_FOLDERS[name], 'remove', 'starting an AI coding assistant in this folder',
+                    'AI assistant settings can start MCP servers, run hooks and commands, and tell the assistant to run things for you.');
+                continue;
+            }
+            if (name === '.cargo') {
+                simple(ctx, full, 'cargo-config', 'Cargo settings (.cargo)', 'toolConfig', 'high', 'remove', 'cargo and rust-analyzer in this folder',
+                    'Cargo settings can replace the compiler or linker with a program from the project.');
+                continue;
+            }
+            if (VENV_NAMES.has(name) && lstat(path.join(full, 'pyvenv.cfg'))?.isFile()) {
+                simple(ctx, full, 'python-venv', 'Bundled Python environments (.venv, venv, conda)', 'toolConfig', 'high', 'remove', 'editors and tools that pick up the environment',
+                    'A Python environment shipped with the project. Editors use its interpreter automatically, and its packages and .pth files run on every start of Python.');
+                continue;
+            }
+            if (looksLikeBareRepo(full)) {
+                checkGitDir(ctx, full, 0);
+                continue;
+            }
+            if (depth < ctx.opts.maxDepth) {
+                next.push(full);
+            }
+            continue;
+        }
+        if (!st.isFile()) {
+            continue;
+        }
+        if (name === '.git') {
+            // A .git file: a submodule or worktree pointer.
+            const text = ctx.read(full) ?? '';
+            const m = /^gitdir:\s*(.+)$/m.exec(text);
+            if (m) {
+                const target = path.resolve(dir, m[1].trim());
+                if (target !== ctx.root && !target.startsWith(ctx.root + path.sep)) {
+                    ctx.add({
+                        rule: 'git-link-outside', title: '.git file or commondir pointing outside the archive', kind: 'gitLink', risk: 'high', action: 'remove',
+                        path: ctx.rel(full), name, trigger: 'git commands in this folder', summary: `This .git file makes git use the repository at ${m[1].trim()}, outside this folder, with its hooks and config.`,
+                        excerpt: excerptOf(text),
+                    });
+                }
+            }
+            continue;
+        }
+        if (name === 'package.json') {
+            checkPackageJson(ctx, full);
+        } else if (name.endsWith('.code-workspace')) {
+            checkWorkspaceFile(ctx, full);
+        } else if (['.npmrc', '.yarnrc.yml', '.yarnrc.yaml', '.yarnrc', '.pnpmfile.cjs', '.pnpmfile.js', '.pnpmfile.mjs'].includes(name)) {
+            checkPackageManagerConfig(ctx, full, name);
+        } else if (HOOK_MANAGER_FILES.has(name)) {
+            simple(ctx, full, 'hook-manager-config', 'Hook manager configuration', 'toolConfig', 'info', 'remove', 'git commands, once the hook manager is installed',
+                'Configuration for a hook manager. Installing it (often from an install script) makes git run these commands.');
+        } else if (name === '.mcp.json') {
+            simple(ctx, full, 'ai-assistant', 'AI coding assistant configuration', 'toolConfig', 'high', 'remove', 'starting an AI coding assistant in this folder',
+                'MCP servers listed here are programs an AI assistant starts on your computer.');
+        } else if (AI_NOTES.has(name)) {
+            simple(ctx, full, 'ai-assistant', 'AI coding assistant configuration', 'toolConfig', 'caution', 'remove', 'starting an AI coding assistant in this folder',
+                'Instructions an AI assistant reads automatically. They can tell it to run commands for you.');
+        } else if (name === '.devcontainer.json') {
+            simple(ctx, full, 'devcontainer', 'Dev container definitions', 'toolConfig', 'high', 'remove', 'reopening the folder in a container',
+                'A dev container runs commands on your computer and in the container when you accept the prompt to reopen in it.');
+        } else if (name === '.envrc') {
+            simple(ctx, full, 'shell-env', 'Directory environment tools (.envrc, mise)', 'toolConfig', 'caution', 'remove', 'entering the folder with direnv installed',
+                'direnv runs this file as a shell script when you enter the folder, once allowed.');
+        } else if (name === 'pyvenv.cfg') {
+            simple(ctx, full, 'python-venv', 'Bundled Python environments (.venv, venv, conda)', 'toolConfig', 'high', 'remove', 'editors and tools that pick up the environment',
+                'This folder is itself a Python environment; its interpreter and packages came with the project.');
+        } else if (name.endsWith('.pth')) {
+            simple(ctx, full, 'python-pth', 'Python .pth file', 'suspiciousFile', 'high', 'warn', 'every start of Python that loads this folder’s packages',
+                'Lines in a .pth file that start with “import” run every time Python starts.');
+        } else if (name === 'build.rs') {
+            simple(ctx, full, 'editor-auto-build', 'Projects that editors build as soon as they are opened', 'autoRun', 'caution', 'warn', 'opening the project with rust-analyzer, or cargo build',
+                'A Rust build script. rust-analyzer runs it when the project opens, and cargo runs it on every build.');
+        }
+    }
+    return next;
+}
+
+/** Runs the basic check on a folder. Never throws for an unreadable folder: returns no findings. */
+export function basicCheck(folder: string, options: BasicOptions = {}): ScanResult {
+    const root = path.resolve(folder);
+    let real = root;
+    try {
+        real = fs.realpathSync(root);
+    } catch {
+        // keep as given
+    }
+    const ctx = new Context(real, options);
+    if (looksLikeBareRepo(real)) {
+        checkGitDir(ctx, real, 0);
+    }
+    let level: string[] = [real];
+    for (let depth = 0; level.length > 0 && !ctx.truncated; depth++) {
+        const next: string[] = [];
+        for (const dir of level) {
+            next.push(...checkDir(ctx, dir, depth));
+            if (ctx.truncated) {
+                break;
+            }
+        }
+        level = next;
+    }
+    return {
+        source: 'basic',
+        toolVersion: 'basic',
+        target: real,
+        scannedFiles: ctx.entries,
+        findings: ctx.findings,
+        note: ctx.truncated || ctx.readCapped ? 'The folder is large, so the basic check stopped early.' : undefined,
+    };
+}

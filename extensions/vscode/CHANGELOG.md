@@ -1,0 +1,12 @@
+# Changelog
+
+## 2.3.0
+
+First release of the GitStrip extension for VS Code (and Cursor, Windsurf and VSCodium), kept in step with GitStrip 2.3.0.
+
+- Checks every folder you open, in Restricted Mode, before you trust it.
+- Uses `gitstrip-scan` from GitStrip for macOS when it is installed, and a basic built-in check when it is not.
+- Warns with a modal message when something on disk would run by itself: git hooks, git settings that run commands, VS Code tasks that run when the folder opens, npm install scripts, AI-assistant and MCP settings, dev containers and more.
+- A read-only details view, Problems panel entries on the affected files, and a status bar shield.
+- “I Know This Project”, stored in your editor (never in the project), so you can keep working on your own projects; it warns again if anything changes.
+- Updates from GitHub Releases, checked at most once a day, verified by SHA-256 before installing.

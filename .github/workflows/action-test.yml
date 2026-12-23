@@ -1,0 +1,43 @@
+name: Action test
+# Builds the scanner from this commit and runs the GitHub Action with it: a malicious fixture must
+# fail the check, a clean one must pass.
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build the scanner
+        run: |
+          docker run --rm -v "$PWD":/src -w /src swift:6.2-jammy bash -c \
+            'rm -f Package.resolved && swift build -c release --product gitstrip-scan --static-swift-stdlib --scratch-path /tmp/b && cp /tmp/b/release/gitstrip-scan /src/gitstrip-scan-test'
+          git checkout -- Package.resolved
+          sudo apt-get install -y -qq libarchive-tools zip > /dev/null
+      - name: Malicious fixture
+        id: bad
+        continue-on-error: true
+        uses: ./
+        with:
+          path: TestFixtures/03-take-home-task.zip
+          scanner-path: ./gitstrip-scan-test
+      - name: Clean fixture
+        id: good
+        uses: ./
+        with:
+          path: TestFixtures/01-clean-project.zip
+          scanner-path: ./gitstrip-scan-test
+      - name: Check the results
+        env:
+          BAD: ${{ steps.bad.outcome }}
+          BAD_COUNT: ${{ steps.bad.outputs.findings }}
+          GOOD_COUNT: ${{ steps.good.outputs.findings }}
+        run: |
+          echo "malicious: $BAD ($BAD_COUNT findings); clean: $GOOD_COUNT findings"
+          [[ "$BAD" == "failure" && "$BAD_COUNT" -gt 0 && "$GOOD_COUNT" == "0" ]]
