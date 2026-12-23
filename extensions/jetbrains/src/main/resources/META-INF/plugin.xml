@@ -1,0 +1,48 @@
+<idea-plugin>
+  <id>com.district5.gitstrip</id>
+  <name>GitStrip</name>
+  <vendor url="https://github.com/GitStrip">District5 Ltd</vendor>
+
+  <description><![CDATA[
+    <p>Protection from fake job interview malware. A recruiter's "take-home task" can run code by itself the
+    moment you open it or use git: git hooks, git settings such as <code>core.fsmonitor</code>, run
+    configurations and startup tasks, Gradle or Maven import, npm install scripts, AI assistant and MCP settings,
+    dev containers and Rust build scripts.</p>
+    <p>GitStrip checks every project as it opens and warns you, before you trust it, if anything in it would run
+    by itself. It only warns: it never deletes, changes or blocks anything. To clean a project, open it in
+    <a href="https://github.com/GitStrip/gitstrip">GitStrip for macOS</a>, which saves a cleaned copy.</p>
+    <ul>
+      <li>Uses GitStrip's own scanner (<code>gitstrip-scan</code>) when it is installed, and a built-in basic
+      check otherwise.</li>
+      <li>"I Know This Project" keeps it quiet about projects you know, until what it finds changes.</li>
+      <li>No telemetry and no network: nothing is sent anywhere. Settings are stored in the IDE, never in a
+      project, so a project cannot silence it.</li>
+    </ul>
+  ]]></description>
+
+  <depends>com.intellij.modules.platform</depends>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <postStartupActivity implementation="com.district5.gitstrip.GitStripStartupActivity"/>
+    <notificationGroup id="GitStrip" displayType="STICKY_BALLOON"/>
+    <notificationGroup id="GitStrip notes" displayType="BALLOON"/>
+    <applicationConfigurable parentId="tools" instance="com.district5.gitstrip.GitStripConfigurable"
+                             id="com.district5.gitstrip.settings" displayName="GitStrip"/>
+  </extensions>
+
+  <actions>
+    <group id="GitStrip.ToolsGroup" text="GitStrip" popup="false">
+      <add-to-group group-id="ToolsMenu" anchor="last"/>
+      <separator/>
+      <action id="GitStrip.CheckAgain" class="com.district5.gitstrip.CheckAgainAction"
+              text="GitStrip: Check This Project Again"
+              description="Check this project for things that run code by themselves"/>
+      <action id="GitStrip.ShowResults" class="com.district5.gitstrip.ShowResultsAction"
+              text="GitStrip: Show Findings"
+              description="Show what GitStrip found in this project"/>
+      <action id="GitStrip.ForgetKnown" class="com.district5.gitstrip.ForgetKnownProjectsAction"
+              text="GitStrip: Forget Known Projects"
+              description="Warn again about every project marked with I Know This Project"/>
+    </group>
+  </actions>
+</idea-plugin>

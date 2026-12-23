@@ -1,0 +1,24 @@
+{
+  "counts" : {
+    "caution" : 0,
+    "critical" : 0,
+    "high" : 0,
+    "info" : 0,
+    "remove" : 0,
+    "warn" : 0
+  },
+  "findings" : [
+
+  ],
+  "nestedArchives" : [
+
+  ],
+  "repositories" : [
+    ".git"
+  ],
+  "scannedFiles" : 34,
+  "schema" : 1,
+  "target" : "/private/tmp/claude-501/s/349649864388/scratchpad/fixtures/01-clean-project/weather-dashboard",
+  "tool" : "gitstrip-scan",
+  "version" : "2.3.0"
+}

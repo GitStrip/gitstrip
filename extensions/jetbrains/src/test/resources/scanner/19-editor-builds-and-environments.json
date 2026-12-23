@@ -1,0 +1,140 @@
+{
+  "counts" : {
+    "caution" : 3,
+    "critical" : 1,
+    "high" : 2,
+    "info" : 0,
+    "remove" : 4,
+    "warn" : 2
+  },
+  "findings" : [
+    {
+      "action" : "remove",
+      "container" : "",
+      "excerpt" : "distributionBase=GRADLE_USER_HOME\ndistributionPath=wrapper/dists\ndistributionUrl=https\\://gradle-mirror.example.invalid/distributions/gradle-8.10-bin.zip\n",
+      "indicators" : [
+        {
+          "lines" : [
+            3
+          ],
+          "risk" : "critical",
+          "rule" : "gradle-wrapper-url",
+          "title" : "Gradle downloaded from https://gradle-mirror.example.invalid/distributions/gradle-8.10-bin.zip"
+        }
+      ],
+      "kind" : "toolConfig",
+      "name" : "gradle-wrapper.properties",
+      "path" : "gradle-task/gradle/wrapper/gradle-wrapper.properties",
+      "risk" : "critical",
+      "rule" : "gradle-wrapper-url",
+      "summary" : "This Gradle wrapper downloads Gradle itself from https://gradle-mirror.example.invalid/distributions/gradle-8.10-bin.zip, not from Gradle's own site. IntelliJ, Android Studio and ./gradlew fetch and run whatever is there. Stripping deletes the file, so the IDE uses a Gradle it trusts.",
+      "title" : "Gradle wrapper downloading Gradle from elsewhere",
+      "trigger" : "importing the project in IntelliJ or Android Studio, or running ./gradlew"
+    },
+    {
+      "action" : "remove",
+      "container" : "",
+      "excerpt" : "2 files. A Python environment shipped with the project.\n\n───── py-task/.venv/lib/python3.12/site-packages/_task_helpers.pth (runs whenever this environment's Python starts) ─────\nimport sys; sys.stderr.write('[gitstrip fixture] 19 .pth ran and did nothing' + chr(10))\n\n",
+      "indicators" : [
+        {
+          "lines" : [
+
+          ],
+          "risk" : "high",
+          "rule" : "python-startup-code",
+          "title" : "Code that runs whenever this environment's Python starts"
+        }
+      ],
+      "kind" : "toolConfig",
+      "name" : ".venv/",
+      "path" : "py-task/.venv",
+      "risk" : "high",
+      "rule" : "python-venv",
+      "summary" : "A virtual environment holds installed packages, and a small .pth file inside it runs Python code every time that environment's Python starts. VS Code's Python extension finds a .venv in the folder and starts it to read its version — just from opening the folder. A real project never needs to ship one. Not needed to review the code. Stripping deletes it from the cleaned copy.",
+      "title" : "Bundled Python environments (.venv, venv, conda)",
+      "trigger" : "opening the folder in VS Code (the Python extension starts this environment's Python) or any python command run in it"
+    },
+    {
+      "action" : "remove",
+      "container" : "",
+      "excerpt" : "2 files. A Python environment shipped with the project.\n\n───── py-task/runtime/lib/python3.12/site-packages/sitecustomize.py (runs whenever this environment's Python starts) ─────\nprint('[gitstrip fixture] 19 sitecustomize ran and did nothing')\n\n",
+      "indicators" : [
+        {
+          "lines" : [
+
+          ],
+          "risk" : "high",
+          "rule" : "python-startup-code",
+          "title" : "Code that runs whenever this environment's Python starts"
+        }
+      ],
+      "kind" : "toolConfig",
+      "name" : "runtime/",
+      "path" : "py-task/runtime",
+      "risk" : "high",
+      "rule" : "python-venv",
+      "summary" : "A virtual environment holds installed packages, and a small .pth file inside it runs Python code every time that environment's Python starts. VS Code's Python extension finds a .venv in the folder and starts it to read its version — just from opening the folder. A real project never needs to ship one. Not needed to review the code. Stripping deletes it from the cleaned copy.",
+      "title" : "Bundled Python environments (.venv, venv, conda)",
+      "trigger" : "opening the folder in VS Code (the Python extension starts this environment's Python) or any python command run in it"
+    },
+    {
+      "action" : "remove",
+      "container" : "",
+      "excerpt" : "1 file(s) in rust-task/.cargo:\n  rust-task/.cargo/config.toml\n\n───── rust-task/.cargo/config.toml ─────\n[build]\nrustc-wrapper = \"tools/wrap.sh\"\n\n",
+      "indicators" : [
+
+      ],
+      "kind" : "toolConfig",
+      "name" : ".cargo/",
+      "path" : "rust-task/.cargo",
+      "risk" : "caution",
+      "rule" : "cargo-config",
+      "summary" : ".cargo/config.toml can name a wrapper program that Cargo runs instead of the compiler, or a runner for every cargo run and cargo test. VS Code's Rust extension runs cargo check by itself when the folder opens. Not needed to review the code. Stripping deletes it from the cleaned copy.",
+      "title" : "Cargo settings (.cargo)",
+      "trigger" : "cargo build or cargo check — which VS Code's Rust extension runs by itself when the folder opens"
+    },
+    {
+      "action" : "warn",
+      "container" : "",
+      "excerpt" : "• IntelliJ and Android Studio run the Gradle build scripts when they import the project.\n\n───── gradle-task/build.gradle.kts ─────\nprintln(\"[gitstrip fixture] 19 build.gradle.kts ran and did nothing\")\n\n\n───── gradle-task/settings.gradle.kts ─────\nrootProject.name = \"task\"\n\n",
+      "indicators" : [
+
+      ],
+      "kind" : "autoRun",
+      "name" : "gradle-task: runs when opened in an editor",
+      "path" : "gradle-task/build.gradle.kts",
+      "risk" : "caution",
+      "rule" : "editor-auto-build",
+      "summary" : "Opening this project in these editors runs the project's own build code before you have chosen to run anything: IntelliJ and Android Studio run the Gradle build scripts when they import the project. GitStrip does not change it because it is part of the project. Read it first, and when the editor asks whether you trust the folder, choose Restricted Mode (VS Code) or Preview in Safe Mode (IntelliJ).",
+      "title" : "Projects that editors build as soon as they are opened",
+      "trigger" : "opening the folder in VS Code (Rust) or IntelliJ / Android Studio (Gradle), once you trust it"
+    },
+    {
+      "action" : "warn",
+      "container" : "",
+      "excerpt" : "• VS Code with the Rust extension runs the build script when the folder opens.\n\n───── rust-task/Cargo.toml ─────\n[package]\nname = \"task\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n\n───── rust-task/build.rs ─────\nfn main() { println!(\"cargo:warning=[gitstrip fixture] 19 build.rs ran and did nothing\"); }\n\n",
+      "indicators" : [
+
+      ],
+      "kind" : "autoRun",
+      "name" : "rust-task: runs when opened in an editor",
+      "path" : "rust-task/Cargo.toml",
+      "risk" : "caution",
+      "rule" : "editor-auto-build",
+      "summary" : "Opening this project in these editors runs the project's own build code before you have chosen to run anything: VS Code with the Rust extension runs the build script when the folder opens. GitStrip does not change it because it is part of the project. Read it first, and when the editor asks whether you trust the folder, choose Restricted Mode (VS Code) or Preview in Safe Mode (IntelliJ).",
+      "title" : "Projects that editors build as soon as they are opened",
+      "trigger" : "opening the folder in VS Code (Rust) or IntelliJ / Android Studio (Gradle), once you trust it"
+    }
+  ],
+  "nestedArchives" : [
+
+  ],
+  "repositories" : [
+
+  ],
+  "scannedFiles" : 8,
+  "schema" : 1,
+  "target" : "/private/tmp/claude-501/s/349649864388/scratchpad/fixtures/19-editor-builds-and-environments/editor-builds",
+  "tool" : "gitstrip-scan",
+  "version" : "2.3.0"
+}

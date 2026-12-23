@@ -114,6 +114,27 @@ SIGN_UPDATE=".build/artifacts/sparkle/Sparkle/bin/sign_update"
 [[ -x "$SIGN_UPDATE" ]] || swift package resolve >/dev/null
 ED_SIGNATURE="$("$SIGN_UPDATE" --account gitstrip "$DMG")"
 python3 Scripts/make-appcast.py "$VERSION" "$DMG" "$ED_SIGNATURE" "${RELEASE_NOTES:-}"
+
+# A copy with a fixed name, so https://github.com/GitStrip/gitstrip/releases/latest/download/GitStrip.dmg
+# (the website's download button) always gets the newest version.
+cp "$DMG" dist/GitStrip.dmg
+
+# Editor extensions, versioned with the app (see extensions/*/README.md).
+EXTRA_ASSETS=()
+VSIX="dist/gitstrip-vscode-${VERSION}.vsix"
+(
+    cd extensions/vscode
+    npm ci --silent
+    npm version "$VERSION" --no-git-tag-version --allow-same-version >/dev/null
+    npm test --silent >/dev/null
+    npx --no-install vsce package --no-dependencies -o "../../$VSIX" >/dev/null
+)
+(cd dist && shasum -a 256 "$(basename "$VSIX")" > "$(basename "$VSIX").sha256")
+EXTRA_ASSETS+=("$VSIX" "$VSIX.sha256")
+JB_ZIP="dist/gitstrip-jetbrains-${VERSION}.zip"
+extensions/jetbrains/build-in-docker.sh "$VERSION" dist
+(cd dist && shasum -a 256 "$(basename "$JB_ZIP")" > "$(basename "$JB_ZIP").sha256")
+EXTRA_ASSETS+=("$JB_ZIP" "$JB_ZIP.sha256")
 echo "Release ready: $DMG"
 echo "SHA-256: $SHA"
 (( SKIP_NOTARISE )) && echo "NOT notarised (--skip-notarise): Gatekeeper will block it on other Macs."
@@ -121,8 +142,35 @@ if (( PUBLISH )); then
     notes_args=(--generate-notes)
     [[ -n "${RELEASE_NOTES:-}" ]] && notes_args=(--notes-file "$RELEASE_NOTES")
     gh release create "v${VERSION}" --repo "$REPO" --title "GitStrip ${VERSION}" --verify-tag "${notes_args[@]}" \
-        "$DMG" "$DMG.sha256" dist/latest.json dist/appcast.xml
+        "$DMG" "$DMG.sha256" dist/GitStrip.dmg dist/latest.json dist/appcast.xml "${EXTRA_ASSETS[@]}"
     echo "Published: https://github.com/${REPO}/releases/tag/v${VERSION}"
+
+    # uses: GitStrip/gitstrip@v<major> always runs the newest action of that major version.
+    MAJOR="v${VERSION%%.*}"
+    git tag -f "$MAJOR" "v${VERSION}" >/dev/null
+    git push -f origin "refs/tags/$MAJOR" >/dev/null 2>&1 && echo "Moved $MAJOR to v${VERSION}"
+
+    # Homebrew tap: brew install --cask gitstrip/tap/gitstrip
+    TAP_DIR="$(mktemp -d)/homebrew-tap"
+    if gh repo clone GitStrip/homebrew-tap "$TAP_DIR" -- -q 2>/dev/null; then
+        sed -i '' -e "s/^  version \".*\"/  version \"${VERSION}\"/" -e "s/^  sha256 \".*\"/  sha256 \"${SHA}\"/" "$TAP_DIR/Casks/gitstrip.rb"
+        git -C "$TAP_DIR" -c user.name="$(git config user.name)" -c user.email="$(git config user.email)" commit -qam "GitStrip ${VERSION}" && git -C "$TAP_DIR" push -q && echo "Updated the Homebrew tap"
+    else
+        echo "WARNING: could not clone GitStrip/homebrew-tap; update Casks/gitstrip.rb by hand." >&2
+    fi
+
+    # The JetBrains custom plugin repository on the website: IDEs that added
+    # https://gitstrip.github.io/jetbrains/updatePlugins.xml update the plugin from it.
+    SITE_DIR="$(mktemp -d)/site"
+    if gh repo clone GitStrip/gitstrip.github.io "$SITE_DIR" -- -q 2>/dev/null; then
+        extensions/jetbrains/make-update-xml.sh "$VERSION" 243 "$SITE_DIR/static/jetbrains/updatePlugins.xml"
+        git -C "$SITE_DIR" add static/jetbrains/updatePlugins.xml
+        git -C "$SITE_DIR" -c user.name="$(git config user.name)" -c user.email="$(git config user.email)" commit -qm "JetBrains plugin ${VERSION}" \
+            && git -C "$SITE_DIR" push -q && echo "Updated the JetBrains plugin repository"
+    else
+        echo "WARNING: could not clone GitStrip/gitstrip.github.io; update static/jetbrains/updatePlugins.xml by hand." >&2
+    fi
+    echo "The Linux scanner is built and attached by the 'Linux scanner' workflow in a few minutes."
 else
     echo "To publish: push tag v${VERSION} to ${REPO}, then run this again with --publish (or attach the DMG, its .sha256 and dist/latest.json to a GitHub release yourself)."
 fi

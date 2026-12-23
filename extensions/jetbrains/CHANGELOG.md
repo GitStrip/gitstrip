@@ -1,0 +1,13 @@
+# Changelog
+
+## 2.3.0
+
+First release of the GitStrip plugin for JetBrains IDEs (IntelliJ IDEA, PyCharm, WebStorm, GoLand, PhpStorm, RustRover, CLion, Rider and the rest, 2024.3 or later).
+
+- Checks every project as it opens and warns, before you trust it, if anything in it would run code by itself.
+- Uses GitStrip's scanner (`gitstrip-scan`) when it is installed, and a built-in basic check otherwise.
+- Findings are shown as plain text, most serious first, with what triggers each one and the start of the file.
+- "Open in GitStrip" on macOS, to save a cleaned copy.
+- "I Know This Project" keeps it quiet about a project you know until what it finds changes.
+- Tools menu: Check This Project Again, Show Findings, Forget Known Projects.
+- Warn only: never deletes, changes or blocks anything. No telemetry, no network.
