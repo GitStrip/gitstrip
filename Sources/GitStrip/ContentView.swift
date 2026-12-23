@@ -68,18 +68,16 @@ struct Sidebar: View {
     var body: some View {
         @Bindable var model = model
         List(selection: Binding(get: { model.page }, set: { if let page = $0 { model.page = page } })) {
-            Section {
-                row(.check, "Check", "checkmark.shield.fill", Theme.tileCheck)
-                row(.holding, "Holding Area", "archivebox.fill", Theme.tileHolding, count: heldCount)
-                row(.evidence, "Evidence", "doc.text.magnifyingglass", Theme.tileEvidence)
-            }
-            Section("If you already ran it") {
-                row(.incident, "Already ran it?", "cross.case.fill", Theme.tileIncident)
-                row(.macCheck, "Check This Mac", "stethoscope", Theme.tileMacCheck)
-            }
-            Section("Learn") {
-                row(.rules, "What GitStrip checks", "list.bullet.rectangle.fill", Theme.tileLearn)
-            }
+            // Plain headings, not Sections: a sidebar Section can always be collapsed, and with six
+            // pages there is nothing worth hiding.
+            row(.check, "Check", "checkmark.shield.fill", Theme.tileCheck)
+            row(.holding, "Holding Area", "archivebox.fill", Theme.tileHolding, count: heldCount)
+            row(.evidence, "Evidence", "doc.text.magnifyingglass", Theme.tileEvidence)
+            heading("If you already ran it")
+            row(.incident, "Already ran it?", "cross.case.fill", Theme.tileIncident)
+            row(.macCheck, "Check This Mac", "stethoscope", Theme.tileMacCheck)
+            heading("Learn")
+            row(.rules, "What GitStrip checks", "list.bullet.rectangle.fill", Theme.tileLearn)
         }
         .listStyle(.sidebar)
         .safeAreaInset(edge: .top, spacing: 0) { SidebarBrand() }
@@ -87,6 +85,15 @@ struct Sidebar: View {
         .task(id: "\(model.phase)-\(model.page)-\(model.held?.id ?? "")") {
             heldCount = model.quarantine.all(pinned: model.evidence.pinnedIDs()).count
         }
+    }
+
+    private func heading(_ title: LocalizedStringKey) -> some View {
+        Text(title)
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundStyle(.secondary)
+            .padding(.top, 12)
+            .selectionDisabled()
+            .accessibilityAddTraits(.isHeader)
     }
 
     private func row(_ page: AppModel.Page, _ title: LocalizedStringKey, _ symbol: String, _ tint: Color, count: Int = 0) -> some View {
