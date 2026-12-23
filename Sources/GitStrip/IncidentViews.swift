@@ -280,11 +280,9 @@ struct HoldingAreaList: View {
     @State private var items: [Quarantine.Item] = []
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Holding area").font(.headline)
+        VStack(alignment: .leading, spacing: 10) {
             if items.isEmpty {
-                Text("Nothing held. Files GitStrip judges malicious are moved here and deleted after \(Retention.label(model.retentionDays)), unless you keep their evidence record.")
-                    .font(.callout).foregroundStyle(.secondary)
+                Label("Nothing held.", systemImage: "checkmark.circle").foregroundStyle(.secondary)
             }
             ForEach(items) { item in
                 HStack(spacing: 10) {

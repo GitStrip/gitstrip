@@ -5,30 +5,22 @@ import SwiftUI
 // MARK: - What GitStrip checks (generated from the loophole catalogue)
 
 struct RulesView: View {
-    @Environment(\.dismiss) private var dismiss
-
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("What GitStrip checks").font(.title2.weight(.semibold))
-                    Text("Every known way an archive can run code on your Mac, and what GitStrip does about it. This list comes from the same catalogue the scanner uses.")
-                        .font(.callout).foregroundStyle(.secondary)
-                }
-                Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
-            }
-            .padding(16)
-            Divider()
+            PageHeader(title: "What GitStrip checks",
+                       subtitle: "Every known way an archive can run code on your Mac, and what GitStrip does about it. This list comes from the same catalogue the scanner uses.",
+                       symbol: "list.bullet.rectangle.fill")
+                .padding(.horizontal, 32).padding(.top, 28).padding(.bottom, 16)
             List {
                 ForEach(LoopholeGroup.allCases, id: \.self) { group in
                     Section(group.label) {
                         ForEach(LoopholeCatalogue.group(group), id: \.id) { LoopholeRow(loophole: $0) }
                     }
                 }
+                Section { ResidualRisksBox() }
             }
+            .scrollContentBackground(.hidden)
         }
-        .frame(width: 820, height: 640)
     }
 }
 
@@ -91,23 +83,21 @@ struct ResidualRisksBox: View {
 
 struct EvidenceView: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
     @State private var records: [EvidenceRecord] = []
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Evidence reports").font(.title2.weight(.semibold))
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Evidence reports").font(Theme.display(28)).foregroundStyle(Theme.ink)
                     Text("GitStrip keeps a record of every archive it checks, so you have time to report it to the police, the job site and your bank. Records hold hashes, the archive's file list and any suspicious code as plain text — never as files that can run — plus whatever you tell GitStrip about who sent it. They are encrypted, stored only on this Mac, and deleted automatically after the period below unless you keep them. Malicious originals wait in the holding area for the same time.")
                         .font(.callout).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: 760, alignment: .leading)
                     RetentionSettingsView().padding(.top, 4)
                 }
-                Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(16)
+            .padding(.horizontal, 32).padding(.top, 28).padding(.bottom, 16)
             Divider()
 
             if let current = model.record {
@@ -118,10 +108,7 @@ struct EvidenceView: View {
                             .font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Button("Report Details…") {
-                        dismiss()
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { model.showReportForm = true }
-                    }
+                    Button("Report Details…") { model.showReportForm = true }
                     Button("Save PDF…") { model.exportPDF(current) }
                 }
                 .padding(.horizontal, 16).padding(.top, 16)
@@ -131,10 +118,6 @@ struct EvidenceView: View {
                 .padding(.horizontal, 16).padding(.bottom, 12)
                 Divider()
             }
-
-            HoldingAreaList()
-                .padding(16)
-            Divider()
 
             if records.isEmpty {
                 Text("No evidence records.")
@@ -166,9 +149,9 @@ struct EvidenceView: View {
                     }
                     .padding(.vertical, 3)
                 }
+                .scrollContentBackground(.hidden)
             }
         }
-        .frame(width: 860, height: 680)
         .onAppear { reload() }
     }
 

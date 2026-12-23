@@ -55,9 +55,33 @@ final class AppModel {
         case failed(String)
     }
 
-    var phase: Phase = .idle
+    /// The pages in the sidebar.
+    enum Page: String, CaseIterable, Identifiable {
+        case check, holding, evidence, incident, macCheck, rules
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .check: return loc("Check")
+            case .holding: return loc("Holding Area")
+            case .evidence: return loc("Evidence")
+            case .incident: return loc("Already ran it?")
+            case .macCheck: return loc("Check This Mac")
+            case .rules: return loc("What GitStrip checks")
+            }
+        }
+    }
+
+    var phase: Phase = .idle {
+        // A check in progress or its results always bring the Check page forward.
+        didSet { if phase != .idle && page != .check { page = .check } }
+    }
     var isDropTargeted = false
-    var showIncidentHelp = false
+    var page: Page = .check
+    /// These used to open sheets; they now switch the sidebar page, so menus and buttons keep working.
+    var showIncidentHelp: Bool {
+        get { page == .incident }
+        set { if newValue { page = .incident } }
+    }
     /// An archive you opened that could not be read safely; offered a move to the holding area.
     var unreadableURL: URL?
     /// Where the person lives, for "where to report" (a ReportingRegion id). Remembered between launches.
@@ -68,16 +92,25 @@ final class AppModel {
     var retentionDays: Int = Retention.days {
         didSet { Retention.days = retentionDays }
     }
-    var showRules = false
+    var showRules: Bool {
+        get { page == .rules }
+        set { if newValue { page = .rules } }
+    }
     var showLinkCheck = false
-    var showMacCheck = false
+    var showMacCheck: Bool {
+        get { page == .macCheck }
+        set { if newValue { page = .macCheck } }
+    }
     var showWelcome = !UserDefaults.standard.bool(forKey: "welcomeShown")
     /// A newer GitStrip, if the update feed names one.
     /// The private folder a link was downloaded into, removed on Start Over.
     private var fetchedFolder: URL?
     /// The cleaned project to open in a sandbox (shows SandboxView).
     var sandboxProject: URL?
-    var showEvidence = false
+    var showEvidence: Bool {
+        get { page == .evidence }
+        set { if newValue { page = .evidence } }
+    }
     var showHeldNotice = false
     /// Whether macOS lets GitStrip post notifications (nil when unknown).
     private(set) var notificationsAllowed: Bool?
@@ -88,8 +121,7 @@ final class AppModel {
     /// second one requested while the first is open would never appear.
     var heldNoticeWaiting = false
     var anyOtherSheetOpen: Bool {
-        showIncidentHelp || showRules || showEvidence || showReportForm || sandboxProject != nil
-            || showLinkCheck || showMacCheck || showWelcome
+        showReportForm || sandboxProject != nil || showLinkCheck || showWelcome
     }
     /// Shows the held notice now, or as soon as the open sheet closes.
     func presentHeldNotice() {
@@ -350,6 +382,7 @@ final class AppModel {
                                  fetchedFrom: String? = nil, fetchedRef: String? = nil,
                                  extraFindings: [Finding] = []) async throws -> ScanResult {
         try await Task.detached(priority: .userInitiated) {
+            ScanProgress.reset()
             let workspace = try Workspace(source: url, byteLimit: byteLimit)
             let report = try workspace.scanAll().adding(extraFindings)
             var record = EvidenceRecord(workspace: workspace, report: report)
@@ -387,7 +420,6 @@ final class AppModel {
         for finding in report.strippable { decisions[finding.id] = .strip }
         selectedID = report.findings.first?.id
         phase = .results
-        if record.flaggedMalicious { presentHeldNotice() }
     }
 
     func showPending(_ detection: PendingDetection) {

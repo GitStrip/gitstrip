@@ -5,22 +5,23 @@ import SwiftUI
 /// Read-only check of this Mac for traces of fake-interview malware.
 struct MacCheckView: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
     @State private var running = false
     @State private var result: MacCheck.Result?
     @State private var added = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "stethoscope").font(.system(size: 32)).foregroundStyle(.teal).accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Check this Mac").font(.title2.weight(.semibold))
+            HStack(alignment: .top, spacing: 14) {
+                Image(systemName: "stethoscope").font(.system(size: 26, weight: .semibold)).foregroundStyle(Theme.safe).frame(width: 34).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Check this Mac").font(Theme.display(28)).foregroundStyle(Theme.ink)
                     Text("Looks for traces of the malware used in fake-interview scams (BeaverTail, InvisibleFerret, GolangGhost, FlexibleFerret and malicious VS Code tasks). It only reads — it changes nothing and needs no password. It is not an antivirus: finding nothing does not prove the Mac is clean.")
-                        .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        .font(.callout).foregroundStyle(.secondary)
+                        .frame(maxWidth: 760, alignment: .leading)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(20)
+            .padding(.horizontal, 32).padding(.top, 28).padding(.bottom, 16)
             Divider()
 
             Group {
@@ -67,14 +68,14 @@ struct MacCheckView: View {
                         }
                         if result.worst == .known {
                             Section {
-                                Button("What to do now…") { dismiss(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { model.showIncidentHelp = true } }
+                                Button("What to do now…") { model.showIncidentHelp = true }
                             }
                         }
                     }
                 } else {
                     VStack(spacing: 10) {
                         Text("Takes a few seconds.").foregroundStyle(.secondary)
-                        Button("Check This Mac") { run() }.controlSize(.large).keyboardShortcut(.defaultAction)
+                        Button("Check This Mac") { run() }.controlSize(.large).buttonStyle(.borderedProminent).tint(Theme.ink).keyboardShortcut(.defaultAction)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
@@ -99,11 +100,9 @@ struct MacCheckView: View {
                     Button("Check Again") { run() }
                 }
                 Spacer()
-                Button("Close") { dismiss() }
             }
             .padding(14)
         }
-        .frame(width: 720, height: 620)
     }
 
     private func run() {

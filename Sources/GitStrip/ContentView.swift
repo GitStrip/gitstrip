@@ -2,32 +2,33 @@ import AppKit
 import GitStripCore
 import SwiftUI
 
+// MARK: - Window
+
 struct ContentView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
         @Bindable var model = model
-        Group {
-            switch model.phase {
-            case .idle:
-                DropZoneView()
-            case .working(let message):
-                VStack(spacing: 16) {
-                    ProgressView().controlSize(.large)
-                    Text(verbatim: message).font(.title3)
-                    Text("Nothing from the archive is run — files are only read.")
-                        .foregroundStyle(.secondary)
+        NavigationSplitView {
+            Sidebar()
+                .navigationSplitViewColumnWidth(min: 210, ideal: 230, max: 280)
+        } detail: {
+            Group {
+                switch model.page {
+                case .check: CheckPage()
+                case .holding: HoldingPage()
+                case .evidence: EvidenceView()
+                case .incident: IncidentHelpView()
+                case .macCheck: MacCheckView()
+                case .rules: RulesView()
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            case .results:
-                ResultsView()
-            case .done:
-                DoneView()
-            case .failed(let message):
-                FailedView(message: message)
             }
+            // An explicit minimum stops wrapped text in a page from reporting a huge minimum height
+            // (measured at zero width), which made the window content taller than the window.
+            .frame(minWidth: 600, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
+            .background(Theme.paper)
         }
-        .frame(minWidth: 980, minHeight: 680)
+        .frame(minWidth: 900, minHeight: 600)
         .dropDestination(for: URL.self) { urls, _ in
             guard let url = urls.first else { return false }
             if case .working = model.phase { return false }
@@ -35,89 +36,361 @@ struct ContentView: View {
             return true
         } isTargeted: { model.isDropTargeted = $0 }
         .toolbar {
-            ToolbarItemGroup {
-                if model.phase != .idle {
+            ToolbarItemGroup(placement: .primaryAction) {
+                if model.page == .check && model.phase != .idle {
                     Button { model.reset() } label: { Label("Start Over", systemImage: "arrow.counterclockwise") }
+                        .help("Start Over")
                 }
                 Button { model.chooseFile() } label: { Label("Open…", systemImage: "folder") }
-                Button { model.showRules = true } label: { Label("What GitStrip checks", systemImage: "list.bullet.rectangle") }
-                    .help("Every loophole GitStrip knows about and how it handles each one")
-                Button { model.showEvidence = true } label: { Label("Evidence", systemImage: "doc.text.magnifyingglass") }
-                    .help("Records of checked archives, with PDF reports")
-                Button { model.showIncidentHelp = true } label: {
-                    Label("Already ran it?", systemImage: "cross.case")
-                }
-                .help("What to do if you already ran git or npm in a suspicious project")
+                    .help("Open Archive or Folder…")
             }
         }
-        .sheet(isPresented: $model.showIncidentHelp) { IncidentHelpView().environment(model) }
-        .sheet(isPresented: $model.showRules) { RulesView() }
-        .sheet(isPresented: $model.showEvidence) { EvidenceView().environment(model) }
         .sheet(isPresented: $model.showHeldNotice) { HeldNoticeView().environment(model) }
         .sheet(isPresented: $model.showReportForm) { ReportFormView().environment(model) }
         .sheet(item: $model.sandboxProject) { SandboxView(project: $0).environment(model) }
         .sheet(isPresented: $model.showLinkCheck) { LinkCheckView().environment(model) }
-        .sheet(isPresented: $model.showMacCheck) { MacCheckView().environment(model) }
         .sheet(isPresented: $model.showWelcome) { WelcomeView().environment(model) }
         .onChange(of: model.anyOtherSheetOpen) { _, _ in model.otherSheetsChanged() }
+        .onChange(of: model.pending.count) { _, count in
+            NSApp.dockTile.badgeLabel = count > 0 ? String(count) : nil
+        }
     }
 }
 
-// MARK: - Drop zone
+// MARK: - Sidebar
 
-struct DropZoneView: View {
+struct Sidebar: View {
+    @Environment(AppModel.self) private var model
+    @State private var heldCount = 0
+
+    var body: some View {
+        @Bindable var model = model
+        List(selection: Binding(get: { model.page }, set: { if let page = $0 { model.page = page } })) {
+            Section {
+                row(.check, "Check", "checkmark.shield")
+                row(.holding, "Holding Area", "archivebox")
+                    .badge(heldCount)
+                row(.evidence, "Evidence", "doc.text.magnifyingglass")
+            }
+            Section("If you already ran it") {
+                row(.incident, "Already ran it?", "cross.case")
+                row(.macCheck, "Check This Mac", "stethoscope")
+            }
+            Section("Learn") {
+                row(.rules, "What GitStrip checks", "list.bullet.rectangle")
+            }
+        }
+        .listStyle(.sidebar)
+        .safeAreaInset(edge: .bottom) { WatchStatus().padding(10) }
+        .task(id: "\(model.phase)-\(model.page)-\(model.held?.id ?? "")") {
+            heldCount = model.quarantine.all(pinned: model.evidence.pinnedIDs()).count
+        }
+    }
+
+    private func row(_ page: AppModel.Page, _ title: LocalizedStringKey, _ symbol: String) -> some View {
+        Label(title, systemImage: symbol).tag(page)
+    }
+}
+
+/// The foot of the sidebar: whether GitStrip is watching for downloads, and where.
+struct WatchStatus: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        VStack(spacing: 24) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .fill(model.isDropTargeted ? Color.accentColor.opacity(0.12) : Color.secondary.opacity(0.05))
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .strokeBorder(model.isDropTargeted ? Color.accentColor : Color.secondary.opacity(0.5),
-                                  style: StrokeStyle(lineWidth: 3, dash: [12, 8]))
-                VStack(spacing: 14) {
-                    Image(systemName: model.isDropTargeted ? "tray.and.arrow.down.fill" : "shield.lefthalf.filled")
-                        .font(.system(size: 64, weight: .light))
-                        .foregroundStyle(model.isDropTargeted ? Color.accentColor : .secondary)
-                    Text("Drop an archive or project folder here")
-                        .font(.title.weight(.semibold))
-                    Text("zip · tar · tar.gz · tgz · tar.bz2 · tar.xz · 7z · rar — archives inside archives are opened too")
-                        .foregroundStyle(.secondary)
-                    HStack {
-                        Button("Choose…") { model.chooseFile() }
-                        Button("Check a Link…") { model.showLinkCheck = true }
-                            .help("Check a GitHub, GitLab or Bitbucket link, or a download link, without cloning it")
-                    }
-                    .controlSize(.large)
-                    .padding(.top, 6)
+        let watcher = model.watcher
+        let on = watcher.isRunning
+        let blocked = !watcher.unreadable.isEmpty
+        HStack(alignment: .top, spacing: 9) {
+            PulsingDot(colour: blocked ? Theme.hook : (on ? Theme.safe : .secondary), pulsing: on && !blocked)
+                .padding(.top, 4)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(on ? (blocked ? "Cannot see Downloads" : "Watching Downloads") : "Automatic checks are off")
+                    .font(.callout.weight(.semibold))
+                if on && !watcher.projectFolders.isEmpty {
+                    Text(verbatim: watcher.projectFolders.map { $0.lastPathComponent }.joined(separator: ", "))
+                        .font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.tail)
                 }
-                .padding(40)
+                if blocked {
+                    Button("Allow…") { NSWorkspace.shared.open(DownloadsWatcher.filesAndFoldersSettings) }
+                        .buttonStyle(.link).font(.caption)
+                } else {
+                    SettingsLink { Text("Settings…") }.buttonStyle(.link).font(.caption)
+                }
             }
-            .frame(maxWidth: 720, maxHeight: 340)
-
-            VStack(alignment: .leading, spacing: 10) {
-                Label {
-                    Text("**Why this matters.** Git runs hooks — small scripts inside `.git/hooks` — automatically when you commit, check out a branch, merge or push. A hook runs as *you*, with no prompt and usually no visible output. Fake job interviews send \"take-home tasks\" with malicious hooks that steal SSH keys, passwords and crypto wallets the moment you run an ordinary git command.")
-                } icon: { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange) }
-                Label {
-                    Text("**What GitStrip does.** It opens the archive and every archive inside it, and finds everything that could run on its own: git hooks and hook redirects, unsafe git settings, editor tasks, AI-assistant and package-manager settings, and files that hide code (images with data appended, PDFs with scripts, disguised programs, encoded payloads). It shows you the code as plain text and writes a cleaned copy without them. It never runs anything from the archive, and the original is never changed.")
-                } icon: { Image(systemName: "checkmark.shield.fill").foregroundStyle(.green) }
-            }
-            .frame(maxWidth: 720, alignment: .leading)
-            .font(.callout)
-
-            GroupBox {
-                BackgroundSettingsView().frame(maxWidth: .infinity, alignment: .leading).padding(4)
-            } label: {
-                Label(model.watcher.isRunning ? String(localized: "Watching Downloads") : String(localized: "Automatic checks are off"), systemImage: model.watcher.isRunning ? "eye.fill" : "eye.slash")
-            }
-            .frame(maxWidth: 720)
-
-            ResidualRisksBox().frame(maxWidth: 720)
+            Spacer(minLength: 0)
         }
-        .padding(40)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(.quaternary.opacity(0.5)))
+    }
+}
+
+struct PulsingDot: View {
+    let colour: Color
+    let pulsing: Bool
+    @State private var expanded = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ZStack {
+            if pulsing && !reduceMotion {
+                Circle().fill(colour.opacity(0.35))
+                    .frame(width: 16, height: 16)
+                    .scaleEffect(expanded ? 1 : 0.4)
+                    .opacity(expanded ? 0 : 1)
+                    .animation(.easeOut(duration: 1.8).repeatForever(autoreverses: false), value: expanded)
+            }
+            Circle().fill(colour).frame(width: 8, height: 8)
+        }
+        .frame(width: 16, height: 16)
+        .onAppear { expanded = true }
+        .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Check page
+
+struct CheckPage: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        switch model.phase {
+        case .idle: CheckHome()
+        case .working(let message): ScanningView(message: message)
+        case .results: ResultsView()
+        case .done: DoneView()
+        case .failed(let message): FailedView(message: message)
+        }
+    }
+}
+
+struct CheckHome: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 30) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Check before you open").font(Theme.display(36)).foregroundStyle(Theme.ink)
+                    Text("Fake recruiters send \"take-home tasks\" that run malware the moment you use git, open the folder in your editor or run npm. GitStrip reads it without running anything, shows you any code that would run by itself, and makes a clean copy.")
+                        .font(.title3).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: 660, alignment: .leading)
+                }
+                DropPanel()
+                if !model.recentChecks.isEmpty { RecentChecks() }
+                HowItWorks()
+            }
+            .padding(.horizontal, 40).padding(.vertical, 34)
+            .frame(maxWidth: 920, alignment: .leading)
+            .frame(maxWidth: .infinity)
+        }
+    }
+}
+
+/// The drop target: three cards (an archive, a folder, a link) that spread apart when something is
+/// dragged over the window, and a link field for checking a repository without downloading it yourself.
+struct DropPanel: View {
+    @Environment(AppModel.self) private var model
+    @State private var link = ""
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let targeted = model.isDropTargeted
+        VStack(spacing: 22) {
+            HStack(spacing: targeted ? 26 : -18) {
+                tile("doc.zipper", angle: -9, lift: 6)
+                tile("folder.fill", angle: 0, lift: 0).zIndex(1)
+                tile("link", angle: 9, lift: 6)
+            }
+            .scaleEffect(targeted ? 1.08 : 1)
+            .animation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.7), value: targeted)
+            .padding(.top, 8)
+            .accessibilityHidden(true)
+
+            VStack(spacing: 6) {
+                Text(targeted ? "Drop to check it" : "Drop an archive or project folder here")
+                    .font(Theme.display(24)).foregroundStyle(Theme.ink)
+                Text("zip · tar · tar.gz · tgz · tar.bz2 · tar.xz · 7z · rar — archives inside archives are opened too")
+                    .font(.callout).foregroundStyle(.secondary)
+            }
+
+            HStack(spacing: 10) {
+                Button { model.chooseFile() } label: { Text("Choose…").frame(minWidth: 90) }
+                    .buttonStyle(.borderedProminent).tint(Theme.ink).controlSize(.large)
+                Text("or").foregroundStyle(.secondary)
+                HStack(spacing: 6) {
+                    Image(systemName: "link").foregroundStyle(.secondary)
+                    TextField("Paste a GitHub, GitLab or Bitbucket link", text: $link)
+                        .textFieldStyle(.plain)
+                        .onSubmit(checkLink)
+                }
+                .padding(.horizontal, 10).padding(.vertical, 7)
+                .background(RoundedRectangle(cornerRadius: 8).fill(Theme.paper))
+                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.rule))
+                .frame(maxWidth: 380)
+                Button("Check a Link…") {
+                    if link.trimmingCharacters(in: .whitespaces).isEmpty { model.showLinkCheck = true } else { checkLink() }
+                }
+                .controlSize(.large)
+                .help("Check a GitHub, GitLab or Bitbucket link, or a download link, without cloning it")
+            }
+        }
+        .padding(.vertical, 34).padding(.horizontal, 28)
+        .frame(maxWidth: .infinity)
+        .background(RoundedRectangle(cornerRadius: 22, style: .continuous)
+            .fill(targeted ? Theme.hook.opacity(0.07) : Theme.card))
+        .overlay(MarchingBorder(active: targeted))
+    }
+
+    private func tile(_ symbol: String, angle: Double, lift: CGFloat) -> some View {
+        RoundedRectangle(cornerRadius: 14, style: .continuous)
+            .fill(Theme.card)
+            .frame(width: 74, height: 90)
+            .overlay(Image(systemName: symbol).font(.system(size: 30, weight: .medium)).foregroundStyle(Theme.ink))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.rule, lineWidth: 1.5))
+            .shadow(color: Theme.ink.opacity(0.10), radius: 8, y: 4)
+            .rotationEffect(.degrees(model.isDropTargeted ? angle / 2 : angle))
+            .offset(y: lift)
+    }
+
+    private func checkLink() {
+        let text = link.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        model.openLink(text, ref: nil)
+        link = ""
+    }
+}
+
+/// A dashed border whose dashes march while something is dragged over the window.
+struct MarchingBorder: View {
+    let active: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        TimelineView(.animation(paused: !active || reduceMotion)) { context in
+            let phase = active ? CGFloat(context.date.timeIntervalSinceReferenceDate * 30).truncatingRemainder(dividingBy: 20) : 0
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .strokeBorder(active ? Theme.hook : Theme.rule,
+                              style: StrokeStyle(lineWidth: active ? 2.5 : 1.5, dash: [10, 10], dashPhase: -phase))
+        }
+    }
+}
+
+struct RecentChecks: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Checked automatically").font(.headline).foregroundStyle(Theme.ink)
+            VStack(spacing: 0) {
+                ForEach(Array(model.recentChecks.prefix(5).enumerated()), id: \.element.id) { index, check in
+                    if index > 0 { Divider() }
+                    HStack(spacing: 10) {
+                        Image(systemName: check.malicious ? "xmark.octagon.fill" : "checkmark.circle.fill")
+                            .foregroundStyle(check.malicious ? Theme.signal : Theme.safe)
+                        Text(verbatim: check.name).lineLimit(1).truncationMode(.middle)
+                        Spacer()
+                        Text(check.date, style: .relative).font(.caption).foregroundStyle(.secondary)
+                    }
+                    .padding(.vertical, 9).padding(.horizontal, 14)
+                }
+            }
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.card))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.rule))
+        }
+    }
+}
+
+/// Three steps, in order: what happens to something you drop on GitStrip.
+struct HowItWorks: View {
+    var body: some View {
+        HStack(alignment: .top, spacing: 14) {
+            step(1, "Drop it on GitStrip", "Archive, folder or link, before you extract or open it.")
+            step(2, "Read what it found", "Hooks, scripts and settings that would run are shown as plain text, with risky lines marked.")
+            step(3, "Save a clean copy", "Everything that runs by itself is removed and the copy is checked again from scratch.")
+        }
+    }
+
+    private func step(_ number: Int, _ title: LocalizedStringKey, _ detail: LocalizedStringKey) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(verbatim: "\(number)")
+                .font(Theme.display(15)).foregroundStyle(Theme.hook)
+                .frame(width: 28, height: 28)
+                .overlay(Circle().strokeBorder(Theme.hook, lineWidth: 1.5))
+            Text(title).font(.headline).foregroundStyle(Theme.ink)
+            Text(detail).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+        .card(padding: 16)
+    }
+}
+
+// MARK: - Scanning
+
+/// While a check runs: the files streaming past as they are read, and anything that would run by
+/// itself catching as it is found.
+struct ScanningView: View {
+    let message: String
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: reduceMotion ? 0.5 : 0.08)) { _ in
+            let snap = ScanProgress.snapshot()
+            VStack(spacing: 26) {
+                VStack(spacing: 8) {
+                    Text(verbatim: message).font(Theme.display(22)).foregroundStyle(Theme.ink)
+                        .multilineTextAlignment(.center)
+                    Label("Nothing from the archive is run — files are only read.", systemImage: "eye")
+                        .font(.callout).foregroundStyle(.secondary)
+                }
+
+                HStack(alignment: .top, spacing: 22) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        ForEach(Array(snap.recent.enumerated()), id: \.offset) { index, path in
+                            let caught = snap.caught.contains(path)
+                            HStack(spacing: 8) {
+                                Image(systemName: caught ? "exclamationmark.triangle.fill" : "doc.text")
+                                    .foregroundStyle(caught ? Theme.hook : Theme.codeGutter)
+                                    .frame(width: 14)
+                                Text(verbatim: path).lineLimit(1).truncationMode(.head)
+                                    .foregroundStyle(caught ? Theme.hook : Theme.codeText)
+                            }
+                            .opacity(0.25 + 0.75 * Double(index + 1) / Double(max(snap.recent.count, 1)))
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .font(.system(size: 12, design: .monospaced))
+                    .padding(14)
+                    .frame(width: 420, height: 270, alignment: .topLeading)
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.codeBackground))
+                    .accessibilityHidden(true)
+
+                    VStack(alignment: .leading, spacing: 14) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: snap.filesRead.formatted())
+                                .font(Theme.display(44)).monospacedDigit().foregroundStyle(Theme.ink)
+                                .contentTransition(.numericText())
+                            Text("files read").font(.callout).foregroundStyle(.secondary)
+                        }
+                        if !snap.caught.isEmpty {
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text("Would run by itself").font(.caption.weight(.semibold)).foregroundStyle(Theme.hook)
+                                ForEach(snap.caught.suffix(6), id: \.self) { path in
+                                    Text(verbatim: (path as NSString).lastPathComponent)
+                                        .font(.caption.monospaced()).lineLimit(1)
+                                        .padding(.horizontal, 7).padding(.vertical, 3)
+                                        .background(Capsule().fill(Theme.hook.opacity(0.14)))
+                                        .foregroundStyle(Theme.hook)
+                                }
+                            }
+                        }
+                    }
+                    .frame(width: 210, alignment: .leading)
+                }
+                ProgressView().controlSize(.small)
+            }
+            .padding(40)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
     }
 }
 
@@ -128,114 +401,119 @@ struct DoneView: View {
 
     var body: some View {
         if let done = model.done {
+            let clean = done.unexpectedRemaining.isEmpty && done.kept.isEmpty
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    let clean = done.unexpectedRemaining.isEmpty && done.kept.isEmpty
-                    HStack(spacing: 14) {
-                        Image(systemName: clean ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
-                            .font(.system(size: 48))
-                            .foregroundStyle(clean ? .green : .orange)
-                        VStack(alignment: .leading, spacing: 4) {
-                            (clean ? Text("Clean copy ready — nothing left that runs on its own") : Text("Done, but not everything was removed"))
-                                .font(.title.weight(.semibold))
-                            Text(verbatim: done.outputURL.path)
-                                .font(.callout.monospaced())
-                                .foregroundStyle(.secondary)
-                                .textSelection(.enabled)
+                    VerdictBand(colour: clean ? Theme.safe : Theme.hook,
+                                symbol: clean ? "checkmark.seal.fill" : "exclamationmark.triangle.fill",
+                                title: clean ? String(localized: "Clean copy ready — nothing left that runs on its own")
+                                             : String(localized: "Done, but not everything was removed"),
+                                subtitle: done.outputURL.path) {
+                        HStack {
+                            Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([done.outputURL]) }
+                            Button("Check Another") { model.reset() }.keyboardShortcut(.defaultAction)
                         }
                     }
 
-                    GroupBox("Verification") {
-                        VStack(alignment: .leading, spacing: 6) {
-                            if done.unexpectedRemaining.isEmpty {
-                                Label(done.isFolder
-                                      ? String(localized: "GitStrip reopened the folder from scratch, including every nested archive, and found nothing left to strip other than what you chose to keep.")
-                                      : String(localized: "GitStrip reopened the saved archive from scratch, including every nested archive, and found nothing left to strip other than what you chose to keep."),
-                                      systemImage: "checkmark.circle.fill")
-                                    .foregroundStyle(.green)
-                            } else {
-                                Label("These were still found when the result was reopened. Do not use it — drop it on GitStrip again:",
-                                      systemImage: "xmark.octagon.fill")
-                                    .foregroundStyle(.red)
-                                ForEach(done.unexpectedRemaining, id: \.self) { Text(verbatim: "• " + $0).font(.callout.monospaced()) }
-                            }
-                            if !done.kept.isEmpty {
-                                Label("You chose to keep \(done.kept.count) item(s). They can still run:", systemImage: "exclamationmark.triangle.fill")
-                                    .foregroundStyle(.orange)
-                                ForEach(done.kept, id: \.self) { Text(verbatim: "• " + $0).font(.callout.monospaced()) }
-                            }
+                    VStack(alignment: .leading, spacing: 8) {
+                        Label("Verification", systemImage: "checkmark.shield").font(.headline).foregroundStyle(Theme.ink)
+                        if done.unexpectedRemaining.isEmpty {
+                            Text(done.isFolder
+                                 ? String(localized: "GitStrip reopened the folder from scratch, including every nested archive, and found nothing left to strip other than what you chose to keep.")
+                                 : String(localized: "GitStrip reopened the saved archive from scratch, including every nested archive, and found nothing left to strip other than what you chose to keep."))
+                                .foregroundStyle(Theme.safe)
+                        } else {
+                            Label("These were still found when the result was reopened. Do not use it — drop it on GitStrip again:",
+                                  systemImage: "xmark.octagon.fill").foregroundStyle(Theme.signal)
+                            ForEach(done.unexpectedRemaining, id: \.self) { Text(verbatim: "• " + $0).font(.callout.monospaced()) }
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(6)
+                        if !done.kept.isEmpty {
+                            Label("You chose to keep \(done.kept.count) item(s). They can still run:", systemImage: "exclamationmark.triangle.fill")
+                                .foregroundStyle(Theme.hook)
+                            ForEach(done.kept, id: \.self) { Text(verbatim: "• " + $0).font(.callout.monospaced()) }
+                        }
                     }
+                    .card()
 
                     if !done.removed.isEmpty {
-                        GroupBox("Removed (\(done.removed.count))") {
-                            VStack(alignment: .leading, spacing: 3) {
-                                ForEach(done.removed, id: \.self) { Text(verbatim: "• " + $0).font(.callout.monospaced()) }
-                                ForEach(done.notes, id: \.self) { Text(verbatim: $0).font(.callout).foregroundStyle(.secondary) }
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(6)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Removed (\(done.removed.count))").font(.headline).foregroundStyle(Theme.ink)
+                            ForEach(done.removed, id: \.self) { Text(verbatim: "• " + $0).font(.callout.monospaced()) }
+                            ForEach(done.notes, id: \.self) { Text(verbatim: $0).font(.callout).foregroundStyle(.secondary) }
                         }
+                        .card()
                     }
 
-                    GroupBox {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("**Cleaned does not mean safe to run.** Nothing in the copy runs by itself any more, but the project's own code — and the packages `npm install` downloads — run as soon as you start it, and that is where interview malware usually hides. Read the code here or in a plain text editor, and run it only inside a sandbox: a Linux container that cannot see your files, keys, passwords or wallets.")
-                                .font(.callout)
-                                .fixedSize(horizontal: false, vertical: true)
-                            Button("Try It in a Sandbox…") { model.sandboxProject = done.outputURL }
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(6)
-                    } label: {
-                        Label("Before you run it", systemImage: "shippingbox")
+                    VStack(alignment: .leading, spacing: 10) {
+                        Label("Before you run it", systemImage: "shippingbox").font(.headline).foregroundStyle(Theme.ink)
+                        Text("**Cleaned does not mean safe to run.** Nothing in the copy runs by itself any more, but the project's own code — and the packages `npm install` downloads — run as soon as you start it, and that is where interview malware usually hides. Read the code here or in a plain text editor, and run it only inside a sandbox: a Linux container that cannot see your files, keys, passwords or wallets.")
+                            .font(.callout).fixedSize(horizontal: false, vertical: true)
+                        Button("Try It in a Sandbox…") { model.sandboxProject = done.outputURL }
                     }
+                    .card()
 
                     if let record = model.record {
-                        GroupBox {
-                            VStack(alignment: .leading, spacing: 8) {
-                                (record.expiresAt.map { Text("GitStrip saved a record of this archive (hashes, file list and the suspicious code as plain text) until \($0.formatted(date: .abbreviated, time: .omitted)). Add who sent it and how, then save a PDF to report it to the police, the job site and your bank.") }
-                                 ?? Text("GitStrip saved a record of this archive (hashes, file list and the suspicious code as plain text) until you delete it. Add who sent it and how, then save a PDF to report it to the police, the job site and your bank."))
-                                    .font(.callout)
-                                if model.held != nil {
-                                    Text("The original is still in the holding area. We recommend deleting it permanently.")
-                                        .font(.callout.weight(.semibold))
-                                }
-                                DisclosureGroup("Get it taken down") {
-                                    TakedownLinksView(record: record).padding(.top, 4)
-                                }
-                                HStack {
-                                    Button(record.incident.isEmpty ? String(localized: "Add Report Details…") : String(localized: "Edit Report Details…")) { model.showReportForm = true }
-                                    if model.held != nil {
-                                        Button("Delete Original Permanently") { model.deleteHeldPermanently() }
-                                    }
-                                    Button("Save PDF Report…") { model.exportPDF(record) }
-                                }
+                        VStack(alignment: .leading, spacing: 10) {
+                            Label("Evidence for a report", systemImage: "doc.text.magnifyingglass").font(.headline).foregroundStyle(Theme.ink)
+                            (record.expiresAt.map { Text("GitStrip saved a record of this archive (hashes, file list and the suspicious code as plain text) until \($0.formatted(date: .abbreviated, time: .omitted)). Add who sent it and how, then save a PDF to report it to the police, the job site and your bank.") }
+                             ?? Text("GitStrip saved a record of this archive (hashes, file list and the suspicious code as plain text) until you delete it. Add who sent it and how, then save a PDF to report it to the police, the job site and your bank."))
+                                .font(.callout)
+                            if model.held != nil {
+                                Text("The original is still in the holding area. We recommend deleting it permanently.")
+                                    .font(.callout.weight(.semibold))
                             }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(6)
-                        } label: {
-                            Label("Evidence for a report", systemImage: "doc.text.magnifyingglass")
+                            DisclosureGroup("Get it taken down") { TakedownLinksView(record: record).padding(.top, 4) }
+                            HStack {
+                                Button(record.incident.isEmpty ? String(localized: "Add Report Details…") : String(localized: "Edit Report Details…")) { model.showReportForm = true }
+                                if model.held != nil {
+                                    Button("Delete Original Permanently") { model.deleteHeldPermanently() }
+                                }
+                                Button("Save PDF Report…") { model.exportPDF(record) }
+                            }
                         }
+                        .card()
                     }
 
                     ResidualRisksBox()
-
-                    HStack {
-                        Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([done.outputURL]) }
-                            .controlSize(.large)
-                        Button("Check Another") { model.reset() }
-                            .controlSize(.large)
-                            .keyboardShortcut(.defaultAction)
-                    }
                 }
                 .padding(32)
-                .frame(maxWidth: 820, alignment: .leading)
+                .frame(maxWidth: 880, alignment: .leading)
                 .frame(maxWidth: .infinity)
             }
         }
+    }
+}
+
+// MARK: - Verdict band
+
+/// The coloured band at the top of results: the verdict in one line, what it means, and its actions.
+struct VerdictBand<Actions: View>: View {
+    let colour: Color
+    let symbol: String
+    let title: String
+    var subtitle: String?
+    @ViewBuilder var actions: Actions
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 18) {
+            Image(systemName: symbol)
+                .font(.system(size: 40, weight: .semibold))
+                .foregroundStyle(.white)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 5) {
+                Text(verbatim: title).font(Theme.display(24)).foregroundStyle(.white)
+                    .lineLimit(2)
+                if let subtitle {
+                    Text(verbatim: subtitle).font(.callout).foregroundStyle(.white.opacity(0.88))
+                        .lineLimit(4).textSelection(.enabled)
+                }
+            }
+            .layoutPriority(1)
+            Spacer(minLength: 12)
+            actions.controlSize(.large)
+        }
+        .padding(.horizontal, 24).padding(.vertical, 20)
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(colour.gradient))
     }
 }
 
@@ -246,27 +524,45 @@ struct FailedView: View {
     let message: String
 
     var body: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "xmark.octagon.fill").font(.system(size: 52)).foregroundStyle(.red).accessibilityHidden(true)
-            Text("Could not check this").font(.title.weight(.semibold))
-            Text(verbatim: message)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: 560)
-                .textSelection(.enabled)
-            Text("If an archive cannot be checked, treat it as unsafe: do not extract it and run git inside it.")
-                .foregroundStyle(.secondary)
-            if model.unreadableURL != nil {
-                Text("Archives built to break scanners often still open in Archive Utility or unzip. Do not extract it another way.")
-                    .foregroundStyle(.red).multilineTextAlignment(.center).frame(maxWidth: 560)
-            }
-            HStack {
-                if model.unreadableURL != nil {
-                    Button("Move to Holding Area") { model.holdUnreadable() }.controlSize(.large)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                VerdictBand(colour: Theme.signal, symbol: "xmark.octagon.fill",
+                            title: String(localized: "Could not check this"), subtitle: message) {
+                    Button("Try Another") { model.reset() }
                 }
-                Button("Try Another") { model.reset() }.controlSize(.large)
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("If an archive cannot be checked, treat it as unsafe: do not extract it and run git inside it.")
+                    if model.unreadableURL != nil {
+                        Text("Archives built to break scanners often still open in Archive Utility or unzip. Do not extract it another way.")
+                            .foregroundStyle(Theme.signal)
+                        Button("Move to Holding Area") { model.holdUnreadable() }.controlSize(.large)
+                    }
+                }
+                .card()
             }
+            .padding(32)
+            .frame(maxWidth: 880, alignment: .leading)
+            .frame(maxWidth: .infinity)
         }
-        .padding(40)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+// MARK: - Holding area page
+
+struct HoldingPage: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 22) {
+                PageHeader(title: "Holding Area",
+                           subtitle: "Files GitStrip judges malicious are moved here and deleted after \(Retention.label(model.retentionDays)), unless you keep their evidence record.",
+                           symbol: "archivebox.fill", tint: Theme.signal)
+                HoldingAreaList().card()
+            }
+            .padding(32)
+            .frame(maxWidth: 920, alignment: .leading)
+            .frame(maxWidth: .infinity)
+        }
     }
 }

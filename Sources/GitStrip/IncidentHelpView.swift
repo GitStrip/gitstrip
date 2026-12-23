@@ -4,7 +4,6 @@ import SwiftUI
 /// Practical steps for someone who already ran git or npm inside a suspicious project.
 struct IncidentHelpView: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
 
     private let steps: [(String, String)] = [
         (loc("Stop using the project"),
@@ -25,23 +24,14 @@ struct IncidentHelpView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Image(systemName: "cross.case.fill").font(.title).foregroundStyle(.red)
-                VStack(alignment: .leading) {
-                    Text("Already ran code from a suspicious project?").font(.title2.weight(.semibold))
-                    Text("Practical first steps. This is general guidance, not a substitute for professional help.")
-                        .font(.callout).foregroundStyle(.secondary)
-                }
-            }
-            .padding(20)
-            Divider()
             ScrollView {
+                PageHeader(title: "Already ran code from a suspicious project?",
+                           subtitle: "Practical first steps. This is general guidance, not a substitute for professional help.",
+                           symbol: "cross.case.fill", tint: Theme.signal)
+                    .padding(.horizontal, 32).padding(.top, 28)
                 VStack(alignment: .leading, spacing: 14) {
                     HStack {
-                        Button("Check This Mac…") {
-                            dismiss()
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { model.showMacCheck = true }
-                        }
+                        Button("Check This Mac…") { model.showMacCheck = true }
                         Text("A read-only look for known traces of this malware.").font(.callout).foregroundStyle(.secondary)
                     }
                     ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
@@ -49,7 +39,8 @@ struct IncidentHelpView: View {
                             Text(verbatim: "\(index + 1)")
                                 .font(.headline)
                                 .frame(width: 28, height: 28)
-                                .background(Circle().fill(Color.accentColor.opacity(0.18)))
+                                .foregroundStyle(Theme.signal)
+                                .overlay(Circle().strokeBorder(Theme.signal, lineWidth: 1.5))
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(step.0).font(.headline)
                                 Text(step.1).font(.callout).textSelection(.enabled)
@@ -62,15 +53,9 @@ struct IncidentHelpView: View {
                         Label("Where to report", systemImage: "building.columns")
                     }
                 }
-                .padding(20)
+                .padding(.horizontal, 32).padding(.vertical, 20)
+                .frame(maxWidth: 880, alignment: .leading)
             }
-            Divider()
-            HStack {
-                Spacer()
-                Button("Close") { dismiss() }.keyboardShortcut(.defaultAction)
-            }
-            .padding(14)
         }
-        .frame(width: 680, height: 620)
     }
 }

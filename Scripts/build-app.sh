@@ -106,10 +106,13 @@ COPYRIGHT="$(infoplist_en NSHumanReadableCopyright)"
 LOCALIZATIONS_XML="$(printf '<string>%s</string>' "${LANGUAGES[@]}")"
 
 cp LICENSE "$APP/Contents/Resources/LICENSE.txt"
+# Atkinson Hyperlegible (SIL Open Font Licence) for headings, as on the website.
+mkdir -p "$APP/Contents/Resources/Fonts"
+cp Resources/Fonts/*.woff2 "$APP/Contents/Resources/Fonts/"
 # The helper includes open source packages whose licences ask for their notices to travel with it.
 NOTICES="$APP/Contents/Resources/ThirdPartyNotices.txt"
 {
-    echo "GitStrip includes the following open source software: Sparkle (updates) and, in its built-in sandbox helper (Contents/Helpers/gitstrip-vm), the packages listed below."
+    echo "GitStrip includes the following open source software: Sparkle (updates), the Atkinson Hyperlegible typeface and, in its built-in sandbox helper (Contents/Helpers/gitstrip-vm), the packages listed below."
     echo "The Linux kernel it uses is not included: it is downloaded from the Kata Containers project on first use."
     for dir in VMHelper/.build/checkouts/*/; do
         name="$(basename "$dir")"
@@ -121,6 +124,8 @@ NOTICES="$APP/Contents/Resources/ThirdPartyNotices.txt"
     done
     printf '\n\n==== Sparkle (Contents/Frameworks/Sparkle.framework): LICENSE ====\n\n'
     cat .build/artifacts/sparkle/Sparkle/LICENSE
+    printf '\n\n==== Atkinson Hyperlegible (Contents/Resources/Fonts): OFL ====\n\n'
+    cat Resources/Fonts/OFL.txt
 } > "$NOTICES"
 
 cat > "$APP/Contents/Info.plist" <<PLIST

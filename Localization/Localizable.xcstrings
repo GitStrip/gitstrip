@@ -1692,6 +1692,64 @@
         }
       }
     },
+    "%@ is malicious": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist bösartig"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ es malicioso"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est malveillant"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ दुर्भावनापूर्ण है"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ は悪意のあるファイルです"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@은(는) 악성입니다"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ é malicioso"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ — шкідливий"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 是恶意的"
+          }
+        }
+      }
+    },
     "%@ is no longer where it was.": {
       "localizations": {
         "de": {
@@ -4170,6 +4228,24 @@
             }
           }
         },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld finding"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld findings"
+                }
+              }
+            }
+          }
+        },
         "es": {
           "variations": {
             "plural": {
@@ -4312,6 +4388,24 @@
             }
           }
         },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld git folder"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld git folders"
+                }
+              }
+            }
+          }
+        },
         "es": {
           "variations": {
             "plural": {
@@ -4449,6 +4543,24 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld Funde mit hohem Risiko"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld high-risk finding"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld high-risk findings"
                 }
               }
             }
@@ -4724,6 +4836,24 @@
             }
           }
         },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld inactive .sample hook — removed too when cleaning"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld inactive .sample hooks — removed too when cleaning"
+                }
+              }
+            }
+          }
+        },
         "es": {
           "variations": {
             "plural": {
@@ -4801,6 +4931,24 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld Objekte"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld item"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld items"
                 }
               }
             }
@@ -4948,6 +5096,24 @@
             }
           }
         },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld item to read (not changed)"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld items to read (not changed)"
+                }
+              }
+            }
+          }
+        },
         "es": {
           "variations": {
             "plural": {
@@ -5037,6 +5203,24 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld Objekte werden behalten und können weiterhin laufen"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld item will be kept and can still run"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld items will be kept and can still run"
                 }
               }
             }
@@ -5143,6 +5327,24 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld aktive Git-Hooks"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld live git hook"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld live git hooks"
                 }
               }
             }
@@ -5285,6 +5487,24 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld Objekte mit geringerem Risiko. Lege es auf GitStrip ab, um es vor der Verwendung zu prüfen."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld lower-risk item. Drop it on GitStrip to review before using it."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld lower-risk items. Drop it on GitStrip to review before using it."
                 }
               }
             }
@@ -5490,6 +5710,24 @@
             }
           }
         },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld more detection"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld more detections"
+                }
+              }
+            }
+          }
+        },
         "es": {
           "variations": {
             "plural": {
@@ -5596,6 +5834,24 @@
             }
           }
         },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld nested archive opened and scanned"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld nested archives opened and scanned"
+                }
+              }
+            }
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -5685,6 +5941,24 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld entfernte Objekte werden noch von git verfolgt"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld removed item is still tracked by git"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld removed items are still tracked by git"
                 }
               }
             }
@@ -5784,6 +6058,24 @@
             }
           }
         },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld screenshot supplied, on its own page at the end of this report:"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld screenshots supplied, each on its own page at the end of this report:"
+                }
+              }
+            }
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -5849,6 +6141,24 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld Gruppen kollidierender Namen"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld set of colliding names"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld sets of colliding names"
                 }
               }
             }
@@ -5943,6 +6253,24 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld Funde, die Code auf deinem Mac ausführen könnten"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld thing found that could run code on your Mac"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld things found that could run code on your Mac"
                 }
               }
             }
@@ -6113,6 +6441,24 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld Warnungen zum Archiv selbst – siehe Ende der Liste."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld warning about the archive itself — see the bottom of the list."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld warnings about the archive itself — see the bottom of the list."
                 }
               }
             }
@@ -6877,6 +7223,7 @@
       }
     },
     "**What GitStrip does.** It opens the archive and every archive inside it, and finds everything that could run on its own: git hooks and hook redirects, unsafe git settings, editor tasks, AI-assistant and package-manager settings, and files that hide code (images with data appended, PDFs with scripts, disguised programs, encoded payloads). It shows you the code as plain text and writes a cleaned copy without them. It never runs anything from the archive, and the original is never changed.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -6935,6 +7282,7 @@
       }
     },
     "**Why this matters.** Git runs hooks — small scripts inside `.git/hooks` — automatically when you commit, check out a branch, merge or push. A hook runs as *you*, with no prompt and usually no visible output. Fake job interviews send \"take-home tasks\" with malicious hooks that steal SSH keys, passwords and crypto wallets the moment you run an ordinary git command.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -10652,6 +11000,64 @@
         }
       }
     },
+    "Allow…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erlauben …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अनुमति दें…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "許可…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "허용…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дозволити…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许…"
+          }
+        }
+      }
+    },
     "Already ran code from a suspicious project?": {
       "localizations": {
         "de": {
@@ -12632,6 +13038,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "压缩包警告"
+          }
+        }
+      }
+    },
+    "Archive, folder or link, before you extract or open it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archiv, Ordner oder Link – bevor Sie es entpacken oder öffnen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivo comprimido, carpeta o enlace, antes de extraerlo o abrirlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archive, dossier ou lien, avant de l'extraire ou de l'ouvrir."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आर्काइव, फ़ोल्डर या लिंक — उसे निकालने या खोलने से पहले।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アーカイブ、フォルダ、リンクを、展開したり開いたりする前に。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "압축 파일, 폴더 또는 링크를 풀거나 열기 전에."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arquivo compactado, pasta ou link, antes de extrair ou abrir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Архів, папку чи посилання — до того, як розпакуєте або відкриєте."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "压缩包、文件夹或链接——在解压或打开之前。"
           }
         }
       }
@@ -14666,6 +15130,64 @@
         }
       }
     },
+    "Cannot see Downloads": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Zugriff auf Downloads"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No puede ver Descargas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de voir Téléchargements"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डाउनलोड्स नहीं दिख रहा"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロードフォルダが見られません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다운로드 폴더를 볼 수 없음"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não consegue ver Downloads"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Немає доступу до «Завантажень»"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法查看“下载”"
+          }
+        }
+      }
+    },
     "Caption": {
       "localizations": {
         "de": {
@@ -15010,6 +15532,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "在大多数编辑器中不可见的字符，或会反转文本方向的字符，可以让代码看起来与实际运行的内容不同。这里以 ⟦U+XXXX⟧ 标记显示它们。"
+          }
+        }
+      }
+    },
+    "Check": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जाँचें"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チェック"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "검사"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перевірка"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检查"
           }
         }
       }
@@ -16286,6 +16866,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "检查于 %@"
+          }
+        }
+      }
+    },
+    "Checked automatically": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisch geprüft"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobado automáticamente"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifié automatiquement"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने-आप जाँचा गया"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動でチェック済み"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자동으로 검사됨"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificado automaticamente"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перевірено автоматично"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已自动检查"
           }
         }
       }
@@ -20504,6 +21142,24 @@
             }
           }
         },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Deleted %lld special file (pipes, sockets or devices)."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Deleted %lld special files (pipes, sockets or devices)."
+                }
+              }
+            }
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -22788,6 +23444,64 @@
         }
       }
     },
+    "Drop it on GitStrip": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf GitStrip ziehen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suéltalo en GitStrip"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déposez-le sur GitStrip"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इसे GitStrip पर छोड़ें"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip にドロップ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip에 끌어다 놓기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solte no GitStrip"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетягніть на GitStrip"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖到 GitStrip 上"
+          }
+        }
+      }
+    },
     "Drop it on GitStrip to check it before extracting it.": {
       "localizations": {
         "de": {
@@ -22842,6 +23556,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "解压之前，先将它拖到 GitStrip 上进行检查。"
+          }
+        }
+      }
+    },
+    "Drop to check it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Prüfen loslassen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suelta para comprobarlo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déposez pour vérifier"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जाँचने के लिए छोड़ें"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ドロップしてチェック"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "놓으면 검사합니다"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solte para verificar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відпустіть, щоб перевірити"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "松开即可检查"
           }
         }
       }
@@ -24489,6 +25261,7 @@
       }
     },
     "Every loophole GitStrip knows about and how it handles each one": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -24832,6 +25605,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "列出的所有内容默认都会被移除，无论其评级如何。"
+          }
+        }
+      }
+    },
+    "Everything that runs by itself is removed and the copy is checked again from scratch.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles, was von selbst läuft, wird entfernt, und die Kopie wird von Grund auf neu geprüft."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo lo que se ejecuta solo se elimina y la copia se vuelve a comprobar desde cero."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout ce qui s'exécute tout seul est supprimé et la copie est revérifiée de zéro."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जो कुछ भी अपने-आप चलता है, वह हटा दिया जाता है और कॉपी को शुरू से फिर जाँचा जाता है।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "勝手に実行されるものはすべて取り除かれ、コピーは最初からもう一度チェックされます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저절로 실행되는 것은 모두 제거되고, 사본은 처음부터 다시 검사됩니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tudo o que é executado sozinho é removido e a cópia é verificada de novo do zero."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Усе, що запускається само, видаляється, а копію перевіряють заново з нуля."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有会自行运行的内容都会被移除，副本会从头重新检查。"
           }
         }
       }
@@ -25944,6 +26775,64 @@
         }
       }
     },
+    "Fake recruiters send \"take-home tasks\" that run malware the moment you use git, open the folder in your editor or run npm. GitStrip reads it without running anything, shows you any code that would run by itself, and makes a clean copy.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falsche Recruiter schicken „Probeaufgaben“, die Malware starten, sobald Sie git benutzen, den Ordner im Editor öffnen oder npm ausführen. GitStrip liest sie, ohne etwas auszuführen, zeigt Ihnen jeden Code, der von selbst laufen würde, und erstellt eine saubere Kopie."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los falsos reclutadores envían «tareas para casa» que ejecutan malware en cuanto usas git, abres la carpeta en tu editor o ejecutas npm. GitStrip las lee sin ejecutar nada, te muestra cualquier código que se ejecutaría solo y crea una copia limpia."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De faux recruteurs envoient des « exercices à faire chez soi » qui lancent un logiciel malveillant dès que vous utilisez git, ouvrez le dossier dans votre éditeur ou lancez npm. GitStrip les lit sans rien exécuter, vous montre tout code qui s'exécuterait tout seul et crée une copie propre."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नकली रिक्रूटर \"टेक-होम टास्क\" भेजते हैं जो git इस्तेमाल करते ही, एडिटर में फ़ोल्डर खोलते ही या npm चलाते ही मैलवेयर चला देते हैं। GitStrip बिना कुछ चलाए उसे पढ़ता है, अपने-आप चलने वाला हर कोड दिखाता है और एक साफ़ कॉपी बनाता है।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "偽のリクルーターは、git を使ったり、エディタでフォルダを開いたり、npm を実行したりした瞬間にマルウェアが動く「持ち帰り課題」を送ってきます。GitStrip は何も実行せずに中身を読み、勝手に実行されるコードを示し、安全なコピーを作ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "가짜 채용 담당자는 git을 쓰거나, 편집기에서 폴더를 열거나, npm을 실행하는 순간 악성 코드가 실행되는 \"과제\"를 보냅니다. GitStrip은 아무것도 실행하지 않고 읽어서, 저절로 실행될 코드를 보여 주고 깨끗한 사본을 만듭니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recrutadores falsos enviam \"tarefas para casa\" que executam malware assim que você usa o git, abre a pasta no editor ou roda o npm. O GitStrip lê tudo sem executar nada, mostra qualquer código que seria executado sozinho e faz uma cópia limpa."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фальшиві рекрутери надсилають «тестові завдання», які запускають шкідливу програму, щойно ви використаєте git, відкриєте папку в редакторі чи запустите npm. GitStrip читає їх, нічого не запускаючи, показує код, що запустився б сам, і створює чисту копію."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "假招聘者会发送“带回家的任务”，你一使用 git、在编辑器中打开文件夹或运行 npm，就会运行恶意软件。GitStrip 只读取它而不运行任何内容，向你展示所有会自行运行的代码，并制作一份干净的副本。"
+          }
+        }
+      }
+    },
     "Fake recruiters send “take-home tasks” that run malware the moment you use git, open the folder in your editor or run npm. Drop an archive or folder on GitStrip — or paste a GitHub, GitLab or Bitbucket link — before you open it. GitStrip reads it without running anything, shows you any code that would run by itself, and makes a clean copy.": {
       "localizations": {
         "de": {
@@ -26404,6 +27293,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "在聊天中直接发送的文件"
+          }
+        }
+      }
+    },
+    "Files GitStrip judges malicious are moved here and deleted after %@, unless you keep their evidence record.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dateien, die GitStrip als bösartig einstuft, werden hierher verschoben und nach %@ gelöscht, es sei denn, Sie behalten ihren Beweisdatensatz."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los archivos que GitStrip considera maliciosos se mueven aquí y se eliminan tras %@, salvo que conserves su registro de pruebas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les fichiers que GitStrip juge malveillants sont déplacés ici et supprimés après %@, sauf si vous conservez leur dossier de preuves."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip जिन फ़ाइलों को दुर्भावनापूर्ण मानता है, वे यहाँ ले जाई जाती हैं और %@ के बाद हटा दी जाती हैं, जब तक आप उनका सबूत रिकॉर्ड न रखें।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip が悪意があると判断したファイルはここに移され、証拠の記録を保持しない限り %@ 後に削除されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip이 악성으로 판단한 파일은 여기로 옮겨지며, 증거 기록을 보관하지 않으면 %@ 후에 삭제됩니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arquivos que o GitStrip considera maliciosos são movidos para cá e apagados depois de %@, a menos que você mantenha o registro de evidências."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файли, які GitStrip вважає шкідливими, переміщуються сюди й видаляються через %@, якщо ви не збережете їхній запис доказів."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip 判定为恶意的文件会移到这里，并在 %@ 后删除，除非你保留其证据记录。"
           }
         }
       }
@@ -32000,6 +32947,64 @@
         }
       }
     },
+    "GitStrip has moved it out of the way.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip hat es aus dem Weg geräumt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip lo ha apartado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip l'a mis de côté."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip ने इसे रास्ते से हटा दिया है।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip が隔離しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip이 치워 두었습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O GitStrip tirou isso do caminho."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip прибрав це з дороги."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip 已把它移开。"
+          }
+        }
+      }
+    },
     "GitStrip keeps a record of every archive it checks, so you have time to report it to the police, the job site and your bank. Records hold hashes, the archive's file list and any suspicious code as plain text — never as files that can run — plus whatever you tell GitStrip about who sent it. They are encrypted, stored only on this Mac, and deleted automatically after the period below unless you keep them. Malicious originals wait in the holding area for the same time.": {
       "localizations": {
         "de": {
@@ -33128,6 +34133,24 @@
             }
           }
         },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "GitStrip: %lld malicious download to review"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "GitStrip: %lld malicious downloads to review"
+                }
+              }
+            }
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -33788,7 +34811,66 @@
         }
       }
     },
+    "Holding Area": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwahrbereich"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zona de retención"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zone de quarantaine"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "होल्डिंग एरिया"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隔離場所"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보관 영역"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Área de retenção"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зона утримання"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隔离区"
+          }
+        }
+      }
+    },
     "Holding area": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -34306,6 +35388,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "只有部分工具才会解压出来的钩子或 git 配置。"
+          }
+        }
+      }
+    },
+    "Hooks, scripts and settings that would run are shown as plain text, with risky lines marked.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hooks, Skripte und Einstellungen, die laufen würden, werden als reiner Text angezeigt, riskante Zeilen markiert."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los hooks, scripts y ajustes que se ejecutarían se muestran como texto plano, con las líneas peligrosas marcadas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les hooks, scripts et réglages qui s'exécuteraient sont affichés en texte brut, avec les lignes à risque signalées."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जो हुक, स्क्रिप्ट और सेटिंग्स चलेंगी, उन्हें सादे टेक्स्ट में दिखाया जाता है, जोखिम वाली पंक्तियाँ चिह्नित रहती हैं।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実行されるフック、スクリプト、設定はプレーンテキストで表示され、危険な行には印が付きます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실행될 훅, 스크립트, 설정은 일반 텍스트로 표시되며 위험한 줄에는 표시가 붙습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hooks, scripts e configurações que seriam executados aparecem como texto simples, com as linhas perigosas marcadas."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хуки, скрипти й налаштування, які запустилися б, показано звичайним текстом, ризиковані рядки позначено."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会运行的钩子、脚本和设置以纯文本显示，并标出有风险的行。"
           }
         }
       }
@@ -35234,6 +36374,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "如果对方让你切换到某个特定分支，请在这里输入：诈骗者有时会让默认分支保持干净，把恶意代码藏在另一个分支上。云盘链接（Google Drive、Dropbox、OneDrive）通常指向网页而不是文件：请改为在浏览器中下载文件，不要打开，然后将其拖到 GitStrip 上。"
+          }
+        }
+      }
+    },
+    "If you already ran it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn Sie es schon ausgeführt haben"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si ya lo ejecutaste"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si vous l'avez déjà lancé"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अगर आप इसे चला चुके हैं"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すでに実行してしまったら"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이미 실행했다면"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se você já executou"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Якщо ви вже запустили"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果你已经运行了它"
           }
         }
       }
@@ -37849,6 +39047,7 @@
       }
     },
     "KEEP": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -38894,6 +40093,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "启动代理和守护进程（macOS 自动启动的程序）"
+          }
+        }
+      }
+    },
+    "Learn": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wissen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprender"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprendre"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जानें"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "知る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "알아보기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprender"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Довідка"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "了解"
           }
         }
       }
@@ -43970,6 +45227,24 @@
             "value": "Es wurden keine Hooks, Hook-Umleitungen, unsicheren git-Einstellungen, automatisch laufenden Dateien von Editoren oder KI-Assistenten und keine Dateien gefunden, die Code verstecken – auch nicht in %lld verschachtelten Archiv(en)."
           }
         },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "No hooks, hook redirects, unsafe git settings, editor or AI-assistant auto-run files, or files hiding code were found, including inside %lld nested archive."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "No hooks, hook redirects, unsafe git settings, editor or AI-assistant auto-run files, or files hiding code were found, including inside %lld nested archives."
+                }
+              }
+            }
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -45088,7 +46363,66 @@
         }
       }
     },
+    "Nothing held.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts verwahrt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay nada retenido."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien en quarantaine."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कुछ भी रोका नहीं गया।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隔離中のものはありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보관된 항목이 없습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada retido."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нічого не утримується."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隔离区为空。"
+          }
+        }
+      }
+    },
     "Nothing held. Files GitStrip judges malicious are moved here and deleted after %@, unless you keep their evidence record.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -48696,6 +50030,64 @@
         }
       }
     },
+    "Paste a GitHub, GitLab or Bitbucket link": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub-, GitLab- oder Bitbucket-Link einfügen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pega un enlace de GitHub, GitLab o Bitbucket"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collez un lien GitHub, GitLab ou Bitbucket"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub, GitLab या Bitbucket लिंक चिपकाएँ"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub、GitLab、Bitbucket のリンクを貼り付け"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub, GitLab 또는 Bitbucket 링크 붙여넣기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cole um link do GitHub, GitLab ou Bitbucket"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вставте посилання GitHub, GitLab або Bitbucket"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "粘贴 GitHub、GitLab 或 Bitbucket 链接"
+          }
+        }
+      }
+    },
     "Paste the GitHub, GitLab or Bitbucket link you were sent, or a direct link to an archive. GitStrip downloads a snapshot into a private folder and checks it — nothing is cloned, git is never run, and the project is not opened in an editor.": {
       "localizations": {
         "de": {
@@ -50320,6 +51712,64 @@
         }
       }
     },
+    "Read what it found": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lesen, was gefunden wurde"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lee lo que encontró"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lisez ce qui a été trouvé"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पढ़ें कि क्या मिला"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "見つかった内容を読む"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "찾은 내용 읽기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leia o que foi encontrado"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прочитайте, що знайдено"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看发现的内容"
+          }
+        }
+      }
+    },
     "Reads environment variables, where API tokens and cloud keys are often kept.": {
       "localizations": {
         "de": {
@@ -50630,6 +52080,24 @@
             }
           }
         },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Rebuilt %lld git config file from the safe list."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Rebuilt %lld git config files from the safe list."
+                }
+              }
+            }
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -50821,6 +52289,7 @@
       }
     },
     "Records of checked archives, with PDF reports": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -51246,6 +52715,24 @@
             }
           }
         },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Removed %lld inactive .sample hook file so every hooks folder is empty."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Removed %lld inactive .sample hook files so every hooks folder is empty."
+                }
+              }
+            }
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -51393,6 +52880,24 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "Ausführungsrecht von %lld Dateien entfernt. Nichts in der bereinigten Kopie lässt sich per Doppelklick ausführen; verwende chmod +x bei Skripten, die du gelesen hast und denen du vertraust."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Removed executable permission from %lld file. Nothing in the cleaned copy can be run with a double-click; use chmod +x on scripts you have read and trust."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Removed executable permission from %lld files. Nothing in the cleaned copy can be run with a double-click; use chmod +x on scripts you have read and trust."
                 }
               }
             }
@@ -54993,6 +56498,7 @@
       }
     },
     "STRIP": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -55510,6 +57016,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "存储 PDF…"
+          }
+        }
+      }
+    },
+    "Save a clean copy": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saubere Kopie sichern"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda una copia limpia"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrez une copie propre"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साफ़ कॉपी सहेजें"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全なコピーを保存"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "깨끗한 사본 저장"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salve uma cópia limpa"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Збережіть чисту копію"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存干净的副本"
           }
         }
       }
@@ -56618,6 +58182,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "替换编辑器或工具所运行的 git、shell、解释器或包管理器可执行文件的设置，或在每条包管理器命令时载入 JavaScript 的设置。"
+          }
+        }
+      }
+    },
+    "Settings…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेटिंग्स…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설정…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Параметри…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置…"
           }
         }
       }
@@ -57802,6 +59424,24 @@
             }
           }
         },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Strip %lld item from this folder?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Strip %lld items from this folder?"
+                }
+              }
+            }
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -58239,6 +59879,24 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld Objekte werden entfernt …"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Stripping %lld item…"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Stripping %lld items…"
                 }
               }
             }
@@ -63796,6 +65454,24 @@
             }
           }
         },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "This repository's config has %lld setting that is not on GitStrip's safe list. Stripping rewrites the file keeping only the repository format, remotes, branches, submodule URLs and a few core switches — nothing that can run a program."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "This repository's config has %lld settings that are not on GitStrip's safe list. Stripping rewrites the file keeping only the repository format, remotes, branches, submodule URLs and a few core switches — nothing that can run a program."
+                }
+              }
+            }
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -68081,6 +69757,7 @@
       }
     },
     "What to do if you already ran git or npm in a suspicious project": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -70632,6 +72309,64 @@
         }
       }
     },
+    "Would run by itself": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Würde von selbst laufen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se ejecutaría solo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S'exécuterait tout seul"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने-आप चलेगा"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "勝手に実行される"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저절로 실행됨"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seria executado sozinho"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запуститься само"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会自行运行"
+          }
+        }
+      }
+    },
     "Writes a file and makes it executable": {
       "localizations": {
         "de": {
@@ -70879,6 +72614,24 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "Du hast %lld Objekte behalten. Sie können weiterhin laufen:"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "You chose to keep %lld item. It can still run:"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "You chose to keep %lld items. They can still run:"
                 }
               }
             }
@@ -72246,6 +73999,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "[Während der Ausführung hat das Projekt %lld Objekt(e) in seine Kopie geschrieben, die auf deinem Mac laufen könnten. GitStrip hat sie entfernt:"
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "[While it ran, the project wrote %lld item into its copy that could run on your Mac. GitStrip removed it:"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "[While it ran, the project wrote %lld items into its copy that could run on your Mac. GitStrip removed them:"
+                }
+              }
+            }
           }
         },
         "es": {
@@ -75626,6 +77397,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "用其他工具解压原始压缩包"
+          }
+        }
+      }
+    },
+    "files read": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dateien gelesen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "archivos leídos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fichiers lus"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फ़ाइलें पढ़ी गईं"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルを読み取り"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "개 파일 읽음"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "arquivos lidos"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "файлів прочитано"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "个文件已读取"
           }
         }
       }
@@ -79396,6 +81225,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "在 VS Code 中打开工作区"
+          }
+        }
+      }
+    },
+    "or": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "oder"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ou"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "या"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "または"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "또는"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ou"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "або"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "或"
           }
         }
       }

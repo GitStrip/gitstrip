@@ -79,11 +79,12 @@ public final class Scanner {
             }
 
             if values?.isDirectory == true {
-                if isGitDirectory(url) { gitDirs.append(url); continue }
+                if isGitDirectory(url) { gitDirs.append(url); ScanProgress.read(relative(url) + "/"); continue }
                 if insideGit || inNodeModules { continue }
-                if Scanner.projectHookFolders.contains(lower) { projectHookDirs.append(url) }
+                if Scanner.projectHookFolders.contains(lower) { projectHookDirs.append(url); ScanProgress.caught(relative(url)) }
                 if let rule = ToolRule.match(name: name, isDirectory: true) ?? (isPythonEnvironment(url) ? ToolRule.pythonEnvironment : nil) {
                     toolItems.append((url, rule))
+                    if rule.loophole != "node-modules" { ScanProgress.caught(relative(url)) }
                     if rule.loophole != "node-modules" { walker.skipDescendants(); skippedDirs.append(url) }
                 } else if ["app", "scptd", "workflow", "mpkg", "pkg"].contains(url.pathExtension.lowercased()) {
                     bundles.append(url)
@@ -94,6 +95,7 @@ public final class Scanner {
             }
 
             fileCount += 1
+            ScanProgress.read(relative(url))
             if lower == ".git" || (lower == "commondir" && isGitDirectory(url.deletingLastPathComponent())) {
                 gitLinkFiles.append(url)
             }
@@ -104,6 +106,7 @@ public final class Scanner {
             if name == ".gitmodules" { gitmodules.append(url) }
             if let rule = ToolRule.match(name: name, isDirectory: false) {
                 toolItems.append((url, rule))
+                ScanProgress.caught(relative(url))
             } else {
                 contentFiles.append(url)
             }
@@ -323,6 +326,7 @@ public final class Scanner {
 
     private func addHookFinding(kind: FindingKind, loophole: String, url: URL, repository: String, baseline: RiskLevel) {
         guard seenPaths.insert(comparablePath(url)).inserted else { return }
+        ScanProgress.caught(relative(url))
 
         let name = url.lastPathComponent
         let hookTrigger = HookCatalog.trigger(for: name) ?? HookCatalog.trigger(for: name.lowercased())

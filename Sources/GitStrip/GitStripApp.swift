@@ -8,6 +8,8 @@ struct GitStripApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var model = AppModel.shared
 
+    init() { Theme.registerFonts() }
+
     var body: some Scene {
         Window("GitStrip", id: "main") {
             ContentView()
@@ -21,14 +23,19 @@ struct GitStripApp: App {
         }
 
         Settings {
-            Form {
-                Section("Automatic checks") { BackgroundSettingsView() }
-                Section("Evidence") { RetentionSettingsView() }
-                Section("Updates") { UpdateSettingsView() }
+            TabView {
+                Form { BackgroundSettingsView() }
+                    .formStyle(.grouped)
+                    .tabItem { Label("Automatic checks", systemImage: "eye") }
+                Form { RetentionSettingsView() }
+                    .formStyle(.grouped)
+                    .tabItem { Label("Evidence", systemImage: "doc.text.magnifyingglass") }
+                Form { UpdateSettingsView() }
+                    .formStyle(.grouped)
+                    .tabItem { Label("Updates", systemImage: "arrow.down.circle") }
             }
-                .formStyle(.grouped)
-                .frame(width: 560, height: 680)
-                .environment(model)
+            .frame(width: 600, height: 560)
+            .environment(model)
         }
         .windowResizability(.contentMinSize)
         .commands {
@@ -43,6 +50,13 @@ struct GitStripApp: App {
                 Button("Check a Link…") { model.showLinkCheck = true }
                     .keyboardShortcut("l")
                 Button("Try a Project in a Sandbox…") { model.chooseSandboxProject() }
+            }
+            CommandGroup(before: .sidebar) {
+                ForEach(Array(AppModel.Page.allCases.enumerated()), id: \.element) { index, page in
+                    Button(page.title) { model.page = page; model.openMainWindow?() }
+                        .keyboardShortcut(KeyEquivalent(Character(String(index + 1))))
+                }
+                Divider()
             }
             CommandGroup(replacing: .help) {
                 Button("Welcome Guide") { model.showWelcome = true }
@@ -76,6 +90,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
                     AppModel.shared.purgeExpired()
                     AppModel.shared.checkExpiries()
                 }
+            }
+            // For testing: GITSTRIP_OPEN opens a file or folder at launch, as if it had been dropped.
+            if ProcessInfo.processInfo.environment["GITSTRIP_APPEARANCE"] == "dark" { NSApp.appearance = NSAppearance(named: .darkAqua) }
+            if let page = ProcessInfo.processInfo.environment["GITSTRIP_PAGE"].flatMap(AppModel.Page.init(rawValue:)) {
+                model.page = page
+            }
+            if let path = ProcessInfo.processInfo.environment["GITSTRIP_OPEN"], !path.isEmpty {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1) { model.open(URL(fileURLWithPath: path)) }
             }
             model.watcher.onItem = { url, inProjects in model.scanInBackground(url, inProjectFolder: inProjects) }
             model.watcher.restart()
@@ -124,15 +146,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             return
         }
         Task { @MainActor in
-            NSApp.activate(ignoringOtherApps: true)
+            AppModel.shared.bringToFront()
             AppModel.shared.open(url)
         }
     }
 
-    /// Files dropped on the Dock icon or opened with "Open With → GitStrip".
+    /// Files dropped on the Dock icon, opened with "Open With → GitStrip", or sent by the editor
+    /// extensions (`open -a GitStrip <folder>`). When the window was closed and GitStrip was running
+    /// from the menu bar only, the window has to come back first, or the check runs with nothing on screen.
     func application(_ application: NSApplication, open urls: [URL]) {
         guard let url = urls.first else { return }
-        Task { @MainActor in AppModel.shared.open(url) }
+        Task { @MainActor in
+            AppModel.shared.bringToFront()
+            AppModel.shared.open(url)
+        }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {

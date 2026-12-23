@@ -5,9 +5,9 @@ extension RiskLevel {
     var colour: Color {
         switch self {
         case .info: return .blue
-        case .caution: return .yellow
-        case .high: return .orange
-        case .critical: return .red
+        case .caution: return Theme.verdict(.caution)
+        case .high: return Theme.hook
+        case .critical: return Theme.signal
         }
     }
 
@@ -29,7 +29,7 @@ struct RiskBadge: View {
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
             .background(Capsule().fill(level.colour.opacity(0.2)))
-            .foregroundStyle(level == .caution ? Color.primary : level.colour)
+            .foregroundStyle(level.colour)
     }
 }
 
@@ -39,21 +39,22 @@ struct ResultsView: View {
     var body: some View {
         if let report = model.report {
             VStack(spacing: 0) {
-                if model.held != nil || model.pending.count > 0 { HeldBanner() ; Divider() }
-                if let note = model.linkNote {
-                    Label { Text(verbatim: note).fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: "link") }
-                        .font(.callout).padding(10).frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color.blue.opacity(0.08))
-                    Divider()
+                VStack(alignment: .leading, spacing: 10) {
+                    VerdictHeader(report: report)
+                    if let note = model.linkNote {
+                        Label { Text(verbatim: note).fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: "link") }
+                            .font(.callout).foregroundStyle(.secondary)
+                            .padding(.horizontal, 4)
+                    }
                 }
-                SummaryBanner(report: report)
+                .padding(.horizontal, 18).padding(.top, 14).padding(.bottom, 12)
                 Divider()
                 if report.findings.isEmpty {
                     CleanView(report: report)
                 } else {
                     HSplitView {
                         FindingListView(report: report)
-                            .frame(minWidth: 300, idealWidth: 360, maxWidth: 480)
+                            .frame(minWidth: 280, idealWidth: 330, maxWidth: 460)
                         Group {
                             if let finding = model.selectedFinding {
                                 FindingDetailView(finding: finding)
@@ -62,7 +63,8 @@ struct ResultsView: View {
                                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                             }
                         }
-                        .frame(minWidth: 520, maxWidth: .infinity, maxHeight: .infinity)
+                        .frame(minWidth: 460, maxWidth: .infinity, maxHeight: .infinity)
+                        .background(Theme.paper)
                     }
                 }
                 Divider()
@@ -72,53 +74,81 @@ struct ResultsView: View {
     }
 }
 
-// MARK: - Banner
+// MARK: - Verdict
 
-struct SummaryBanner: View {
+/// The verdict in one line, what it means, and — when the original was moved — the only place its
+/// actions appear.
+struct VerdictHeader: View {
     @Environment(AppModel.self) private var model
     let report: ScanReport
 
     var body: some View {
         let count = report.strippable.count
         let risk = report.overallRisk
-        HStack(alignment: .top, spacing: 14) {
-            Image(systemName: count == 0 ? "checkmark.shield.fill" : (risk ?? .caution).symbol)
-                .font(.system(size: 34))
-                .foregroundStyle(count == 0 ? .green : (risk ?? .caution).colour)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: model.source?.lastPathComponent ?? "")
-                    .font(.headline)
-                if count == 0 {
-                    Text("Nothing found that would run on its own.")
-                        .font(.title2.weight(.semibold))
-                } else {
-                    Text("\(count) thing(s) found that could run code on your Mac")
-                        .font(.title2.weight(.semibold))
-                    Text("Do not extract the original, run git in it or open it in an editor until these are stripped. Git hooks, editor tasks and AI-assistant settings run silently, with your full permissions — some on the very first git command or the moment the folder is opened.")
-                        .font(.callout)
-                    if !report.warnings.isEmpty {
-                        Label("\(report.warnings.count) warning(s) about the archive itself — see the bottom of the list.", systemImage: "exclamationmark.bubble.fill")
-                            .font(.callout.weight(.semibold))
-                            .foregroundStyle(.red)
-                    }
+        let name = model.source?.lastPathComponent ?? ""
+        let malicious = model.isMalicious
+        VStack(alignment: .leading, spacing: 0) {
+            VerdictBand(colour: count == 0 ? Theme.safe : (malicious ? Theme.signal : Theme.verdict(risk)),
+                        symbol: count == 0 ? "checkmark.shield.fill" : (malicious ? "xmark.shield.fill" : (risk ?? .caution).symbol),
+                        title: title(count: count, name: name, malicious: malicious),
+                        subtitle: count == 0 ? nil : String(localized: "Do not extract the original, run git in it or open it in an editor until these are stripped. Git hooks, editor tasks and AI-assistant settings run silently, with your full permissions — some on the very first git command or the moment the folder is opened.")) {
+                if let risk, count > 0 {
+                    Chip(text: risk.label, symbol: risk.symbol, tint: .white.opacity(0.25), filled: true)
                 }
-                Text(verbatim: stats)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
             }
-            Spacer()
-            if let risk, count > 0 { RiskBadge(level: risk) }
+            if let item = model.held {
+                HStack(spacing: 10) {
+                    Image(systemName: "archivebox.fill").foregroundStyle(Theme.signal)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("GitStrip has moved it out of the way.").font(.callout.weight(.semibold))
+                        Text(verbatim: String(localized: "Moved to GitStrip's holding area from \(item.originalPath). Deleting it permanently is recommended."))
+                            .font(.caption).foregroundStyle(.secondary).lineLimit(2).truncationMode(.middle)
+                    }
+                    Spacer(minLength: 8)
+                    Button("Delete Permanently") { model.deleteHeldPermanently() }
+                    Button("Move Back…") { model.restoreHeld() }
+                    Button("Report it") { model.showHeldNotice = true }
+                        .buttonStyle(.borderedProminent).tint(Theme.signal)
+                }
+                .padding(.horizontal, 16).padding(.vertical, 10)
+                .background(UnevenRoundedRectangle(bottomLeadingRadius: 14, bottomTrailingRadius: 14, style: .continuous)
+                    .fill(Theme.signal.opacity(0.10)))
+                .padding(.horizontal, 10)
+            }
+            HStack(spacing: 6) {
+                ForEach(stats, id: \.self) { Chip(text: $0) }
+                Spacer()
+                if !model.pending.isEmpty {
+                    Menu("\(model.pending.count) more detection(s)") {
+                        ForEach(model.pending) { p in
+                            Button(p.originalURL.lastPathComponent) { model.showPending(p) }
+                        }
+                    }
+                    .fixedSize()
+                }
+            }
+            .padding(.top, 10)
+            if !report.warnings.isEmpty {
+                Label("\(report.warnings.count) warning(s) about the archive itself — see the bottom of the list.", systemImage: "exclamationmark.bubble.fill")
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(Theme.signal)
+                    .padding(.top, 6)
+            }
         }
-        .padding(16)
-        .background((count == 0 ? Color.green : (risk ?? .caution).colour).opacity(0.10))
     }
 
-    private var stats: String {
+    private func title(count: Int, name: String, malicious: Bool) -> String {
+        if count == 0 { return String(localized: "Nothing found that would run on its own.") }
+        if malicious { return String(localized: "\(name) is malicious") }
+        return String(localized: "\(count) thing(s) found that could run code on your Mac")
+    }
+
+    private var stats: [String] {
         var parts = [String(localized: "\(report.scannedFileCount) files"), String(localized: "\(report.repositories.count) git folder(s)")]
         if !report.nestedArchives.isEmpty { parts.append(String(localized: "\(report.nestedArchives.count) nested archive(s) opened and scanned")) }
         if report.inertSampleCount > 0 { parts.append(String(localized: "\(report.inertSampleCount) inactive .sample hook(s) — removed too when cleaning")) }
         if !report.informational.isEmpty { parts.append(String(localized: "\(report.informational.count) item(s) to read (not changed)")) }
-        return parts.joined(separator: " · ")
+        return parts
     }
 }
 
@@ -127,8 +157,8 @@ struct CleanView: View {
     let report: ScanReport
     var body: some View {
         VStack(spacing: 12) {
-            Image(systemName: "checkmark.seal.fill").font(.system(size: 56)).foregroundStyle(.green).accessibilityHidden(true)
-            Text("Nothing that runs on its own").font(.title2.weight(.semibold))
+            Image(systemName: "checkmark.seal.fill").font(.system(size: 56)).foregroundStyle(Theme.safe).accessibilityHidden(true)
+            Text("Nothing that runs on its own").font(Theme.display(26)).foregroundStyle(Theme.ink)
             Text(report.nestedArchives.isEmpty
                  ? String(localized: "No hooks, hook redirects, unsafe git settings, editor or AI-assistant auto-run files, or files hiding code were found.")
                  : String(localized: "No hooks, hook redirects, unsafe git settings, editor or AI-assistant auto-run files, or files hiding code were found, including inside \(report.nestedArchives.count) nested archive(s)."))
@@ -198,11 +228,10 @@ struct FindingRow: View {
             Spacer(minLength: 4)
             if finding.strippable {
                 let keep = model.decisions[finding.id] == .keep
-                (keep ? Text("KEEP") : Text("STRIP"))
-                    .font(.caption2.weight(.heavy))
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(Capsule().fill(keep ? Color.orange.opacity(0.25) : Color.green.opacity(0.25)))
+                Image(systemName: keep ? "exclamationmark.triangle.fill" : "scissors")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(keep ? Theme.hook : Theme.safe)
+                    .help(keep ? String(localized: "Kept — can still run") : String(localized: "Will be stripped"))
             } else {
                 (finding.kind == .archiveWarning ? Text("WARNING") : Text("READ"))
                     .font(.caption2.weight(.heavy))
@@ -247,8 +276,8 @@ struct FindingDetailView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text(verbatim: finding.name).font(.title2.weight(.semibold)).textSelection(.enabled)
+            HStack(alignment: .firstTextBaseline) {
+                Text(verbatim: finding.name).font(Theme.display(24)).foregroundStyle(Theme.ink).textSelection(.enabled)
                 RiskBadge(level: finding.risk)
                 Spacer()
             }
@@ -260,10 +289,9 @@ struct FindingDetailView: View {
                 .font(.callout.monospaced())
                 .foregroundStyle(.secondary)
                 .textSelection(.enabled)
-            HStack(spacing: 14) {
-                Label { Text(verbatim: String(localized: "Runs on: \(finding.trigger)")) } icon: { Image(systemName: "bolt.fill") }
-            }
-            .font(.callout.weight(.medium))
+            Label { Text(verbatim: String(localized: "Runs on: \(finding.trigger)")) } icon: { Image(systemName: "bolt.fill") }
+                .font(.callout.weight(.semibold))
+                .foregroundStyle(Theme.hook)
             facts
         }
     }
@@ -298,8 +326,12 @@ struct FindingDetailView: View {
             .font(.callout)
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 10).fill(finding.risk.colour.opacity(0.10)))
-            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(finding.risk.colour.opacity(0.4)))
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.card))
+            .overlay(alignment: .leading) {
+                UnevenRoundedRectangle(topLeadingRadius: 12, bottomLeadingRadius: 12, style: .continuous)
+                    .fill(finding.risk.colour).frame(width: 4)
+            }
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.rule))
     }
 
     private var decisionButtons: some View {
@@ -313,7 +345,7 @@ struct FindingDetailView: View {
             }
             .controlSize(.large)
             .buttonStyle(.borderedProminent)
-            .tint(keep ? .accentColor : .green)
+            .tint(keep ? Theme.ink : Theme.safe)
 
             Button(role: .destructive) {
                 model.decide(finding, .keep)
@@ -321,7 +353,7 @@ struct FindingDetailView: View {
                 Label(keep ? String(localized: "Kept — can still run") : String(localized: "Keep it…"), systemImage: "exclamationmark.triangle")
             }
             .controlSize(.large)
-            .tint(.orange)
+            .tint(Theme.hook)
         }
     }
 
@@ -350,6 +382,15 @@ struct FindingDetailView: View {
         }
     }
 
+    /// The first thing GitStrip noticed on each line, shown in the code's margin.
+    private var notes: [Int: String] {
+        var result: [Int: String] = [:]
+        for indicator in finding.indicators {
+            for line in indicator.lines where result[line] == nil { result[line] = indicator.title }
+        }
+        return result
+    }
+
     private var codeSection: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
@@ -359,39 +400,54 @@ struct FindingDetailView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            CodeView(lines: finding.lines, flagged: finding.flaggedLines)
+            CodeView(lines: finding.lines, flagged: finding.flaggedLines, notes: notes)
         }
     }
 }
 
+/// Code as plain text in a dark panel, so it reads as code rather than a document. Lines GitStrip
+/// flagged get a coloured bar in the gutter and, in the margin, what was noticed there.
 struct CodeView: View {
     let lines: [String]
     let flagged: [Int: RiskLevel]
+    var notes: [Int: String] = [:]
     private static let maxLineLength = 5000
 
     var body: some View {
-        let width = CGFloat(String(lines.count).count) * 8 + 12
+        let width = CGFloat(String(lines.count).count) * 8 + 10
         LazyVStack(alignment: .leading, spacing: 0) {
             ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
                 let number = index + 1
-                HStack(alignment: .top, spacing: 8) {
+                let risk = flagged[number]
+                HStack(alignment: .top, spacing: 0) {
+                    Rectangle().fill(risk?.colour ?? .clear).frame(width: 3)
                     Text(verbatim: String(number))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(risk == nil ? Theme.codeGutter : risk!.colour)
                         .frame(width: width, alignment: .trailing)
+                        .padding(.trailing, 12)
                     Text(verbatim: display(line))
+                        .foregroundStyle(Theme.codeText)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .textSelection(.enabled)
+                    if let note = notes[number] {
+                        Text(verbatim: note)
+                            .font(.system(size: 10.5, weight: .semibold))
+                            .lineLimit(1)
+                            .padding(.horizontal, 7).padding(.vertical, 2)
+                            .background(Capsule().fill((risk ?? .caution).colour.opacity(0.28)))
+                            .foregroundStyle(.white)
+                            .padding(.leading, 8).padding(.trailing, 8)
+                    }
                 }
                 .font(.system(size: 12, design: .monospaced))
-                .padding(.vertical, 1)
-                .padding(.horizontal, 6)
-                .background(flagged[number].map { $0.colour.opacity(0.22) } ?? Color.clear)
+                .padding(.vertical, 1.5)
+                .background(risk.map { $0.colour.opacity(0.16) } ?? Color.clear)
                 .id("line-\(number)")
             }
         }
-        .padding(.vertical, 8)
-        .background(RoundedRectangle(cornerRadius: 8).fill(Color(nsColor: .textBackgroundColor)))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.secondary.opacity(0.3)))
+        .padding(.vertical, 10)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.codeBackground))
+        .environment(\.colorScheme, .dark)
     }
 
     private func display(_ line: String) -> String {
@@ -427,7 +483,7 @@ struct ActionBar: View {
                 }
             }
             Spacer()
-            if model.record != nil {
+            if model.record != nil && model.held == nil {
                 Button { model.showReportForm = true } label: { Label("Report Details…", systemImage: "person.text.rectangle") }
                     .help("Who sent it and how, screenshots, and the PDF report for the police")
             }
@@ -443,40 +499,11 @@ struct ActionBar: View {
                 }
                 .controlSize(.large)
                 .buttonStyle(.borderedProminent)
+                .tint(Theme.ink)
                 .keyboardShortcut(.defaultAction)
             }
         }
-        .padding(12)
-    }
-}
-
-/// A strip across the top while the original sits in the holding area.
-struct HeldBanner: View {
-    @Environment(AppModel.self) private var model
-
-    var body: some View {
-        HStack(spacing: 10) {
-            if let item = model.held {
-                Image(systemName: "archivebox.fill").foregroundStyle(.white)
-                Text(verbatim: String(localized: "Moved to GitStrip's holding area from \(item.originalPath). Deleting it permanently is recommended."))
-                    .foregroundStyle(.white).font(.callout.weight(.semibold)).lineLimit(2)
-                Spacer()
-                Button("Delete Permanently") { model.deleteHeldPermanently() }
-                Button("Move Back…") { model.restoreHeld() }
-                Button("Report Details…") { model.showReportForm = true }
-            } else {
-                Spacer()
-            }
-            if !model.pending.isEmpty {
-                Menu("\(model.pending.count) more detection(s)") {
-                    ForEach(model.pending) { p in
-                        Button(p.originalURL.lastPathComponent) { model.showPending(p) }
-                    }
-                }
-                .fixedSize()
-            }
-        }
-        .padding(.horizontal, 14).padding(.vertical, 8)
-        .background(model.held != nil ? Color.red.opacity(0.85) : Color.orange.opacity(0.4))
+        .padding(.horizontal, 16).padding(.vertical, 12)
+        .background(.bar)
     }
 }
