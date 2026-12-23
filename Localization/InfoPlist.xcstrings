@@ -1,54 +1,270 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "NSDesktopFolderUsageDescription" : {
-      "comment" : "Shown when GitStrip first asks for access to the Desktop (Info.plist).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "GitStrip checks archives saved to the Desktop (if you turn that on) and looks for projects that run code when opened."
+  "sourceLanguage": "en",
+  "strings": {
+    "NSDesktopFolderUsageDescription": {
+      "comment": "Shown when GitStrip first asks for access to the Desktop (Info.plist).",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip prüft auf dem Schreibtisch gesicherte Archive (wenn du das einschaltest) und sucht nach Projekten, die beim Öffnen Code ausführen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip checks archives saved to the Desktop (if you turn that on) and looks for projects that run code when opened."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip comprueba los archivos comprimidos guardados en el Escritorio (si activas esa opción) y busca proyectos que ejecutan código al abrirse."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip vérifie les archives enregistrées sur le Bureau (si vous activez cette option) et recherche les projets qui exécutent du code à l’ouverture."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip डेस्कटॉप पर सेव किए गए आर्काइव जाँचता है (अगर आप यह चालू करें) और ऐसे प्रोजेक्ट ढूँढता है जो खोलते ही कोड चलाते हैं।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip は、デスクトップに保存されたアーカイブを確認し（オンにした場合）、開いたときにコードを実行するプロジェクトを探します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip은 데스크탑에 저장된 아카이브를 확인하고(이 기능을 켠 경우), 열 때 코드를 실행하는 프로젝트를 찾습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O GitStrip verifica arquivos compactados salvos na Mesa (se você ativar isso) e procura projetos que executam código ao serem abertos."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip перевіряє архіви, збережені на Робочому столі (якщо ви це ввімкнете), і шукає проєкти, які запускають код під час відкриття."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip 会检查存储到桌面的压缩包（如果你打开了此功能），并查找打开时会运行代码的项目。"
           }
         }
       }
     },
-    "NSDocumentsFolderUsageDescription" : {
-      "comment" : "Shown when GitStrip first asks for access to Documents (Info.plist).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“Check This Mac” looks in Documents for projects whose editor settings run code when the folder is opened. Nothing is changed."
+    "NSDocumentsFolderUsageDescription": {
+      "comment": "Shown when GitStrip first asks for access to Documents (Info.plist).",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Diesen Mac prüfen“ sucht in „Dokumente“ nach Projekten, deren Editor-Einstellungen beim Öffnen des Ordners Code ausführen. Es wird nichts geändert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Check This Mac” looks in Documents for projects whose editor settings run code when the folder is opened. Nothing is changed."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Comprobar este Mac” busca en Documentos proyectos cuyos ajustes del editor ejecutan código al abrir la carpeta. No se cambia nada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Vérifier ce Mac » recherche dans Documents les projets dont les réglages d’éditeur exécutent du code à l’ouverture du dossier. Rien n’est modifié."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“इस Mac को जाँचें” Documents में ऐसे प्रोजेक्ट ढूँढता है जिनकी एडिटर सेटिंग्ज़ फ़ोल्डर खोलते ही कोड चलाती हैं। कुछ भी बदला नहीं जाता।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「この Mac を確認」は、フォルダを開いたときにエディタの設定がコードを実行するプロジェクトを書類フォルダ内で探します。何も変更しません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\"이 Mac 점검\"은 문서 폴더에서 폴더를 열 때 편집기 설정이 코드를 실행하는 프로젝트를 찾습니다. 아무것도 변경되지 않습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Verificar Este Mac” procura em Documentos projetos cujas configurações de editor executam código quando a pasta é aberta. Nada é alterado."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Перевірити цей Mac» шукає в Документах проєкти, чиї налаштування редактора запускають код під час відкриття папки. Нічого не змінюється."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“检查这台 Mac”会在“文稿”中查找编辑器设置会在文件夹打开时运行代码的项目。不会更改任何内容。"
           }
         }
       }
     },
-    "NSDownloadsFolderUsageDescription" : {
-      "comment" : "Shown when GitStrip first asks for access to Downloads (Info.plist).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "GitStrip checks new archives in Downloads for git hooks and other code that runs by itself, and moves malicious ones to its holding area."
+    "NSDownloadsFolderUsageDescription": {
+      "comment": "Shown when GitStrip first asks for access to Downloads (Info.plist).",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip prüft neue Archive in „Downloads“ auf Git-Hooks und anderen Code, der von selbst läuft, und verschiebt bösartige in seine Quarantäne."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip checks new archives in Downloads for git hooks and other code that runs by itself, and moves malicious ones to its holding area."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip comprueba los nuevos archivos comprimidos de Descargas en busca de hooks de git y otro código que se ejecuta solo, y mueve los maliciosos a su zona de retención."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip vérifie les nouvelles archives de Téléchargements à la recherche de hooks git et d’autres codes qui s’exécutent de soi-même, et déplace celles qui sont malveillantes dans sa zone de quarantaine."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip Downloads में आए नए आर्काइव में git hooks और अपने-आप चलने वाला दूसरा कोड जाँचता है, और ख़तरनाक आर्काइव को अपने होल्डिंग एरिया में ले जाता है।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip は、ダウンロード内の新しいアーカイブに git フックなどの自動的に実行されるコードがないか確認し、悪意のあるものを保留領域に移動します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip은 다운로드 폴더의 새 아카이브에서 git 훅 및 저절로 실행되는 기타 코드를 확인하고, 악성 아카이브를 보관 영역으로 옮깁니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O GitStrip verifica novos arquivos compactados em Downloads em busca de hooks do git e outros códigos que são executados sozinhos, e move os maliciosos para a área de retenção."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip перевіряє нові архіви в Завантаженнях на git-хуки та інший код, що запускається сам, і переміщує шкідливі в зону ізоляції."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip 会检查“下载”文件夹中的新压缩包是否含有 git 钩子和其他自行运行的代码，并把恶意的移到其隔离区。"
           }
         }
       }
     },
-    "NSHumanReadableCopyright" : {
-      "comment" : "Copyright line in Finder's Get Info and the About window (Info.plist).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "© 2026 District5 Ltd. MIT licence. Checks downloaded projects for code that runs by itself."
+    "NSHumanReadableCopyright": {
+      "comment": "Copyright line in Finder's Get Info and the About window (Info.plist).",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2026 District5 Ltd. MIT-Lizenz. Prüft heruntergeladene Projekte auf Code, der von selbst läuft."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2026 District5 Ltd. MIT licence. Checks downloaded projects for code that runs by itself."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2026 District5 Ltd. Licencia MIT. Comprueba los proyectos descargados en busca de código que se ejecuta solo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2026 District5 Ltd. Licence MIT. Vérifie les projets téléchargés à la recherche de code qui s’exécute de lui-même."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2026 District5 Ltd. MIT लाइसेंस। डाउनलोड किए गए प्रोजेक्ट में अपने-आप चलने वाला कोड जाँचता है।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2026 District5 Ltd. MIT ライセンス。ダウンロードしたプロジェクトに自動的に実行されるコードがないか確認します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2026 District5 Ltd. MIT 라이선스. 다운로드한 프로젝트에서 저절로 실행되는 코드를 확인합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2026 District5 Ltd. Licença MIT. Verifica projetos baixados em busca de código que é executado sozinho."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2026 District5 Ltd. Ліцензія MIT. Перевіряє завантажені проєкти на код, що запускається сам."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2026 District5 Ltd. MIT 许可证。检查下载的项目中是否有自行运行的代码。"
           }
         }
       }
     }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }
