@@ -1418,7 +1418,21 @@
     "No %@ compressor is available on this computer.": "此电脑上没有可用的 %@ 压缩工具。",
     "No %@ decompressor is available on this computer, so %@ could not be checked.": "此电脑上没有可用的 %@ 解压工具，因此无法检查 %@。",
     "npm start, npm run preview and deploy scripts run the built code in here": "npm start、npm run preview 和部署脚本会运行这里构建好的代码",
-    "the compressed data is damaged": "压缩数据已损坏"
+    "the compressed data is damaged": "压缩数据已损坏",
+    "%@/ (husky)": "%@/ (husky)",
+    "%lld file(s) here read secrets, set up persistence, pipe downloads to a shell or run hidden code. Ordinary build output never does this.": "这里有 %lld 个文件会读取机密、设置自启动、把下载内容交给 shell 或运行隐藏代码。普通构建产物从不这样做。",
+    "A live hook: core.hooksPath points git at %@, whose %@ hook runs this script. This is how husky works — a real, popular tool — so check that it only runs linters or tests.": "一个生效的钩子：core.hooksPath 让 git 使用 %1$@，其中的 %2$@ 钩子会运行此脚本。husky 就是这样工作的（一个真实、流行的工具），所以请确认它只运行代码检查或测试。",
+    "Bundled code that does what built code does not": "做了构建代码不会做的事的打包代码",
+    "Bundled files that do things built code does not:": "做了构建代码不会做的事的打包文件：",
+    "Each wrapper hands over to the script of the same name in %@, which is listed separately.": "每个包装脚本都会转交给 %@ 中同名的脚本，该脚本单独列出。",
+    "git hooks: %@": "git 钩子：%@",
+    "Husky's generated hook runner. GitStrip checked these files byte for byte against what husky 9 writes:": "husky 生成的钩子运行器。GitStrip 已将这些文件与 husky 9 写入的内容逐字节比对：",
+    "Husky's standard hook runner": "husky 的标准钩子运行器",
+    "Husky's standard hook runner, unchanged. Git runs it because core.hooksPath points here, and it runs the project's own hook scripts (listed separately — read those). Husky is a real, popular tool. Stripping deletes this folder; npm install recreates it.": "husky 的标准钩子运行器，未经改动。由于 core.hooksPath 指向这里，git 会运行它，而它会运行项目自己的钩子脚本（单独列出，请阅读它们）。Husky 是真实、流行的工具。清理会删除此文件夹；npm install 会重新创建它。",
+    "Matches husky 9 byte for byte.": "与 husky 9 逐字节一致。",
+    "Mentions crypto wallets": "提到加密货币钱包",
+    "Names crypto wallets (MetaMask, Phantom, Exodus, Solana…). Stealers look for these, but so do legitimate web3 apps and some libraries, so on its own this is not proof.": "提到加密货币钱包（MetaMask、Phantom、Exodus、Solana…）。窃密程序会寻找这些，但正规的 web3 应用和一些库也会，所以仅凭这一点不能证明什么。",
+    "when git runs a hook": "当 git 运行钩子时"
   },
   "InfoPlist": {
     "NSDesktopFolderUsageDescription": "GitStrip 会检查存储到桌面的压缩包（如果你打开了此功能），并查找打开时会运行代码的项目。",

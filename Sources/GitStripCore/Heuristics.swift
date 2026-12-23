@@ -34,8 +34,10 @@ public enum Heuristics {
              severity: .critical,
              patterns: [
                 rx(#"(base64|b64)\s+(-d|--decode|-D)\b[^\n]*\|\s*(sudo\s+)?(ba|z|k|da)?sh\b"#),
-                rx(#"\beval\b[^\n]*(base64|b64decode|atob|buffer\.from)"#),
-                rx(#"(-e|-c)['",\s\[]+[^\n]*(buffer\.from\([^)]*base64|b64decode)"#),
+                rx(#"\beval\b[^\n]{0,200}?(base64|b64decode|atob|buffer\.from)"#),
+                // node -e / python -c given decoded code. The flag must stand alone (not "t[n]-e[n]" in
+                // minified code), and the decoding must follow closely, not anywhere on a one-line bundle.
+                rx(#"(^|[\s'"`\[(,])-(e|c)['"`]?[\s,\]]+[^\n]{0,300}?(buffer\.from\([^)]*base64|b64decode)"#),
                 rx(#"\bexec\s*\(\s*(base64|codecs|zlib|marshal)"#),
              ]),
         Rule(id: "credentials",
@@ -45,15 +47,27 @@ public enum Heuristics {
              patterns: [
                 rx(#"\.ssh/|\bid_(rsa|ed25519|ecdsa)\b"#),
                 rx(#"\.aws/credentials|\.config/gcloud|\.kube/config|\.azure/|\.docker/config\.json"#),
-                rx(#"\.git-credentials|\.npmrc|\.pypirc|\.netrc"#),
+                rx(#"\.git-credentials|\.pypirc|\.netrc"#),
+                // .npmrc is named by many tools (ignore and deny lists); stealers read the one in your home folder.
+                rx(#"(~[/\\]|\$\{?home\}?[/\\]|%userprofile%[/\\]|homedir\(\)[^\n]{0,40}?['"`/\\])\.npmrc\b"#),
                 rx(#"keychains?\b|\bsecurity\s+(find|dump)-"#),
                 // Chrome's "Login Data", "Local State" and "Web Data" files: only as a quoted name or a path
                 // segment, as stealers write them, not the same words in a comment ("// Local state").
                 rx(#"["'`/\\](login data|local state|web data)["'`]"#),
                 rx(#"cookies\.sqlite|key4\.db|logins\.json"#),
                 rx(#"application support/(google/chrome|bravesoftware|microsoft edge|firefox|com\.operasoftware)"#),
-                rx(#"\b(metamask|phantom|exodus|electrum|atomic wallet|coinbase wallet|trust wallet|solana|keystore)\b"#),
+                // Wallet browser extensions by ID (MetaMask, Phantom, Coinbase Wallet) and desktop wallets' data folders.
                 rx(#"nkbihfbeogaeaoehlefnkodbefgpgknn|bfnaelmomeimhlpmgjnjophhpkkoljpa|hnfanknocfeofbddgcijnmhnfnkdnaad"#),
+                rx(#"local extension settings|exodus[/\\]exodus\.wallet|electrum[/\\]wallets"#),
+             ]),
+        // Wallet names on their own also appear in ordinary libraries (Leaflet checks for the PhantomJS
+        // browser) and in every web3 front end, so they count as one high signal, not proof.
+        Rule(id: "crypto-wallets",
+             title: loc("Mentions crypto wallets"),
+             detail: loc("Names crypto wallets (MetaMask, Phantom, Exodus, Solana…). Stealers look for these, but so do legitimate web3 apps and some libraries, so on its own this is not proof."),
+             severity: .high,
+             patterns: [
+                rx(#"\b(metamask|phantom|exodus|electrum|atomic wallet|coinbase wallet|trust wallet|solana|keystore)\b"#),
                 rx(#"\bwallet\b"#),
              ]),
         Rule(id: "persistence",
@@ -92,15 +106,19 @@ public enum Heuristics {
                 rx(#"\b(curl|wget|nc|ncat|socat)\b"#),
                 rx(#"invoke-webrequest|downloadstring|xmlhttprequest|\bfetch\s*\("#),
                 rx(#"require\s*\(\s*['"](node:)?(https?|net|dgram|axios|request)['"]\s*\)|from\s+['"](node:)?(https?|net)['"]"#),
-                rx(#"\bhttps?\.(get|request)\s*\(|\baxios\b|\burllib\b|\brequests\.(get|post)\b|\bsocket\.socket\b"#),
+                // Calls, not the bare names: "Axios is used for HTTP requests" in a README or CLAUDE.md is not code.
+                rx(#"\bhttps?\.(get|request)\s*\(|\baxios(\.(get|post|put|request|create))?\s*\(|\burllib\d?\.(request|urlopen)|\burlopen\s*\(|\brequests\.(get|post)\b|\bsocket\.socket\b"#),
                 rx(#"/dev/(tcp|udp)/"#),
              ]),
         Rule(id: "raw-ip",
              title: loc("Contacts a server by bare IP address"),
              detail: loc("Uses a numeric IP address instead of a domain name, which is typical of throwaway malware servers."),
              severity: .high,
-             patterns: [rx(#"\b(https?|ftp|tcp|wss?)://\d{1,3}(\.\d{1,3}){3}"#),
-                        rx(#"['"]\d{1,3}(\.\d{1,3}){3}['"]\s*[,:]\s*\d{2,5}"#)]),
+             // Not this computer (127.x, 0.0.0.0) or a private network (10.x, 172.16–31.x, 192.168.x):
+             // dev servers and debug settings use those, and a remote malware server cannot. Cloud
+             // metadata (169.254.169.254), which hands out credentials, is still matched.
+             patterns: [rx(#"\b(https?|ftp|tcp|wss?)://(?!(127\.|0\.0\.0\.0|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.))\d{1,3}(\.\d{1,3}){3}"#),
+                        rx(#"['"](?!(127\.|0\.0\.0\.0|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.))\d{1,3}(\.\d{1,3}){3}['"]\s*[,:]\s*\d{2,5}"#)]),
         Rule(id: "obfuscation",
              title: loc("Hides what it does (encoding or obfuscation)"),
              detail: loc("Decodes base64, hex or character codes at run time. Legitimate hooks are written in plain text; hiding the code is a strong warning sign."),

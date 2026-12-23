@@ -1454,6 +1454,20 @@
     "No %@ compressor is available on this computer.": "इस कंप्यूटर पर कोई %@ कंप्रेसर उपलब्ध नहीं है।",
     "No %@ decompressor is available on this computer, so %@ could not be checked.": "इस कंप्यूटर पर कोई %@ डीकंप्रेसर उपलब्ध नहीं है, इसलिए %@ को जाँचा नहीं जा सका।",
     "npm start, npm run preview and deploy scripts run the built code in here": "npm start, npm run preview और डिप्लॉय स्क्रिप्ट यहाँ का बिल्ड किया गया कोड चलाती हैं",
-    "the compressed data is damaged": "कंप्रेस्ड डेटा खराब है"
+    "the compressed data is damaged": "कंप्रेस्ड डेटा खराब है",
+    "%@/ (husky)": "%@/ (husky)",
+    "%lld file(s) here read secrets, set up persistence, pipe downloads to a shell or run hidden code. Ordinary build output never does this.": "यहाँ %lld फ़ाइल(ें) रहस्य पढ़ती हैं, अपने-आप चलने के लिए खुद को सेट करती हैं, डाउनलोड को शेल में भेजती हैं या छिपा कोड चलाती हैं। सामान्य बिल्ड आउटपुट ऐसा कभी नहीं करता।",
+    "A live hook: core.hooksPath points git at %@, whose %@ hook runs this script. This is how husky works — a real, popular tool — so check that it only runs linters or tests.": "एक सक्रिय हुक: core.hooksPath git को %@ इस्तेमाल करवाता है, जिसका %@ हुक यह स्क्रिप्ट चलाता है। husky ऐसे ही काम करता है — एक असली, लोकप्रिय टूल — इसलिए जाँचें कि यह सिर्फ़ लिंटर या टेस्ट चलाता है।",
+    "Bundled code that does what built code does not": "बंडल किया गया कोड जो वह करता है जो बिल्ड किया गया कोड नहीं करता",
+    "Bundled files that do things built code does not:": "बंडल की गई फ़ाइलें जो वह करती हैं जो बिल्ड किया गया कोड नहीं करता:",
+    "Each wrapper hands over to the script of the same name in %@, which is listed separately.": "हर रैपर %@ में उसी नाम की स्क्रिप्ट को काम सौंपता है, जो अलग से सूचीबद्ध है।",
+    "git hooks: %@": "git हुक: %@",
+    "Husky's generated hook runner. GitStrip checked these files byte for byte against what husky 9 writes:": "husky का बनाया हुक रनर। GitStrip ने इन फ़ाइलों को husky 9 जो लिखता है उससे बाइट-दर-बाइट मिलाया:",
+    "Husky's standard hook runner": "husky का मानक हुक रनर",
+    "Husky's standard hook runner, unchanged. Git runs it because core.hooksPath points here, and it runs the project's own hook scripts (listed separately — read those). Husky is a real, popular tool. Stripping deletes this folder; npm install recreates it.": "husky का मानक हुक रनर, बिना बदलाव। Git इसे चलाता है क्योंकि core.hooksPath यहाँ इशारा करता है, और यह प्रोजेक्ट की अपनी हुक स्क्रिप्ट चलाता है (अलग से सूचीबद्ध — उन्हें पढ़ें)। Husky एक असली, लोकप्रिय टूल है। साफ़ करने पर यह फ़ोल्डर हट जाता है; npm install इसे फिर बना देता है।",
+    "Matches husky 9 byte for byte.": "husky 9 से बाइट-दर-बाइट मेल खाता है।",
+    "Mentions crypto wallets": "क्रिप्टो वॉलेट का ज़िक्र करता है",
+    "Names crypto wallets (MetaMask, Phantom, Exodus, Solana…). Stealers look for these, but so do legitimate web3 apps and some libraries, so on its own this is not proof.": "क्रिप्टो वॉलेट के नाम लेता है (MetaMask, Phantom, Exodus, Solana…)। चोरी करने वाले इन्हें खोजते हैं, पर असली web3 ऐप और कुछ लाइब्रेरी भी, इसलिए अकेले यह सबूत नहीं है।",
+    "when git runs a hook": "जब git कोई हुक चलाता है"
   }
 }

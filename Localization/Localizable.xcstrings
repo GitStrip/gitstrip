@@ -2946,6 +2946,64 @@
         }
       }
     },
+    "%@/ (husky)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/ (husky)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/ (husky)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/ (husky)"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/ (husky)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/ (husky)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/ (husky)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/ (husky)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/ (husky)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/ (husky)"
+          }
+        }
+      }
+    },
     "%@: %@": {
       "localizations": {
         "de": {
@@ -4324,6 +4382,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "构建生成的 %lld 个文件："
+          }
+        }
+      }
+    },
+    "%lld file(s) here read secrets, set up persistence, pipe downloads to a shell or run hidden code. Ordinary build output never does this.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Datei(en) hier lesen Geheimnisse, richten Autostarts ein, leiten Downloads an eine Shell weiter oder führen versteckten Code aus. Gewöhnliche Build-Ausgabe tut das nie."
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld file here reads secrets, sets up persistence, pipes downloads to a shell or runs hidden code. Ordinary build output never does this."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld files here read secrets, set up persistence, pipe downloads to a shell or run hidden code. Ordinary build output never does this."
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld archivo(s) aquí leen secretos, se instalan para ejecutarse solos, envían descargas a una shell o ejecutan código oculto. Una salida de compilación normal nunca hace esto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld fichier(s) ici lisent des secrets, s’installent pour se lancer seuls, envoient des téléchargements à un shell ou exécutent du code caché. Une sortie de build ordinaire ne fait jamais cela."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यहाँ %lld फ़ाइल(ें) रहस्य पढ़ती हैं, अपने-आप चलने के लिए खुद को सेट करती हैं, डाउनलोड को शेल में भेजती हैं या छिपा कोड चलाती हैं। सामान्य बिल्ड आउटपुट ऐसा कभी नहीं करता।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここにある %lld 個のファイルが、秘密情報を読む、自動起動を仕込む、ダウンロードをシェルに渡す、隠しコードを実行する、のいずれかを行います。通常のビルド出力はこうしたことをしません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기 있는 파일 %lld개가 비밀 정보를 읽거나, 자동 실행을 설정하거나, 다운로드를 셸에 넘기거나, 숨겨진 코드를 실행합니다. 일반 빌드 결과물은 절대 이런 일을 하지 않습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld arquivo(s) aqui leem segredos, se instalam para rodar sozinhos, enviam downloads para um shell ou executam código oculto. Uma saída de build comum nunca faz isso."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld файл(и) тут читають секрети, налаштовують автозапуск, передають завантаження в оболонку або запускають прихований код. Звичайні результати збирання ніколи цього не роблять."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这里有 %lld 个文件会读取机密、设置自启动、把下载内容交给 shell 或运行隐藏代码。普通构建产物从不这样做。"
           }
         }
       }
@@ -9582,6 +9716,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "带钩子的仓库可以藏在 7z 里的 tar 里的 zip 中，或者藏在一个改名后看起来像数据的文件里。"
+          }
+        }
+      }
+    },
+    "A live hook: core.hooksPath points git at %@, whose %@ hook runs this script. This is how husky works — a real, popular tool — so check that it only runs linters or tests.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein aktiver Hook: core.hooksPath lässt git %@ verwenden, dessen Hook %@ dieses Skript ausführt. So funktioniert husky – ein echtes, verbreitetes Werkzeug –, prüfe also, dass es nur Linter oder Tests ausführt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "A live hook: core.hooksPath points git at %1$@, whose %2$@ hook runs this script. This is how husky works — a real, popular tool — so check that it only runs linters or tests."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un hook activo: core.hooksPath hace que git use %@, cuyo hook %@ ejecuta este script. Así funciona husky —una herramienta real y popular—, así que comprueba que solo ejecuta linters o pruebas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un hook actif : core.hooksPath fait utiliser %@ à git, dont le hook %@ exécute ce script. C’est ainsi que fonctionne husky — un outil réel et populaire —, vérifiez donc qu’il ne lance que des linters ou des tests."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एक सक्रिय हुक: core.hooksPath git को %@ इस्तेमाल करवाता है, जिसका %@ हुक यह स्क्रिप्ट चलाता है। husky ऐसे ही काम करता है — एक असली, लोकप्रिय टूल — इसलिए जाँचें कि यह सिर्फ़ लिंटर या टेस्ट चलाता है।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有効なフック：core.hooksPath により git は %1$@ を使い、その %2$@ フックがこのスクリプトを実行します。これは husky（実在する人気ツール）の仕組みなので、リンターやテストしか実行しないことを確認してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "활성 훅: core.hooksPath 때문에 git이 %1$@을(를) 사용하며, 그 안의 %2$@ 훅이 이 스크립트를 실행합니다. husky(실제로 널리 쓰이는 도구)가 이렇게 동작하므로, 린터나 테스트만 실행하는지 확인하세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um hook ativo: core.hooksPath faz o git usar %@, cujo hook %@ executa este script. É assim que o husky funciona — uma ferramenta real e popular —, então confira se ele só executa linters ou testes."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Активний хук: core.hooksPath змушує git використовувати %@, чий хук %@ запускає цей скрипт. Так працює husky — справжній популярний інструмент, — тож перевірте, що він запускає лише лінтери чи тести."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一个生效的钩子：core.hooksPath 让 git 使用 %1$@，其中的 %2$@ 钩子会运行此脚本。husky 就是这样工作的（一个真实、流行的工具），所以请确认它只运行代码检查或测试。"
           }
         }
       }
@@ -15342,6 +15540,122 @@
           "stringUnit": {
             "state": "translated",
             "value": "随附的 Python 环境（.venv、venv、conda）"
+          }
+        }
+      }
+    },
+    "Bundled code that does what built code does not": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gebündelter Code, der tut, was gebauter Code nicht tut"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código empaquetado que hace lo que el código compilado no hace"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code empaqueté qui fait ce que le code compilé ne fait pas"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बंडल किया गया कोड जो वह करता है जो बिल्ड किया गया कोड नहीं करता"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ビルド済みコードがしないことをするバンドルコード"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "빌드된 코드가 하지 않는 일을 하는 번들 코드"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código empacotado que faz o que código compilado não faz"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зібраний код, що робить те, чого зібраний код не робить"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "做了构建代码不会做的事的打包代码"
+          }
+        }
+      }
+    },
+    "Bundled files that do things built code does not:": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gebündelte Dateien, die tun, was gebauter Code nicht tut:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivos empaquetados que hacen cosas que el código compilado no hace:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichiers empaquetés qui font ce que le code compilé ne fait pas :"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बंडल की गई फ़ाइलें जो वह करती हैं जो बिल्ड किया गया कोड नहीं करता:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ビルド済みコードがしないことをするバンドルファイル："
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "빌드된 코드가 하지 않는 일을 하는 번들 파일:"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arquivos empacotados que fazem coisas que código compilado não faz:"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зібрані файли, що роблять те, чого зібраний код не робить:"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "做了构建代码不会做的事的打包文件："
           }
         }
       }
@@ -24874,6 +25188,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "每次运行都会使用一个新容器，在命令结束或你按下“停止”时删除。项目副本保留在 GitStrip 的 Sandboxes 文件夹中，并在每次运行后再次检查：项目写入其中的钩子、编辑器任务和其他自动运行文件会被移除。"
+          }
+        }
+      }
+    },
+    "Each wrapper hands over to the script of the same name in %@, which is listed separately.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeder Wrapper übergibt an das gleichnamige Skript in %@, das separat aufgeführt ist."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada envoltorio pasa el control al script del mismo nombre en %@, que aparece por separado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque enveloppe passe la main au script du même nom dans %@, listé séparément."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हर रैपर %@ में उसी नाम की स्क्रिप्ट को काम सौंपता है, जो अलग से सूचीबद्ध है।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "各ラッパーは %@ にある同名のスクリプトに処理を渡します。そのスクリプトは別に表示されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "각 래퍼는 %@에 있는 같은 이름의 스크립트로 넘기며, 그 스크립트는 따로 표시됩니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada wrapper repassa para o script de mesmo nome em %@, que aparece separadamente."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кожна обгортка передає керування однойменному скрипту в %@, який показано окремо."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每个包装脚本都会转交给 %@ 中同名的脚本，该脚本单独列出。"
           }
         }
       }
@@ -36826,6 +37198,180 @@
         }
       }
     },
+    "Husky's generated hook runner. GitStrip checked these files byte for byte against what husky 9 writes:": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der von husky erzeugte Hook-Runner. GitStrip hat diese Dateien Byte für Byte mit dem verglichen, was husky 9 schreibt:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El ejecutor de hooks generado por husky. GitStrip comparó estos archivos byte a byte con lo que escribe husky 9:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le lanceur de hooks généré par husky. GitStrip a comparé ces fichiers octet par octet avec ce qu’écrit husky 9 :"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "husky का बनाया हुक रनर। GitStrip ने इन फ़ाइलों को husky 9 जो लिखता है उससे बाइट-दर-बाइट मिलाया:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "husky が生成したフックランナー。GitStrip はこれらのファイルを husky 9 が書き込む内容と 1 バイトずつ照合しました："
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "husky가 생성한 훅 실행기. GitStrip이 이 파일들을 husky 9가 쓰는 내용과 바이트 단위로 대조했습니다:"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O executor de hooks gerado pelo husky. O GitStrip comparou estes arquivos byte a byte com o que o husky 9 grava:"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Згенерований husky запускач хуків. GitStrip звірив ці файли байт у байт із тим, що записує husky 9:"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "husky 生成的钩子运行器。GitStrip 已将这些文件与 husky 9 写入的内容逐字节比对："
+          }
+        }
+      }
+    },
+    "Husky's standard hook runner": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Standard-Hook-Runner von husky"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El ejecutor de hooks estándar de husky"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le lanceur de hooks standard de husky"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "husky का मानक हुक रनर"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "husky の標準フックランナー"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "husky 표준 훅 실행기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O executor de hooks padrão do husky"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стандартний запускач хуків husky"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "husky 的标准钩子运行器"
+          }
+        }
+      }
+    },
+    "Husky's standard hook runner, unchanged. Git runs it because core.hooksPath points here, and it runs the project's own hook scripts (listed separately — read those). Husky is a real, popular tool. Stripping deletes this folder; npm install recreates it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Standard-Hook-Runner von husky, unverändert. Git führt ihn aus, weil core.hooksPath hierher zeigt, und er führt die eigenen Hook-Skripte des Projekts aus (separat aufgeführt – lies diese). Husky ist ein echtes, verbreitetes Werkzeug. Beim Entfernen wird dieser Ordner gelöscht; npm install erstellt ihn neu."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El ejecutor de hooks estándar de husky, sin cambios. Git lo ejecuta porque core.hooksPath apunta aquí, y este ejecuta los scripts de hooks del propio proyecto (aparecen por separado: léelos). Husky es una herramienta real y popular. Limpiar borra esta carpeta; npm install la vuelve a crear."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le lanceur de hooks standard de husky, inchangé. Git l’exécute parce que core.hooksPath pointe ici, et il exécute les scripts de hooks du projet (listés séparément — lisez-les). Husky est un outil réel et populaire. Le nettoyage supprime ce dossier ; npm install le recrée."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "husky का मानक हुक रनर, बिना बदलाव। Git इसे चलाता है क्योंकि core.hooksPath यहाँ इशारा करता है, और यह प्रोजेक्ट की अपनी हुक स्क्रिप्ट चलाता है (अलग से सूचीबद्ध — उन्हें पढ़ें)। Husky एक असली, लोकप्रिय टूल है। साफ़ करने पर यह फ़ोल्डर हट जाता है; npm install इसे फिर बना देता है।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "変更されていない husky の標準フックランナー。core.hooksPath がここを指しているため git がこれを実行し、これがプロジェクト自身のフックスクリプト（別に表示、必ず読んでください）を実行します。Husky は実在する人気ツールです。除去するとこのフォルダは削除され、npm install で再作成されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "변경되지 않은 husky 표준 훅 실행기입니다. core.hooksPath가 여기를 가리키므로 git이 이것을 실행하고, 이것이 프로젝트 자체의 훅 스크립트(따로 표시됨 — 꼭 읽어 보세요)를 실행합니다. Husky는 실제로 널리 쓰이는 도구입니다. 제거하면 이 폴더가 삭제되며, npm install로 다시 만들어집니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O executor de hooks padrão do husky, sem alterações. O git o executa porque core.hooksPath aponta para cá, e ele executa os scripts de hook do próprio projeto (listados separadamente — leia-os). O husky é uma ferramenta real e popular. Limpar apaga esta pasta; o npm install a recria."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стандартний запускач хуків husky без змін. Git запускає його, бо core.hooksPath вказує сюди, а він запускає власні скрипти хуків проєкту (показано окремо — прочитайте їх). Husky — справжній популярний інструмент. Очищення видаляє цю теку; npm install створить її знову."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "husky 的标准钩子运行器，未经改动。由于 core.hooksPath 指向这里，git 会运行它，而它会运行项目自己的钩子脚本（单独列出，请阅读它们）。Husky 是真实、流行的工具。清理会删除此文件夹；npm install 会重新创建它。"
+          }
+        }
+      }
+    },
     "Husky, lefthook, simple-git-hooks and pre-commit install git hooks automatically. They are legitimate tools, but whatever hooks they install will run on your git commands.": {
       "localizations": {
         "de": {
@@ -43689,6 +44235,122 @@
         }
       }
     },
+    "Matches husky 9 byte for byte.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stimmt Byte für Byte mit husky 9 überein."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coincide byte a byte con husky 9."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identique octet par octet à husky 9."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "husky 9 से बाइट-दर-बाइट मेल खाता है।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "husky 9 と 1 バイトずつ一致します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "husky 9와 바이트 단위로 일치합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idêntico ao husky 9 byte a byte."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Збігається з husky 9 байт у байт."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "与 husky 9 逐字节一致。"
+          }
+        }
+      }
+    },
+    "Mentions crypto wallets": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erwähnt Krypto-Wallets"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menciona carteras de criptomonedas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mentionne des portefeuilles crypto"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "क्रिप्टो वॉलेट का ज़िक्र करता है"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暗号資産ウォレットに言及"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "암호화폐 지갑을 언급함"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menciona carteiras de criptomoedas"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Згадує криптогаманці"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提到加密货币钱包"
+          }
+        }
+      }
+    },
     "Money, crypto, accounts or data lost or accessed": {
       "localizations": {
         "de": {
@@ -45025,6 +45687,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "名为 .%@，实际上是 %@"
+          }
+        }
+      }
+    },
+    "Names crypto wallets (MetaMask, Phantom, Exodus, Solana…). Stealers look for these, but so do legitimate web3 apps and some libraries, so on its own this is not proof.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nennt Krypto-Wallets (MetaMask, Phantom, Exodus, Solana…). Datendiebe suchen danach, aber auch seriöse Web3-Apps und manche Bibliotheken, daher ist das allein kein Beweis."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombra carteras de criptomonedas (MetaMask, Phantom, Exodus, Solana…). Los ladrones de datos las buscan, pero también las apps web3 legítimas y algunas bibliotecas, así que por sí solo no es prueba."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nomme des portefeuilles crypto (MetaMask, Phantom, Exodus, Solana…). Les voleurs de données les recherchent, mais aussi des applis web3 légitimes et certaines bibliothèques : à lui seul, ce n’est pas une preuve."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "क्रिप्टो वॉलेट के नाम लेता है (MetaMask, Phantom, Exodus, Solana…)। चोरी करने वाले इन्हें खोजते हैं, पर असली web3 ऐप और कुछ लाइब्रेरी भी, इसलिए अकेले यह सबूत नहीं है।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暗号資産ウォレット（MetaMask、Phantom、Exodus、Solana…）の名前を含みます。情報窃取型マルウェアはこれらを探しますが、正規の web3 アプリや一部のライブラリも同様なので、これだけでは証拠になりません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "암호화폐 지갑(MetaMask, Phantom, Exodus, Solana…)을 언급합니다. 정보 탈취 악성코드가 이를 찾지만, 정상적인 web3 앱과 일부 라이브러리도 마찬가지이므로 이것만으로는 증거가 되지 않습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cita carteiras de criptomoedas (MetaMask, Phantom, Exodus, Solana…). Ladrões de dados procuram por elas, mas apps web3 legítimos e algumas bibliotecas também, então isso sozinho não é prova."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Називає криптогаманці (MetaMask, Phantom, Exodus, Solana…). Крадії даних шукають їх, але так само роблять легітимні web3-застосунки й деякі бібліотеки, тож саме по собі це не доказ."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提到加密货币钱包（MetaMask、Phantom、Exodus、Solana…）。窃密程序会寻找这些，但正规的 web3 应用和一些库也会，所以仅凭这一点不能证明什么。"
           }
         }
       }
@@ -79421,6 +80141,64 @@
         }
       }
     },
+    "git hooks: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "git-Hooks: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hooks de git: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hooks git : %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "git हुक: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "git フック：%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "git 훅: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hooks do git: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "хуки git: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "git 钩子：%@"
+          }
+        }
+      }
+    },
     "git merge, before an automatic merge commit": {
       "localizations": {
         "de": {
@@ -83941,6 +84719,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "被另一个钩子调用时"
+          }
+        }
+      }
+    },
+    "when git runs a hook": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "wenn git einen Hook ausführt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cuando git ejecuta un hook"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "quand git exécute un hook"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जब git कोई हुक चलाता है"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "git がフックを実行するとき"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "git이 훅을 실행할 때"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "quando o git executa um hook"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "коли git запускає хук"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当 git 运行钩子时"
           }
         }
       }

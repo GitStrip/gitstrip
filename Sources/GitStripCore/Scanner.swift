@@ -46,6 +46,7 @@ public final class Scanner {
         var buildFiles: [URL] = []
         var gradleWrappers: [URL] = []
         var fileCount = 0
+        var bundlerOutputDirs: [String] = []
 
         let keys: [URLResourceKey] = [.isDirectoryKey, .isSymbolicLinkKey]
         guard let walker = fm.enumerator(at: root, includingPropertiesForKeys: keys, options: [],
@@ -62,7 +63,7 @@ public final class Scanner {
             // node_modules and build output are reported as one item each; their files are not checked one by one.
             let inNodeModules = url.deletingLastPathComponent().pathComponents.contains {
                 $0 == "node_modules" || ToolRule.buildOutputFolders.contains($0.lowercased())
-            }
+            } || bundlerOutputDirs.contains { comparablePath(url).hasPrefix($0 + "/") }
 
             if values?.isSymbolicLink == true {
                 fileCount += 1
@@ -85,6 +86,11 @@ public final class Scanner {
                 if isGitDirectory(url) { gitDirs.append(url); ScanProgress.read(relative(url) + "/"); continue }
                 if insideGit || inNodeModules { continue }
                 if Scanner.projectHookFolders.contains(lower) { projectHookDirs.append(url); ScanProgress.caught(relative(url)) }
+                if ["dist", "build", "out"].contains(lower), isBundlerOutput(url) {
+                    bundlerOutputDirs.append(comparablePath(url))
+                    toolItems.append((url, ToolRule.buildOutput))
+                    continue
+                }
                 if let rule = ToolRule.match(name: name, isDirectory: true) ?? (isPythonEnvironment(url) ? ToolRule.pythonEnvironment : nil) {
                     toolItems.append((url, rule))
                     let walkedThrough = rule.loophole == "node-modules" || rule.loophole == "build-output"
@@ -328,7 +334,9 @@ public final class Scanner {
 
     // MARK: - Hook files
 
-    private func addHookFinding(kind: FindingKind, loophole: String, url: URL, repository: String, baseline: RiskLevel) {
+    /// - Parameter runner: for a script that a hook runner (husky's `.husky/_`) hands over to, that runner folder.
+    private func addHookFinding(kind: FindingKind, loophole: String, url: URL, repository: String, baseline: RiskLevel,
+                                runner: URL? = nil) {
         guard seenPaths.insert(comparablePath(url)).inserted else { return }
         ScanProgress.caught(relative(url))
 
@@ -366,6 +374,9 @@ public final class Scanner {
         case .projectHook:
             trigger = loc("once core.hooksPath points at this folder (husky or an install script does this) — then on \(hookTrigger ?? loc("git commands"))")
             summary = loc("A hook kept in a project folder rather than in .git/hooks. Git ignores it until something sets core.hooksPath to this folder — husky does that on npm install, and a malicious install script can do the same. Husky itself is a real, popular tool: check that this only runs linters or tests.")
+        case .customHooksPathHook where runner != nil:
+            trigger = hookTrigger ?? loc("when called by another hook")
+            summary = loc("A live hook: core.hooksPath points git at \(relative(runner!)), whose \(name) hook runs this script. This is how husky works — a real, popular tool — so check that it only runs linters or tests.")
         case .customHooksPathHook:
             trigger = hookTrigger ?? loc("when called by another hook")
             summary = loc("This file is in a folder that this repository's git config points hooks at (core.hooksPath), so git runs it instead of the normal hooks folder. Redirecting hooks hides them from anyone who only checks .git/hooks.")
@@ -595,10 +606,48 @@ public final class Scanner {
             return [Indicator(ruleID: "hookspath-outside", title: loc("Hooks folder resolves outside the archive: \(value)"),
                               detail: loc("The setting is dropped by the rebuild."), severity: .high, lines: [line])]
         }
+        var generated: [URL] = []
         for file in files(in: dir) where !file.lastPathComponent.hasSuffix(".sample") {
+            if Husky.isGenerated(file) { generated.append(file); continue }
             addHookFinding(kind: .customHooksPathHook, loophole: "git-config", url: file, repository: relative(gitDir), baseline: .high)
         }
+        if !generated.isEmpty { addHuskyRunnerFinding(dir, generated: generated, repository: relative(gitDir)) }
+        // A runner folder called "_" (husky's layout): each hook in it hands over to the script of the
+        // same name one folder up, so those scripts are live hooks too — whatever the runner looks like.
+        if dir.lastPathComponent == "_" {
+            let parent = dir.deletingLastPathComponent()
+            let hooks = files(in: dir).map(\.lastPathComponent).filter { HookCatalog.trigger(for: $0) != nil }
+            for name in Set(hooks).sorted() {
+                let script = parent.appendingPathComponent(name)
+                guard isRegularFile(script) || isSymlink(script) else { continue }
+                addHookFinding(kind: .customHooksPathHook, loophole: "git-config", url: script, repository: relative(gitDir),
+                               baseline: .high, runner: dir)
+            }
+        }
         return []
+    }
+
+    /// Husky's generated runner folder, unchanged: one item instead of one per wrapper.
+    private func addHuskyRunnerFinding(_ dir: URL, generated: [URL], repository: String) {
+        guard seenPaths.insert(comparablePath(dir)).inserted else { return }
+        for file in generated { seenPaths.insert(comparablePath(file)) }
+        let hooks = generated.map(\.lastPathComponent).filter { Husky.hookNames.contains($0) }.sorted()
+        var text = loc("Husky's generated hook runner. GitStrip checked these files byte for byte against what husky 9 writes:") + "\n"
+            + generated.map { "  " + relative($0) }.sorted().joined(separator: "\n") + "\n\n"
+            + loc("Each wrapper hands over to the script of the same name in \(relative(dir.deletingLastPathComponent())), which is listed separately.") + "\n"
+        let runner = dir.appendingPathComponent("h")
+        if generated.contains(where: { $0.lastPathComponent == "h" }) {
+            text += "\n───── \(relative(runner)) ─────\n" + TextSanitiser.decode(readPrefix(runner)).text + "\n"
+        }
+        findings.append(Finding(
+            kind: .customHooksPathHook, loophole: "git-config", action: .delete,
+            relativePath: relative(dir), absolutePath: dir, name: loc("\(dir.lastPathComponent)/ (husky)"), repository: repository,
+            trigger: hooks.isEmpty ? loc("when git runs a hook") : loc("git hooks: \(hooks.joined(separator: ", "))"),
+            summary: loc("Husky's standard hook runner, unchanged. Git runs it because core.hooksPath points here, and it runs the project's own hook scripts (listed separately — read those). Husky is a real, popular tool. Stripping deletes this folder; npm install recreates it."),
+            content: text, byteSize: generated.reduce(0) { $0 + fileSize($1) },
+            indicators: [Indicator(ruleID: "hook-manager", title: loc("Husky's standard hook runner"),
+                                   detail: loc("Matches husky 9 byte for byte."), severity: .caution, lines: [])],
+            risk: .high))
     }
 
     // MARK: - Editors, AI assistants and tools
@@ -650,7 +699,11 @@ public final class Scanner {
             text = TextSanitiser.decode(readPrefix(url)).text
         }
         let decoded = TextSanitiser.decode(Data(text.utf8))
-        let indicators = extra + Heuristics.analyse(decoded.text, hiddenCharacterLines: decoded.hiddenCharacterLines)
+        // node_modules is shown as a list of package names, which is not code: checking it for code
+        // patterns only matches names ("axios" as network access, "husky" as a hook manager).
+        // Build output's indicators come from reading its files (buildOutputIndicators), not from its file list.
+        let analysed = rule.loophole == "node-modules" || rule.loophole == "build-output" ? [] : Heuristics.analyse(decoded.text, hiddenCharacterLines: decoded.hiddenCharacterLines)
+        let indicators = extra + analysed
         findings.append(Finding(
             kind: .toolConfig, loophole: rule.loophole, action: .delete,
             relativePath: relative(url), absolutePath: url, name: url.lastPathComponent + (isDirectory(url) ? "/" : ""),
@@ -660,18 +713,42 @@ public final class Scanner {
             risk: Heuristics.risk(baseline: loophole.severity >= .high ? .caution : .info, indicators: indicators, isBinary: false)))
     }
 
+    /// A dist, build or out folder that a JavaScript bundler made: the package.json beside it builds
+    /// with a known bundler, and the folder looks like bundler output (index.html, hashed asset names
+    /// or a Vite manifest). Plain tsc output is not included: hand-written-looking server code is
+    /// where a payload would sit, so it keeps the full source checks.
+    private func isBundlerOutput(_ dir: URL) -> Bool {
+        let package = dir.deletingLastPathComponent().appendingPathComponent("package.json")
+        guard let data = try? Data(contentsOf: package),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let scripts = json["scripts"] as? [String: Any] else { return false }
+        let commands = scripts.values.compactMap { $0 as? String }.joined(separator: "\n")
+        let bundler = #"\b(vite|webpack|rollup|parcel|esbuild|tsup|ncc|rspack|rsbuild|unbuild|react-scripts|vue-cli-service|gatsby|remix)\b|\b(ng|next|nuxt|nuxi|astro|svelte-kit|bun)\s+(build|generate|export)\b"#
+        guard commands.range(of: bundler, options: [.regularExpression, .caseInsensitive]) != nil else { return false }
+        if isRegularFile(dir.appendingPathComponent("index.html")) || isRegularFile(dir.appendingPathComponent(".vite/manifest.json")) { return true }
+        let hashed = #"[-.][A-Za-z0-9_-]{8,}\.(m?js|css)$"#
+        return files(in: dir).prefix(5000).contains { $0.lastPathComponent.range(of: hashed, options: .regularExpression) != nil }
+    }
+
     /// Build output: lists bundled files with malware-like patterns (normal for bundles, so only a
     /// caution) and raises the risk when an install script runs code from the folder.
     private func buildOutputIndicators(_ folder: URL, files: [URL], text: inout String) -> [Indicator] {
         var indicators: [Indicator] = []
         let codeExtensions: Set<String> = ["js", "mjs", "cjs", "ts", "mts", "cts"]
         var flagged: [String] = []
+        var strong: [String] = []
         for file in files where flagged.count < 200 && codeExtensions.contains(file.pathExtension.lowercased()) && !isSymlink(file) {
             let size = fileSize(file)
             guard size > 0, size <= Scanner.maxSourceBytes else { continue }
             let decoded = TextSanitiser.decode(readPrefix(file))
             guard !decoded.isBinary else { continue }
             let found = Heuristics.analyse(decoded.text, hiddenCharacterLines: decoded.hiddenCharacterLines)
+            let payloads = ContentInspector.encodedPayloads(decoded.text)
+            // Invisible characters fool people reading source; libraries match them literally, and
+            // nobody reads a bundle, so in build output they are listed but do not count as strong.
+            let severe = found.filter { $0.severity == .critical }.map(\.title)
+                + (payloads.isEmpty ? [] : [loc("Encoded data that \(payloads[0].what)")])
+            if !severe.isEmpty { strong.append(relative(file) + " — " + Array(Set(severe)).sorted().joined(separator: "; ")) }
             guard ContentInspector.sourceRedFlags(found) else { continue }
             let titles = Array(Set(found.filter { $0.severity >= .high }.map(\.title))).sorted()
             flagged.append(relative(file) + " — " + titles.joined(separator: "; "))
@@ -682,6 +759,14 @@ public final class Scanner {
             indicators.append(Indicator(ruleID: "build-output-patterns", title: loc("\(flagged.count) bundled file(s) with malware-like patterns"),
                                         detail: loc("Built code usually matches these patterns. Do not run the built project; build it again yourself from the source."),
                                         severity: .caution, lines: []))
+        }
+        // Things built web code does not do: reading SSH keys or browser passwords, persistence, piping
+        // downloads to a shell, decoding and running hidden code. These make the whole item high risk.
+        if !strong.isEmpty {
+            text = loc("Bundled files that do things built code does not:") + "\n" + strong.map { "  " + $0 }.joined(separator: "\n") + "\n\n" + text
+            indicators.insert(Indicator(ruleID: "build-output-strong", title: loc("Bundled code that does what built code does not"),
+                                        detail: loc("\(strong.count) file(s) here read secrets, set up persistence, pipe downloads to a shell or run hidden code. Ordinary build output never does this."),
+                                        severity: .high, lines: []), at: 0)
         }
         // package.json install scripts next to the folder (or at the top) that run code from it.
         let name = folder.lastPathComponent

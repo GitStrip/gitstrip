@@ -39,6 +39,8 @@ The one exception is reading other branches, tags and stashes, which live compre
 
 Git only ever runs hooks from the hooks folder, or from wherever `core.hooksPath` points, and repository config is not versioned. Hook files committed on another branch are just content: switching branches puts them on disk, but git will not run them unless something points `core.hooksPath` at them. GitStrip empties every hooks folder and rebuilds every config from the safe list, so checking out any branch of a cleaned repository is hook-free. Hook folders in the project (`.husky`, `.githooks`…) and hook-manager configs are removed too, and install scripts that would set `core.hooksPath` later are flagged (fixture 10).
 
+When `core.hooksPath` points at husky's generated runner (`.husky/_`), GitStrip compares each file in it byte for byte with what husky 9 writes. Files that match are shown as one item for the folder; any file that differs, even by one byte, is listed on its own. The scripts the runner hands over to (`.husky/pre-commit` and the like) are listed as live hooks, because that is what git actually runs.
+
 ## Why a safe list for git config
 
 Git has dozens of settings that run programs — `core.hooksPath`, `core.fsmonitor`, `core.sshCommand`, `core.pager`, `core.editor`, `credential.helper`, filter/diff/merge drivers, aliases, `gpg.program`, `sequence.editor`, `include.path`, `includeIf`… — and new git versions add more. GitStrip 1.0 removed known-bad settings, and that was bypassable (see [Bypasses found and fixed](bypasses.md)). GitStrip 2 keeps only settings that cannot run anything: repository format, `core` switches like `bare` and `ignorecase`, remotes with safe URLs, branch tracking, and submodule URLs. Everything else is dropped. A config you keep (with two confirmations) is left byte-for-byte as it was.
@@ -56,6 +58,7 @@ Scammers do not need git. A project can carry its payload in any file the projec
 - **Anything else** that is not text and not a recognised format (images, fonts, audio, video, archives, databases…) is flagged as an opaque binary, because it could hold an encrypted payload GitStrip cannot see into.
 - **Links** that point outside the project (for example to `~/.ssh/id_rsa`) are removed, so project code cannot read your secrets through them.
 - **Source files** (`.js`, `.py`, `.sh`…) are not removed — they are the project — but high-confidence red flags (decode-and-run, pipe-to-shell, wallet extension IDs, credential paths, invisible characters) are shown as warnings.
+- **Build output** (`.output`, `.nuxt`, `.next`…, and `dist`, `build` or `out` when the `package.json` beside it builds with a bundler such as Vite or webpack and the folder looks bundled) is one item, removed when you strip. Its files are still read: patterns are listed as a caution, and anything ordinary built code never does (reading SSH keys or browser passwords, persistence, pipe-to-shell, decode-and-run) makes the item high risk. A `dist` folder that `tsc` wrote is not treated as build output, so its files get the full source checks.
 
 None of this makes the project's own code safe. It removes places code can hide **outside** the code you are about to read.
 

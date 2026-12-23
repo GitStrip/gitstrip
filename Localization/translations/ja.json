@@ -1418,7 +1418,21 @@
     "No %@ compressor is available on this computer.": "このコンピュータでは %@ 圧縮ツールを利用できません。",
     "No %@ decompressor is available on this computer, so %@ could not be checked.": "このコンピュータでは %@ 展開ツールを利用できないため、%@ をチェックできませんでした。",
     "npm start, npm run preview and deploy scripts run the built code in here": "npm start、npm run preview、デプロイスクリプトがここのビルド済みコードを実行します",
-    "the compressed data is damaged": "圧縮データが壊れています"
+    "the compressed data is damaged": "圧縮データが壊れています",
+    "%@/ (husky)": "%@/ (husky)",
+    "%lld file(s) here read secrets, set up persistence, pipe downloads to a shell or run hidden code. Ordinary build output never does this.": "ここにある %lld 個のファイルが、秘密情報を読む、自動起動を仕込む、ダウンロードをシェルに渡す、隠しコードを実行する、のいずれかを行います。通常のビルド出力はこうしたことをしません。",
+    "A live hook: core.hooksPath points git at %@, whose %@ hook runs this script. This is how husky works — a real, popular tool — so check that it only runs linters or tests.": "有効なフック：core.hooksPath により git は %1$@ を使い、その %2$@ フックがこのスクリプトを実行します。これは husky（実在する人気ツール）の仕組みなので、リンターやテストしか実行しないことを確認してください。",
+    "Bundled code that does what built code does not": "ビルド済みコードがしないことをするバンドルコード",
+    "Bundled files that do things built code does not:": "ビルド済みコードがしないことをするバンドルファイル：",
+    "Each wrapper hands over to the script of the same name in %@, which is listed separately.": "各ラッパーは %@ にある同名のスクリプトに処理を渡します。そのスクリプトは別に表示されます。",
+    "git hooks: %@": "git フック：%@",
+    "Husky's generated hook runner. GitStrip checked these files byte for byte against what husky 9 writes:": "husky が生成したフックランナー。GitStrip はこれらのファイルを husky 9 が書き込む内容と 1 バイトずつ照合しました：",
+    "Husky's standard hook runner": "husky の標準フックランナー",
+    "Husky's standard hook runner, unchanged. Git runs it because core.hooksPath points here, and it runs the project's own hook scripts (listed separately — read those). Husky is a real, popular tool. Stripping deletes this folder; npm install recreates it.": "変更されていない husky の標準フックランナー。core.hooksPath がここを指しているため git がこれを実行し、これがプロジェクト自身のフックスクリプト（別に表示、必ず読んでください）を実行します。Husky は実在する人気ツールです。除去するとこのフォルダは削除され、npm install で再作成されます。",
+    "Matches husky 9 byte for byte.": "husky 9 と 1 バイトずつ一致します。",
+    "Mentions crypto wallets": "暗号資産ウォレットに言及",
+    "Names crypto wallets (MetaMask, Phantom, Exodus, Solana…). Stealers look for these, but so do legitimate web3 apps and some libraries, so on its own this is not proof.": "暗号資産ウォレット（MetaMask、Phantom、Exodus、Solana…）の名前を含みます。情報窃取型マルウェアはこれらを探しますが、正規の web3 アプリや一部のライブラリも同様なので、これだけでは証拠になりません。",
+    "when git runs a hook": "git がフックを実行するとき"
   },
   "InfoPlist": {
     "NSDesktopFolderUsageDescription": "GitStrip は、デスクトップに保存されたアーカイブを確認し（オンにした場合）、開いたときにコードを実行するプロジェクトを探します。",

@@ -1472,6 +1472,20 @@
     "No %@ compressor is available on this computer.": "Nenhum compactador %@ está disponível neste computador.",
     "No %@ decompressor is available on this computer, so %@ could not be checked.": "Nenhum descompactador %@ está disponível neste computador, então %@ não pôde ser verificado.",
     "npm start, npm run preview and deploy scripts run the built code in here": "npm start, npm run preview e scripts de deploy executam o código compilado daqui",
-    "the compressed data is damaged": "os dados compactados estão danificados"
+    "the compressed data is damaged": "os dados compactados estão danificados",
+    "%@/ (husky)": "%@/ (husky)",
+    "%lld file(s) here read secrets, set up persistence, pipe downloads to a shell or run hidden code. Ordinary build output never does this.": "%lld arquivo(s) aqui leem segredos, se instalam para rodar sozinhos, enviam downloads para um shell ou executam código oculto. Uma saída de build comum nunca faz isso.",
+    "A live hook: core.hooksPath points git at %@, whose %@ hook runs this script. This is how husky works — a real, popular tool — so check that it only runs linters or tests.": "Um hook ativo: core.hooksPath faz o git usar %@, cujo hook %@ executa este script. É assim que o husky funciona — uma ferramenta real e popular —, então confira se ele só executa linters ou testes.",
+    "Bundled code that does what built code does not": "Código empacotado que faz o que código compilado não faz",
+    "Bundled files that do things built code does not:": "Arquivos empacotados que fazem coisas que código compilado não faz:",
+    "Each wrapper hands over to the script of the same name in %@, which is listed separately.": "Cada wrapper repassa para o script de mesmo nome em %@, que aparece separadamente.",
+    "git hooks: %@": "hooks do git: %@",
+    "Husky's generated hook runner. GitStrip checked these files byte for byte against what husky 9 writes:": "O executor de hooks gerado pelo husky. O GitStrip comparou estes arquivos byte a byte com o que o husky 9 grava:",
+    "Husky's standard hook runner": "O executor de hooks padrão do husky",
+    "Husky's standard hook runner, unchanged. Git runs it because core.hooksPath points here, and it runs the project's own hook scripts (listed separately — read those). Husky is a real, popular tool. Stripping deletes this folder; npm install recreates it.": "O executor de hooks padrão do husky, sem alterações. O git o executa porque core.hooksPath aponta para cá, e ele executa os scripts de hook do próprio projeto (listados separadamente — leia-os). O husky é uma ferramenta real e popular. Limpar apaga esta pasta; o npm install a recria.",
+    "Matches husky 9 byte for byte.": "Idêntico ao husky 9 byte a byte.",
+    "Mentions crypto wallets": "Menciona carteiras de criptomoedas",
+    "Names crypto wallets (MetaMask, Phantom, Exodus, Solana…). Stealers look for these, but so do legitimate web3 apps and some libraries, so on its own this is not proof.": "Cita carteiras de criptomoedas (MetaMask, Phantom, Exodus, Solana…). Ladrões de dados procuram por elas, mas apps web3 legítimos e algumas bibliotecas também, então isso sozinho não é prova.",
+    "when git runs a hook": "quando o git executa um hook"
   }
 }

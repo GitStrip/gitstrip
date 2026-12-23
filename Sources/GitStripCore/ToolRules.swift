@@ -21,6 +21,8 @@ public struct ToolRule {
 
     /// A Python environment found by its contents (pyvenv.cfg or conda-meta) rather than its name.
     static let pythonEnvironment = all.first { $0.loophole == "python-venv" }!
+    /// A dist, build or out folder recognised as bundler output by its contents rather than its name.
+    static let buildOutput = all.first { $0.loophole == "build-output" }!
 
     /// Folders that web frameworks and their build tools generate (Nuxt and Nitro, Next.js, SvelteKit,
     /// Angular, Vercel, Netlify, Docusaurus, Vinxi, Wrangler, Turborepo, Parcel). Their bundled code

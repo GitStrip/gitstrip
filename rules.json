@@ -18,8 +18,8 @@
       "id" : "decode-and-run",
       "patterns" : [
         "(base64|b64)\\s+(-d|--decode|-D)\\b[^\\n]*\\|\\s*(sudo\\s+)?(ba|z|k|da)?sh\\b",
-        "\\beval\\b[^\\n]*(base64|b64decode|atob|buffer\\.from)",
-        "(-e|-c)['\",\\s\\[]+[^\\n]*(buffer\\.from\\([^)]*base64|b64decode)",
+        "\\beval\\b[^\\n]{0,200}?(base64|b64decode|atob|buffer\\.from)",
+        "(^|[\\s'\"`\\[(,])-(e|c)['\"`]?[\\s,\\]]+[^\\n]{0,300}?(buffer\\.from\\([^)]*base64|b64decode)",
         "\\bexec\\s*\\(\\s*(base64|codecs|zlib|marshal)"
       ],
       "severity" : "Critical",
@@ -31,17 +31,27 @@
       "patterns" : [
         "\\.ssh/|\\bid_(rsa|ed25519|ecdsa)\\b",
         "\\.aws/credentials|\\.config/gcloud|\\.kube/config|\\.azure/|\\.docker/config\\.json",
-        "\\.git-credentials|\\.npmrc|\\.pypirc|\\.netrc",
+        "\\.git-credentials|\\.pypirc|\\.netrc",
+        "(~[/\\\\]|\\$\\{?home\\}?[/\\\\]|%userprofile%[/\\\\]|homedir\\(\\)[^\\n]{0,40}?['\"`/\\\\])\\.npmrc\\b",
         "keychains?\\b|\\bsecurity\\s+(find|dump)-",
         "[\"'`/\\\\](login data|local state|web data)[\"'`]",
         "cookies\\.sqlite|key4\\.db|logins\\.json",
         "application support/(google/chrome|bravesoftware|microsoft edge|firefox|com\\.operasoftware)",
-        "\\b(metamask|phantom|exodus|electrum|atomic wallet|coinbase wallet|trust wallet|solana|keystore)\\b",
         "nkbihfbeogaeaoehlefnkodbefgpgknn|bfnaelmomeimhlpmgjnjophhpkkoljpa|hnfanknocfeofbddgcijnmhnfnkdnaad",
-        "\\bwallet\\b"
+        "local extension settings|exodus[/\\\\]exodus\\.wallet|electrum[/\\\\]wallets"
       ],
       "severity" : "Critical",
       "title" : "Touches passwords, keys or crypto wallets"
+    },
+    {
+      "detail" : "Names crypto wallets (MetaMask, Phantom, Exodus, Solana…). Stealers look for these, but so do legitimate web3 apps and some libraries, so on its own this is not proof.",
+      "id" : "crypto-wallets",
+      "patterns" : [
+        "\\b(metamask|phantom|exodus|electrum|atomic wallet|coinbase wallet|trust wallet|solana|keystore)\\b",
+        "\\bwallet\\b"
+      ],
+      "severity" : "High risk",
+      "title" : "Mentions crypto wallets"
     },
     {
       "detail" : "Writes to Launch Agents, cron, login items or your shell start-up files, so it keeps running even after the project is deleted.",
@@ -84,7 +94,7 @@
         "\\b(curl|wget|nc|ncat|socat)\\b",
         "invoke-webrequest|downloadstring|xmlhttprequest|\\bfetch\\s*\\(",
         "require\\s*\\(\\s*['\"](node:)?(https?|net|dgram|axios|request)['\"]\\s*\\)|from\\s+['\"](node:)?(https?|net)['\"]",
-        "\\bhttps?\\.(get|request)\\s*\\(|\\baxios\\b|\\burllib\\b|\\brequests\\.(get|post)\\b|\\bsocket\\.socket\\b",
+        "\\bhttps?\\.(get|request)\\s*\\(|\\baxios(\\.(get|post|put|request|create))?\\s*\\(|\\burllib\\d?\\.(request|urlopen)|\\burlopen\\s*\\(|\\brequests\\.(get|post)\\b|\\bsocket\\.socket\\b",
         "/dev/(tcp|udp)/"
       ],
       "severity" : "High risk",
@@ -94,8 +104,8 @@
       "detail" : "Uses a numeric IP address instead of a domain name, which is typical of throwaway malware servers.",
       "id" : "raw-ip",
       "patterns" : [
-        "\\b(https?|ftp|tcp|wss?)://\\d{1,3}(\\.\\d{1,3}){3}",
-        "['\"]\\d{1,3}(\\.\\d{1,3}){3}['\"]\\s*[,:]\\s*\\d{2,5}"
+        "\\b(https?|ftp|tcp|wss?)://(?!(127\\.|0\\.0\\.0\\.0|10\\.|192\\.168\\.|172\\.(1[6-9]|2\\d|3[01])\\.))\\d{1,3}(\\.\\d{1,3}){3}",
+        "['\"](?!(127\\.|0\\.0\\.0\\.0|10\\.|192\\.168\\.|172\\.(1[6-9]|2\\d|3[01])\\.))\\d{1,3}(\\.\\d{1,3}){3}['\"]\\s*[,:]\\s*\\d{2,5}"
       ],
       "severity" : "High risk",
       "title" : "Contacts a server by bare IP address"

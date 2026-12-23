@@ -107,6 +107,7 @@ Pattern rules that rate what a hook, config or file contains. They only affect t
 | `pipe-to-shell` | **Downloads code and runs it straight away** — Fetches something from the internet and pipes it into a shell or interpreter. Whatever the server sends is run with your permissions, and it can change at any time. | Critical |
 | `decode-and-run` | **Decodes hidden code and runs it** — Turns an encoded blob back into code and runs it immediately, so the real instructions never appear in the file. | Critical |
 | `credentials` | **Touches passwords, keys or crypto wallets** — Refers to places where secrets live: SSH keys, cloud credentials, the macOS keychain, browser password stores or crypto wallet extensions. Stealing these is the main goal of fake-interview malware. | Critical |
+| `crypto-wallets` | **Mentions crypto wallets** — Names crypto wallets (MetaMask, Phantom, Exodus, Solana…). Stealers look for these, but so do legitimate web3 apps and some libraries, so on its own this is not proof. | High risk |
 | `persistence` | **Tries to keep running after reboot** — Writes to Launch Agents, cron, login items or your shell start-up files, so it keeps running even after the project is deleted. | Critical |
 | `gatekeeper` | **Switches off macOS security checks** — Removes the quarantine flag or disables Gatekeeper so that downloaded programs run without the usual warning. | Critical |
 | `destructive` | **Deletes files on a large scale** — Removes your home folder, the whole disk or the project history. | Critical |

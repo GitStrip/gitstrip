@@ -285,7 +285,10 @@ public final class Workspace: @unchecked Sendable {
         var files = 0
         for layer in layers {
             let report = try Scanner.scan(root: layer.root, container: layer.chain)
-            findings += report.findings
+            // Inside node_modules or build output, which are reported (and stripped) as one item each,
+            // archives are still opened and anything high or critical in them is listed; lower-risk items
+            // are covered by that folder's own item instead of being listed one by one.
+            findings += Workspace.insideBundledFolder(layer.chain) ? report.findings.filter { $0.risk >= .high } : report.findings
             if scanHistory {
                 // What git could put back on disk later: other branches, tags, stashes, the staging area.
                 let removed = report.findings.filter(\.strippable).map(\.relativePath)
@@ -516,6 +519,14 @@ public final class Workspace: @unchecked Sendable {
     }
 
     // MARK: - Helpers
+
+    /// Whether an archive chain starts inside node_modules or a build output folder.
+    static func insideBundledFolder(_ chain: String) -> Bool {
+        guard let first = chain.components(separatedBy: " ▸ ").first, !first.isEmpty else { return false }
+        return first.split(separator: "/").dropLast().contains {
+            $0 == "node_modules" || ToolRule.buildOutputFolders.contains($0.lowercased())
+        }
+    }
 
     private func allItems(in root: URL) -> [URL] {
         guard let walker = fm.enumerator(at: root, includingPropertiesForKeys: nil, options: [], errorHandler: { _, _ in true }) else { return [] }

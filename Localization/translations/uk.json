@@ -1534,6 +1534,20 @@
     "No %@ compressor is available on this computer.": "На цьому комп'ютері немає компресора %@.",
     "No %@ decompressor is available on this computer, so %@ could not be checked.": "На цьому комп'ютері немає розпаковувача %@, тому %@ не вдалося перевірити.",
     "npm start, npm run preview and deploy scripts run the built code in here": "npm start, npm run preview і скрипти розгортання запускають зібраний код звідси",
-    "the compressed data is damaged": "стиснені дані пошкоджено"
+    "the compressed data is damaged": "стиснені дані пошкоджено",
+    "%@/ (husky)": "%@/ (husky)",
+    "%lld file(s) here read secrets, set up persistence, pipe downloads to a shell or run hidden code. Ordinary build output never does this.": "%lld файл(и) тут читають секрети, налаштовують автозапуск, передають завантаження в оболонку або запускають прихований код. Звичайні результати збирання ніколи цього не роблять.",
+    "A live hook: core.hooksPath points git at %@, whose %@ hook runs this script. This is how husky works — a real, popular tool — so check that it only runs linters or tests.": "Активний хук: core.hooksPath змушує git використовувати %@, чий хук %@ запускає цей скрипт. Так працює husky — справжній популярний інструмент, — тож перевірте, що він запускає лише лінтери чи тести.",
+    "Bundled code that does what built code does not": "Зібраний код, що робить те, чого зібраний код не робить",
+    "Bundled files that do things built code does not:": "Зібрані файли, що роблять те, чого зібраний код не робить:",
+    "Each wrapper hands over to the script of the same name in %@, which is listed separately.": "Кожна обгортка передає керування однойменному скрипту в %@, який показано окремо.",
+    "git hooks: %@": "хуки git: %@",
+    "Husky's generated hook runner. GitStrip checked these files byte for byte against what husky 9 writes:": "Згенерований husky запускач хуків. GitStrip звірив ці файли байт у байт із тим, що записує husky 9:",
+    "Husky's standard hook runner": "Стандартний запускач хуків husky",
+    "Husky's standard hook runner, unchanged. Git runs it because core.hooksPath points here, and it runs the project's own hook scripts (listed separately — read those). Husky is a real, popular tool. Stripping deletes this folder; npm install recreates it.": "Стандартний запускач хуків husky без змін. Git запускає його, бо core.hooksPath вказує сюди, а він запускає власні скрипти хуків проєкту (показано окремо — прочитайте їх). Husky — справжній популярний інструмент. Очищення видаляє цю теку; npm install створить її знову.",
+    "Matches husky 9 byte for byte.": "Збігається з husky 9 байт у байт.",
+    "Mentions crypto wallets": "Згадує криптогаманці",
+    "Names crypto wallets (MetaMask, Phantom, Exodus, Solana…). Stealers look for these, but so do legitimate web3 apps and some libraries, so on its own this is not proof.": "Називає криптогаманці (MetaMask, Phantom, Exodus, Solana…). Крадії даних шукають їх, але так само роблять легітимні web3-застосунки й деякі бібліотеки, тож саме по собі це не доказ.",
+    "when git runs a hook": "коли git запускає хук"
   }
 }
