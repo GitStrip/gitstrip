@@ -47,7 +47,10 @@ public enum Heuristics {
                 rx(#"\.aws/credentials|\.config/gcloud|\.kube/config|\.azure/|\.docker/config\.json"#),
                 rx(#"\.git-credentials|\.npmrc|\.pypirc|\.netrc"#),
                 rx(#"keychains?\b|\bsecurity\s+(find|dump)-"#),
-                rx(#"login data|local state|web data|cookies\.sqlite|key4\.db|logins\.json"#),
+                // Chrome's "Login Data", "Local State" and "Web Data" files: only as a quoted name or a path
+                // segment, as stealers write them, not the same words in a comment ("// Local state").
+                rx(#"["'`/\\](login data|local state|web data)["'`]"#),
+                rx(#"cookies\.sqlite|key4\.db|logins\.json"#),
                 rx(#"application support/(google/chrome|bravesoftware|microsoft edge|firefox|com\.operasoftware)"#),
                 rx(#"\b(metamask|phantom|exodus|electrum|atomic wallet|coinbase wallet|trust wallet|solana|keystore)\b"#),
                 rx(#"nkbihfbeogaeaoehlefnkodbefgpgknn|bfnaelmomeimhlpmgjnjophhpkkoljpa|hnfanknocfeofbddgcijnmhnfnkdnaad"#),

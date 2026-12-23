@@ -33,7 +33,8 @@
         "\\.aws/credentials|\\.config/gcloud|\\.kube/config|\\.azure/|\\.docker/config\\.json",
         "\\.git-credentials|\\.npmrc|\\.pypirc|\\.netrc",
         "keychains?\\b|\\bsecurity\\s+(find|dump)-",
-        "login data|local state|web data|cookies\\.sqlite|key4\\.db|logins\\.json",
+        "[\"'`/\\\\](login data|local state|web data)[\"'`]",
+        "cookies\\.sqlite|key4\\.db|logins\\.json",
         "application support/(google/chrome|bravesoftware|microsoft edge|firefox|com\\.operasoftware)",
         "\\b(metamask|phantom|exodus|electrum|atomic wallet|coinbase wallet|trust wallet|solana|keystore)\\b",
         "nkbihfbeogaeaoehlefnkodbefgpgknn|bfnaelmomeimhlpmgjnjophhpkkoljpa|hnfanknocfeofbddgcijnmhnfnkdnaad",
@@ -239,7 +240,7 @@
       "title" : "Collects information about your computer"
     }
   ],
-  "generator" : "GitStrip 2.3.0",
+  "generator" : "GitStrip 2.4.0",
   "licence" : "MIT",
   "loopholes" : [
     {
@@ -547,6 +548,15 @@
       "risk" : "Prebuilt dependencies can contain anything, and are run by npm start, tests and editors. A real project never needs to ship them.",
       "severity" : "High risk",
       "title" : "Bundled node_modules"
+    },
+    {
+      "group" : "Editors, AI assistants and tools",
+      "handling" : "Removed",
+      "handlingDetail" : "Deleted from the cleaned copy; building the project recreates it. Its code is still read: files with red-flag patterns are listed on this one item, and an install script that runs code from it makes it high risk.",
+      "id" : "build-output",
+      "risk" : "Folders a framework's build writes, holding bundled code that npm start, npm run preview or a deploy script runs. Bundled code always looks like malware to a pattern check (it talks to the network, reads the environment and runs generated code), so a payload could hide in it. A project you are sent to review never needs it.",
+      "severity" : "High risk",
+      "title" : "Generated build output (.output, .nuxt, .next, .svelte-kit…)"
     },
     {
       "group" : "Editors, AI assistants and tools",

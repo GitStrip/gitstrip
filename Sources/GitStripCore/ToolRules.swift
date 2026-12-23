@@ -22,6 +22,12 @@ public struct ToolRule {
     /// A Python environment found by its contents (pyvenv.cfg or conda-meta) rather than its name.
     static let pythonEnvironment = all.first { $0.loophole == "python-venv" }!
 
+    /// Folders that web frameworks and their build tools generate (Nuxt and Nitro, Next.js, SvelteKit,
+    /// Angular, Vercel, Netlify, Docusaurus, Vinxi, Wrangler, Turborepo, Parcel). Their bundled code
+    /// matches malware patterns by nature, so it is summarised on one item instead of file by file.
+    static let buildOutputFolders: Set<String> = [".output", ".nuxt", ".next", ".svelte-kit", ".angular", ".vercel",
+                                                  ".netlify", ".docusaurus", ".vinxi", ".wrangler", ".turbo", ".parcel-cache"]
+
     static let all: [ToolRule] = [
         // Folders
         ToolRule(loophole: "vscode", trigger: loc("opening the folder in VS Code (tasks, settings and MCP servers)"),
@@ -42,6 +48,8 @@ public struct ToolRule {
                  names: [".yarn"], suffixes: [], isDirectory: true),
         ToolRule(loophole: "node-modules", trigger: loc("npm start, tests, builds and editors load code from here"),
                  names: ["node_modules"], suffixes: [], isDirectory: true),
+        ToolRule(loophole: "build-output", trigger: loc("npm start, npm run preview and deploy scripts run the built code in here"),
+                 names: ToolRule.buildOutputFolders, suffixes: [], isDirectory: true),
         ToolRule(loophole: "python-venv", trigger: loc("opening the folder in VS Code (the Python extension starts this environment's Python) or any python command run in it"),
                  names: [".venv", "venv"], suffixes: [], isDirectory: true),
         ToolRule(loophole: "cargo-config", trigger: loc("cargo build or cargo check — which VS Code's Rust extension runs by itself when the folder opens"),

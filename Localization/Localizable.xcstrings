@@ -1576,6 +1576,134 @@
         }
       }
     },
+    "%@ decompresses to more than %@ — over GitStrip's limits. It may be a decompression bomb; it was not checked.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wird auf mehr als %@ entpackt – über den Grenzen von GitStrip. Es könnte eine Dekomprimierungsbombe sein; es wurde nicht geprüft."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ decompresses to more than %2$@ — over GitStrip's limits. It may be a decompression bomb; it was not checked."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ se descomprime en más de %@, por encima de los límites de GitStrip. Puede ser una bomba de descompresión; no se ha comprobado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ se décompresse en plus de %@, au-delà des limites de GitStrip. Il peut s'agir d'une bombe de décompression ; il n'a pas été vérifié."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ खुलने पर %@ से ज़्यादा हो जाता है — GitStrip की सीमाओं से ऊपर। यह डीकम्प्रेशन बम हो सकता है; इसे जाँचा नहीं गया।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ は展開すると %@ を超え、GitStrip の上限を上回ります。解凍爆弾の可能性があるため、チェックしていません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@은(는) 압축을 풀면 %@를 넘어 GitStrip의 한도를 초과합니다. 압축 폭탄일 수 있어 검사하지 않았습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ se descompacta em mais de %@, acima dos limites do GitStrip. Pode ser uma bomba de descompressão; não foi verificado."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ після розпакування займає понад %@ — більше за ліміти GitStrip. Це може бути бомба розпакування; файл не перевірено."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 解压后超过 %@，超出了 GitStrip 的限制。它可能是解压炸弹；未进行检查。"
+          }
+        }
+      }
+    },
+    "%@ in %@ runs code from this folder when the dependencies are installed — before you have built anything.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ in %@ führt beim Installieren der Abhängigkeiten Code aus diesem Ordner aus – bevor Sie irgendetwas gebaut haben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ in %2$@ runs code from this folder when the dependencies are installed — before you have built anything."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ en %@ ejecuta código de esta carpeta al instalar las dependencias, antes de que hayas compilado nada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ dans %@ exécute du code de ce dossier lors de l'installation des dépendances, avant que vous ayez compilé quoi que ce soit."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (%@ में) डिपेंडेंसी इंस्टॉल होते समय इस फ़ोल्डर का कोड चलाता है — आपके कुछ भी बिल्ड करने से पहले।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@ の %1$@ は、依存関係のインストール時にこのフォルダのコードを実行します。まだ何もビルドしていない段階です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@의 %1$@은(는) 의존성을 설치할 때 이 폴더의 코드를 실행합니다. 아직 아무것도 빌드하기 전입니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ em %@ executa código desta pasta quando as dependências são instaladas, antes de você compilar qualquer coisa."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ у %@ запускає код із цієї папки під час встановлення залежностей — ще до того, як ви щось зібрали."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@ 中的 %1$@ 会在安装依赖时运行此文件夹中的代码——在你构建任何内容之前。"
+          }
+        }
+      }
+    },
     "%@ is an archive disguised with another file extension. It was cleaned and kept under the same name (written as zip).": {
       "localizations": {
         "de": {
@@ -3190,6 +3318,166 @@
         }
       }
     },
+    "%lld bundled file(s) with malware-like patterns": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld gebündelte Datei mit malware-ähnlichen Mustern"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld gebündelte Dateien mit malware-ähnlichen Mustern"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld bundled file with malware-like patterns"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld bundled files with malware-like patterns"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld archivo compilado con patrones parecidos a malware"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld archivos compilados con patrones parecidos a malware"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld fichier compilé avec des motifs semblables à un logiciel malveillant"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld fichiers compilés avec des motifs semblables à un logiciel malveillant"
+                }
+              }
+            }
+          }
+        },
+        "hi": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "मैलवेयर जैसे पैटर्न वाली %lld बंडल की गई फ़ाइल"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "मैलवेयर जैसे पैटर्न वाली %lld बंडल की गई फ़ाइलें"
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マルウェアに似たパターンを含むバンドル済みファイル %lld 個"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "악성 코드와 비슷한 패턴이 있는 번들 파일 %lld개"
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld arquivo compilado com padrões parecidos com malware"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld arquivos compilados com padrões parecidos com malware"
+                }
+              }
+            }
+          }
+        },
+        "uk": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld зібрані файли зі зразками, схожими на шкідливі"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld зібраних файлів зі зразками, схожими на шкідливі"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld зібраний файл зі зразками, схожими на шкідливі"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld зібраного файлу зі зразками, схожими на шкідливі"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个打包文件含有类似恶意软件的模式"
+          }
+        }
+      }
+    },
     "%lld bytes": {
       "localizations": {
         "de": {
@@ -3876,6 +4164,166 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld 个条目，按压缩包自身的列表列出。"
+          }
+        }
+      }
+    },
+    "%lld file(s) generated by a build:": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld von einem Build erzeugte Datei:"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld von einem Build erzeugte Dateien:"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld file generated by a build:"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld files generated by a build:"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld archivo generado por una compilación:"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld archivos generados por una compilación:"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld fichier généré par une compilation :"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld fichiers générés par une compilation :"
+                }
+              }
+            }
+          }
+        },
+        "hi": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "बिल्ड से बनी %lld फ़ाइल:"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "बिल्ड से बनी %lld फ़ाइलें:"
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ビルドで生成されたファイル %lld 個："
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "빌드로 생성된 파일 %lld개:"
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld arquivo gerado por um build:"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld arquivos gerados por um build:"
+                }
+              }
+            }
+          }
+        },
+        "uk": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld файли, створені збиранням:"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld файлів, створених збиранням:"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld файл, створений збиранням:"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld файлу, створеного збиранням:"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "构建生成的 %lld 个文件："
           }
         }
       }
@@ -11580,6 +12028,64 @@
         }
       }
     },
+    "An install script runs code from %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Installationsskript führt Code aus %@ aus"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un script de instalación ejecuta código de %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un script d'installation exécute du code de %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एक इंस्टॉल स्क्रिप्ट %@ का कोड चलाती है"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インストールスクリプトが %@ のコードを実行します"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설치 스크립트가 %@의 코드를 실행합니다"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um script de instalação executa código de %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скрипт встановлення запускає код із %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安装脚本会运行 %@ 中的代码"
+          }
+        }
+      }
+    },
     "An old-format Office file containing a VBA project.": {
       "localizations": {
         "de": {
@@ -14666,6 +15172,64 @@
         }
       }
     },
+    "Built code usually matches these patterns. Do not run the built project; build it again yourself from the source.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gebauter Code passt meist auf diese Muster. Führen Sie das gebaute Projekt nicht aus; bauen Sie es selbst neu aus dem Quellcode."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El código compilado suele coincidir con estos patrones. No ejecutes el proyecto compilado; vuelve a compilarlo tú desde el código fuente."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le code compilé correspond souvent à ces motifs. N'exécutez pas le projet compilé ; recompilez-le vous-même à partir des sources."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बिल्ड किया गया कोड अक्सर इन पैटर्न से मेल खाता है। बिल्ड किया गया प्रोजेक्ट न चलाएँ; सोर्स से इसे खुद दोबारा बिल्ड करें।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ビルドされたコードは通常これらのパターンに一致します。ビルド済みのプロジェクトは実行せず、ソースから自分でビルドし直してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "빌드된 코드는 보통 이런 패턴과 일치합니다. 빌드된 프로젝트를 실행하지 말고 소스에서 직접 다시 빌드하세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código compilado costuma corresponder a esses padrões. Não execute o projeto compilado; compile-o você mesmo de novo a partir do código-fonte."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зібраний код зазвичай збігається з цими зразками. Не запускайте зібраний проєкт; зберіть його самі з вихідного коду."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "构建后的代码通常会匹配这些模式。不要运行构建好的项目；请自己从源代码重新构建。"
+          }
+        }
+      }
+    },
     "Built in (virtual machine)": {
       "localizations": {
         "de": {
@@ -14778,6 +15342,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "随附的 Python 环境（.venv、venv、conda）"
+          }
+        }
+      }
+    },
+    "Bundled files with patterns GitStrip also flags in malware (normal for built code):": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gebündelte Dateien mit Mustern, die GitStrip auch bei Malware meldet (bei gebautem Code normal):"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivos compilados con patrones que GitStrip también detecta en malware (normal en código compilado):"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichiers compilés avec des motifs que GitStrip signale aussi dans les logiciels malveillants (normal pour du code compilé) :"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बंडल की गई फ़ाइलें जिनके पैटर्न GitStrip मैलवेयर में भी पकड़ता है (बिल्ड किए गए कोड में सामान्य):"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip がマルウェアでも検出するパターンを含むバンドル済みファイル（ビルドされたコードでは普通です）："
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip이 악성 코드에서도 잡아내는 패턴이 있는 번들 파일(빌드된 코드에서는 흔함):"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arquivos compilados com padrões que o GitStrip também sinaliza em malware (normal em código compilado):"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зібрані файли зі зразками, які GitStrip також помічає в шкідливих програмах (для зібраного коду це нормально):"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "含有 GitStrip 在恶意软件中也会标记的模式的打包文件（构建后的代码中很常见）："
           }
         }
       }
@@ -18848,6 +19470,64 @@
         }
       }
     },
+    "Compressed %@ again after cleaning what was inside it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wurde nach dem Bereinigen seines Inhalts wieder komprimiert."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ se ha vuelto a comprimir tras limpiar su contenido."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a été recompressé après le nettoyage de son contenu."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अंदर की चीज़ें साफ़ करने के बाद %@ को फिर से कंप्रेस किया गया।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中身をクリーンにした後、%@ を再圧縮しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "안의 내용을 정리한 뒤 %@을(를) 다시 압축했습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ foi compactado de novo depois de limpar o que havia dentro."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ знову стиснуто після очищення вмісту."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清理内部内容后已重新压缩 %@。"
+          }
+        }
+      }
+    },
     "Config files pulled in with include.path": {
       "localizations": {
         "de": {
@@ -19894,6 +20574,122 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法处理 %@：%@"
+          }
+        }
+      }
+    },
+    "Could not process %@: the compressed data is damaged": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ konnte nicht verarbeitet werden: Die komprimierten Daten sind beschädigt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo procesar %@: los datos comprimidos están dañados"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de traiter %@ : les données compressées sont endommagées"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ को प्रोसेस नहीं किया जा सका: कंप्रेस्ड डेटा खराब है"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ を処理できませんでした：圧縮データが壊れています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@을(를) 처리할 수 없음: 압축 데이터가 손상되었습니다"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível processar %@: os dados compactados estão danificados"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося обробити %@: стиснені дані пошкоджено"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法处理 %@：压缩数据已损坏"
+          }
+        }
+      }
+    },
+    "Could not process %@: the decompressed file could not be written.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ konnte nicht verarbeitet werden: Die entpackte Datei konnte nicht geschrieben werden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo procesar %@: no se pudo escribir el archivo descomprimido."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de traiter %@ : le fichier décompressé n'a pas pu être écrit."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ को प्रोसेस नहीं किया जा सका: डीकंप्रेस की गई फ़ाइल लिखी नहीं जा सकी।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ を処理できませんでした：展開したファイルを書き込めませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@을(를) 처리할 수 없음: 압축 해제한 파일을 쓸 수 없습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível processar %@: o arquivo descompactado não pôde ser gravado."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося обробити %@: не вдалося записати розпакований файл."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法处理 %@：无法写入解压后的文件。"
           }
         }
       }
@@ -21122,6 +21918,64 @@
         }
       }
     },
+    "Deleted %@: the file compressed inside it was stripped.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ gelöscht: Die darin komprimierte Datei wurde entfernt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ eliminado: el archivo comprimido en su interior se ha eliminado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ supprimé : le fichier compressé qu'il contenait a été retiré."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ हटाया गया: इसके अंदर कंप्रेस की गई फ़ाइल हटा दी गई थी।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ を削除しました：中に圧縮されていたファイルが取り除かれたためです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 삭제됨: 안에 압축된 파일이 제거되었습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ apagado: o arquivo compactado dentro dele foi removido."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ видалено: файл, стиснений усередині, було прибрано."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已删除 %@：其中压缩的文件已被移除。"
+          }
+        }
+      }
+    },
     "Deleted %lld special file(s) (pipes, sockets or devices).": {
       "localizations": {
         "de": {
@@ -21520,6 +22374,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "已从清理后的副本中删除。npm install 会从软件源重新创建它。"
+          }
+        }
+      }
+    },
+    "Deleted from the cleaned copy; building the project recreates it. Its code is still read: files with red-flag patterns are listed on this one item, and an install script that runs code from it makes it high risk.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird aus der bereinigten Kopie gelöscht; ein Build des Projekts erzeugt ihn neu. Der Code wird trotzdem gelesen: Dateien mit Warnmustern werden an diesem einen Eintrag aufgelistet, und ein Installationsskript, das Code von hier ausführt, macht ihn hochriskant."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se elimina de la copia limpia; compilar el proyecto lo vuelve a crear. Su código se sigue leyendo: los archivos con patrones de alerta se listan en este único elemento, y un script de instalación que ejecute código de aquí lo convierte en riesgo alto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimé de la copie nettoyée ; compiler le projet le recrée. Son code est quand même lu : les fichiers aux motifs suspects sont listés sur cet élément unique, et un script d'installation qui exécute du code d'ici le rend à haut risque."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साफ़ कॉपी से हटा दिया जाता है; प्रोजेक्ट बिल्ड करने पर यह फिर बन जाता है। इसका कोड फिर भी पढ़ा जाता है: चेतावनी वाले पैटर्न की फ़ाइलें इसी एक आइटम पर सूचीबद्ध होती हैं, और इससे कोड चलाने वाली इंस्टॉल स्क्रिप्ट इसे उच्च जोखिम बना देती है।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クリーンなコピーからは削除されます。プロジェクトをビルドすれば再作成されます。コードは引き続き読み取られ、警告パターンを含むファイルはこの1項目にまとめて表示されます。ここのコードを実行するインストールスクリプトがあれば高リスクになります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "깨끗한 사본에서 삭제되며, 프로젝트를 빌드하면 다시 만들어집니다. 코드는 그래도 읽습니다. 경고 패턴이 있는 파일은 이 항목 하나에 모아 표시하고, 여기 코드를 실행하는 설치 스크립트가 있으면 고위험이 됩니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagado da cópia limpa; compilar o projeto o recria. O código ainda é lido: arquivos com padrões de alerta são listados neste único item, e um script de instalação que execute código daqui o torna de alto risco."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видаляється з очищеної копії; збирання проєкту створює її знову. Код усе одно читається: файли з тривожними зразками перелічено в цьому одному пункті, а скрипт встановлення, що запускає звідси код, робить її високоризиковою."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会从干净副本中删除；构建项目会重新生成它。其代码仍会被读取：含有警示模式的文件会列在这一项上，如果有安装脚本运行其中的代码，则会被定为高风险。"
           }
         }
       }
@@ -28631,6 +29543,64 @@
         }
       }
     },
+    "Folders a framework's build writes, holding bundled code that npm start, npm run preview or a deploy script runs. Bundled code always looks like malware to a pattern check (it talks to the network, reads the environment and runs generated code), so a payload could hide in it. A project you are sent to review never needs it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordner, die der Build eines Frameworks schreibt, mit gebündeltem Code, den npm start, npm run preview oder ein Deploy-Skript ausführen. Gebündelter Code sieht für eine Musterprüfung immer wie Malware aus (er nutzt das Netzwerk, liest die Umgebung und führt erzeugten Code aus), daher könnte sich darin Schadcode verstecken. Ein Projekt, das Ihnen zur Prüfung geschickt wird, braucht ihn nie."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carpetas que escribe la compilación de un framework, con código empaquetado que ejecutan npm start, npm run preview o un script de despliegue. El código empaquetado siempre parece malware para una comprobación de patrones (se conecta a la red, lee el entorno y ejecuta código generado), así que podría esconder una carga maliciosa. Un proyecto que te envían para revisar nunca lo necesita."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dossiers écrits par la compilation d'un framework, contenant du code empaqueté qu'exécutent npm start, npm run preview ou un script de déploiement. Le code empaqueté ressemble toujours à un logiciel malveillant pour une recherche de motifs (il accède au réseau, lit l'environnement et exécute du code généré), une charge malveillante pourrait donc s'y cacher. Un projet qu'on vous envoie à examiner n'en a jamais besoin."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फ़्रेमवर्क का बिल्ड जो फ़ोल्डर लिखता है, जिनमें बंडल किया गया कोड होता है जिसे npm start, npm run preview या डिप्लॉय स्क्रिप्ट चलाती है। पैटर्न जाँच को बंडल किया गया कोड हमेशा मैलवेयर जैसा लगता है (यह नेटवर्क से जुड़ता है, एनवायरनमेंट पढ़ता है और बनाया गया कोड चलाता है), इसलिए इसमें कोई पेलोड छिप सकता है। समीक्षा के लिए भेजे गए प्रोजेक्ट को इसकी कभी ज़रूरत नहीं होती।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フレームワークのビルドが書き出すフォルダで、npm start、npm run preview、デプロイスクリプトが実行するバンドル済みコードが入っています。バンドル済みコードはパターンチェックでは常にマルウェアのように見える（ネットワークに接続し、環境変数を読み、生成されたコードを実行する）ため、ペイロードが紛れ込む余地があります。レビュー用に送られてきたプロジェクトには不要です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "프레임워크 빌드가 만드는 폴더로, npm start, npm run preview 또는 배포 스크립트가 실행하는 번들 코드가 들어 있습니다. 번들 코드는 패턴 검사에서 늘 악성 코드처럼 보이므로(네트워크에 접속하고, 환경 변수를 읽고, 생성된 코드를 실행함) 악성 페이로드가 숨어 있을 수 있습니다. 검토용으로 받은 프로젝트에는 필요 없습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pastas que o build de um framework grava, com código empacotado que npm start, npm run preview ou um script de deploy executam. Código empacotado sempre parece malware para uma verificação de padrões (acessa a rede, lê o ambiente e executa código gerado), então uma carga maliciosa poderia se esconder nele. Um projeto enviado para você revisar nunca precisa disso."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Папки, які записує збирання фреймворку, з упакованим кодом, що його запускають npm start, npm run preview або скрипт розгортання. Для перевірки за зразками упакований код завжди схожий на шкідливий (він звертається до мережі, читає оточення й запускає згенерований код), тож у ньому може ховатися шкідливе навантаження. Проєкту, який вам надіслали на перевірку, це ніколи не потрібно."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "框架构建时写入的文件夹，包含由 npm start、npm run preview 或部署脚本运行的打包代码。对模式检查来说，打包代码总像恶意软件（它会联网、读取环境变量并运行生成的代码），因此其中可能藏有恶意载荷。别人发给你审阅的项目从不需要它。"
+          }
+        }
+      }
+    },
     "For EU countries: links to each country's online reporting service.": {
       "localizations": {
         "de": {
@@ -29625,6 +30595,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "由 GitStrip %2$@ 于 %1$@ 生成 · 获取：%3$@"
+          }
+        }
+      }
+    },
+    "Generated build output (.output, .nuxt, .next, .svelte-kit…)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erzeugte Build-Ausgabe (.output, .nuxt, .next, .svelte-kit …)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salida de compilación generada (.output, .nuxt, .next, .svelte-kit…)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sortie de compilation générée (.output, .nuxt, .next, .svelte-kit…)"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बिल्ड से बना आउटपुट (.output, .nuxt, .next, .svelte-kit…)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生成されたビルド出力（.output、.nuxt、.next、.svelte-kit…）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "생성된 빌드 결과물(.output, .nuxt, .next, .svelte-kit…)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saída de build gerada (.output, .nuxt, .next, .svelte-kit…)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Згенерований результат збирання (.output, .nuxt, .next, .svelte-kit…)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "构建生成的输出（.output、.nuxt、.next、.svelte-kit…）"
           }
         }
       }
@@ -38176,6 +39204,64 @@
         }
       }
     },
+    "It is a single compressed file that could not be decompressed (%@). It may be damaged, or have data hidden after the compressed part.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es ist eine einzelne komprimierte Datei, die nicht entpackt werden konnte (%@). Sie ist vielleicht beschädigt oder hat Daten hinter dem komprimierten Teil versteckt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es un único archivo comprimido que no se pudo descomprimir (%@). Puede estar dañado o tener datos ocultos tras la parte comprimida."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il s'agit d'un fichier compressé unique qui n'a pas pu être décompressé (%@). Il est peut-être endommagé, ou contient des données cachées après la partie compressée."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह एक अकेली कंप्रेस्ड फ़ाइल है जिसे डीकंप्रेस नहीं किया जा सका (%@)। यह खराब हो सकती है, या कंप्रेस्ड हिस्से के बाद छिपा डेटा हो सकता है।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "展開できなかった単一の圧縮ファイルです（%@）。壊れているか、圧縮部分の後ろにデータが隠されている可能性があります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "압축을 풀 수 없는 단일 압축 파일입니다(%@). 손상되었거나 압축된 부분 뒤에 데이터가 숨겨져 있을 수 있습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "É um único arquivo compactado que não pôde ser descompactado (%@). Pode estar danificado ou ter dados escondidos depois da parte compactada."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Це один стиснений файл, який не вдалося розпакувати (%@). Можливо, його пошкоджено або після стисненої частини сховано дані."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这是一个无法解压的单个压缩文件（%@）。它可能已损坏，或在压缩部分之后藏有数据。"
+          }
+        }
+      }
+    },
     "It is in GitStrip's holding area, under a name Finder will not open, and is kept until you delete it.": {
       "localizations": {
         "de": {
@@ -44867,6 +45953,128 @@
           "stringUnit": {
             "state": "translated",
             "value": "否"
+          }
+        }
+      }
+    },
+    "No %@ compressor is available on this computer.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Computer ist kein %@-Komprimierer verfügbar."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay ningún compresor %@ disponible en este ordenador."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun compresseur %@ n'est disponible sur cet ordinateur."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस कंप्यूटर पर कोई %@ कंप्रेसर उपलब्ध नहीं है।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このコンピュータでは %@ 圧縮ツールを利用できません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 컴퓨터에는 %@ 압축 도구가 없습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum compactador %@ está disponível neste computador."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На цьому комп'ютері немає компресора %@."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此电脑上没有可用的 %@ 压缩工具。"
+          }
+        }
+      }
+    },
+    "No %@ decompressor is available on this computer, so %@ could not be checked.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Computer ist kein %@-Entpacker verfügbar, daher konnte %@ nicht geprüft werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "No %1$@ decompressor is available on this computer, so %2$@ could not be checked."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay ningún descompresor %@ disponible en este ordenador, así que no se pudo comprobar %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun décompresseur %@ n'est disponible sur cet ordinateur, %@ n'a donc pas pu être vérifié."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस कंप्यूटर पर कोई %@ डीकंप्रेसर उपलब्ध नहीं है, इसलिए %@ को जाँचा नहीं जा सका।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このコンピュータでは %@ 展開ツールを利用できないため、%@ をチェックできませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 컴퓨터에는 %@ 압축 해제 도구가 없어 %@을(를) 검사할 수 없습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum descompactador %@ está disponível neste computador, então %@ não pôde ser verificado."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На цьому комп'ютері немає розпаковувача %@, тому %@ не вдалося перевірити."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此电脑上没有可用的 %@ 解压工具，因此无法检查 %@。"
           }
         }
       }
@@ -80417,6 +81625,64 @@
         }
       }
     },
+    "npm start, npm run preview and deploy scripts run the built code in here": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "npm start, npm run preview und Deploy-Skripte führen den gebauten Code hier aus"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "npm start, npm run preview y los scripts de despliegue ejecutan el código compilado de aquí"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "npm start, npm run preview et les scripts de déploiement exécutent le code compilé d'ici"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "npm start, npm run preview और डिप्लॉय स्क्रिप्ट यहाँ का बिल्ड किया गया कोड चलाती हैं"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "npm start、npm run preview、デプロイスクリプトがここのビルド済みコードを実行します"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "npm start, npm run preview, 배포 스크립트가 여기 있는 빌드된 코드를 실행합니다"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "npm start, npm run preview e scripts de deploy executam o código compilado daqui"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "npm start, npm run preview і скрипти розгортання запускають зібраний код звідси"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "npm start、npm run preview 和部署脚本会运行这里构建好的代码"
+          }
+        }
+      }
+    },
     "npm start, tests, builds and editors load code from here": {
       "localizations": {
         "de": {
@@ -82327,6 +83593,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "标签 %@"
+          }
+        }
+      }
+    },
+    "the compressed data is damaged": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "die komprimierten Daten sind beschädigt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "los datos comprimidos están dañados"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "les données compressées sont endommagées"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्रेस्ड डेटा खराब है"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "圧縮データが壊れています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "압축 데이터가 손상되었습니다"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "os dados compactados estão danificados"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "стиснені дані пошкоджено"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "压缩数据已损坏"
           }
         }
       }

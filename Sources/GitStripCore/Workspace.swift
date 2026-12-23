@@ -21,6 +21,8 @@ public final class Workspace: @unchecked Sendable {
         public let digests: FileDigests?
         /// Entry names as listed by the archive.
         public let entries: [String]
+        /// For a single compressed file (`notes.md.gz`): its format. The layer then holds one file.
+        var compression: SingleStream.Format? = nil
     }
 
     public struct StripResult: Sendable {
@@ -207,8 +209,32 @@ public final class Workspace: @unchecked Sendable {
                 expandNested(from: child.index)
             } catch {
                 try? fm.removeItem(at: dest)
-                let message = error.localizedDescription
                 let failure = ArchiveTool.failure(of: error)
+                // Not an archive of files but one compressed file: decompress it and check what is inside.
+                if failure == nil, let format = SingleStream.format(of: file) {
+                    let innerName = SingleStream.innerName(of: file)
+                    do {
+                        try fm.createDirectory(at: dest, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+                        let inner = dest.appendingPathComponent(innerName)
+                        try SingleStream.decompress(file, format: format, to: inner,
+                                                    limit: max(0, byteLimit - totalDeclaredBytes))
+                        totalDeclaredBytes += ((try? fm.attributesOfItem(atPath: inner.path))?[.size] as? NSNumber)?.int64Value ?? 0
+                        let child = Layer(index: layers.count, chain: chain, root: dest, archiveFile: file, parent: index,
+                                          depth: layer.depth + 1, digests: Hashing.digests(of: file), entries: [innerName],
+                                          compression: format)
+                        layers.append(child)
+                        expandNested(from: child.index)
+                        continue
+                    } catch {
+                        try? fm.removeItem(at: dest)
+                        let hostile = ArchiveTool.failure(of: error) == .hostile
+                        addUnreadable(file, layer: layer, severity: hostile ? .high : .caution,
+                                      reason: hostile ? error.localizedDescription
+                                          : loc("It is a single compressed file that could not be decompressed (\(error.localizedDescription)). It may be damaged, or have data hidden after the compressed part."))
+                        continue
+                    }
+                }
+                let message = error.localizedDescription
                 let locked = failure == .locked
                 let hostile = failure == .hostile
                 addUnreadable(file, layer: layer, severity: locked || hostile ? .high : .caution,
@@ -411,6 +437,24 @@ public final class Workspace: @unchecked Sendable {
         for layer in layers.sorted(by: { $0.depth > $1.depth }) where dirty.contains(layer.index) {
             guard let parent = layer.parent, let file = layer.archiveFile else { continue }
             guard exists(file) else { dirty.insert(parent); continue }   // deleted by a finding (e.g. a disguised file)
+            if let format = layer.compression {
+                // One compressed file: if what was inside was stripped, the compressed file goes too;
+                // otherwise it is compressed again in its own format.
+                let inner = layer.root.appendingPathComponent(layer.entries.first ?? "")
+                if layer.entries.isEmpty || !exists(inner) {
+                    try fm.removeItem(at: file)
+                    notes.append(loc("Deleted \(layer.chain): the file compressed inside it was stripped."))
+                } else {
+                    let temp = tempDir.appendingPathComponent("repack-\(layer.index)\(format.suffix)")
+                    try? fm.removeItem(at: temp)
+                    try SingleStream.compress(inner, format: format, to: temp)
+                    try fm.removeItem(at: file)
+                    try fm.moveItem(at: temp, to: file)
+                    notes.append(loc("Compressed \(layer.chain) again after cleaning what was inside it."))
+                }
+                dirty.insert(parent)
+                continue
+            }
             let disguised = ArchiveTool.suffix(of: file) == nil
             let suffix = disguised ? ".zip" : ArchiveTool.outputSuffix(for: file)
             let sameFormat = disguised || ArchiveTool.splitName(file).suffix.lowercased() == suffix.lowercased()

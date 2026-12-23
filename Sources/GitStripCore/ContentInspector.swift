@@ -99,7 +99,8 @@ enum ContentInspector {
 
     static let macroExtensions: Set<String> = ["docm", "dotm", "xlsm", "xltm", "xlam", "pptm", "potm", "ppam", "sldm"]
 
-    static let sourceExtensions: Set<String> = ["js", "mjs", "cjs", "jsx", "ts", "tsx", "py", "rb", "php", "sh", "bash", "zsh", "pl", "lua"]
+    static let sourceExtensions: Set<String> = ["js", "mjs", "cjs", "jsx", "ts", "tsx", "mts", "cts", "vue", "svelte", "astro",
+                                                "py", "rb", "php", "sh", "bash", "zsh", "pl", "lua"]
 
     struct Verdict {
         var hits: [Hit] = []
@@ -210,7 +211,7 @@ enum ContentInspector {
             return hits
         }
 
-        if ext == "svg" || text.prefix(512).range(of: "<svg", options: .caseInsensitive) != nil {
+        if ext == "svg" || isSVGDocument(text) {
             let patterns = [#"<script\b"#, #"\bon[a-z]+\s*="#, #"javascript\s*:"#, #"<foreignObject\b"#, #"<iframe\b"#, #"<embed\b"#]
             let matched = patterns.filter { text.range(of: $0, options: [.regularExpression, .caseInsensitive]) != nil }
             if !matched.isEmpty {
@@ -231,6 +232,22 @@ enum ContentInspector {
                             severity: .high, evidence: ""))
         }
         return hits
+    }
+
+    /// Whether the text is itself an SVG image (its root element is <svg>), not a page or component
+    /// that merely contains an inline <svg>.
+    static func isSVGDocument(_ text: String) -> Bool {
+        var rest = Substring(text.prefix(4096))
+        while true {
+            rest = rest.drop { $0.isWhitespace || $0 == "\u{FEFF}" }
+            if rest.hasPrefix("<?") || rest.hasPrefix("<!--") || rest.lowercased().hasPrefix("<!doctype") {
+                let close = rest.hasPrefix("<!--") ? "-->" : ">"
+                guard let end = rest.range(of: close) else { return false }
+                rest = rest[end.upperBound...]
+                continue
+            }
+            return rest.lowercased().hasPrefix("<svg")
+        }
     }
 
     private static func opaque(isExecutable: Bool, note: String?) -> Hit {
