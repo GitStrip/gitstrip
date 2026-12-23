@@ -1144,10 +1144,10 @@ final class GitStripCoreTests: XCTestCase {
     // MARK: - Catalogue and docs
 
     func testEveryFindingUsesACatalogueEntryAndReadmeDocumentsAll() throws {
-        let readme = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../README.md").standardizedFileURL
+        let readme = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../docs/rules.md").standardizedFileURL
         let text = try String(contentsOf: readme, encoding: .utf8)
-        for l in LoopholeCatalogue.all { XCTAssertTrue(text.contains("`\(l.id)`"), "README is missing loophole \(l.id)") }
-        for r in Heuristics.rules { XCTAssertTrue(text.contains("`\(r.id)`"), "README is missing rule \(r.id)") }
+        for l in LoopholeCatalogue.all { XCTAssertTrue(text.contains("`\(l.id)`"), "docs/rules.md is missing loophole \(l.id)") }
+        for r in Heuristics.rules { XCTAssertTrue(text.contains("`\(r.id)`"), "docs/rules.md is missing rule \(r.id)") }
         XCTAssertEqual(Set(LoopholeCatalogue.all.map(\.id)).count, LoopholeCatalogue.all.count, "duplicate loophole id")
     }
 

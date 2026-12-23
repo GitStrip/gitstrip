@@ -22,4 +22,4 @@ password `infected`, and send it privately.
 
 ## What GitStrip does not protect against
 
-See "What GitStrip cannot do for you" in the README and the residual entries in the rule catalogue.
+See [Limits](docs/how-it-works.md#limits) and the [residual risks](docs/rules.md#residual-risks) in the rule catalogue.

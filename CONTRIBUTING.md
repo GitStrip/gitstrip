@@ -26,7 +26,7 @@ Loophole(id: "my-new-trick", group: .tooling,
          severity: .high),
 ```
 
-- `id` is permanent, lower-case and hyphenated. It appears in the README, the CLI output, evidence records and PDF reports.
+- `id` is permanent, lower-case and hyphenated. It appears in the rule reference (`docs/rules.md`), the CLI output, evidence records and PDF reports.
 - `group` is one of `.git`, `.archive`, `.tooling`, `.content` or `.residual`.
 - `handling`:
   - `.removed`: stripped by default
@@ -86,16 +86,16 @@ Add a test to `Tests/GitStripCoreTests/GitStripCoreTests.swift` that builds the 
 
 `testFixturesStripClean` also checks every fixture automatically.
 
-### 5. Regenerate the README
+### 5. Regenerate the rule reference
 
 ```sh
 Scripts/update-readme-rules.sh
 swift test
 ```
 
-The script rewrites the tables between the `RULES` markers in `README.md` from the catalogue. `testEveryFindingUsesACatalogueEntryAndReadmeDocumentsAll` fails if the README is missing any loophole or content rule, so the docs cannot drift.
+The script rewrites the tables between the `RULES` markers in [`docs/rules.md`](docs/rules.md) from the catalogue. `testEveryFindingUsesACatalogueEntryAndReadmeDocumentsAll` fails if `docs/rules.md` is missing any loophole or content rule, so the docs cannot drift.
 
-If the new rule closes a bypass that worked against an earlier version, add a row to **Bypasses found and fixed** in the README as well.
+If the new rule closes a bypass that worked against an earlier version, add a row to [Bypasses found and fixed](docs/bypasses.md) as well.
 
 ## Adding a content rule
 
@@ -111,7 +111,7 @@ Police and fraud services (`ReportingContacts.swift`) and takedown pages (`Taked
 
 ## The published rule list
 
-`rules.json` is generated from the catalogue and the content rules by `Scripts/update-readme-rules.sh`, together with the README tables. Never edit it by hand; regenerate it whenever you change a rule.
+`rules.json` is generated from the catalogue and the content rules by `Scripts/update-readme-rules.sh`, together with the tables in `docs/rules.md`. Never edit it by hand; regenerate it whenever you change a rule.
 
 ## Checking your change against real git
 

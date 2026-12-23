@@ -73,7 +73,7 @@ def main() -> None:
         if len(findings) > 100:
             lines.append(f"| | …and {len(findings) - 100} more | | |")
         lines += ["", "GitStrip only reads files; nothing was run. Details of each rule: "
-                  "https://github.com/GitStrip/gitstrip#what-it-checks"]
+                  "https://github.com/GitStrip/gitstrip/blob/main/docs/rules.md"]
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a", encoding="utf-8") as out:

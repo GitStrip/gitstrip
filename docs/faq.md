@@ -1,0 +1,9 @@
+# Questions people ask
+
+**Can cloning or checking out a repository run malware?** Cloning from GitHub never copies git hooks, but a zip of a repository carries the whole `.git` folder, hooks included, so the first `git checkout`, `git commit` or `git pull` can run the attacker's code. Checking out another branch can also bring editor tasks, hook folders, hidden repositories and archives that were not on the branch you were first shown — a common trick is a clean `main` and "now run `git checkout docs`". GitStrip checks every branch, tag and stash of a downloaded repository, and every branch of a linked one, and lists what each would bring (fixture 20; see [Other branches, tags and stashes](how-it-works.md#other-branches-tags-and-stashes)).
+
+**Is `npm install` safe on a take-home task?** Not until you have read the project: install scripts (`preinstall`, `postinstall`, `prepare`) run automatically, before any of your own commands. GitStrip shows them, and its [sandbox](sandbox.md) lets you run the install in a Linux virtual machine that cannot see your files, keys or accounts.
+
+**Can opening a folder in VS Code run code?** Yes: a task set to run when the folder opens, workspace settings, and the build steps some extensions run on their own. GitStrip removes the editor settings and warns about projects that editors build on open.
+
+**I already ran it. What now?** Use another device to change your passwords and move any crypto, revoke SSH keys and access tokens, and run GitStrip's [**Check This Mac**](using-the-app.md#check-this-mac) for traces of the malware these scams install. GitStrip's [evidence record](evidence-and-reporting.md) turns what happened into one PDF for the police, the job site and your bank. The website's [If you ran it](https://gitstrip.github.io/if-you-ran-it/) page goes through it step by step.
