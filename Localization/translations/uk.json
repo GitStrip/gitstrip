@@ -1565,6 +1565,11 @@
     "Dark": "Темний",
     "Light": "Світлий",
     "System": "Системний",
-    "System follows your Mac's setting in System Settings → Appearance.": "«Системний» використовує налаштування вашого Mac у Системних параметрах → Вигляд."
+    "System follows your Mac's setting in System Settings → Appearance.": "«Системний» використовує налаштування вашого Mac у Системних параметрах → Вигляд.",
+    "Checked: %@": "Перевірено: %@",
+    "default branch": "типова гілка",
+    "Nothing in its files runs on its own yet, but GitStrip found something serious that git could still put on disk. Read the warnings below before you run git in it, switch branches or open it.": "У його файлах поки нічого не запускається само, але GitStrip знайшов щось серйозне, що git ще може записати на диск. Прочитайте попередження нижче, перш ніж запускати в ньому git, перемикати гілки чи відкривати його.",
+    "Read the warnings before you use this": "Прочитайте попередження, перш ніж цим користуватися",
+    "Moved to GitStrip's holding area. Deleting it permanently is recommended.": "Переміщено в зону ізоляції GitStrip. Рекомендовано видалити назавжди."
   }
 }

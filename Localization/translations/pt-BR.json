@@ -1503,6 +1503,11 @@
     "Dark": "Escuro",
     "Light": "Claro",
     "System": "Sistema",
-    "System follows your Mac's setting in System Settings → Appearance.": "Sistema segue o ajuste do seu Mac em Ajustes do Sistema → Aparência."
+    "System follows your Mac's setting in System Settings → Appearance.": "Sistema segue o ajuste do seu Mac em Ajustes do Sistema → Aparência.",
+    "Checked: %@": "Verificado: %@",
+    "default branch": "branch padrão",
+    "Nothing in its files runs on its own yet, but GitStrip found something serious that git could still put on disk. Read the warnings below before you run git in it, switch branches or open it.": "Nada nos arquivos roda sozinho ainda, mas o GitStrip encontrou algo grave que o git ainda pode colocar no disco. Leia os avisos abaixo antes de rodar git nele, trocar de branch ou abri-lo.",
+    "Read the warnings before you use this": "Leia os avisos antes de usar isto",
+    "Moved to GitStrip's holding area. Deleting it permanently is recommended.": "Movido para a área de retenção do GitStrip. Recomenda-se apagá-lo permanentemente."
   }
 }

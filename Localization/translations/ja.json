@@ -1449,7 +1449,12 @@
     "Dark": "ダーク",
     "Light": "ライト",
     "System": "システム",
-    "System follows your Mac's setting in System Settings → Appearance.": "「システム」は Mac の「システム設定 → 外観」の設定に従います。"
+    "System follows your Mac's setting in System Settings → Appearance.": "「システム」は Mac の「システム設定 → 外観」の設定に従います。",
+    "Checked: %@": "チェック対象: %@",
+    "default branch": "デフォルトブランチ",
+    "Nothing in its files runs on its own yet, but GitStrip found something serious that git could still put on disk. Read the warnings below before you run git in it, switch branches or open it.": "ファイルにはまだ勝手に実行されるものはありませんが、git がこれからディスクに書き出しうる深刻なものを GitStrip が見つけました。git を実行したり、ブランチを切り替えたり、開いたりする前に下の警告を読んでください。",
+    "Read the warnings before you use this": "使う前に警告を読んでください",
+    "Moved to GitStrip's holding area. Deleting it permanently is recommended.": "GitStrip の保留領域に移動しました。完全に削除することをお勧めします。"
   },
   "InfoPlist": {
     "NSDesktopFolderUsageDescription": "GitStrip は、デスクトップに保存されたアーカイブを確認し（オンにした場合）、開いたときにコードを実行するプロジェクトを探します。",

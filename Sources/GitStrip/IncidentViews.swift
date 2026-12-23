@@ -25,7 +25,7 @@ struct HeldNoticeView: View {
                 GroupBox {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("**GitStrip has moved it out of the way.** It is no longer at:")
-                        Text(verbatim: item.originalPath).font(.callout.monospaced()).textSelection(.enabled)
+                        Text(verbatim: item.originalPath.tildePath).font(.callout.monospaced()).textSelection(.enabled)
                         if let date = model.deletionDate(item) {
                             Text("It is in GitStrip's holding area, under a name Finder will not open, and will be deleted automatically on \(date.formatted(date: .long, time: .omitted)).")
                         } else {
@@ -312,7 +312,7 @@ struct HoldingAreaList: View {
     private func heldSummary(_ item: Quarantine.Item) -> String {
         let when = model.deletionDate(item).map { String(localized: "deleted \($0.formatted(date: .abbreviated, time: .omitted))") }
             ?? String(localized: "kept until you delete it")
-        return String(localized: "From \(item.originalPath) · \(item.reason) · \(when)")
+        return String(localized: "From \(item.originalPath.tildePath) · \(item.reason) · \(when)")
     }
 }
 

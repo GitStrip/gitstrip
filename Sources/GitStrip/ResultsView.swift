@@ -87,22 +87,29 @@ struct VerdictHeader: View {
         let risk = report.overallRisk
         let name = model.source?.lastPathComponent ?? ""
         let malicious = model.isMalicious
+        // Nothing to strip is not the same as safe: the danger can be on another branch, in a stash,
+        // or in something GitStrip only warns about.
+        let warnOnly = count == 0 && (malicious || (risk ?? .info) >= .high)
+        let clean = count == 0 && !warnOnly
         VStack(alignment: .leading, spacing: 0) {
-            VerdictBand(colour: count == 0 ? Theme.safe : (malicious ? Theme.signal : Theme.verdict(risk)),
-                        symbol: count == 0 ? "checkmark.shield.fill" : (malicious ? "xmark.shield.fill" : (risk ?? .caution).symbol),
-                        title: title(count: count, name: name, malicious: malicious),
-                        subtitle: count == 0 ? nil : String(localized: "Do not extract the original, run git in it or open it in an editor until these are stripped. Git hooks, editor tasks and AI-assistant settings run silently, with your full permissions — some on the very first git command or the moment the folder is opened.")) {
-                if let risk, count > 0 {
+            VerdictBand(colour: clean ? Theme.safe : (malicious ? Theme.signal : Theme.verdict(risk)),
+                        symbol: clean ? "checkmark.shield.fill" : (malicious ? "xmark.shield.fill" : (risk ?? .caution).symbol),
+                        title: title(count: count, name: name, malicious: malicious, warnOnly: warnOnly),
+                        subtitle: clean ? nil : (warnOnly
+                            ? String(localized: "Nothing in its files runs on its own yet, but GitStrip found something serious that git could still put on disk. Read the warnings below before you run git in it, switch branches or open it.")
+                            : String(localized: "Do not extract the original, run git in it or open it in an editor until these are stripped. Git hooks, editor tasks and AI-assistant settings run silently, with your full permissions — some on the very first git command or the moment the folder is opened."))) {
+                if let risk, !clean {
                     Chip(text: risk.label, symbol: risk.symbol, tint: .white.opacity(0.25), filled: true)
                 }
             }
-            if let item = model.held {
+            if model.held != nil {
                 HStack(spacing: 10) {
                     Image(systemName: "archivebox.fill").foregroundStyle(Theme.signal)
                     VStack(alignment: .leading, spacing: 1) {
                         Text("GitStrip has moved it out of the way.").font(.callout.weight(.semibold))
-                        Text(verbatim: String(localized: "Moved to GitStrip's holding area from \(item.originalPath). Deleting it permanently is recommended."))
-                            .font(.caption).foregroundStyle(.secondary).lineLimit(2).truncationMode(.middle)
+                        // Where it came from is on the line below, in full.
+                        Text("Moved to GitStrip's holding area. Deleting it permanently is recommended.")
+                            .font(.caption).foregroundStyle(.secondary).lineLimit(2)
                     }
                     Spacer(minLength: 8)
                     Button("Delete Permanently") { model.deleteHeldPermanently() }
@@ -115,6 +122,7 @@ struct VerdictHeader: View {
                     .fill(Theme.signal.opacity(0.10)))
                 .padding(.horizontal, 10)
             }
+            SourceLine().padding(.top, 10)
             HStack(spacing: 6) {
                 ForEach(stats, id: \.self) { Chip(text: $0) }
                 Spacer()
@@ -137,9 +145,10 @@ struct VerdictHeader: View {
         }
     }
 
-    private func title(count: Int, name: String, malicious: Bool) -> String {
-        if count == 0 { return String(localized: "Nothing found that would run on its own.") }
+    private func title(count: Int, name: String, malicious: Bool, warnOnly: Bool) -> String {
         if malicious { return String(localized: "\(name) is malicious") }
+        if warnOnly { return String(localized: "Read the warnings before you use this") }
+        if count == 0 { return String(localized: "Nothing found that would run on its own.") }
         return String(localized: "\(count) thing(s) found that could run code on your Mac")
     }
 
@@ -570,4 +579,50 @@ struct UncheckedBranchesView: View {
     private func check(_ name: String) {
         model.openLink(link, ref: name, checkOtherBranches: false)
     }
+}
+
+/// Exactly what was checked: the full path, or the link and branch, selectable so it can be copied.
+struct SourceLine: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let (symbol, text, reveal) = describe()
+        if let text {
+            HStack(spacing: 8) {
+                Image(systemName: symbol).foregroundStyle(.secondary).accessibilityHidden(true)
+                Text(verbatim: text)
+                    .font(.callout.monospaced())
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2).truncationMode(.middle)
+                    .textSelection(.enabled)
+                    .help(text)
+                Spacer(minLength: 8)
+                if let reveal {
+                    Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([reveal]) }
+                        .controlSize(.small)
+                }
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(Text("Checked: \(text)"))
+        }
+    }
+
+    /// The symbol, the text, and the file to show in Finder (none for links and for held files,
+    /// which are only reached through the holding area's own buttons).
+    private func describe() -> (String, String?, URL?) {
+        if let link = model.record?.fetchedFrom {
+            let branch = model.record?.fetchedRef.map { String(localized: "branch \($0)") } ?? String(localized: "default branch")
+            return ("link", "\(link) (\(branch))", nil)
+        }
+        if let held = model.held { return ("archivebox", held.originalPath.tildePath, nil) }
+        guard let source = model.source else { return ("doc", nil, nil) }
+        var isFolder: ObjCBool = false
+        FileManager.default.fileExists(atPath: source.path, isDirectory: &isFolder)
+        return (isFolder.boolValue ? "folder" : "doc", source.path.tildePath, source)
+    }
+}
+
+extension String {
+    /// A path with the home folder written as ~, so it is shorter and does not show the account name.
+    var tildePath: String { (self as NSString).abbreviatingWithTildeInPath }
 }
