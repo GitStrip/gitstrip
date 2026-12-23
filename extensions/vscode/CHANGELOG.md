@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.1
+
+- Released alongside GitStrip 2.4.1, which reports fewer false alarms in ordinary web projects (husky, build output, bundled libraries) while still catching real threats.
+
 ## 2.4.0
 
 - Updates are now announced through GitStrip's website, so they keep working wherever the extension's code lives.

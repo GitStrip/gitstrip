@@ -3,7 +3,7 @@
   "publisher": "gitstrip",
   "displayName": "GitStrip – fake job interview malware check",
   "description": "Warns you, before you trust a folder, when a project would run code by itself: git hooks, git settings that run commands, VS Code tasks that run on open, npm install scripts and AI-assistant settings. Made for recruiter take-home tasks.",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "license": "MIT",
   "author": "District5 Ltd",
   "homepage": "https://github.com/GitStrip/gitstrip",
