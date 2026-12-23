@@ -37,7 +37,7 @@ Everything is also on the website, [gitstrip.github.io](https://gitstrip.github.
 
 ## What it does
 
-- **Checks before anything runs.** Archives, folders and GitHub, GitLab or Bitbucket links are checked in a private temporary folder, without cloning or running anything from them. Every branch, tag and stash is checked, not just the one you were shown.
+- **Checks before anything runs.** Archives, folders and GitHub, GitLab or Bitbucket links are checked in a private temporary folder, without cloning or running anything from them. Every branch, tag and stash of a downloaded repository is checked, and up to 20 other branches of a linked one, not just the one you were shown.
 - **Shows, never runs.** Each finding is shown as plain text with invisible characters made visible, a risk rating and the lines that triggered it.
 - **Saves a cleaned copy.** Hooks, git settings that run commands, editor and AI-assistant settings and hidden payloads are stripped, every git config is rebuilt from a short safe list, and the copy is checked again from scratch. The original is never modified.
 - **Moves malicious files out of the way** into a holding area, and tells you.

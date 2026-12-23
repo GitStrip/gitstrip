@@ -22,7 +22,7 @@ Tools menu: **GitStrip: Check This Project Again**, **GitStrip: Show Findings**,
 
 ### Full check and basic check
 
-If GitStrip for macOS is installed, the plugin runs its scanner, `gitstrip-scan` (on your `PATH`, or inside `/Applications/GitStrip.app`; you can set another path in Settings). It is run directly, never through a shell, with a time limit (120 seconds by default). Without it, or if it fails or takes too long, the plugin runs its own **basic check** and says so. The basic check only reads files: it never runs anything, never follows a symbolic link, stays inside the project and stops at fixed limits. It looks at the places listed above by name; GitStrip's full check also reads every file by content, opens archives and checks every branch.
+If GitStrip for macOS is installed, the plugin runs its scanner, `gitstrip-scan` (on your `PATH`, or inside `/Applications/GitStrip.app`; you can set another path in Settings). It is run directly, never through a shell, with a time limit (120 seconds by default). Without it, or if it fails or takes too long, the plugin runs its own **basic check** and says so. The basic check only reads files: it never runs anything, never follows a symbolic link, stays inside the project and stops at fixed limits. It looks at the places listed above by name; GitStrip's full check also reads every file by content, opens archives and checks other branches.
 
 ### "I Know This Project"
 

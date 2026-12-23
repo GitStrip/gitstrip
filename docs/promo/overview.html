@@ -64,7 +64,7 @@
           <li>A “recruiter” offers a well-paid remote role, often in crypto or web3, and moves quickly to a technical test.</li>
           <li>The test arrives as a zip, a private repository or a GitHub, GitLab or Bitbucket link.</li>
           <li>Hidden inside: a <strong>git hook</strong> that runs on the first <code>git checkout</code>, a <strong>VS Code task</strong> that runs when the folder opens, an <strong>npm install script</strong>, or a payload on another branch (“now run <code>git checkout docs</code>”).</li>
-          <li>The malware steals SSH keys, browser passwords and crypto wallets, as the developer, without a prompt.</li>
+          <li>The malware steals SSH keys, browser passwords and crypto wallets, as the developer, within seconds.</li>
         </ol>
         <p class="muted" style="margin:2mm 0 0">Security researchers track these campaigns under names such as <em>Contagious Interview</em>.</p>
       </div>
@@ -73,9 +73,9 @@
         <ul>
           <li><strong>Reads, never runs.</strong> Every finding is shown as plain text, with hidden characters made visible.</li>
           <li><strong>Strips by default.</strong> Hooks, risky git settings, editor and AI-assistant auto-run files, bundled environments and files that hide code are removed from a clean copy.</li>
-          <li><strong>Checks every branch.</strong> Other branches, tags and stashes are read too, and anything they would bring is named.</li>
+          <li><strong>Checks other branches.</strong> Branches, tags and stashes are read too, and anything they would bring is named.</li>
           <li><strong>Holds the original.</strong> A malicious download is moved to a holding area, with an encrypted evidence record.</li>
-          <li><strong>Runs it safely.</strong> A built-in Linux sandbox lets the project run without seeing the Mac’s files or accounts.</li>
+          <li><strong>Runs it safely.</strong> A Linux sandbox (built in on macOS 26) lets the project run without seeing the Mac’s files or accounts.</li>
         </ul>
       </div>
     </div>
@@ -100,11 +100,11 @@
     <table>
       <tr><th>Where code hides</th><th>What GitStrip does</th></tr>
       <tr><td>Git hooks and settings</td><td>Empties every hooks folder (submodules, worktrees, bare and disguised repositories included) and rebuilds every git config from a short safe list, so settings that run commands are dropped.</td></tr>
-      <tr><td>Other branches, tags and stashes</td><td>Reads them without checking anything out and names what each would bring onto disk. For links, downloads and scans every branch.</td></tr>
+      <tr><td>Other branches, tags and stashes</td><td>Reads them without checking anything out and names what each would bring onto disk. For links, scans up to 20 other branches and says if there are more.</td></tr>
       <tr><td>Editors and AI assistants</td><td>Removes VS Code, JetBrains, dev container and AI-assistant settings (tasks, MCP servers, hooks, instruction files), and warns about projects editors build as soon as they open.</td></tr>
-      <tr><td>Package managers</td><td>Shows npm install scripts with the files they run; removes package-manager settings, bundled <code>node_modules</code> and Python environments.</td></tr>
+      <tr><td>Package managers</td><td>Shows npm install scripts and what they run; removes package-manager settings, <code>node_modules</code>, build output and Python environments.</td></tr>
       <tr><td>Files that hide code</td><td>Finds programs disguised as images or data, scripts after the end of an image, PDF JavaScript, Office macros and encoded payloads in text files.</td></tr>
-      <tr><td>Archives inside archives</td><td>Opens them up to six levels deep, found by contents as well as name; anything it cannot open is removed.</td></tr>
+      <tr><td>Archives inside archives</td><td>Opens them six levels deep, single <code>.gz</code> files too, found by contents as well as name; anything it cannot open is removed.</td></tr>
     </table>
     <p class="muted" style="margin:2mm 0 4.5mm">The full rule catalogue is published as <code>rules.json</code> for other scanners, CI checks and editor extensions to reuse.</p>
 
@@ -122,7 +122,7 @@
         <h2>For job sites, universities and security teams</h2>
         <ul>
           <li>Link to GitStrip in candidate safety guidance and recruiter-fraud warnings.</li>
-          <li>Use the <code>gitstrip-scan</code> command line tool (macOS and Linux) to check submissions or reported repositories in bulk.</li>
+          <li>Check submissions in CI with the GitHub Action or <code>gitstrip-scan</code>; warn developers with the VS Code and JetBrains extensions.</li>
           <li>Report new tricks through the repository’s issue templates; each becomes a rule and a test case.</li>
           <li>Reuse this overview freely.</li>
         </ul>
@@ -135,7 +135,7 @@
         <li>Free and open source under the MIT licence.</li>
         <li>Signed by District5 Ltd and notarised by Apple.</li>
         <li>No account and no analytics; every check runs on the Mac.</li>
-        <li>Every rule has a harmless test case; git tricks are confirmed against real git.</li>
+        <li>Tested against harmless fake malware; git tricks are confirmed against real git.</li>
       </ul>
     </div>
     <div class="spacer"></div>
