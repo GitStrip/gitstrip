@@ -70,16 +70,6 @@ struct DropZoneView: View {
 
     var body: some View {
         VStack(spacing: 24) {
-            if let update = model.availableUpdate {
-                HStack {
-                    Label("GitStrip \(update.version) is available. New versions check for new tricks.", systemImage: "arrow.down.circle.fill")
-                    Spacer()
-                    if let url = URL(string: update.url) { Link("Download", destination: url) }
-                }
-                .padding(10)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Color.accentColor.opacity(0.12)))
-                .frame(maxWidth: 720)
-            }
             ZStack {
                 RoundedRectangle(cornerRadius: 24, style: .continuous)
                     .fill(model.isDropTargeted ? Color.accentColor.opacity(0.12) : Color.secondary.opacity(0.05))

@@ -6,9 +6,12 @@ import PackageDescription
 #if os(Linux)
 let dependencies: [Package.Dependency] = [.package(url: "https://github.com/apple/swift-crypto.git", from: "3.0.0")]
 let coreDependencies: [Target.Dependency] = [.product(name: "Crypto", package: "swift-crypto")]
+let appDependencies: [Target.Dependency] = ["GitStripCore"]
 #else
-let dependencies: [Package.Dependency] = []
+// Sparkle installs updates: each one is checked against GitStrip's EdDSA key and Developer ID signature.
+let dependencies: [Package.Dependency] = [.package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.11.1")]
 let coreDependencies: [Target.Dependency] = []
+let appDependencies: [Target.Dependency] = ["GitStripCore", .product(name: "Sparkle", package: "Sparkle")]
 #endif
 
 let package = Package(
@@ -24,7 +27,8 @@ let package = Package(
         // Scanning, risk analysis, stripping and archive handling. No UI.
         .target(name: "GitStripCore", dependencies: coreDependencies),
         // The drag-and-drop macOS app.
-        .executableTarget(name: "GitStrip", dependencies: ["GitStripCore"]),
+        .executableTarget(name: "GitStrip", dependencies: appDependencies,
+                          linkerSettings: [.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])]),
         // Command-line scanner, handy for scripting and for checking the fixtures.
         .executableTarget(name: "gitstrip-scan", dependencies: ["GitStripCore"]),
         .testTarget(name: "GitStripCoreTests", dependencies: ["GitStripCore"]),

@@ -364,17 +364,21 @@ struct RetentionSettingsView: View {
 }
 
 struct UpdateSettingsView: View {
-    @Environment(AppModel.self) private var model
+    @State private var checks = Updater.shared.automaticallyChecks
+    @State private var installs = Updater.shared.automaticallyInstalls
 
     var body: some View {
-        @Bindable var model = model
+        let updater = Updater.shared
         VStack(alignment: .leading, spacing: 6) {
-            Toggle("Check for new versions once a day", isOn: $model.checkForUpdatesAutomatically)
-                .disabled(!UpdateCheck.isConfigured)
-            Text(UpdateCheck.isConfigured
-                 ? "GitStrip downloads one small file to see whether a newer version exists. Nothing about you or your files is sent, and nothing is installed automatically — you download new versions yourself."
-                 : "Update checks are not set up in this build. Get new versions from \(GitStripInfo.homepage).")
+            Toggle("Check for new versions once a day", isOn: Binding(get: { checks }, set: { checks = $0; updater.automaticallyChecks = $0 }))
+                .disabled(!updater.isAvailable)
+            Toggle("Download and install new versions automatically", isOn: Binding(get: { installs }, set: { installs = $0; updater.automaticallyInstalls = $0 }))
+                .disabled(!updater.isAvailable || !checks)
+            Text(updater.isAvailable
+                 ? "GitStrip downloads one small file from GitHub to see whether a newer version exists; nothing about you or your files is sent. An update is installed only if it carries GitStrip's own signature and Apple's notarisation."
+                 : "Updates are not set up in this build. Get new versions from \(GitStripInfo.homepage).")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Button("Check Now") { updater.checkForUpdates() }.disabled(!updater.isAvailable)
         }
     }
 }

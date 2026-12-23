@@ -73,10 +73,6 @@ final class AppModel {
     var showMacCheck = false
     var showWelcome = !UserDefaults.standard.bool(forKey: "welcomeShown")
     /// A newer GitStrip, if the update feed names one.
-    var availableUpdate: UpdateCheck.Release?
-    var checkForUpdatesAutomatically: Bool = UserDefaults.standard.object(forKey: "checkUpdates") as? Bool ?? true {
-        didSet { UserDefaults.standard.set(checkForUpdatesAutomatically, forKey: "checkUpdates") }
-    }
     /// The private folder a link was downloaded into, removed on Start Over.
     private var fetchedFolder: URL?
     /// The cleaned project to open in a sandbox (shows SandboxView).
@@ -557,30 +553,6 @@ final class AppModel {
     // MARK: - Updates
 
     /// Checks the update feed: at most once a day automatically, or now when asked. Never installs anything.
-    func checkForUpdates(manual: Bool) {
-        guard UpdateCheck.isConfigured else {
-            if manual { info("Update checks are not set up in this build", "This copy of GitStrip has no update address. Get the latest version from \(GitStripInfo.homepage).") }
-            return
-        }
-        let last = UserDefaults.standard.object(forKey: "lastUpdateCheck") as? Date ?? .distantPast
-        guard manual || (checkForUpdatesAutomatically && Date().timeIntervalSince(last) > 24 * 3600) else { return }
-        UserDefaults.standard.set(Date(), forKey: "lastUpdateCheck")
-        Task {
-            switch await UpdateCheck.checkOutcome() {
-            case .newer(let release):
-                availableUpdate = release
-                if !manual {
-                    Notifier.post(title: "GitStrip \(release.version) is available", body: "New versions add checks for new tricks. Open GitStrip to download it.", id: "update")
-                }
-            case .upToDate:
-                availableUpdate = nil
-                if manual { info("GitStrip is up to date", "You have version \(GitStripInfo.version), the latest.") }
-            case .couldNotCheck(let reason):
-                if manual { info("Could not check for updates", "\(reason)\n\nNew versions are listed at \(GitStripInfo.homepage)/releases.") }
-            }
-        }
-    }
-
     private func info(_ title: String, _ text: String) {
         let alert = NSAlert()
         alert.messageText = title

@@ -33,7 +33,7 @@ struct GitStripApp: App {
         .windowResizability(.contentMinSize)
         .commands {
             CommandGroup(after: .appInfo) {
-                Button("Check for Updates…") { model.checkForUpdates(manual: true) }
+                Button("Check for Updates…") { Updater.shared.checkForUpdates() }
             }
             CommandGroup(replacing: .newItem) {
                 Button("Open Archive or Folder…") { model.chooseFile() }
@@ -66,13 +66,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             let model = AppModel.shared
             model.purgeExpired()
             model.checkExpiries()
-            model.checkForUpdates(manual: false)
+            Updater.shared.start()
             // Purges and expiry warnings also run while GitStrip stays open in the menu bar.
             Timer.scheduledTimer(withTimeInterval: 6 * 60 * 60, repeats: true) { _ in
                 MainActor.assumeIsolated {
                     AppModel.shared.purgeExpired()
                     AppModel.shared.checkExpiries()
-                    AppModel.shared.checkForUpdates(manual: false)
                 }
             }
             model.watcher.onItem = { url in model.scanInBackground(url) }

@@ -12,8 +12,8 @@
 # App Store Connect API key) — the credentials stay in the keychain, never in this repository:
 #   xcrun notarytool store-credentials "<profile>" --apple-id "<apple id>" --team-id 8J98MW6B64
 #
-# Output in dist/: GitStrip-<version>.dmg (signed, notarised, stapled), its SHA-256, and latest.json
-# for the update feed (UpdateCheck.feedURL). DOWNLOAD_URL sets the page latest.json points to; it
+# Output in dist/: GitStrip-<version>.dmg (signed, notarised, stapled), its SHA-256, appcast.xml (the
+# Sparkle feed, SUFeedURL) and latest.json (the feed versions before 2.4.0 read, UpdateCheck.feedURL). DOWNLOAD_URL sets the page latest.json points to; it
 # must start with https://github.com/GitStrip/ or GitStrip ignores the feed.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -107,6 +107,13 @@ cat > dist/latest.json <<JSON
 {"version": "${VERSION}", "url": "${DOWNLOAD_URL}", "notes": "${NOTES:-}", "published": "$(date +%Y-%m-%d)"}
 JSON
 python3 -c 'import json,sys; json.load(open("dist/latest.json"))' || { echo "dist/latest.json is not valid JSON (check NOTES for quotes)." >&2; exit 1; }
+
+# Sparkle feed (2.4.0 and later install updates with Sparkle; older copies read latest.json). The DMG is
+# signed with GitStrip's EdDSA key from the keychain (generate_keys --account gitstrip; never in the repo).
+SIGN_UPDATE=".build/artifacts/sparkle/Sparkle/bin/sign_update"
+[[ -x "$SIGN_UPDATE" ]] || swift package resolve >/dev/null
+ED_SIGNATURE="$("$SIGN_UPDATE" --account gitstrip "$DMG")"
+python3 Scripts/make-appcast.py "$VERSION" "$DMG" "$ED_SIGNATURE" "${RELEASE_NOTES:-}"
 echo "Release ready: $DMG"
 echo "SHA-256: $SHA"
 (( SKIP_NOTARISE )) && echo "NOT notarised (--skip-notarise): Gatekeeper will block it on other Macs."
@@ -114,7 +121,7 @@ if (( PUBLISH )); then
     notes_args=(--generate-notes)
     [[ -n "${RELEASE_NOTES:-}" ]] && notes_args=(--notes-file "$RELEASE_NOTES")
     gh release create "v${VERSION}" --repo "$REPO" --title "GitStrip ${VERSION}" --verify-tag "${notes_args[@]}" \
-        "$DMG" "$DMG.sha256" dist/latest.json
+        "$DMG" "$DMG.sha256" dist/latest.json dist/appcast.xml
     echo "Published: https://github.com/${REPO}/releases/tag/v${VERSION}"
 else
     echo "To publish: push tag v${VERSION} to ${REPO}, then run this again with --publish (or attach the DMG, its .sha256 and dist/latest.json to a GitHub release yourself)."

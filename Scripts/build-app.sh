@@ -40,6 +40,16 @@ cp "$BIN/GitStrip" "$APP/Contents/MacOS/GitStrip"
 # The command-line scanner ships inside the app: ln -s /Applications/GitStrip.app/Contents/MacOS/gitstrip-scan /usr/local/bin/
 cp "$BIN/gitstrip-scan" "$APP/Contents/MacOS/gitstrip-scan"
 
+# Sparkle installs updates. GitStrip is not sandboxed, so Sparkle's XPC services are not needed (its
+# documentation says to remove them in that case): less code shipped and signed.
+SPARKLE="$APP/Contents/Frameworks/Sparkle.framework"
+mkdir -p "$APP/Contents/Frameworks"
+ditto "$BIN/Sparkle.framework" "$SPARKLE"
+rm -rf "$SPARKLE/Versions/B/XPCServices" "$SPARKLE/XPCServices"
+# The public half of GitStrip's update signing key. The private half is in the release Mac's keychain
+# (generate_keys --account gitstrip) and is never stored in the repository.
+SPARKLE_PUBLIC_KEY="jT0fbp6GMe/qOVDv2Me4vbdUZqAdwoP1G56kV6BMWPk="
+
 # Icon
 ICONSET="$(mktemp -d)/GitStrip.iconset"
 swift Scripts/make-icon.swift "$ICONSET"
@@ -52,7 +62,7 @@ cp LICENSE "$APP/Contents/Resources/LICENSE.txt"
 # The helper includes open source packages whose licences ask for their notices to travel with it.
 NOTICES="$APP/Contents/Resources/ThirdPartyNotices.txt"
 {
-    echo "GitStrip's built-in sandbox helper (Contents/Helpers/gitstrip-vm) includes the following open source software."
+    echo "GitStrip includes the following open source software: Sparkle (updates) and, in its built-in sandbox helper (Contents/Helpers/gitstrip-vm), the packages listed below."
     echo "The Linux kernel it uses is not included: it is downloaded from the Kata Containers project on first use."
     for dir in VMHelper/.build/checkouts/*/; do
         name="$(basename "$dir")"
@@ -62,6 +72,8 @@ NOTICES="$APP/Contents/Resources/ThirdPartyNotices.txt"
             cat "$file"
         done
     done
+    printf '\n\n==== Sparkle (Contents/Frameworks/Sparkle.framework): LICENSE ====\n\n'
+    cat .build/artifacts/sparkle/Sparkle/LICENSE
 } > "$NOTICES"
 
 cat > "$APP/Contents/Info.plist" <<PLIST
@@ -82,6 +94,12 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>LSRequiresNativeExecution</key><true/>
     <key>LSApplicationCategoryType</key><string>public.app-category.developer-tools</string>
     <key>NSHighResolutionCapable</key><true/>
+    <key>SUFeedURL</key><string>https://github.com/GitStrip/gitstrip/releases/latest/download/appcast.xml</string>
+    <key>SUPublicEDKey</key><string>${SPARKLE_PUBLIC_KEY}</string>
+    <key>SUEnableAutomaticChecks</key><true/>
+    <key>SUScheduledCheckInterval</key><integer>86400</integer>
+    <key>SUEnableSystemProfiling</key><false/>
+    <key>SUVerifyUpdateBeforeExtraction</key><true/>
     <key>NSHumanReadableCopyright</key><string>© 2026 District5 Ltd. MIT licence. Checks downloaded projects for code that runs by itself.</string>
     <key>NSDownloadsFolderUsageDescription</key><string>GitStrip checks new archives in Downloads for git hooks and other code that runs by itself, and moves malicious ones to its holding area.</string>
     <key>NSDesktopFolderUsageDescription</key><string>GitStrip checks archives saved to the Desktop (if you turn that on) and looks for projects that run code when opened.</string>
@@ -123,6 +141,10 @@ if [[ -n "$IDENTITY" ]]; then
     # entitlements (it is not sandboxed: it must read Downloads and run bsdtar). Only the built-in sandbox's
     # helper has one, to start virtual machines.
     codesign --force --options runtime --timestamp --sign "$IDENTITY" "$APP/Contents/MacOS/gitstrip-scan"
+    # Sparkle's parts, innermost first (its documented order).
+    codesign --force --options runtime --timestamp --sign "$IDENTITY" "$SPARKLE/Versions/B/Autoupdate"
+    codesign --force --options runtime --timestamp --sign "$IDENTITY" "$SPARKLE/Versions/B/Updater.app"
+    codesign --force --options runtime --timestamp --sign "$IDENTITY" "$SPARKLE"
     codesign --force --options runtime --timestamp --entitlements VMHelper/gitstrip-vm.entitlements \
         --sign "$IDENTITY" "$APP/Contents/Helpers/gitstrip-vm"
     codesign --force --options runtime --timestamp --sign "$IDENTITY" "$APP"
@@ -130,6 +152,9 @@ if [[ -n "$IDENTITY" ]]; then
     echo "Built $APP ($VERSION), signed by $IDENTITY"
 else
     codesign --force --sign - "$APP/Contents/MacOS/gitstrip-scan"
+    codesign --force --sign - "$SPARKLE/Versions/B/Autoupdate"
+    codesign --force --sign - "$SPARKLE/Versions/B/Updater.app"
+    codesign --force --sign - "$SPARKLE"
     codesign --force --sign - --entitlements VMHelper/gitstrip-vm.entitlements "$APP/Contents/Helpers/gitstrip-vm"
     codesign --force --sign - "$APP"
     echo "Built $APP ($VERSION), signed ad hoc (runs on this Mac only)"
