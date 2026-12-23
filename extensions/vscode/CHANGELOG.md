@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.4.0
+
+- Updates are now announced through GitStrip's website, so they keep working wherever the extension's code lives.
+- Released alongside GitStrip 2.4.0.
+
 ## 2.3.0
 
 First release of the GitStrip extension for VS Code (and Cursor, Windsurf and VSCodium), kept in step with GitStrip 2.3.0.

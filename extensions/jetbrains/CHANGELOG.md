@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.4.0
+
+- Updates are now announced through GitStrip's website, so they keep working wherever the extension's code lives.
+- Released alongside GitStrip 2.4.0.
+
 ## 2.3.0
 
 First release of the GitStrip plugin for JetBrains IDEs (IntelliJ IDEA, PyCharm, WebStorm, GoLand, PhpStorm, RustRover, CLion, Rider and the rest, 2024.3 or later).
