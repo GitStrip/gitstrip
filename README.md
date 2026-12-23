@@ -6,6 +6,8 @@
 
 [**Download GitStrip for macOS**](https://github.com/GitStrip/gitstrip/releases/latest) · free and open source · signed and notarised · macOS 14 or later on Apple silicon · [two-page overview (PDF)](docs/GitStrip-overview.pdf)
 
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/screenshots/result-dark.webp"><img src="docs/media/screenshots/result-light.webp" alt="GitStrip showing a malicious take-home task: the archive has been moved to the holding area, and a hidden git hook is listed with what it does, such as reading passwords and crypto wallets."></picture></p>
+
 GitStrip is a free macOS app that protects software developers from the **fake job interview scam** (also tracked as *Contagious Interview*), where a "recruiter" hands you a project that installs malware the moment you use it. It checks an archive, project folder or repository link for anything that would run code on your Mac by itself — **malicious git hooks**, git settings that run commands, **VS Code tasks** that run when a folder opens, AI-assistant settings, npm install scripts and files that hide code — **before** you extract it, open it in an editor or run a single git command. Drag the file in, read what it finds (shown as plain text, never run), decide what to keep, and save a cleaned copy.
 
 ### Signs you are being targeted
@@ -45,6 +47,13 @@ Everything is also on the website, [gitstrip.github.io](https://gitstrip.github.
 - **Runs the project in a sandbox** — a Linux virtual machine or container that sees a copy of the project and nothing of your Mac — because cleaned is not the same as safe to run.
 - **Checks your Mac** for traces of the malware these scams install.
 - **Keeps an encrypted evidence record** and turns it into one PDF for the police or national fraud service (it lists the right ones for your country), the job site, the platforms that can take the attack down, and your bank.
+
+<table><tr>
+<td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/screenshots/code-dark.webp"><img src="docs/media/screenshots/code-light.webp" alt="The hook's code shown as plain text, with the line that decodes and runs hidden code marked."></picture><br><sub>The hook's code as plain text, with what each risky line does.</sub></td>
+<td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/screenshots/branch-dark.webp"><img src="docs/media/screenshots/branch-light.webp" alt="GitStrip warning that another branch of the repository holds a git hook, an editor task and a hidden repository, although the branch you were shown is clean."></picture><br><sub>The "now run <code>git checkout docs</code>" scam: the other branches are checked too.</sub></td>
+</tr></table>
+
+<sub>The screenshots show harmless test files built to look like real scams.</sub>
 
 Details: [Using the app](docs/using-the-app.md) · [How GitStrip works](docs/how-it-works.md) · [The sandbox](docs/sandbox.md) · [Evidence and reporting](docs/evidence-and-reporting.md)
 
