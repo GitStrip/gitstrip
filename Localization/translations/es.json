@@ -1487,7 +1487,14 @@
     "If you were told to switch to a branch, type its name to check it before you use it.": "Si te dijeron que cambiaras a una rama, escribe su nombre para comprobarla antes de usarla.",
     "If you were told to switch to one of these branches, check it before you use it. Only that branch is downloaded and checked.": "Si te dijeron que cambiaras a una de estas ramas, compruébala antes de usarla. Solo se descarga y comprueba esa rama.",
     "not in the list": "no está en la lista",
-    "This is a snapshot of %@ without git history, so it has no git hooks of its own. GitStrip checked its code for editor tasks, package scripts and hidden code. Only this branch was checked this time.": "Esta es una instantánea de %@ sin historial de git, así que no tiene hooks de git propios. GitStrip comprobó su código en busca de tareas del editor, scripts de paquetes y código oculto. Esta vez solo se comprobó esta rama."
+    "This is a snapshot of %@ without git history, so it has no git hooks of its own. GitStrip checked its code for editor tasks, package scripts and hidden code. Only this branch was checked this time.": "Esta es una instantánea de %@ sin historial de git, así que no tiene hooks de git propios. GitStrip comprobó su código en busca de tareas del editor, scripts de paquetes y código oculto. Esta vez solo se comprobó esta rama.",
+    "%lld held": "%lld retenidos",
+    "Appearance": "Apariencia",
+    "Checks code before it runs": "Comprueba el código antes de que se ejecute",
+    "Dark": "Oscuro",
+    "Light": "Claro",
+    "System": "Sistema",
+    "System follows your Mac's setting in System Settings → Appearance.": "Sistema sigue el ajuste de tu Mac en Ajustes del Sistema → Apariencia."
   },
   "InfoPlist": {
     "NSDesktopFolderUsageDescription": "GitStrip comprueba los archivos comprimidos guardados en el Escritorio (si activas esa opción) y busca proyectos que ejecutan código al abrirse.",

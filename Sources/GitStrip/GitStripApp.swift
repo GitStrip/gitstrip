@@ -24,6 +24,9 @@ struct GitStripApp: App {
 
         Settings {
             TabView {
+                Form { AppearanceSettingsView() }
+                    .formStyle(.grouped)
+                    .tabItem { Label("Appearance", systemImage: "circle.lefthalf.filled") }
                 Form { BackgroundSettingsView() }
                     .formStyle(.grouped)
                     .tabItem { Label("Automatic checks", systemImage: "eye") }
@@ -92,7 +95,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
                 }
             }
             // For testing: GITSTRIP_OPEN opens a file or folder at launch, as if it had been dropped.
-            if ProcessInfo.processInfo.environment["GITSTRIP_APPEARANCE"] == "dark" { NSApp.appearance = NSAppearance(named: .darkAqua) }
+            // GITSTRIP_APPEARANCE (system, light or dark) overrides the setting for this launch only.
+            (ProcessInfo.processInfo.environment["GITSTRIP_APPEARANCE"].flatMap(Theme.Appearance.init(rawValue:)) ?? Theme.Appearance.current).apply()
             if let page = ProcessInfo.processInfo.environment["GITSTRIP_PAGE"].flatMap(AppModel.Page.init(rawValue:)) {
                 model.page = page
             }
@@ -219,5 +223,21 @@ struct MenuBarContent: View {
         Toggle("Check Downloads Automatically", isOn: Binding(get: { model.watcher.isEnabled }, set: { model.watcher.isEnabled = $0 }))
         Divider()
         Button("Quit GitStrip") { NSApp.terminate(nil) }
+    }
+}
+
+/// Light, dark, or the same as the Mac.
+struct AppearanceSettingsView: View {
+    @State private var appearance = Theme.Appearance.current
+
+    var body: some View {
+        Picker("Appearance", selection: Binding(get: { appearance }, set: { appearance = $0; Theme.Appearance.current = $0 })) {
+            Text("System").tag(Theme.Appearance.system)
+            Text("Light").tag(Theme.Appearance.light)
+            Text("Dark").tag(Theme.Appearance.dark)
+        }
+        .pickerStyle(.segmented)
+        Text("System follows your Mac's setting in System Settings → Appearance.")
+            .font(.caption).foregroundStyle(.secondary)
     }
 }

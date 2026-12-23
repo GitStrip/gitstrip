@@ -1442,7 +1442,14 @@
     "If you were told to switch to a branch, type its name to check it before you use it.": "브랜치를 바꾸라는 말을 들었다면, 사용하기 전에 그 이름을 입력해 검사하세요.",
     "If you were told to switch to one of these branches, check it before you use it. Only that branch is downloaded and checked.": "이 브랜치 중 하나로 바꾸라는 말을 들었다면, 사용하기 전에 검사하세요. 그 브랜치만 내려받아 검사합니다.",
     "not in the list": "목록에 없음",
-    "This is a snapshot of %@ without git history, so it has no git hooks of its own. GitStrip checked its code for editor tasks, package scripts and hidden code. Only this branch was checked this time.": "이것은 git 기록이 없는 %@의 스냅숏이므로 자체 git 훅이 없습니다. GitStrip은 코드에서 편집기 작업, 패키지 스크립트, 숨겨진 코드를 검사했습니다. 이번에는 이 브랜치만 검사했습니다."
+    "This is a snapshot of %@ without git history, so it has no git hooks of its own. GitStrip checked its code for editor tasks, package scripts and hidden code. Only this branch was checked this time.": "이것은 git 기록이 없는 %@의 스냅숏이므로 자체 git 훅이 없습니다. GitStrip은 코드에서 편집기 작업, 패키지 스크립트, 숨겨진 코드를 검사했습니다. 이번에는 이 브랜치만 검사했습니다.",
+    "%lld held": "%lld개 보관됨",
+    "Appearance": "모양",
+    "Checks code before it runs": "코드가 실행되기 전에 검사합니다",
+    "Dark": "다크",
+    "Light": "라이트",
+    "System": "시스템",
+    "System follows your Mac's setting in System Settings → Appearance.": "시스템은 Mac의 시스템 설정 → 모양 설정을 따릅니다."
   },
   "InfoPlist": {
     "NSDesktopFolderUsageDescription": "GitStrip은 데스크탑에 저장된 아카이브를 확인하고(이 기능을 켠 경우), 열 때 코드를 실행하는 프로젝트를 찾습니다.",

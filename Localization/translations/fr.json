@@ -1502,6 +1502,13 @@
     "If you were told to switch to a branch, type its name to check it before you use it.": "Si l’on vous a demandé de passer sur une branche, tapez son nom pour la vérifier avant de l’utiliser.",
     "If you were told to switch to one of these branches, check it before you use it. Only that branch is downloaded and checked.": "Si l’on vous a demandé de passer sur l’une de ces branches, vérifiez-la avant de l’utiliser. Seule cette branche est téléchargée et vérifiée.",
     "not in the list": "absente de la liste",
-    "This is a snapshot of %@ without git history, so it has no git hooks of its own. GitStrip checked its code for editor tasks, package scripts and hidden code. Only this branch was checked this time.": "Ceci est un instantané de %@ sans historique git, il n’a donc pas de hooks git propres. GitStrip a vérifié son code à la recherche de tâches d’éditeur, de scripts de paquets et de code caché. Cette fois, seule cette branche a été vérifiée."
+    "This is a snapshot of %@ without git history, so it has no git hooks of its own. GitStrip checked its code for editor tasks, package scripts and hidden code. Only this branch was checked this time.": "Ceci est un instantané de %@ sans historique git, il n’a donc pas de hooks git propres. GitStrip a vérifié son code à la recherche de tâches d’éditeur, de scripts de paquets et de code caché. Cette fois, seule cette branche a été vérifiée.",
+    "%lld held": "%lld retenus",
+    "Appearance": "Apparence",
+    "Checks code before it runs": "Vérifie le code avant qu’il ne s’exécute",
+    "Dark": "Sombre",
+    "Light": "Clair",
+    "System": "Système",
+    "System follows your Mac's setting in System Settings → Appearance.": "Système suit le réglage de votre Mac dans Réglages Système → Apparence."
   }
 }

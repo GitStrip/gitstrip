@@ -27,6 +27,8 @@ struct ContentView: View {
             // (measured at zero width), which made the window content taller than the window.
             .frame(minWidth: 600, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
             .background(Theme.paper)
+            // The sidebar carries the name; the title bar says which page this is.
+            .navigationTitle(model.page.title)
         }
         .frame(minWidth: 900, minHeight: 600)
         .dropDestination(for: URL.self) { urls, _ in
@@ -67,28 +69,81 @@ struct Sidebar: View {
         @Bindable var model = model
         List(selection: Binding(get: { model.page }, set: { if let page = $0 { model.page = page } })) {
             Section {
-                row(.check, "Check", "checkmark.shield")
-                row(.holding, "Holding Area", "archivebox")
-                    .badge(heldCount)
-                row(.evidence, "Evidence", "doc.text.magnifyingglass")
+                row(.check, "Check", "checkmark.shield.fill", Theme.tileCheck)
+                row(.holding, "Holding Area", "archivebox.fill", Theme.tileHolding, count: heldCount)
+                row(.evidence, "Evidence", "doc.text.magnifyingglass", Theme.tileEvidence)
             }
             Section("If you already ran it") {
-                row(.incident, "Already ran it?", "cross.case")
-                row(.macCheck, "Check This Mac", "stethoscope")
+                row(.incident, "Already ran it?", "cross.case.fill", Theme.tileIncident)
+                row(.macCheck, "Check This Mac", "stethoscope", Theme.tileMacCheck)
             }
             Section("Learn") {
-                row(.rules, "What GitStrip checks", "list.bullet.rectangle")
+                row(.rules, "What GitStrip checks", "list.bullet.rectangle.fill", Theme.tileLearn)
             }
         }
         .listStyle(.sidebar)
+        .safeAreaInset(edge: .top, spacing: 0) { SidebarBrand() }
         .safeAreaInset(edge: .bottom) { WatchStatus().padding(10) }
         .task(id: "\(model.phase)-\(model.page)-\(model.held?.id ?? "")") {
             heldCount = model.quarantine.all(pinned: model.evidence.pinnedIDs()).count
         }
     }
 
-    private func row(_ page: AppModel.Page, _ title: LocalizedStringKey, _ symbol: String) -> some View {
-        Label(title, systemImage: symbol).tag(page)
+    private func row(_ page: AppModel.Page, _ title: LocalizedStringKey, _ symbol: String, _ tint: Color, count: Int = 0) -> some View {
+        HStack(spacing: 10) {
+            SidebarTile(symbol: symbol, tint: tint)
+            Text(title).font(.system(size: 13.5, weight: .medium)).lineLimit(1)
+            Spacer(minLength: 4)
+            if count > 0 {
+                // Held files are dangerous ones, so their count is in the colour used for things that run.
+                Text(verbatim: String(count))
+                    .font(.caption.weight(.bold).monospacedDigit())
+                    .padding(.horizontal, 7).padding(.vertical, 2)
+                    .background(Capsule().fill(Theme.tileHolding))
+                    .foregroundStyle(.white)
+                    .accessibilityLabel(Text("\(count) held"))
+            }
+        }
+        .padding(.vertical, 3)
+        .tag(page)
+    }
+}
+
+/// A sidebar icon: a white symbol on a small coloured tile, as in System Settings.
+struct SidebarTile: View {
+    let symbol: String
+    let tint: Color
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(width: 24, height: 24)
+            .background(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .fill(tint.gradient)
+                    .shadow(color: .black.opacity(0.12), radius: 0.5, y: 0.5)
+            )
+            .accessibilityHidden(true)
+    }
+}
+
+/// The top of the sidebar: GitStrip's icon and name.
+struct SidebarBrand: View {
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable().interpolation(.high)
+                .frame(width: 36, height: 36)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(verbatim: "GitStrip").font(Theme.display(19)).foregroundStyle(Theme.ink)
+                Text("Checks code before it runs").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 10)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -493,6 +548,7 @@ struct VerdictBand<Actions: View>: View {
     let title: String
     var subtitle: String?
     @ViewBuilder var actions: Actions
+    @Environment(\.colorScheme) private var colourScheme
 
     var body: some View {
         HStack(alignment: .center, spacing: 18) {
@@ -513,7 +569,13 @@ struct VerdictBand<Actions: View>: View {
             actions.controlSize(.large)
         }
         .padding(.horizontal, 24).padding(.vertical, 20)
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(colour.gradient))
+        .background(
+            ZStack {
+                RoundedRectangle(cornerRadius: 18, style: .continuous).fill(colour.gradient)
+                // Dark mode's colours are brighter, so the band is shaded to keep its white text readable.
+                if colourScheme == .dark { RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.black.opacity(0.38)) }
+            }
+        )
     }
 }
 

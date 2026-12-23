@@ -26,6 +26,38 @@ enum Theme {
     static let codeText = Color(hex: 0xD5E1EC)
     static let codeGutter = Color(hex: 0x5E7387)
 
+    /// Sidebar tiles, grouped by meaning: checking (blue), held danger (orange, as for things that run),
+    /// records (indigo), after an incident (red, then green for the check that clears it), reading (grey).
+    /// White symbols sit on them, so they are the same in light and dark mode.
+    static let tileCheck = Color(hex: 0x2066B0)
+    static let tileHolding = Color(hex: 0xD9661A)
+    static let tileEvidence = Color(hex: 0x5A5FC8)
+    static let tileIncident = Color(hex: 0xD23F35)
+    static let tileMacCheck = Color(hex: 0x14907A)
+    static let tileLearn = Color(hex: 0x6B7B8C)
+
+    // MARK: Appearance
+
+    /// GitStrip's own light or dark setting; `system` follows the Mac.
+    enum Appearance: String, CaseIterable, Identifiable {
+        case system, light, dark
+        var id: String { rawValue }
+        static let key = "appearance"
+
+        static var current: Appearance {
+            get { UserDefaults.standard.string(forKey: key).flatMap(Appearance.init(rawValue:)) ?? .system }
+            set { UserDefaults.standard.set(newValue.rawValue, forKey: key); newValue.apply() }
+        }
+
+        func apply() {
+            switch self {
+            case .system: NSApp.appearance = nil
+            case .light: NSApp.appearance = NSAppearance(named: .aqua)
+            case .dark: NSApp.appearance = NSAppearance(named: .darkAqua)
+            }
+        }
+    }
+
     static func verdict(_ risk: RiskLevel?) -> Color {
         switch risk {
         case .critical: return signal

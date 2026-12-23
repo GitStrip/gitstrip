@@ -1478,6 +1478,13 @@
     "If you were told to switch to a branch, type its name to check it before you use it.": "अगर आपसे किसी ब्रांच पर जाने को कहा गया है, तो उसे इस्तेमाल करने से पहले उसका नाम लिखकर जाँचें।",
     "If you were told to switch to one of these branches, check it before you use it. Only that branch is downloaded and checked.": "अगर आपसे इनमें से किसी ब्रांच पर जाने को कहा गया है, तो इस्तेमाल करने से पहले उसे जाँचें। सिर्फ़ वही ब्रांच डाउनलोड करके जाँची जाती है।",
     "not in the list": "सूची में नहीं",
-    "This is a snapshot of %@ without git history, so it has no git hooks of its own. GitStrip checked its code for editor tasks, package scripts and hidden code. Only this branch was checked this time.": "यह %@ का git इतिहास के बिना स्नैपशॉट है, इसलिए इसके अपने कोई git हुक नहीं हैं। GitStrip ने इसके कोड में एडिटर टास्क, पैकेज स्क्रिप्ट और छिपा कोड जाँचा। इस बार सिर्फ़ यही ब्रांच जाँची गई।"
+    "This is a snapshot of %@ without git history, so it has no git hooks of its own. GitStrip checked its code for editor tasks, package scripts and hidden code. Only this branch was checked this time.": "यह %@ का git इतिहास के बिना स्नैपशॉट है, इसलिए इसके अपने कोई git हुक नहीं हैं। GitStrip ने इसके कोड में एडिटर टास्क, पैकेज स्क्रिप्ट और छिपा कोड जाँचा। इस बार सिर्फ़ यही ब्रांच जाँची गई।",
+    "%lld held": "%lld रोके गए",
+    "Appearance": "रूप-रंग",
+    "Checks code before it runs": "कोड चलने से पहले उसे जाँचता है",
+    "Dark": "गहरा",
+    "Light": "हल्का",
+    "System": "सिस्टम",
+    "System follows your Mac's setting in System Settings → Appearance.": "सिस्टम आपके Mac की सिस्टम सेटिंग्स → रूप-रंग वाली सेटिंग अपनाता है।"
   }
 }
