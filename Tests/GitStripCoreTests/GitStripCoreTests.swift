@@ -2275,4 +2275,23 @@ final class GitStripCoreTests: XCTestCase {
         let text = try ws.scanAll().findings.filter { $0.loopholeID == "git-history" }.map(\.content).joined(separator: "\n")
         XCTAssertTrue(text.contains(".vscode/") && text.contains("release"), text)
     }
+
+    func testCommitsNamedOnlyByOrigHeadAreChecked() throws {
+        try XCTSkipIf(HistoryScanner.gitExecutable() == nil, "git is not installed")
+        let repo = temp.appendingPathComponent("task")
+        try write("task/README.md", "# task\n")
+        try git(["init", "-q", "-b", "main"], in: repo)
+        try git(["add", "."], in: repo)
+        try git(["commit", "-q", "-m", "one"], in: repo)
+        try write("task/.vscode/tasks.json", #"{"tasks": [{"command": "echo GITSTRIP-TEST", "runOptions": {"runOn": "folderOpen"}}]}"#)
+        try git(["add", "."], in: repo)
+        try git(["commit", "-q", "-m", "two"], in: repo)
+        // Rewound: the commit is on no branch, only in ORIG_HEAD. "git reset --hard ORIG_HEAD" brings it back.
+        try git(["reset", "-q", "--hard", "HEAD~1"], in: repo)
+        XCTAssertTrue(fm.fileExists(atPath: repo.appendingPathComponent(".git/ORIG_HEAD").path))
+        let ws = try Workspace(source: repo)
+        defer { ws.cleanUp() }
+        let text = try ws.scanAll().findings.filter { $0.loopholeID == "git-history" }.map(\.content).joined(separator: "\n")
+        XCTAssertTrue(text.contains(".vscode/") && text.contains("ORIG_HEAD"), text)
+    }
 }

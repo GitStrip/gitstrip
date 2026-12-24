@@ -150,7 +150,7 @@ public enum HistoryScanner {
             }
 
             // Refs, packed refs, reftable, the stash's reflog and the index: copied, links skipped.
-            for name in ["refs", "reftable", "packed-refs", "logs/refs/stash", "index", "HEAD"] {
+            for name in ["refs", "reftable", "packed-refs", "logs/refs/stash", "index", "HEAD"] + Session.pseudoRefs {
                 Session.copyWithoutLinks(gitDir.appendingPathComponent(name), to: shadow.appendingPathComponent(name))
             }
             try fm.createDirectory(at: shadow.appendingPathComponent("refs"), withIntermediateDirectories: true)
@@ -249,6 +249,15 @@ public enum HistoryScanner {
             let stashes = String(decoding: try gitOutput(["log", "-g", "--format=%H", "refs/stash"], allowFailure: true), as: UTF8.self)
                 .split(separator: "\n").dropFirst()
             for (index, oid) in stashes.enumerated() { sources.append(("stash@{\(index + 1)}", String(oid))) }
+            // Commits named by ORIG_HEAD, FETCH_HEAD and the like: "git reset --hard ORIG_HEAD" or
+            // "git merge FETCH_HEAD" puts them on disk, and they need not be on any branch.
+            for name in Session.pseudoRefs {
+                let text = (try? String(contentsOf: shadow.appendingPathComponent(name), encoding: .utf8)) ?? ""
+                for line in text.split(separator: "\n") {
+                    let oid = line.prefix { $0.isHexDigit }
+                    if oid.count == hashLength { sources.append((name, String(oid))) }
+                }
+            }
             var truncatedRefs = false
 
             var where_: [Item: [String]] = [:]
@@ -365,6 +374,8 @@ public enum HistoryScanner {
         /// Where an item was found, as shown to people. The same function and labels are used on both
         /// sides of every comparison, so translating them changes nothing in the logic.
         static let detachedLabel = loc("HEAD (detached)")
+        /// Files beside HEAD that name commits git commands accept (git reset --hard ORIG_HEAD).
+        static let pseudoRefs = ["ORIG_HEAD", "FETCH_HEAD", "MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "REBASE_HEAD", "AUTO_MERGE"]
         static let stagingLabel = loc("the staging area")
 
         static func label(for ref: String) -> String {
