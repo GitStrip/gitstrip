@@ -306,6 +306,18 @@ public enum GitConfig {
             return (loc("\(e.fullKey) replaces the signing program"), loc("Runs when commits are signed or verified."), .caution)
         case ("submodule", "update"):
             return ("\(e.fullKey) = \(e.value)", loc("A ! value runs a shell command on git submodule update."), .high)
+        case ("hook", "command"):
+            return (loc("\(e.fullKey) defines a git hook in the config"),
+                    loc("Newer git runs this command on the event named in the matching hook.…event setting, like a file in .git/hooks."), .high)
+        case ("gc", "recentobjectshook"):
+            return (loc("gc.recentObjectsHook runs a command during garbage collection"),
+                    loc("Git collects garbage by itself after commits and fetches, and runs this command when it does."), .high)
+        case ("pager", _):
+            return (loc("\(e.fullKey) runs a command as the pager for git \(e.key)"),
+                    loc("Git runs this whenever it shows the output of that command, for example git log or git diff."),
+                    harmlessEditors.contains(value) || boolWords.contains(value) ? .info : .high)
+        case ("interactive", "difffilter"), ("core", "alternaterefscommand"):
+            return (loc("\(e.fullKey) runs a command"), loc("Git runs it during ordinary commands (git add -p, fetch or push)."), .caution)
         case ("protocol", _), ("http", _), ("url", _):
             return (loc("\(e.fullKey) changes how git connects"), loc("Can redirect fetches or allow dangerous transports."), .caution)
         case ("core", _):

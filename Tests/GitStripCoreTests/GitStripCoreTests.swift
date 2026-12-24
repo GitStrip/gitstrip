@@ -2323,4 +2323,22 @@ final class GitStripCoreTests: XCTestCase {
         XCTAssertFalse(CloneProgress.isCloning(repo))
         XCTAssertFalse(CloneProgress.isCloning(temp))
     }
+
+    func testConfigSettingsThatRunCommandsAreRatedAsSuch() throws {
+        // Dropped by the rebuild already, but rated "not on the safe list" (info), so an archive whose
+        // only trick was one of these was not treated as malicious or moved out of Downloads.
+        let cases = ["[pager]\n\tlog = sh -c 'echo GITSTRIP-TEST'\n", "[gc]\n\trecentObjectsHook = echo GITSTRIP-TEST\n",
+                     "[hook \"x\"]\n\tcommand = echo GITSTRIP-TEST\n\tevent = post-checkout\n"]
+        for (index, text) in cases.enumerated() {
+            try makeRepo("r\(index)")
+            try write("r\(index)/.git/config", "[core]\n\trepositoryformatversion = 0\n" + text)
+        }
+        try makeRepo("plain")
+        try write("plain/.git/config", "[core]\n\trepositoryformatversion = 0\n[pager]\n\tdiff = less\n\tbranch = false\n")
+        let configs = try scan().findings.filter { $0.loopholeID == "git-config" }
+        for index in cases.indices {
+            XCTAssertEqual(configs.first { $0.relativePath == "r\(index)/.git/config" }?.risk, .high, cases[index])
+        }
+        XCTAssertLessThan(configs.first { $0.relativePath == "plain/.git/config" }?.risk ?? .info, .caution)
+    }
 }
