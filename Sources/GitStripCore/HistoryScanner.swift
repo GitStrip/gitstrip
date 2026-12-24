@@ -397,7 +397,9 @@ public enum HistoryScanner {
 
         func rootTree(of oid: String) throws -> String? {
             var current = oid
-            for _ in 0..<8 {
+            // Git peels tags of tags however deep they go (a chain of ten checks out like any tag), and
+            // object ids cannot loop, so the bound is only a safety net.
+            for _ in 0..<256 {
                 guard let object = try catFile?.read(current, maxSize: 1024 * 1024) else { return nil }
                 switch object.type {
                 case "tree": return current

@@ -2248,4 +2248,31 @@ final class GitStripCoreTests: XCTestCase {
         XCTAssertEqual(HistoryScanner.Session.canonicalMode("100664"), "100644")
         XCTAssertEqual(HistoryScanner.Session.canonicalMode("100775"), "100755")
     }
+
+    func testTagsOfTagsAreFollowedAsFarAsGitFollowsThem() throws {
+        try XCTSkipIf(HistoryScanner.gitExecutable() == nil, "git is not installed")
+        let repo = temp.appendingPathComponent("task")
+        try write("task/README.md", "# task\n")
+        try git(["init", "-q", "-b", "main"], in: repo)
+        try git(["add", "."], in: repo)
+        try git(["commit", "-q", "-m", "one"], in: repo)
+        try git(["checkout", "-q", "-b", "tmp"], in: repo)
+        try write("task/.vscode/tasks.json", #"{"tasks": [{"command": "echo GITSTRIP-TEST", "runOptions": {"runOn": "folderOpen"}}]}"#)
+        try git(["add", "."], in: repo)
+        try git(["commit", "-q", "-m", "two"], in: repo)
+        // Only a tag of a tag of a tag… ten deep leads to that commit. git checkout release peels them all.
+        var previous = try git(["rev-parse", "HEAD"], in: repo).trimmingCharacters(in: .whitespacesAndNewlines)
+        for i in 1...10 {
+            try git(["tag", "-a", "t\(i)", "-m", "t", previous], in: repo)
+            previous = "t\(i)"
+        }
+        try git(["tag", "-a", "release", "-m", "t", previous], in: repo)
+        for i in 1...10 { try git(["tag", "-d", "t\(i)"], in: repo) }
+        try git(["checkout", "-q", "main"], in: repo)
+        try git(["branch", "-D", "tmp"], in: repo)
+        let ws = try Workspace(source: repo)
+        defer { ws.cleanUp() }
+        let text = try ws.scanAll().findings.filter { $0.loopholeID == "git-history" }.map(\.content).joined(separator: "\n")
+        XCTAssertTrue(text.contains(".vscode/") && text.contains("release"), text)
+    }
 }
