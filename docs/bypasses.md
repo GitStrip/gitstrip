@@ -69,3 +69,42 @@ Known and left alone, for now:
 - **Package.swift**: Xcode evaluates it in a sandbox.
 - **JetBrains `.run` folders**: run configurations do nothing until you click Run.
 - **Copilot files in `.github`** (hooks, prompts, instructions): it is not clear Copilot runs them by itself, and `.github` is in nearly every project.
+
+## Fifth round: after 2.4.4
+
+Found by attacking 2.4.4, with harmless marker payloads and nothing from a fixture ever run. Each has a regression test (under "Round five" in the tests), except the watcher changes that live in the app, whose logic is tested through `FileFingerprint` and `CloneProgress`. Ordinary projects (husky, build output, bundled libraries, `.npmrc`, `CLAUDE.md`, Gradle, Rust and Node repositories, branches that only change dependencies) were scanned again for new false alarms.
+
+| Bypass | 2.4.4 | Now |
+|---|---|---|
+| **Watcher:** a second download saved under the same name with the same size and modification date as the first. An archive can be padded to any size, and wget, `curl -R` and some browsers take the date from the server, so "delete it and download the fixed version" got a malicious copy past the check-once rule (and past a moved-back exemption) | Skipped as already checked | The file number (inode) is part of the fingerprint; a new download is always a new file |
+| **Watcher:** `git clone` into Downloads or a project folder that pauses while the server prepares the pack (seconds for a big repository, as long as a hostile server likes). The folder, holding only a `.git` skeleton, was checked once it stopped changing, found empty, and never looked at again when the files arrived | Checked empty, then ignored | Still checked straight away (a folder dressed up as a clone cannot delay its check), then watched until the clone finishes and checked again |
+| **Watcher:** a new folder with more than 20,000 items before anything that marks it as a project | Not checked | Checked |
+| **Watcher:** an expected write (a cleaned copy or exported sample) that failed left a 10-minute exemption for that path | Next download under that name exempt | The expectation is dropped on failure, and a successful write is recorded by its fingerprint |
+| An archive padded with filler that compresses to almost nothing, so it declares more than the automatic checks open (2 GB) or more than GitStrip opens at all (8 GB, 250,000 entries). The project inside still opens in Archive Utility | Left in Downloads with "too large to check automatically"; opened by hand, refused with no way to move it | Moved to the holding area when over the hard limits or expanding more than 100 times its size; when opened by hand, the "Move to Holding Area" button is offered |
+| A source file padded past 1 MB (comments, or code pushed off-screen after a long run of spaces) | Not checked for malware patterns at all | Read whole up to 16 MB and checked for the critical patterns; minified lines are skipped unless code follows a long blank run |
+| 20,000 filler source files used up the malware-pattern checks before the project's own code | Rest skipped without a word | Files nearest the top are checked first, and any left over are listed in a caution item |
+| **Other branches:** `package.json` that adds an install script ("now `git checkout dev` and `npm install`"), a Gradle or Maven wrapper downloading the build tool from elsewhere, `.mvn/jvm.config` adding a Java agent | Not reported | Reported. A `package.json` whose install triggers match the copy on disk is not, so ordinary branches stay quiet |
+| **Other branches:** 200 filler branches made from one commit, named to sort before the branch the scam names | Only "not every branch was checked" | Refs that point at a snapshot already read cost nothing; the current branch and other branches come before stashes, tags and the rest |
+| **Other branches:** a tree that writes the `.vscode` folder's mode as `040000` (git reads the number and checks it out as usual) | Skipped unread | Modes normalised as git does |
+| **Other branches:** a submodule named like a tool's folder (`.vscode`, `.husky`), which `git submodule update` fills in, from the archive's own `.git/modules` if present | Skipped | Reported |
+| **Other branches:** a commit reachable only through a tag of a tag, ten deep | Not read (eight levels) | Followed as far as git follows it |
+| **Other branches:** a commit on no branch but named in `ORIG_HEAD` or `FETCH_HEAD` (`git reset --hard ORIG_HEAD`) | Not checked | Checked, with `MERGE_HEAD`, `CHERRY_PICK_HEAD`, `REVERT_HEAD`, `REBASE_HEAD` and `AUTO_MERGE` |
+| OpenHands runs `.openhands/setup.sh` whenever it starts work on a project | Missed | Removed |
+| R runs `.Rprofile` (or the file `.Renviron` names in `R_PROFILE_USER`) when it starts in the folder, which RStudio and Positron do as soon as the project opens, with no trust prompt | Missed | Removed (`shell-env`) |
+| zsh-autoenv's `.autoenv.zsh` and `.autoenv_leave.zsh` (sourced on `cd`, once allowed, like direnv) | Missed | Removed |
+| Instruction files more assistants read by themselves: Zed's `.rules`, `WARP.md`, `QWEN.md`, `CRUSH.md`, Codex's `AGENTS.override.md`, `.augment-guidelines`, Roo Code's `.roorules`, JetBrains AI Assistant's `.aiassistant` | Missed | Removed |
+| Git settings that run commands: `pager.<command>` (run by `git log`, `git diff`), `gc.recentObjectsHook` (run by automatic garbage collection), config-defined hooks (`hook.<name>.command`) | Dropped by the rebuild, but rated info, so the original was not treated as malicious | Rated high |
+
+Tried and already caught: zip entries with backslashes as separators (`proj\.git\hooks\post-checkout`), which `unzip` turns into folders for zips made on Windows, are extracted as folders by GitStrip too, so the hook is found whichever way it is read; absolute and `..` entries; duplicate entries and names differing only in case or Unicode form (collision warning); tar hard links into `.git/hooks` (seen as ordinary hook files); `__MACOSX` and `._` files (removed); entries too long to extract (the archive is refused and moved, as before); `git replace` refs (the replacement commit is read as its own ref); grafts and shallow files (they change parents, not trees); packed refs and reftable; a ref that is a symbolic link (removed as a link inside `.git`); case variants such as `.VSCode` on other branches; `remote.<name>.uploadpack` and `core.sshCommand`.
+
+Known and left alone, for now:
+
+- **Older commits on a branch.** `git checkout <commit>` or `git reset --hard HEAD~1` can bring back files removed in a later commit. Checking every commit in the history would report almost every real repository (most once committed `.vscode` or `.idea`), and scams ask for a branch. Branch tips, tags, stashes and the commits named beside HEAD are checked.
+- **Large disguised archives on other branches:** an archive over 64 MB stored on another branch under a name that does not look like an archive is read by name only.
+- **Dropped file events.** If macOS drops file events under heavy load, the watcher does not rescan the folder. This needs the attacker to flood the disk with events at the right moment.
+- **Disk images (`.dmg`).** The watcher ignores them and GitStrip does not open them: mounting an untrusted image is its own attack surface. A take-home task delivered as a disk image is unusual; GitStrip flags `.dmg` files found inside archives.
+- **`curl -o` over the same file.** Overwriting a file in place keeps its file number. A moved-back file replaced this way with exactly the same size and date keeps its exemption; this needs the person to fetch the replacement over the very file they chose to keep.
+- **`.irbrc`, `.pryrc`:** IRB and Pry load them from the current folder, but only when you start a Ruby console there yourself, and `rails console` runs the project's code anyway.
+- **`.lfsconfig`:** Git LFS reads only a short list of settings from it, none of which run commands.
+- **Autorun on cloud workspaces** (`.idx/dev.nix`, `.gitpod.yml`, `.replit`): they run in the provider's machine, not on your Mac.
+- **Haskell, Julia and Bazel editor integrations** may build or load project code on opening, but are rare in take-home tasks; they may be added to the editor-build warning later.
