@@ -928,7 +928,8 @@ public final class Scanner {
 
     private func scanSource(_ url: URL) {
         let size = fileSize(url)
-        guard size > 0, size <= Scanner.maxSourceBytes else { return }
+        guard size > 0 else { return }
+        if size > Scanner.maxSourceBytes { scanLargeSource(url, size: size); return }
         let decoded = TextSanitiser.decode(readPrefix(url))
         guard !decoded.isBinary else { return }
         var indicators = Heuristics.analyse(decoded.text, hiddenCharacterLines: decoded.hiddenCharacterLines)
@@ -948,6 +949,62 @@ public final class Scanner {
             summary: loc("This source file contains patterns that are strongly associated with malware (see the flagged lines). It is part of the project, so GitStrip does not change it — but do not run the project until you understand these lines."),
             content: decoded.text, isTruncated: decoded.isTruncated, byteSize: size, isExecutable: isExecutable(url),
             indicators: shown, risk: Heuristics.risk(baseline: .high, indicators: shown, isBinary: false),
+            sha256: Hashing.sha256(of: url)))
+    }
+
+    static let maxLargeSourceBytes = 16 * 1024 * 1024
+
+    /// A source file over 1 MB. Padding a file past the usual limit (with comments or blank space)
+    /// must not hide what it does, so the whole file is checked, up to 16 MB. Large files are mostly
+    /// bundled libraries, which match several of the broader patterns by nature, so only the critical
+    /// ones count here (piping downloads to a shell, decoding and running hidden code, reading keys
+    /// and passwords, persistence). Only the flagged lines are shown: the file is too long to read in the app.
+    private func scanLargeSource(_ url: URL, size: Int) {
+        guard !isSymlink(url), let handle = try? FileHandle(forReadingFrom: url) else { return }
+        let data = (try? handle.read(upToCount: Scanner.maxLargeSourceBytes)) ?? Data()
+        try? handle.close()
+        guard !data.prefix(8192).contains(0) else { return }
+        let original = String(decoding: data, as: UTF8.self).replacingOccurrences(of: "\r\n", with: "\n")
+        // Minified code puts thousands of characters on a line, and short names in it match patterns
+        // by chance, so very long lines are skipped, keeping line numbers. Except code pushed out of
+        // sight by a long run of blank space, a known trick: the part after the blank space is checked.
+        let text = original.components(separatedBy: "\n").map { line -> String in
+            guard line.utf8.count > 2000 else { return line }
+            guard let gap = line.range(of: #"[ \t]{100,}"#, options: [.regularExpression, .backwards]) else { return "" }
+            return String(line[gap.upperBound...].prefix(4000))
+        }.joined(separator: "\n")
+        var indicators = Heuristics.analyse(text, minimumSeverity: .critical)
+        let payloads = ContentInspector.encodedPayloads(text)
+        if !payloads.isEmpty {
+            indicators.insert(Indicator(ruleID: "encoded-payload", title: loc("Encoded data that \(payloads.first?.what ?? loc("decodes to code"))"),
+                                        detail: loc("A long base64 or hex string that turns into code or a program when decoded."),
+                                        severity: .critical, lines: payloads.map(\.line)), at: 0)
+        }
+        guard indicators.contains(where: { $0.severity == .critical }) else { return }
+        // The broader patterns on the same lines help explain what the flagged lines do.
+        let lines = text.components(separatedBy: "\n")
+        let criticalLines = Set(indicators.flatMap(\.lines))
+        let context = Heuristics.analyse(criticalLines.sorted().prefix(300).map { $0 >= 1 && $0 <= lines.count ? lines[$0 - 1] : "" }.joined(separator: "\n"))
+            .filter { $0.severity == .high }
+        indicators += context.map { Indicator(ruleID: $0.ruleID, title: $0.title, detail: $0.detail, severity: $0.severity, lines: []) }
+        let flagged = criticalLines.sorted().prefix(300)
+        var excerpt = loc("[\(url.lastPathComponent) is \(ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file)), too long to show in full. These are the lines GitStrip flagged, each with its line number in the file.]") + "\n\n"
+        for number in flagged where number >= 1 && number <= lines.count {
+            excerpt += "\(number): \(lines[number - 1])\n"
+        }
+        // Line numbers for highlighting are the excerpt's own.
+        let excerptIndicators = Heuristics.analyse(excerpt).filter { $0.severity >= .high }
+        let shown = excerptIndicators.isEmpty
+            ? indicators.filter { $0.severity >= .high }.map { Indicator(ruleID: $0.ruleID, title: $0.title, detail: $0.detail, severity: $0.severity, lines: []) }
+            : excerptIndicators
+        seenPaths.insert(comparablePath(url))
+        findings.append(Finding(
+            kind: .suspiciousSource, loophole: "suspicious-source", action: .none,
+            relativePath: relative(url), absolutePath: url, name: url.lastPathComponent,
+            trigger: loc("when you run the project, its tests or its build"),
+            summary: loc("This source file contains patterns that are strongly associated with malware (see the flagged lines). It is part of the project, so GitStrip does not change it — but do not run the project until you understand these lines."),
+            content: excerpt, isTruncated: true, byteSize: size, isExecutable: isExecutable(url),
+            indicators: shown, risk: Heuristics.risk(baseline: .high, indicators: indicators.filter { $0.severity >= .high }, isBinary: false),
             sha256: Hashing.sha256(of: url)))
     }
 

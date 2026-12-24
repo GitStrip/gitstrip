@@ -227,11 +227,13 @@ public enum Heuristics {
     ]
 
     /// Runs every rule over the text, line by line.
-    public static func analyse(_ text: String, hiddenCharacterLines: [Int] = []) -> [Indicator] {
+    /// - Parameter minimumSeverity: only rules at least this severe are tried (large files are checked
+    ///   for critical patterns only).
+    public static func analyse(_ text: String, hiddenCharacterLines: [Int] = [], minimumSeverity: RiskLevel? = nil) -> [Indicator] {
         let lines = text.components(separatedBy: "\n")
         var indicators: [Indicator] = []
 
-        for rule in rules {
+        for rule in rules where minimumSeverity.map({ rule.severity >= $0 }) ?? true {
             var matched: [Int] = []
             for (index, line) in lines.enumerated() where !line.isEmpty {
                 let range = NSRange(line.startIndex..., in: line)
