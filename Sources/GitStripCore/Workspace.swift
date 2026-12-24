@@ -91,6 +91,16 @@ public final class Workspace: @unchecked Sendable {
 
     deinit { cleanUp() }
 
+    /// Whether an archive refused for its size looks made to be refused, so that the person opens it
+    /// another way: over the limits that apply even to files opened by hand, or expanding more than
+    /// 100 times its size, which filler (zeros, repeated text) does and real projects do not.
+    public static func isOutsizedOnPurpose(_ url: URL) -> Bool {
+        guard let listing = try? ArchiveTool.list(url) else { return true }
+        if listing.names.count > maxEntries || listing.declaredBytes > maxDeclaredBytes { return true }
+        let onDisk = ((try? FileManager.default.attributesOfItem(atPath: url.path))?[.size] as? NSNumber)?.int64Value ?? 0
+        return listing.declaredBytes > 100 * max(onDisk, 1)
+    }
+
     public func cleanUp() {
         try? fm.removeItem(at: tempDir)
     }

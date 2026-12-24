@@ -200,7 +200,9 @@ final class AppModel {
                 let result = try await AppModel.scan(url, quarantine: quarantine, evidence: evidence, holdFolders: false)
                 show(result, originalURL: url)
             } catch {
-                if let e = error as? GitStripError, e.isUnreadableArchive { unreadableURL = url }
+                // Offer to move it out of the way, as for archives that cannot be opened: one may be made
+                // too big to check so that the person extracts it another way.
+                if let e = error as? GitStripError, e.isUnreadableArchive || e.isOverLimits { unreadableURL = url }
                 phase = .failed(error.localizedDescription)
             }
         }
@@ -339,7 +341,7 @@ final class AppModel {
                         Notifier.post(title: loc("Checked \(url.lastPathComponent)"), body: found, id: result.record.id)
                     }
                 }
-            } catch let error as GitStripError where error.isUnreadableArchive {
+            } catch let error as GitStripError where error.isUnreadableArchive || (error.isOverLimits && Workspace.isOutsizedOnPurpose(url)) {
                 // A download that GitStrip's extractor refuses may still open in Archive Utility — and
                 // breaking scanners is exactly what a crafted archive would try. Move it out of the way.
                 let reason = loc("GitStrip could not open it safely: \(error.localizedDescription)")

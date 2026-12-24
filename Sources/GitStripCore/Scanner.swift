@@ -1411,6 +1411,8 @@ public enum GitStripError: LocalizedError {
     /// The archive could not be read safely. Files built to break scanners often still open in
     /// Archive Utility or unzip, so this is treated as suspicious rather than as a simple error.
     public var isUnreadableArchive: Bool { if case .archiveTool = self { return true }; return false }
+    /// Refused for its declared size or number of entries.
+    public var isOverLimits: Bool { if case .overLimits = self { return true }; return false }
 
     public var errorDescription: String? {
         switch self {

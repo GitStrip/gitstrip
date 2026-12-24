@@ -177,7 +177,7 @@ public enum LoopholeCatalogue {
                  severity: .high),
         Loophole(id: "archive-size", group: .archive, title: loc("Archive bombs"),
                  risk: loc("A small archive can expand to enormous sizes or millions of files to fill the disk or hang tools."),
-                 handling: .refused, handlingDetail: loc("Archives declaring more than 8 GB or 250,000 entries are refused (sizes are as declared by the archive)."),
+                 handling: .refused, handlingDetail: loc("Archives declaring more than 8 GB or 250,000 entries are refused (sizes are as declared by the archive). Automatic checks open up to 2 GB; a bigger download that expands more than 100 times its size, as filler does, is moved to the holding area like an archive that cannot be opened, and one you open yourself can be moved there with a click."),
                  severity: .high),
 
         // MARK: Tooling

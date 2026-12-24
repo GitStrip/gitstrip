@@ -2126,4 +2126,28 @@ final class GitStripCoreTests: XCTestCase {
         // Exemptions saved before the file number was recorded no longer match.
         XCTAssertNotEqual(FileFingerprint(size: second.size, modified: second.modified, file: nil), second)
     }
+
+    func testArchivesMadeTooBigToCheckAreTreatedAsUnreadable() throws {
+        // Filler that compresses to almost nothing makes an archive declare more than the automatic
+        // checks open, so GitStrip used to leave it in Downloads with "too large to check", and the
+        // project inside still opened in Archive Utility.
+        let padded = temp.appendingPathComponent("padded")
+        try write("task/README.md", "# task\n", in: padded)
+        try writeData("task/data/filler.bin", Data(count: 12 * 1024 * 1024), in: padded)
+        let bomb = temp.appendingPathComponent("task.zip")
+        try ArchiveTool.create(from: padded, to: bomb)
+        XCTAssertThrowsError(try Workspace(source: bomb, byteLimit: 8 * 1024 * 1024)) { error in
+            XCTAssertTrue((error as? GitStripError)?.isOverLimits == true)
+        }
+        XCTAssertTrue(Workspace.isOutsizedOnPurpose(bomb))
+        // A big archive of real data (which does not compress) is only too big, not made to be refused.
+        let real = temp.appendingPathComponent("real")
+        var bytes = [UInt8](repeating: 0, count: 2 * 1024 * 1024)
+        for i in bytes.indices { bytes[i] = UInt8.random(in: 0...255) }
+        try writeData("dataset/values.bin", Data(bytes), in: real)
+        let large = temp.appendingPathComponent("dataset.zip")
+        try ArchiveTool.create(from: real, to: large)
+        XCTAssertThrowsError(try Workspace(source: large, byteLimit: 1024 * 1024))
+        XCTAssertFalse(Workspace.isOutsizedOnPurpose(large))
+    }
 }
