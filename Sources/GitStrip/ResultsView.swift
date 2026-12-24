@@ -38,7 +38,7 @@ struct ResultsView: View {
 
     var body: some View {
         if let report = model.report {
-            VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 10) {
                     VerdictHeader(report: report)
                     if let note = model.linkNote {
@@ -48,13 +48,15 @@ struct ResultsView: View {
                     }
                 }
                 .padding(.horizontal, 18).padding(.top, 14).padding(.bottom, 12)
+                // Leading, so that if anything is ever too wide it runs off the right, never the left.
+                .frame(maxWidth: .infinity, alignment: .leading)
                 Divider()
                 if report.findings.isEmpty {
                     CleanView(report: report)
                 } else {
                     HSplitView {
                         FindingListView(report: report)
-                            .frame(minWidth: 280, idealWidth: 330, maxWidth: 460)
+                            .frame(minWidth: 220, idealWidth: 330, maxWidth: 460)
                         Group {
                             if let finding = model.selectedFinding {
                                 FindingDetailView(finding: finding)
@@ -63,7 +65,7 @@ struct ResultsView: View {
                                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                             }
                         }
-                        .frame(minWidth: 460, maxWidth: .infinity, maxHeight: .infinity)
+                        .frame(minWidth: 340, maxWidth: .infinity, maxHeight: .infinity)
                         .background(Theme.paper)
                     }
                 }
@@ -103,29 +105,27 @@ struct VerdictHeader: View {
                 }
             }
             if model.held != nil {
-                HStack(spacing: 10) {
-                    Image(systemName: "archivebox.fill").foregroundStyle(Theme.signal)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text("GitStrip has moved it out of the way.").font(.callout.weight(.semibold))
-                        // Where it came from is on the line below, in full.
-                        Text("Moved to GitStrip's holding area. Deleting it permanently is recommended.")
-                            .font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) {
+                        heldText
+                        Spacer(minLength: 8)
+                        heldButtons
                     }
-                    Spacer(minLength: 8)
-                    Button("Delete Permanently") { model.deleteHeldPermanently() }
-                    Button("Move Back…") { model.restoreHeld() }
-                    Button("Report it") { model.showHeldNotice = true }
-                        .buttonStyle(.borderedProminent).tint(Theme.signal)
+                    VStack(alignment: .leading, spacing: 8) {
+                        heldText
+                        HStack(spacing: 8) { heldButtons }
+                    }
                 }
                 .padding(.horizontal, 16).padding(.vertical, 10)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .background(UnevenRoundedRectangle(bottomLeadingRadius: 14, bottomTrailingRadius: 14, style: .continuous)
                     .fill(Theme.signal.opacity(0.10)))
                 .padding(.horizontal, 10)
             }
             SourceLine().padding(.top, 10)
-            HStack(spacing: 6) {
+            // Wraps onto more lines in a narrow window rather than widening the page.
+            FlowLayout {
                 ForEach(stats, id: \.self) { Chip(text: $0) }
-                Spacer()
                 if !model.pending.isEmpty {
                     Menu("\(model.pending.count) more detection(s)") {
                         ForEach(model.pending) { p in
@@ -143,6 +143,26 @@ struct VerdictHeader: View {
                     .padding(.top, 6)
             }
         }
+    }
+
+    private var heldText: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "archivebox.fill").foregroundStyle(Theme.signal)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("GitStrip has moved it out of the way.").font(.callout.weight(.semibold))
+                // Where it came from is on the line below, in full.
+                Text("Moved to GitStrip's holding area. Deleting it permanently is recommended.")
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    .frame(minWidth: 180, idealWidth: 260, maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    @ViewBuilder private var heldButtons: some View {
+        Button("Delete Permanently") { model.deleteHeldPermanently() }
+        Button("Move Back…") { model.restoreHeld() }
+        Button("Report it") { model.showHeldNotice = true }
+            .buttonStyle(.borderedProminent).tint(Theme.signal)
     }
 
     private func title(count: Int, name: String, malicious: Bool, warnOnly: Bool) -> String {
@@ -349,12 +369,12 @@ struct FindingDetailView: View {
 
     private var decisionButtons: some View {
         let keep = model.decisions[finding.id] == .keep
-        return HStack(spacing: 10) {
+        let buttons = Group {
             Button {
                 model.decide(finding, .strip)
             } label: {
                 Label(keep ? String(localized: "Strip this (recommended)") : String(localized: "Will be stripped ✓"), systemImage: "scissors")
-                    .frame(minWidth: 200)
+                    .frame(minWidth: 180)
             }
             .controlSize(.large)
             .buttonStyle(.borderedProminent)
@@ -367,6 +387,10 @@ struct FindingDetailView: View {
             }
             .controlSize(.large)
             .tint(Theme.hook)
+        }
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) { buttons }
+            VStack(alignment: .leading, spacing: 8) { buttons }
         }
     }
 
@@ -475,17 +499,41 @@ struct ActionBar: View {
     @Environment(AppModel.self) private var model
     let report: ScanReport
 
+    private var isArchive: Bool { model.workspace?.isArchive ?? true }
+
     var body: some View {
+        // One row when there is room; in a narrow window the status goes above the buttons.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                status.fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 12)
+                buttons
+            }
+            VStack(alignment: .leading, spacing: 10) {
+                status.fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 12) {
+                    Spacer(minLength: 0)
+                    buttons
+                }
+            }
+        }
+        .padding(.horizontal, 16).padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.bar)
+    }
+
+    @ViewBuilder private var status: some View {
         let strip = model.toStrip.count
         let keep = model.toKeep.count
-        let isArchive = model.workspace?.isArchive ?? true
-        HStack(spacing: 12) {
-            if report.strippable.isEmpty {
-                (isArchive ? Text("Nothing to strip. You can still save a hardened copy: configs rebuilt, .sample hooks removed, executable bits cleared.")
-                           : Text("Nothing to strip in this folder."))
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-            } else {
+        if report.strippable.isEmpty {
+            (isArchive ? Text("Nothing to strip. You can still save a hardened copy: configs rebuilt, .sample hooks removed, executable bits cleared.")
+                       : Text("Nothing to strip in this folder."))
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                // Wraps rather than asking for a whole line, so the buttons can stay beside it.
+                .frame(minWidth: 220, idealWidth: 320, maxWidth: .infinity, alignment: .leading)
+        } else {
+            HStack(spacing: 12) {
                 Text("\(strip) to strip · \(keep) kept")
                     .font(.callout.weight(.medium))
                 if keep > 0 {
@@ -495,29 +543,29 @@ struct ActionBar: View {
                     Button("Strip All") { model.stripAll() }
                 }
             }
-            Spacer()
-            if model.record != nil && model.held == nil {
-                Button { model.showReportForm = true } label: { Label("Report Details…", systemImage: "person.text.rectangle") }
-                    .help("Who sent it and how, screenshots, and the PDF report for the police")
-            }
-            if model.held == nil, model.isMalicious, model.workspace?.isArchive == false {
-                Button("Move Folder to Holding Area") { model.holdOriginal() }
-            }
-            Button("Start Over") { model.reset() }
-            if !report.strippable.isEmpty || isArchive {
-                Button {
-                    model.stripAndSave()
-                } label: {
-                    Label(isArchive ? String(localized: "Strip & Save Clean Copy…") : String(localized: "Strip in Place…"), systemImage: "scissors")
-                }
-                .controlSize(.large)
-                .buttonStyle(.borderedProminent)
-                .tint(Theme.ink)
-                .keyboardShortcut(.defaultAction)
-            }
         }
-        .padding(.horizontal, 16).padding(.vertical, 12)
-        .background(.bar)
+    }
+
+    @ViewBuilder private var buttons: some View {
+        if model.record != nil && model.held == nil {
+            Button { model.showReportForm = true } label: { Label("Report Details…", systemImage: "person.text.rectangle") }
+                .help("Who sent it and how, screenshots, and the PDF report for the police")
+        }
+        if model.held == nil, model.isMalicious, model.workspace?.isArchive == false {
+            Button("Move Folder to Holding Area") { model.holdOriginal() }
+        }
+        Button("Start Over") { model.reset() }
+        if !report.strippable.isEmpty || isArchive {
+            Button {
+                model.stripAndSave()
+            } label: {
+                Label(isArchive ? String(localized: "Strip & Save Clean Copy…") : String(localized: "Strip in Place…"), systemImage: "scissors")
+            }
+            .controlSize(.large)
+            .buttonStyle(.borderedProminent)
+            .tint(Theme.ink)
+            .keyboardShortcut(.defaultAction)
+        }
     }
 }
 

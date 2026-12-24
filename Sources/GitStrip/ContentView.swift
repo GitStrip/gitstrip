@@ -565,10 +565,10 @@ struct VerdictBand<Actions: View>: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 5) {
                 Text(verbatim: title).font(Theme.display(24)).foregroundStyle(.white)
-                    .lineLimit(2)
+                    .lineLimit(3).fixedSize(horizontal: false, vertical: true)
                 if let subtitle {
                     Text(verbatim: subtitle).font(.callout).foregroundStyle(.white.opacity(0.88))
-                        .lineLimit(4).textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
                 }
             }
             .layoutPriority(1)
