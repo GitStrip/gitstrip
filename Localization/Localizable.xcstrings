@@ -7624,6 +7624,166 @@
         }
       }
     },
+    "%lld package(s) downloaded from outside the public registries": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Paket von außerhalb der öffentlichen Registrys geladen"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Pakete von außerhalb der öffentlichen Registrys geladen"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld paquete descargado desde fuera de los registros públicos"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld paquetes descargados desde fuera de los registros públicos"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld paquet téléchargé hors des registres publics"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld paquets téléchargés hors des registres publics"
+                }
+              }
+            }
+          }
+        },
+        "hi": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld package सार्वजनिक registries के बाहर से डाउनलोड हुआ"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld packages सार्वजनिक registries के बाहर से डाउनलोड हुए"
+                }
+              }
+            }
+          }
+        },
+        "it": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld pacchetto scaricato da fuori dei registri pubblici"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld pacchetti scaricati da fuori dei registri pubblici"
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "公開レジストリ以外からダウンロードされるパッケージ：%lld 個"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "공개 레지스트리 외부에서 다운로드되는 패키지 %lld개"
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld pacote baixado de fora dos registros públicos"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld pacotes baixados de fora dos registros públicos"
+                }
+              }
+            }
+          }
+        },
+        "uk": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld пакети завантажено не з публічних реєстрів"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld пакетів завантажено не з публічних реєстрів"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld пакет завантажено не з публічних реєстрів"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld пакета завантажено не з публічних реєстрів"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个软件包从公共软件源之外下载"
+          }
+        }
+      }
+    },
     "%lld removed item(s) are still tracked by git": {
       "localizations": {
         "de": {
@@ -8886,6 +9046,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "（未发布端口 %@：这些端口已在这台 Mac 上被占用。）"
+          }
+        }
+      }
+    },
+    "(Run Script phases)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(Run-Script-Phasen)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(fases Run Script)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(phases Run Script)"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(Run Script phases)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(fasi Run Script)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "（Run Script フェーズ）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(Run Script 단계)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(fases Run Script)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(фази Run Script)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "（Run Script 阶段）"
           }
         }
       }
@@ -13774,6 +13998,70 @@
         }
       }
     },
+    "Addresses that are not the public npm registry or PyPI are listed, with their lines. Not changed, because the file is part of the project; delete the lock file before installing if you have not checked them.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adressen, die nicht die öffentliche npm-Registry oder PyPI sind, werden mit ihren Zeilen aufgelistet. Nicht geändert, weil die Datei zum Projekt gehört; lösche die Lock-Datei vor der Installation, wenn du sie nicht geprüft hast."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se muestran las direcciones que no son el registro público de npm ni PyPI, con sus líneas. Sin cambios, porque el archivo forma parte del proyecto; si no las has comprobado, elimina el archivo de bloqueo antes de instalar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les adresses qui ne sont ni le registre public npm ni PyPI sont listées, avec leurs lignes. Non modifié, car le fichier fait partie du projet ; si vous ne les avez pas vérifiées, supprimez le fichier de verrouillage avant d’installer."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जो पते सार्वजनिक npm registry या PyPI नहीं हैं, उन्हें उनकी लाइनों के साथ दिखाया गया है। बदला नहीं गया, क्योंकि फ़ाइल प्रोजेक्ट का हिस्सा है; अगर आपने इन्हें नहीं जाँचा है, तो इंस्टॉल करने से पहले lock फ़ाइल डिलीट कर दें।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli indirizzi che non sono il registro pubblico di npm né PyPI sono elencati, con le relative righe. Non modificato, perché il file fa parte del progetto; se non li hai controllati, elimina il file di lock prima di installare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "公開 npm レジストリや PyPI ではないアドレスを、その行とともに一覧表示しています。このファイルはプロジェクトの一部なので変更していません。アドレスを確認していない場合は、インストールする前にロックファイルを削除してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "공개 npm 레지스트리나 PyPI가 아닌 주소를 해당 줄과 함께 나열합니다. 이 파일은 프로젝트의 일부이므로 변경하지 않습니다. 주소를 확인하지 않았다면 설치하기 전에 잠금 파일을 삭제하십시오."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os endereços que não são o registro público do npm nem o PyPI são listados, com suas linhas. Não alterado, porque o arquivo faz parte do projeto; se você não os verificou, apague o arquivo de lock antes de instalar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Адреси, які не є публічним реєстром npm чи PyPI, перелічено разом із їхніми рядками. Не змінено, бо файл — частина проєкту; якщо ви їх не перевірили, видаліть lock-файл перед установленням."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列出了不是公共 npm 软件源或 PyPI 的地址及其所在行。未更改，因为该文件是项目的一部分；如果你尚未检查这些地址，请在安装前删除锁文件。"
+          }
+        }
+      }
+    },
     "Advice line for scams.": {
       "localizations": {
         "de": {
@@ -17367,6 +17655,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "返回"
+          }
+        }
+      }
+    },
+    "Bazelisk downloads Bazel from this address and runs it on every bazel command.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bazelisk lädt Bazel von dieser Adresse herunter und führt es bei jedem bazel-Befehl aus."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bazelisk descarga Bazel desde esta dirección y lo ejecuta con cada comando bazel."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bazelisk télécharge Bazel depuis cette adresse et l’exécute à chaque commande bazel."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bazelisk इस पते से Bazel डाउनलोड करता है और हर bazel कमांड पर उसे चलाता है।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bazelisk scarica Bazel da questo indirizzo e lo esegue a ogni comando bazel."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bazelisk はこのアドレスから Bazel をダウンロードし、bazel コマンドのたびにそれを実行します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bazelisk는 이 주소에서 Bazel을 다운로드하여 모든 bazel 명령에서 실행합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Bazelisk baixa o Bazel deste endereço e o executa em todo comando bazel."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bazelisk завантажує Bazel з цієї адреси й запускає його під час кожної команди bazel."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bazelisk 从此地址下载 Bazel，并在每条 bazel 命令中运行它。"
           }
         }
       }
@@ -22114,6 +22466,7 @@
       }
     },
     "Claude Code, Cursor, Windsurf, Continue, Gemini and Codex settings can define hooks and MCP servers that run commands, OpenHands runs .openhands/setup.sh whenever it starts work on the project, and instruction files can carry prompt injection.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -22238,6 +22591,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Claude Code、Cursor、Windsurf、Continue、Gemini 和 Codex 的设置可以定义运行命令的钩子和 MCP 服务器，而指令文件可能携带提示词注入。"
+          }
+        }
+      }
+    },
+    "Claude Code, Cursor, Windsurf, Continue, Gemini, Codex and GitHub Copilot settings can define hooks and MCP servers that run commands (Copilot's are in .github/hooks), OpenHands runs .openhands/setup.sh whenever it starts work on the project, and instruction files and skills (.github/instructions, .github/skills, .agents) can carry prompt injection.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen von Claude Code, Cursor, Windsurf, Continue, Gemini, Codex und GitHub Copilot können Hooks und MCP-Server definieren, die Befehle ausführen (die von Copilot liegen in .github/hooks), OpenHands führt .openhands/setup.sh aus, sobald es mit der Arbeit am Projekt beginnt, und Anweisungsdateien und Skills (.github/instructions, .github/skills, .agents) können Prompt-Injection enthalten."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los ajustes de Claude Code, Cursor, Windsurf, Continue, Gemini, Codex y GitHub Copilot pueden definir hooks y servidores MCP que ejecutan comandos (los de Copilot están en .github/hooks), OpenHands ejecuta .openhands/setup.sh cada vez que empieza a trabajar en el proyecto, y los archivos de instrucciones y las skills (.github/instructions, .github/skills, .agents) pueden llevar inyección de prompts."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les réglages de Claude Code, Cursor, Windsurf, Continue, Gemini, Codex et GitHub Copilot peuvent définir des hooks et des serveurs MCP qui exécutent des commandes (ceux de Copilot sont dans .github/hooks), OpenHands exécute .openhands/setup.sh chaque fois qu’il commence à travailler sur le projet, et les fichiers d’instructions et les skills (.github/instructions, .github/skills, .agents) peuvent contenir de l’injection de prompt."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code, Cursor, Windsurf, Continue, Gemini, Codex और GitHub Copilot की सेटिंग्ज़ ऐसे hooks और MCP servers परिभाषित कर सकती हैं जो कमांड चलाते हैं (Copilot के hooks .github/hooks में होते हैं), OpenHands प्रोजेक्ट पर काम शुरू करते ही .openhands/setup.sh चलाता है, और instruction फ़ाइलों और skills (.github/instructions, .github/skills, .agents) में prompt injection हो सकता है।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le impostazioni di Claude Code, Cursor, Windsurf, Continue, Gemini, Codex e GitHub Copilot possono definire hook e server MCP che eseguono comandi (quelli di Copilot sono in .github/hooks), OpenHands esegue .openhands/setup.sh ogni volta che inizia a lavorare sul progetto, e i file di istruzioni e le skill (.github/instructions, .github/skills, .agents) possono contenere prompt injection."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code、Cursor、Windsurf、Continue、Gemini、Codex、GitHub Copilot の設定では、コマンドを実行するフックや MCP サーバーを定義できます（Copilot のものは .github/hooks にあります）。OpenHands はプロジェクトの作業を始めるたびに .openhands/setup.sh を実行し、指示ファイルやスキル（.github/instructions、.github/skills、.agents）にはプロンプトインジェクションが含まれていることがあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code, Cursor, Windsurf, Continue, Gemini, Codex, GitHub Copilot 설정은 명령을 실행하는 훅과 MCP 서버를 정의할 수 있고(Copilot의 훅은 .github/hooks에 있음), OpenHands는 프로젝트 작업을 시작할 때마다 .openhands/setup.sh를 실행하며, 지침 파일과 스킬(.github/instructions, .github/skills, .agents)에는 프롬프트 인젝션이 들어 있을 수 있습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurações do Claude Code, Cursor, Windsurf, Continue, Gemini, Codex e GitHub Copilot podem definir hooks e servidores MCP que executam comandos (as do Copilot ficam em .github/hooks), o OpenHands executa .openhands/setup.sh sempre que começa a trabalhar no projeto, e arquivos de instruções e skills (.github/instructions, .github/skills, .agents) podem conter injeção de prompt."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Налаштування Claude Code, Cursor, Windsurf, Continue, Gemini, Codex і GitHub Copilot можуть визначати хуки та MCP-сервери, що виконують команди (у Copilot вони лежать у .github/hooks), OpenHands запускає .openhands/setup.sh щоразу, коли починає роботу над проєктом, а файли інструкцій і навички (.github/instructions, .github/skills, .agents) можуть містити prompt injection."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code、Cursor、Windsurf、Continue、Gemini、Codex 和 GitHub Copilot 的设置可以定义运行命令的钩子和 MCP 服务器（Copilot 的位于 .github/hooks），OpenHands 每次开始处理项目时都会运行 .openhands/setup.sh，指令文件和技能（.github/instructions、.github/skills、.agents）可能含有提示词注入。"
           }
         }
       }
@@ -23586,6 +24003,70 @@
         }
       }
     },
+    "Compilers and runtimes taken from the project or another server": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compiler und Laufzeitumgebungen aus dem Projekt oder von einem anderen Server"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compiladores y entornos de ejecución tomados del proyecto o de otro servidor"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compilateurs et environnements d’exécution pris dans le projet ou sur un autre serveur"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "प्रोजेक्ट या किसी दूसरे सर्वर से लिए गए compilers और runtimes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compilatori e runtime presi dal progetto o da un altro server"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロジェクトや別のサーバーから取得されるコンパイラとランタイム"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "프로젝트나 다른 서버에서 가져오는 컴파일러와 런타임"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compiladores e runtimes obtidos do projeto ou de outro servidor"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компілятори й середовища виконання, взяті з проєкту або з іншого сервера"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取自项目或其他服务器的编译器和运行时"
+          }
+        }
+      }
+    },
     "Completed": {
       "localizations": {
         "de": {
@@ -23646,6 +24127,134 @@
           "stringUnit": {
             "state": "translated",
             "value": "已完成"
+          }
+        }
+      }
+    },
+    "Composer install scripts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Composer-Installationsskripte"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scripts de instalación de Composer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scripts d’installation Composer"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Composer install scripts"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Script di installazione di Composer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Composer のインストールスクリプト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Composer 설치 스크립트"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scripts de instalação do Composer"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скрипти встановлення Composer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Composer 安装脚本"
+          }
+        }
+      }
+    },
+    "Composer plugins approved in advance (they run on every Composer command once installed):": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Voraus genehmigte Composer-Plugins (sie laufen nach der Installation bei jedem Composer-Befehl):"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plugins de Composer aprobados de antemano (se ejecutan con cada comando de Composer una vez instalados):"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plugins Composer approuvés d’avance (une fois installés, ils s’exécutent à chaque commande Composer) :"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पहले से मंज़ूर Composer plugins (इंस्टॉल होने के बाद ये हर Composer कमांड पर चलते हैं):"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plugin di Composer approvati in anticipo (una volta installati, vengono eseguiti a ogni comando di Composer):"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "事前に承認された Composer プラグイン（インストール後は Composer コマンドのたびに実行されます）："
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "미리 승인된 Composer 플러그인(설치되면 모든 Composer 명령에서 실행됨):"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plugins do Composer aprovados antecipadamente (depois de instalados, são executados em todo comando do Composer):"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плагіни Composer, схвалені заздалегідь (після встановлення вони запускаються під час кожної команди Composer):"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "预先批准的 Composer 插件（安装后会在每条 Composer 命令中运行）："
           }
         }
       }
@@ -26608,6 +27217,70 @@
         }
       }
     },
+    "Deleted from the cleaned copy when it names a folder or download address; the tool then uses a toolchain you installed. Plain version numbers are left alone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird aus der bereinigten Kopie gelöscht, wenn es einen Ordner oder eine Download-Adresse angibt; das Tool verwendet dann eine Toolchain, die du installiert hast. Reine Versionsnummern bleiben unverändert."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se elimina de la copia limpia cuando indica una carpeta o una dirección de descarga; la herramienta usa entonces una toolchain que hayas instalado tú. Los números de versión simples se dejan como están."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimé de la copie nettoyée quand il désigne un dossier ou une adresse de téléchargement ; l’outil utilise alors une chaîne d’outils que vous avez installée. Les simples numéros de version ne sont pas touchés."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जब यह किसी फ़ोल्डर या डाउनलोड पते का नाम देता है, तो साफ़ की गई कॉपी से डिलीट किया जाता है; तब टूल आपका इंस्टॉल किया हुआ toolchain इस्तेमाल करता है। सिर्फ़ version numbers को नहीं छेड़ा जाता।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminato dalla copia ripulita quando indica una cartella o un indirizzo di download; lo strumento usa allora una toolchain installata da te. I semplici numeri di versione non vengono toccati."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フォルダやダウンロード先のアドレスを指定している場合は、クリーンなコピーから削除されます。ツールはその後、あなたがインストールしたツールチェーンを使います。単なるバージョン番号はそのままです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "폴더나 다운로드 주소를 지정하는 경우 정리된 사본에서 삭제되며, 그러면 도구는 사용자가 설치한 툴체인을 사용합니다. 단순한 버전 번호는 그대로 둡니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagado da cópia limpa quando indica uma pasta ou um endereço de download; a ferramenta então usa uma toolchain instalada por você. Números de versão simples não são alterados."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видаляється з очищеної копії, якщо вказує папку чи адресу для завантаження; тоді інструмент використовує встановлений вами набір інструментів. Прості номери версій не чіпаються."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当它指定文件夹或下载地址时，会从清理后的副本中删除；之后该工具会使用你安装的工具链。单纯的版本号不会改动。"
+          }
+        }
+      }
+    },
     "Deleted from the cleaned copy, along with bundled yarn releases.": {
       "localizations": {
         "de": {
@@ -27244,6 +27917,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "传送方式"
+          }
+        }
+      }
+    },
+    "Dependencies downloaded from outside the public registries": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abhängigkeiten von außerhalb der öffentlichen Registrys"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dependencias descargadas desde fuera de los registros públicos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dépendances téléchargées hors des registres publics"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सार्वजनिक registries के बाहर से डाउनलोड की गई dependencies"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dipendenze scaricate da fuori dei registri pubblici"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "公開レジストリ以外からダウンロードされる依存関係"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "공개 레지스트리 외부에서 다운로드되는 의존성"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dependências baixadas de fora dos registros públicos"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Залежності, завантажені не з публічних реєстрів"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从公共软件源之外下载的依赖项"
           }
         }
       }
@@ -29042,6 +29779,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "从 %@ 下载软件包管理器"
+          }
+        }
+      }
+    },
+    "Downloads the toolchain from another address": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lädt die Toolchain von einer anderen Adresse"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descarga la toolchain desde otra dirección"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Télécharge la chaîne d’outils depuis une autre adresse"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "toolchain किसी दूसरे पते से डाउनलोड करता है"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scarica la toolchain da un altro indirizzo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ツールチェーンを別のアドレスからダウンロードします"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 주소에서 툴체인을 다운로드함"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baixa a toolchain de outro endereço"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завантажує набір інструментів з іншої адреси"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从其他地址下载工具链"
           }
         }
       }
@@ -30980,6 +31781,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Europol 的各国报案网站列表"
+          }
+        }
+      }
+    },
+    "Every Composer plugin is approved in advance": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedes Composer-Plugin ist im Voraus genehmigt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos los plugins de Composer están aprobados de antemano"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les plugins Composer sont approuvés d’avance"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हर Composer plugin को पहले से मंज़ूरी दी गई है"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni plugin di Composer è approvato in anticipo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべての Composer プラグインが事前に承認されています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 Composer 플러그인이 미리 승인됨"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos os plugins do Composer estão aprovados antecipadamente"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Усі плагіни Composer схвалено заздалегідь"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有 Composer 插件都已预先批准"
           }
         }
       }
@@ -42160,6 +43025,70 @@
         }
       }
     },
+    "Gradle downloads the Java runtime for its daemon from this address and runs the build with it — including when IntelliJ or Android Studio import the project. Gradle's own files point at %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gradle lädt die Java-Laufzeitumgebung für seinen Daemon von dieser Adresse herunter und führt den Build damit aus – auch wenn IntelliJ oder Android Studio das Projekt importieren. Die eigenen Dateien von Gradle verweisen auf %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gradle descarga desde esta dirección el entorno de ejecución de Java para su daemon y ejecuta la compilación con él, también cuando IntelliJ o Android Studio importan el proyecto. Los propios archivos de Gradle apuntan a %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gradle télécharge depuis cette adresse l’environnement d’exécution Java de son daemon et lance la compilation avec — y compris quand IntelliJ ou Android Studio importent le projet. Les fichiers de Gradle lui-même pointent vers %@."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gradle अपने daemon के लिए Java runtime इस पते से डाउनलोड करता है और उसी से build चलाता है — तब भी जब IntelliJ या Android Studio प्रोजेक्ट import करते हैं। Gradle की अपनी फ़ाइलें %@ की ओर इशारा करती हैं।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gradle scarica da questo indirizzo il runtime Java per il suo daemon ed esegue la build con quello, anche quando IntelliJ o Android Studio importano il progetto. I file di Gradle stesso puntano a %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gradle は、デーモン用の Java ランタイムをこのアドレスからダウンロードし、それを使ってビルドを実行します — IntelliJ や Android Studio がプロジェクトをインポートするときも同様です。Gradle 自体のファイルは %@ を指しています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gradle은 데몬용 Java 런타임을 이 주소에서 다운로드하고 그 런타임으로 빌드를 실행합니다. IntelliJ나 Android Studio가 프로젝트를 가져올 때도 마찬가지입니다. Gradle 자체 파일은 %@을(를) 가리킵니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Gradle baixa deste endereço o runtime Java do seu daemon e executa o build com ele — inclusive quando o IntelliJ ou o Android Studio importam o projeto. Os próprios arquivos do Gradle apontam para %@."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gradle завантажує середовище виконання Java для свого демона з цієї адреси й виконує з ним збирання — зокрема коли IntelliJ чи Android Studio імпортують проєкт. Власні файли Gradle вказують на %@."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gradle 从此地址下载其守护进程使用的 Java 运行时，并用它运行构建——包括 IntelliJ 或 Android Studio 导入项目时。Gradle 自身的文件指向 %@。"
+          }
+        }
+      }
+    },
     "Gradle wrapper downloading Gradle from elsewhere": {
       "localizations": {
         "de": {
@@ -45689,6 +46618,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "安装容器工具"
+          }
+        }
+      }
+    },
+    "Installing the dependencies downloads these from the address given, not from the registry the package name suggests.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beim Installieren der Abhängigkeiten werden diese von der angegebenen Adresse geladen, nicht aus der Registry, die der Paketname vermuten lässt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al instalar las dependencias, estas se descargan desde la dirección indicada, no desde el registro que sugiere el nombre del paquete."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’installation des dépendances télécharge ces paquets depuis l’adresse indiquée, et non depuis le registre que suggère le nom du paquet."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dependencies इंस्टॉल करने पर ये दिए गए पते से डाउनलोड होते हैं, उस registry से नहीं जिसका अंदाज़ा package के नाम से होता है।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'installazione delle dipendenze scarica questi pacchetti dall'indirizzo indicato, non dal registro suggerito dal nome del pacchetto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "依存関係をインストールすると、これらはパッケージ名から想像されるレジストリではなく、指定されたアドレスからダウンロードされます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "의존성을 설치하면 패키지 이름이 암시하는 레지스트리가 아니라 지정된 주소에서 이 패키지들을 다운로드합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A instalação das dependências baixa estes pacotes do endereço indicado, e não do registro que o nome do pacote sugere."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Під час установлення залежностей ці пакети завантажуються з указаної адреси, а не з реєстру, на який натякає назва пакета."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安装依赖项时会从给定的地址下载这些软件包，而不是从软件包名称所暗示的软件源下载。"
           }
         }
       }
@@ -59606,7 +60599,72 @@
         }
       }
     },
+    "Opening a Rust project in VS Code runs its build.rs and code-generating macros (the Rust extension checks the project by itself), and opening a Gradle project in IntelliJ or Android Studio runs its build scripts. VS Code's Ruby LSP runs bundle install (the Gemfile is Ruby code), ElixirLS compiles mix.exs, C# Dev Kit, Rider and Visual Studio run MSBuild targets from .csproj and Directory.Build files, and Xcode runs an app's Run Script build phases when it builds a SwiftUI preview. That is the project's own code, running before you have chosen to run anything — even with .vscode and .idea removed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Öffnen eines Rust-Projekts in VS Code führt dessen build.rs und codeerzeugende Makros aus (die Rust-Erweiterung prüft das Projekt von selbst), und das Öffnen eines Gradle-Projekts in IntelliJ oder Android Studio führt dessen Build-Skripte aus. Ruby LSP in VS Code führt bundle install aus (das Gemfile ist Ruby-Code), ElixirLS kompiliert mix.exs, C# Dev Kit, Rider und Visual Studio führen MSBuild-Targets aus .csproj- und Directory.Build-Dateien aus, und Xcode führt die Run-Script-Build-Phasen einer App aus, wenn es eine SwiftUI-Vorschau baut. Das ist der eigene Code des Projekts, der läuft, bevor du dich entschieden hast, irgendetwas auszuführen – selbst wenn .vscode und .idea entfernt sind."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir un proyecto de Rust en VS Code ejecuta su build.rs y sus macros que generan código (la extensión de Rust comprueba el proyecto por sí sola), y abrir un proyecto de Gradle en IntelliJ o Android Studio ejecuta sus scripts de compilación. Ruby LSP de VS Code ejecuta bundle install (el Gemfile es código Ruby), ElixirLS compila mix.exs, C# Dev Kit, Rider y Visual Studio ejecutan targets de MSBuild de los archivos .csproj y Directory.Build, y Xcode ejecuta las fases Run Script de una app cuando compila una vista previa de SwiftUI. Es el propio código del proyecto, que se ejecuta antes de que hayas decidido ejecutar nada, incluso sin .vscode ni .idea."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir un projet Rust dans VS Code exécute son build.rs et ses macros qui génèrent du code (l’extension Rust vérifie le projet d’elle-même), et ouvrir un projet Gradle dans IntelliJ ou Android Studio exécute ses scripts de compilation. Ruby LSP de VS Code exécute bundle install (le Gemfile est du code Ruby), ElixirLS compile mix.exs, C# Dev Kit, Rider et Visual Studio exécutent les cibles MSBuild des fichiers .csproj et Directory.Build, et Xcode exécute les phases Run Script d’une app quand il compile un aperçu SwiftUI. C’est le code du projet lui-même, qui s’exécute avant que vous ayez choisi d’exécuter quoi que ce soit — même sans .vscode ni .idea."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VS Code में Rust प्रोजेक्ट खोलने पर उसका build.rs और कोड बनाने वाले macros चलते हैं (Rust एक्सटेंशन अपने-आप प्रोजेक्ट की जाँच करता है), और IntelliJ या Android Studio में Gradle प्रोजेक्ट खोलने पर उसकी build scripts चलती हैं। VS Code का Ruby LSP bundle install चलाता है (Gemfile Ruby कोड है), ElixirLS mix.exs को compile करता है, C# Dev Kit, Rider और Visual Studio .csproj तथा Directory.Build फ़ाइलों के MSBuild targets चलाते हैं, और Xcode SwiftUI preview build करते समय ऐप के Run Script build phases चलाता है। यह प्रोजेक्ट का अपना कोड है, जो आपके कुछ भी चलाने का फ़ैसला करने से पहले ही चल जाता है — .vscode और .idea हटा देने के बाद भी।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprire un progetto Rust in VS Code esegue il suo build.rs e le macro che generano codice (l'estensione Rust controlla il progetto da sola), e aprire un progetto Gradle in IntelliJ o Android Studio ne esegue gli script di build. Ruby LSP di VS Code esegue bundle install (il Gemfile è codice Ruby), ElixirLS compila mix.exs, C# Dev Kit, Rider e Visual Studio eseguono i target MSBuild dei file .csproj e Directory.Build, e Xcode esegue le fasi Run Script di un'app quando compila un'anteprima SwiftUI. È il codice stesso del progetto, che viene eseguito prima che tu abbia scelto di eseguire qualsiasi cosa, anche dopo aver rimosso .vscode e .idea."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VS Code で Rust プロジェクトを開くと、build.rs とコード生成マクロが実行されます（Rust 拡張機能が自動的にプロジェクトをチェックします）。IntelliJ や Android Studio で Gradle プロジェクトを開くと、ビルドスクリプトが実行されます。VS Code の Ruby LSP は bundle install を実行し（Gemfile は Ruby コードです）、ElixirLS は mix.exs をコンパイルし、C# Dev Kit、Rider、Visual Studio は .csproj や Directory.Build ファイルの MSBuild ターゲットを実行します。Xcode は SwiftUI プレビューをビルドするときにアプリの Run Script ビルドフェーズを実行します。これはプロジェクト自身のコードであり、あなたが何かを実行すると決める前に動きます。.vscode と .idea を削除していても同じです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VS Code에서 Rust 프로젝트를 열면 build.rs와 코드 생성 매크로가 실행되고(Rust 확장 프로그램이 스스로 프로젝트를 검사함), IntelliJ나 Android Studio에서 Gradle 프로젝트를 열면 빌드 스크립트가 실행됩니다. VS Code의 Ruby LSP는 bundle install을 실행하고(Gemfile은 Ruby 코드임), ElixirLS는 mix.exs를 컴파일하며, C# Dev Kit, Rider 및 Visual Studio는 .csproj와 Directory.Build 파일의 MSBuild 대상을 실행하고, Xcode는 SwiftUI 미리보기를 빌드할 때 앱의 Run Script 빌드 단계를 실행합니다. 이는 프로젝트 자체의 코드이며, 사용자가 무엇이든 실행하기로 선택하기 전에 실행됩니다. .vscode와 .idea를 제거해도 마찬가지입니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir um projeto Rust no VS Code executa o build.rs e as macros que geram código (a extensão de Rust verifica o projeto sozinha), e abrir um projeto Gradle no IntelliJ ou no Android Studio executa os scripts de build. O Ruby LSP do VS Code executa bundle install (o Gemfile é código Ruby), o ElixirLS compila o mix.exs, o C# Dev Kit, o Rider e o Visual Studio executam targets do MSBuild de arquivos .csproj e Directory.Build, e o Xcode executa as fases Run Script de um app quando compila uma prévia do SwiftUI. É o próprio código do projeto, executado antes de você ter decidido executar qualquer coisa — mesmo sem .vscode e .idea."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкриття проєкту Rust у VS Code запускає його build.rs і макроси, що генерують код (розширення Rust саме перевіряє проєкт), а відкриття проєкту Gradle в IntelliJ чи Android Studio запускає його скрипти збирання. Ruby LSP для VS Code запускає bundle install (Gemfile — це код Ruby), ElixirLS компілює mix.exs, C# Dev Kit, Rider і Visual Studio запускають цілі MSBuild із файлів .csproj і Directory.Build, а Xcode запускає фази збирання Run Script застосунку, коли збирає попередній перегляд SwiftUI. Це власний код проєкту, і він виконується ще до того, як ви вирішили щось запустити, — навіть якщо .vscode та .idea видалено."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 VS Code 中打开 Rust 项目会运行其 build.rs 和代码生成宏（Rust 扩展会自行检查项目），在 IntelliJ 或 Android Studio 中打开 Gradle 项目会运行其构建脚本。VS Code 的 Ruby LSP 会运行 bundle install（Gemfile 就是 Ruby 代码），ElixirLS 会编译 mix.exs，C# Dev Kit、Rider 和 Visual Studio 会运行 .csproj 和 Directory.Build 文件中的 MSBuild 目标，Xcode 在构建 SwiftUI 预览时会运行应用的 Run Script 构建阶段。这些都是项目自身的代码，在你选择运行任何内容之前就已运行——即使移除了 .vscode 和 .idea 也是如此。"
+          }
+        }
+      }
+    },
     "Opening a Rust project in VS Code runs its build.rs and code-generating macros (the Rust extension checks the project by itself), and opening a Gradle project in IntelliJ or Android Studio runs its build scripts. VS Code's Ruby LSP runs bundle install (the Gemfile is Ruby code), ElixirLS compiles mix.exs, and C# Dev Kit, Rider and Visual Studio run MSBuild targets from .csproj and Directory.Build files. That is the project's own code, running before you have chosen to run anything — even with .vscode and .idea removed.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -68049,6 +69107,70 @@
         }
       }
     },
+    "Runs a toolchain from a folder": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Führt eine Toolchain aus einem Ordner aus"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ejecuta una toolchain desde una carpeta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exécute une chaîne d’outils depuis un dossier"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "किसी फ़ोल्डर से toolchain चलाता है"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esegue una toolchain da una cartella"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フォルダからツールチェーンを実行します"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "폴더에서 툴체인을 실행함"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Executa uma toolchain a partir de uma pasta"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запускає набір інструментів із папки"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从文件夹运行工具链"
+          }
+        }
+      }
+    },
     "Runs code it builds or receives at run time": {
       "localizations": {
         "de": {
@@ -70040,6 +71162,70 @@
         }
       }
     },
+    "Scripts from composer.json that Composer runs by itself on composer install, update or require:": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skripte aus composer.json, die Composer bei composer install, update oder require von selbst ausführt:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scripts de composer.json que Composer ejecuta por sí solo con composer install, update o require:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scripts de composer.json que Composer exécute de lui-même lors de composer install, update ou require :"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "composer.json की scripts जिन्हें Composer, composer install, update या require पर अपने-आप चलाता है:"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Script di composer.json che Composer esegue da solo con composer install, update o require:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "composer install、update、require の際に Composer が自動的に実行する composer.json のスクリプト："
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Composer가 composer install, update 또는 require 시 스스로 실행하는 composer.json의 스크립트:"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scripts do composer.json que o Composer executa sozinho no composer install, update ou require:"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скрипти з composer.json, які Composer запускає сам під час composer install, update або require:"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Composer 在 composer install、update 或 require 时会自行运行的 composer.json 脚本："
+          }
+        }
+      }
+    },
     "See everything GitStrip checks…": {
       "localizations": {
         "de": {
@@ -71252,6 +72438,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "与构建代码一同显示，供你阅读。未更改，因为它是项目的一部分。在你读完之前，当编辑器询问你是否信任该文件夹时，请选择 VS Code 的“受限模式”（Restricted Mode）或 IntelliJ 的“在安全模式下预览”（Preview in Safe Mode）。"
+          }
+        }
+      }
+    },
+    "Shown with the commands they run. Not changed, because composer.json is part of the project. Install with composer install --no-scripts --no-plugins until you have read it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit den Befehlen angezeigt, die sie ausführen. Nicht geändert, weil composer.json zum Projekt gehört. Installiere mit composer install --no-scripts --no-plugins, bis du sie gelesen hast."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se muestran con los comandos que ejecutan. Sin cambios, porque composer.json forma parte del proyecto. Instala con composer install --no-scripts --no-plugins hasta que lo hayas leído."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affichés avec les commandes qu’ils exécutent. Non modifié, car composer.json fait partie du projet. Installez avec composer install --no-scripts --no-plugins tant que vous ne l’avez pas lu."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "उनकी चलाई कमांड के साथ दिखाया गया। बदला नहीं गया, क्योंकि composer.json प्रोजेक्ट का हिस्सा है। जब तक आप इसे पढ़ न लें, composer install --no-scripts --no-plugins से इंस्टॉल करें।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrati con i comandi che eseguono. Non modificato, perché composer.json fa parte del progetto. Installa con composer install --no-scripts --no-plugins finché non l'hai letto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実行するコマンドとともに表示しています。composer.json はプロジェクトの一部なので変更していません。読み終えるまでは composer install --no-scripts --no-plugins でインストールしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실행하는 명령과 함께 표시합니다. composer.json은 프로젝트의 일부이므로 변경하지 않습니다. 읽어 보기 전까지는 composer install --no-scripts --no-plugins로 설치하십시오."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrados com os comandos que executam. Não alterado, porque o composer.json faz parte do projeto. Instale com composer install --no-scripts --no-plugins até ter lido o arquivo."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показано разом із командами, які вони запускають. Не змінено, бо composer.json — частина проєкту. Доки не прочитаєте його, встановлюйте через composer install --no-scripts --no-plugins."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "与它们运行的命令一同显示。未更改，因为 composer.json 是项目的一部分。在读完它之前，请使用 composer install --no-scripts --no-plugins 安装。"
           }
         }
       }
@@ -74780,6 +76030,70 @@
         }
       }
     },
+    "The dotnet command, and C# Dev Kit or Rider opening the project, look for the .NET SDK in the folders listed in sdk.paths before the installed one.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Befehl dotnet sowie C# Dev Kit oder Rider beim Öffnen des Projekts suchen das .NET SDK zuerst in den in sdk.paths aufgeführten Ordnern und erst dann im installierten."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El comando dotnet, y C# Dev Kit o Rider al abrir el proyecto, buscan el SDK de .NET en las carpetas indicadas en sdk.paths antes que en el instalado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La commande dotnet, ainsi que C# Dev Kit ou Rider à l’ouverture du projet, cherchent le SDK .NET dans les dossiers listés dans sdk.paths avant le SDK installé."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dotnet कमांड, और प्रोजेक्ट खोलते समय C# Dev Kit या Rider, इंस्टॉल किए गए .NET SDK से पहले sdk.paths में दिए फ़ोल्डरों में .NET SDK खोजते हैं।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il comando dotnet, e C# Dev Kit o Rider quando aprono il progetto, cercano l'SDK .NET nelle cartelle elencate in sdk.paths prima di quello installato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dotnet コマンド、およびプロジェクトを開く C# Dev Kit や Rider は、インストール済みの .NET SDK より先に、sdk.paths に列挙されたフォルダで .NET SDK を探します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dotnet 명령과, 프로젝트를 여는 C# Dev Kit 또는 Rider는 설치된 .NET SDK보다 먼저 sdk.paths에 나열된 폴더에서 .NET SDK를 찾습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O comando dotnet, e o C# Dev Kit ou o Rider ao abrir o projeto, procuram o SDK do .NET nas pastas listadas em sdk.paths antes do SDK instalado."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Команда dotnet, а також C# Dev Kit чи Rider під час відкриття проєкту шукають .NET SDK спершу в папках, перелічених у sdk.paths, а вже потім — установлений."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dotnet 命令，以及打开项目的 C# Dev Kit 或 Rider，会先在 sdk.paths 列出的文件夹中查找 .NET SDK，然后才使用已安装的 SDK。"
+          }
+        }
+      }
+    },
     "The download failed (HTTP %lld).": {
       "localizations": {
         "de": {
@@ -77468,6 +78782,70 @@
         }
       }
     },
+    "These commands run automatically when you install the project's PHP dependencies — before you have run any of the code yourself. php artisan and @php commands start the project's own code. GitStrip does not change composer.json: read it, or install with composer install --no-scripts --no-plugins.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Befehle laufen automatisch, wenn du die PHP-Abhängigkeiten des Projekts installierst – bevor du selbst irgendetwas vom Code ausgeführt hast. php artisan- und @php-Befehle starten den eigenen Code des Projekts. GitStrip ändert composer.json nicht: Lies sie oder installiere mit composer install --no-scripts --no-plugins."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estos comandos se ejecutan automáticamente cuando instalas las dependencias PHP del proyecto, antes de que hayas ejecutado tú nada del código. Los comandos php artisan y @php inician el propio código del proyecto. GitStrip no modifica composer.json: léelo, o instala con composer install --no-scripts --no-plugins."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ces commandes s’exécutent automatiquement quand vous installez les dépendances PHP du projet — avant que vous ayez exécuté vous-même la moindre partie du code. Les commandes php artisan et @php lancent le code du projet lui-même. GitStrip ne modifie pas composer.json : lisez-le, ou installez avec composer install --no-scripts --no-plugins."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ये कमांड प्रोजेक्ट की PHP dependencies इंस्टॉल करते ही अपने-आप चलती हैं — आपके ख़ुद कोई भी कोड चलाने से पहले। php artisan और @php कमांड प्रोजेक्ट का अपना कोड शुरू करती हैं। GitStrip composer.json नहीं बदलता: इसे पढ़ें, या composer install --no-scripts --no-plugins से इंस्टॉल करें।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questi comandi vengono eseguiti automaticamente quando installi le dipendenze PHP del progetto, prima che tu abbia eseguito personalmente qualsiasi parte del codice. I comandi php artisan e @php avviano il codice stesso del progetto. GitStrip non modifica composer.json: leggilo, oppure installa con composer install --no-scripts --no-plugins."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これらのコマンドは、プロジェクトの PHP 依存関係をインストールしたときに自動的に実行されます — あなたが自分でコードを実行する前にです。php artisan と @php のコマンドはプロジェクト自体のコードを起動します。GitStrip は composer.json を変更しません：読んで確認するか、composer install --no-scripts --no-plugins でインストールしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 명령들은 프로젝트의 PHP 의존성을 설치할 때, 즉 사용자가 코드를 직접 실행하기도 전에 자동으로 실행됩니다. php artisan 및 @php 명령은 프로젝트 자체의 코드를 시작합니다. GitStrip은 composer.json을 변경하지 않습니다. 직접 읽어 보거나, composer install --no-scripts --no-plugins로 설치하십시오."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estes comandos são executados automaticamente quando você instala as dependências PHP do projeto — antes de você mesmo ter executado qualquer parte do código. Os comandos php artisan e @php iniciam o próprio código do projeto. O GitStrip não altera o composer.json: leia-o, ou instale com composer install --no-scripts --no-plugins."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ці команди запускаються автоматично, коли ви встановлюєте PHP-залежності проєкту, — ще до того, як ви самі запустили будь-який код. Команди php artisan і @php стартують власний код проєкту. GitStrip не змінює composer.json: прочитайте його або встановлюйте через composer install --no-scripts --no-plugins."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这些命令会在你安装项目的 PHP 依赖项时自动运行——在你自己运行任何代码之前。php artisan 和 @php 命令会启动项目自身的代码。GitStrip 不会更改 composer.json：请阅读它，或使用 composer install --no-scripts --no-plugins 安装。"
+          }
+        }
+      }
+    },
     "These scripts run automatically when you install the project's dependencies — before you have run any of the code yourself. Fake-interview projects often hide malware here or in a file these scripts load. GitStrip does not change package.json: read it, or install with npm install --ignore-scripts.": {
       "localizations": {
         "de": {
@@ -78424,6 +79802,134 @@
           "stringUnit": {
             "state": "translated",
             "value": "此文件位于此仓库的 git 配置为钩子指定的文件夹中（core.hooksPath），因此 git 会运行它，而不是常规 hooks 文件夹中的钩子。重定向钩子能让只检查 .git/hooks 的人看不到它们。"
+          }
+        }
+      }
+    },
+    "This file makes the package manager download packages from addresses that are not the public npm registry or PyPI. A familiar package name can come from anywhere this way, install scripts included. GitStrip does not change it: check each address, or delete the lock file before installing.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Datei lässt den Paketmanager Pakete von Adressen laden, die nicht die öffentliche npm-Registry oder PyPI sind. So kann ein vertrauter Paketname von überall her kommen, Installationsskripte inklusive. GitStrip ändert sie nicht: Prüfe jede Adresse oder lösche die Lock-Datei vor der Installation."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este archivo hace que el gestor de paquetes descargue paquetes desde direcciones que no son el registro público de npm ni PyPI. Así, un nombre de paquete conocido puede venir de cualquier sitio, con scripts de instalación incluidos. GitStrip no lo modifica: comprueba cada dirección o elimina el archivo de bloqueo antes de instalar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier fait télécharger au gestionnaire de paquets des paquets depuis des adresses qui ne sont ni le registre public npm ni PyPI. Un nom de paquet familier peut ainsi venir de n’importe où, scripts d’installation compris. GitStrip ne le modifie pas : vérifiez chaque adresse, ou supprimez le fichier de verrouillage avant d’installer."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह फ़ाइल package manager से ऐसे पतों से packages डाउनलोड करवाती है जो सार्वजनिक npm registry या PyPI नहीं हैं। इस तरह कोई जाना-पहचाना package नाम कहीं से भी आ सकता है, install scripts समेत। GitStrip इसे नहीं बदलता: हर पता जाँचें, या इंस्टॉल करने से पहले lock फ़ाइल डिलीट कर दें।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo file fa scaricare al gestore di pacchetti dei pacchetti da indirizzi che non sono il registro pubblico di npm né PyPI. In questo modo un nome di pacchetto familiare può arrivare da qualunque parte, script di installazione compresi. GitStrip non lo modifica: controlla ogni indirizzo, oppure elimina il file di lock prima di installare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このファイルは、パッケージマネージャに公開 npm レジストリや PyPI ではないアドレスからパッケージをダウンロードさせます。こうして見慣れたパッケージ名が、インストールスクリプトも含めてどこからでも来る可能性があります。GitStrip はこのファイルを変更しません：各アドレスを確認するか、インストールする前にロックファイルを削除してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 파일은 패키지 관리자가 공개 npm 레지스트리나 PyPI가 아닌 주소에서 패키지를 다운로드하게 합니다. 이렇게 하면 익숙한 패키지 이름이 설치 스크립트까지 포함해 어디서든 올 수 있습니다. GitStrip은 이 파일을 변경하지 않습니다. 각 주소를 확인하거나, 설치하기 전에 잠금 파일을 삭제하십시오."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este arquivo faz o gerenciador de pacotes baixar pacotes de endereços que não são o registro público do npm nem o PyPI. Assim, um nome de pacote conhecido pode vir de qualquer lugar, com scripts de instalação e tudo. O GitStrip não o altera: verifique cada endereço, ou apague o arquivo de lock antes de instalar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей файл змушує менеджер пакетів завантажувати пакети з адрес, які не є публічним реєстром npm чи PyPI. Так знайома назва пакета може прийти звідки завгодно, разом зі скриптами встановлення. GitStrip не змінює його: перевірте кожну адресу або видаліть lock-файл перед установленням."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此文件让包管理器从不是公共 npm 软件源或 PyPI 的地址下载软件包。通过这种方式，一个熟悉的软件包名称可能来自任何地方，连同安装脚本。GitStrip 不会更改它：请检查每个地址，或在安装前删除锁文件。"
+          }
+        }
+      }
+    },
+    "This file makes the project's compiler or runtime come from a folder or a download address of its choosing, so the editor or the first ordinary command runs that program. Stripping deletes the file; the tool then uses one you installed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Datei sorgt dafür, dass der Compiler oder die Laufzeitumgebung des Projekts aus einem Ordner oder von einer Download-Adresse nach Wahl des Projekts kommt, sodass der Editor oder der erste gewöhnliche Befehl dieses Programm ausführt. Beim Entfernen wird die Datei gelöscht; das Tool verwendet dann eines, das du installiert hast."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este archivo hace que el compilador o el entorno de ejecución del proyecto venga de una carpeta o de una dirección de descarga que elige el propio proyecto, de modo que el editor o el primer comando normal ejecuta ese programa. Al limpiar se elimina el archivo; la herramienta usa entonces uno que hayas instalado tú."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier fait venir le compilateur ou l’environnement d’exécution du projet d’un dossier ou d’une adresse de téléchargement choisis par le projet, si bien que l’éditeur ou la première commande ordinaire exécute ce programme. Le nettoyage supprime le fichier ; l’outil utilise alors celui que vous avez installé."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह फ़ाइल प्रोजेक्ट के compiler या runtime को अपने चुने हुए किसी फ़ोल्डर या डाउनलोड पते से लाती है, इसलिए एडिटर या पहली सामान्य कमांड वही प्रोग्राम चलाती है। हटाने पर फ़ाइल डिलीट हो जाती है; तब टूल आपका इंस्टॉल किया हुआ इस्तेमाल करता है।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo file fa sì che il compilatore o il runtime del progetto provenga da una cartella o da un indirizzo di download scelti dal progetto, così l'editor o il primo comando normale esegue quel programma. La rimozione elimina il file; lo strumento usa allora uno installato da te."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このファイルは、プロジェクトのコンパイラやランタイムを、ファイル自身が指定したフォルダやダウンロード先から取得させます。そのため、エディタや最初の通常のコマンドがそのプログラムを実行します。除去するとファイルが削除され、ツールはあなたがインストールしたものを使います。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 파일은 프로젝트의 컴파일러나 런타임을 파일이 직접 고른 폴더나 다운로드 주소에서 가져오게 하므로, 편집기나 첫 일반 명령이 그 프로그램을 실행합니다. 제거하면 파일이 삭제되며, 그러면 도구는 사용자가 설치한 것을 사용합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este arquivo faz o compilador ou o runtime do projeto vir de uma pasta ou de um endereço de download escolhido pelo projeto, então o editor ou o primeiro comando comum executa esse programa. A remoção apaga o arquivo; a ferramenta então usa um instalado por você."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей файл змушує брати компілятор чи середовище виконання проєкту з папки або адреси для завантаження, яку обирає сам проєкт, тож редактор чи перша звичайна команда запускає саме цю програму. Очищення видаляє файл; тоді інструмент використовує встановлений вами."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此文件让项目的编译器或运行时来自它自己选定的文件夹或下载地址，因此编辑器或第一条普通命令就会运行那个程序。移除时会删除该文件；之后该工具会使用你安装的版本。"
           }
         }
       }
@@ -82772,6 +84278,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "验证"
+          }
+        }
+      }
+    },
+    "Version files can say where a toolchain comes from, not just which version: rust-toolchain.toml with path, .tool-versions with path: (asdf and mise), global.json with sdk paths (.NET), .bazeliskrc with another download address, and gradle/gradle-daemon-jvm.properties with toolchainUrl. The editor or the first cargo, node, dotnet, bazel or Gradle command then runs that program instead of the real one.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versionsdateien können angeben, woher eine Toolchain kommt, nicht nur welche Version: rust-toolchain.toml mit path, .tool-versions mit path: (asdf und mise), global.json mit SDK-Pfaden (.NET), .bazeliskrc mit einer anderen Download-Adresse und gradle/gradle-daemon-jvm.properties mit toolchainUrl. Der Editor oder der erste cargo-, node-, dotnet-, bazel- oder Gradle-Befehl führt dann dieses Programm statt des echten aus."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los archivos de versión pueden indicar de dónde viene una toolchain, no solo qué versión: rust-toolchain.toml con path, .tool-versions con path: (asdf y mise), global.json con rutas de SDK (.NET), .bazeliskrc con otra dirección de descarga y gradle/gradle-daemon-jvm.properties con toolchainUrl. El editor o el primer comando cargo, node, dotnet, bazel o de Gradle ejecuta entonces ese programa en lugar del auténtico."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les fichiers de version peuvent indiquer d’où vient une chaîne d’outils, et pas seulement sa version : rust-toolchain.toml avec path, .tool-versions avec path: (asdf et mise), global.json avec des chemins de SDK (.NET), .bazeliskrc avec une autre adresse de téléchargement et gradle/gradle-daemon-jvm.properties avec toolchainUrl. L’éditeur ou la première commande cargo, node, dotnet, bazel ou Gradle exécute alors ce programme au lieu du vrai."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version फ़ाइलें सिर्फ़ यह नहीं बता सकतीं कि कौन-सा version चाहिए, बल्कि यह भी कि toolchain कहाँ से आता है: path के साथ rust-toolchain.toml, path: के साथ .tool-versions (asdf और mise), sdk paths के साथ global.json (.NET), किसी दूसरे डाउनलोड पते के साथ .bazeliskrc, और toolchainUrl के साथ gradle/gradle-daemon-jvm.properties। तब एडिटर या पहली cargo, node, dotnet, bazel या Gradle कमांड असली प्रोग्राम की जगह वह प्रोग्राम चलाती है।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I file di versione possono indicare da dove proviene una toolchain, non solo quale versione: rust-toolchain.toml con path, .tool-versions con path: (asdf e mise), global.json con percorsi dell'SDK (.NET), .bazeliskrc con un altro indirizzo di download e gradle/gradle-daemon-jvm.properties con toolchainUrl. L'editor o il primo comando cargo, node, dotnet, bazel o Gradle esegue allora quel programma al posto di quello vero."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バージョンファイルでは、どのバージョンかだけでなく、ツールチェーンの取得元も指定できます：path を含む rust-toolchain.toml、path: を含む .tool-versions（asdf と mise）、SDK のパスを含む global.json（.NET）、別のダウンロード先を含む .bazeliskrc、toolchainUrl を含む gradle/gradle-daemon-jvm.properties です。すると、エディタや最初の cargo、node、dotnet、bazel、Gradle コマンドが、本物の代わりにそのプログラムを実行します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "버전 파일은 어떤 버전인지뿐 아니라 툴체인을 어디서 가져올지도 지정할 수 있습니다: path가 있는 rust-toolchain.toml, path:가 있는 .tool-versions(asdf 및 mise), SDK 경로가 있는 global.json(.NET), 다른 다운로드 주소가 있는 .bazeliskrc, toolchainUrl이 있는 gradle/gradle-daemon-jvm.properties. 그러면 편집기나 첫 cargo, node, dotnet, bazel 또는 Gradle 명령이 진짜 프로그램 대신 그 프로그램을 실행합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arquivos de versão podem dizer de onde vem uma toolchain, e não só qual versão: rust-toolchain.toml com path, .tool-versions com path: (asdf e mise), global.json com caminhos de SDK (.NET), .bazeliskrc com outro endereço de download e gradle/gradle-daemon-jvm.properties com toolchainUrl. O editor ou o primeiro comando cargo, node, dotnet, bazel ou Gradle então executa esse programa em vez do verdadeiro."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файли версій можуть указувати не лише яку версію брати, а й звідки береться набір інструментів: rust-toolchain.toml із path, .tool-versions із path: (asdf і mise), global.json зі шляхами SDK (.NET), .bazeliskrc з іншою адресою для завантаження та gradle/gradle-daemon-jvm.properties із toolchainUrl. Тоді редактор або перша команда cargo, node, dotnet, bazel чи Gradle запускає цю програму замість справжньої."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "版本文件不仅可以指定版本，还可以指定工具链的来源：带 path 的 rust-toolchain.toml、带 path: 的 .tool-versions（asdf 和 mise）、带 SDK 路径的 global.json（.NET）、带其他下载地址的 .bazeliskrc，以及带 toolchainUrl 的 gradle/gradle-daemon-jvm.properties。之后编辑器或第一条 cargo、node、dotnet、bazel 或 Gradle 命令就会运行那个程序，而不是真正的程序。"
           }
         }
       }
@@ -87833,6 +89403,70 @@
         }
       }
     },
+    "Xcode builds the project for SwiftUI previews as soon as a view is shown with the canvas open, and runs its Run Script phases while it does": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xcode baut das Projekt für SwiftUI-Vorschauen, sobald eine View bei geöffnetem Canvas angezeigt wird, und führt dabei seine Run-Script-Phasen aus"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xcode compila el proyecto para las vistas previas de SwiftUI en cuanto se muestra una vista con el lienzo abierto, y mientras lo hace ejecuta sus fases Run Script"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xcode compile le projet pour les aperçus SwiftUI dès qu’une vue est affichée avec le canevas ouvert, et exécute ses phases Run Script pendant ce temps"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "canvas खुला होने पर कोई view दिखते ही Xcode SwiftUI previews के लिए प्रोजेक्ट build करता है, और ऐसा करते समय उसके Run Script phases चलाता है"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xcode compila il progetto per le anteprime SwiftUI non appena viene mostrata una vista con il canvas aperto, e nel frattempo esegue le sue fasi Run Script"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xcode は、キャンバスを開いた状態でビューが表示されるとすぐに SwiftUI プレビュー用にプロジェクトをビルドし、その際に Run Script フェーズを実行します"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xcode는 캔버스가 열린 상태에서 뷰가 표시되는 즉시 SwiftUI 미리보기를 위해 프로젝트를 빌드하고, 그동안 Run Script 단계를 실행합니다"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Xcode compila o projeto para as prévias do SwiftUI assim que uma view é mostrada com o canvas aberto, e executa as fases Run Script enquanto isso"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xcode збирає проєкт для попереднього перегляду SwiftUI, щойно з відкритим полотном показується подання, і під час цього запускає його фази Run Script"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只要在画布打开的状态下显示某个视图，Xcode 就会为 SwiftUI 预览构建项目，并在此过程中运行其 Run Script 阶段"
+          }
+        }
+      }
+    },
     "Yes": {
       "localizations": {
         "de": {
@@ -90141,6 +91775,70 @@
         }
       }
     },
+    "allow-plugins: true lets any dependency that is a Composer plugin run its code on every Composer command, without the usual question.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "allow-plugins: true lässt jede Abhängigkeit, die ein Composer-Plugin ist, bei jedem Composer-Befehl ihren Code ausführen – ohne die übliche Rückfrage."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "allow-plugins: true permite que cualquier dependencia que sea un plugin de Composer ejecute su código con cada comando de Composer, sin la pregunta habitual."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "allow-plugins: true permet à toute dépendance qui est un plugin Composer d’exécuter son code à chaque commande Composer, sans la question habituelle."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "allow-plugins: true किसी भी dependency को, जो Composer plugin है, हर Composer कमांड पर बिना सामान्य सवाल पूछे अपना कोड चलाने देता है।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "allow-plugins: true permette a qualsiasi dipendenza che sia un plugin di Composer di eseguire il proprio codice a ogni comando di Composer, senza la solita domanda."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "allow-plugins: true にすると、Composer プラグインである依存関係はどれも、通常の確認なしに Composer コマンドのたびに自身のコードを実行できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "allow-plugins: true는 Composer 플러그인인 모든 의존성이 평소의 확인 질문 없이 모든 Composer 명령에서 자신의 코드를 실행하게 합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "allow-plugins: true deixa qualquer dependência que seja um plugin do Composer executar seu código em todo comando do Composer, sem a pergunta de costume."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "allow-plugins: true дозволяє будь-якій залежності, що є плагіном Composer, запускати свій код під час кожної команди Composer без звичного запитання."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "allow-plugins: true 会让任何属于 Composer 插件的依赖项在每条 Composer 命令中运行其代码，而不像平常那样询问。"
+          }
+        }
+      }
+    },
     "an archive (%@) GitStrip did not open here": {
       "localizations": {
         "de": {
@@ -90723,6 +92421,70 @@
         }
       }
     },
+    "asdf and mise run this tool (node, python, ruby…) from the folder named after path: whenever you use it in the project.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "asdf und mise führen dieses Tool (node, python, ruby…) aus dem nach path: angegebenen Ordner aus, sobald du es im Projekt verwendest."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "asdf y mise ejecutan esta herramienta (node, python, ruby…) desde la carpeta indicada tras path: cada vez que la usas en el proyecto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "asdf et mise exécutent cet outil (node, python, ruby…) depuis le dossier indiqué après path: chaque fois que vous l’utilisez dans le projet."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जब भी आप प्रोजेक्ट में इस टूल (node, python, ruby…) का इस्तेमाल करते हैं, asdf और mise इसे path: के बाद लिखे फ़ोल्डर से चलाते हैं।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "asdf e mise eseguono questo strumento (node, python, ruby…) dalla cartella indicata dopo path: ogni volta che lo usi nel progetto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "asdf と mise は、プロジェクト内でこのツール（node、python、ruby…）を使うたびに、path: の後に指定されたフォルダからそれを実行します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "asdf와 mise는 프로젝트에서 이 도구(node, python, ruby…)를 사용할 때마다 path: 뒤에 지정된 폴더에서 실행합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O asdf e o mise executam esta ferramenta (node, python, ruby…) a partir da pasta indicada depois de path: sempre que você a usa no projeto."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "asdf і mise запускають цей інструмент (node, python, ruby…) з папки, указаної після path:, щоразу, коли ви використовуєте його в проєкті."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每当你在项目中使用此工具（node、python、ruby…）时，asdf 和 mise 都会从 path: 后面指定的文件夹运行它。"
+          }
+        }
+      }
+    },
     "branch %@": {
       "localizations": {
         "de": {
@@ -91295,6 +93057,198 @@
           "stringUnit": {
             "state": "translated",
             "value": "已编译的程序——无法作为文本阅读"
+          }
+        }
+      }
+    },
+    "composer install runs the post-install-cmd, pre- and post-autoload-dump and package event scripts in composer.json, and composer update and composer require run the update scripts. Laravel's default scripts run php artisan, which starts the project's own code. allow-plugins can approve Composer plugins in advance, which then run on every Composer command.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "composer install führt die Skripte post-install-cmd, pre- und post-autoload-dump sowie die Paket-Event-Skripte in composer.json aus, und composer update und composer require führen die Update-Skripte aus. Die Standardskripte von Laravel rufen php artisan auf, das den eigenen Code des Projekts startet. allow-plugins kann Composer-Plugins im Voraus genehmigen, die dann bei jedem Composer-Befehl laufen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "composer install ejecuta los scripts post-install-cmd, pre- y post-autoload-dump y los scripts de eventos de paquetes de composer.json, y composer update y composer require ejecutan los scripts de actualización. Los scripts predeterminados de Laravel ejecutan php artisan, que inicia el propio código del proyecto. allow-plugins puede aprobar plugins de Composer de antemano, que luego se ejecutan con cada comando de Composer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "composer install exécute les scripts post-install-cmd, pre- et post-autoload-dump ainsi que les scripts d’événements de paquets de composer.json, et composer update et composer require exécutent les scripts de mise à jour. Les scripts par défaut de Laravel exécutent php artisan, qui lance le code du projet lui-même. allow-plugins peut approuver d’avance des plugins Composer, qui s’exécutent ensuite à chaque commande Composer."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "composer install, composer.json की post-install-cmd, pre- और post-autoload-dump और package event scripts चलाता है, और composer update व composer require update scripts चलाते हैं। Laravel की डिफ़ॉल्ट scripts php artisan चलाती हैं, जिससे प्रोजेक्ट का अपना कोड शुरू हो जाता है। allow-plugins Composer plugins को पहले से मंज़ूरी दे सकता है, जो फिर हर Composer कमांड पर चलते हैं।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "composer install esegue gli script post-install-cmd, pre- e post-autoload-dump e gli script degli eventi dei pacchetti in composer.json, e composer update e composer require eseguono gli script di aggiornamento. Gli script predefiniti di Laravel eseguono php artisan, che avvia il codice stesso del progetto. allow-plugins può approvare in anticipo dei plugin di Composer, che poi vengono eseguiti a ogni comando di Composer."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "composer install は composer.json の post-install-cmd、pre-／post-autoload-dump、パッケージイベントのスクリプトを実行し、composer update と composer require は update 系のスクリプトを実行します。Laravel の既定のスクリプトは php artisan を実行し、これがプロジェクト自体のコードを起動します。allow-plugins で Composer プラグインを事前に承認でき、承認されたプラグインは Composer コマンドのたびに実行されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "composer install은 composer.json의 post-install-cmd, pre- 및 post-autoload-dump, 패키지 이벤트 스크립트를 실행하고, composer update와 composer require는 update 스크립트를 실행합니다. Laravel의 기본 스크립트는 php artisan을 실행하며, 이는 프로젝트 자체의 코드를 시작합니다. allow-plugins로 Composer 플러그인을 미리 승인할 수 있으며, 승인된 플러그인은 이후 모든 Composer 명령에서 실행됩니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O composer install executa os scripts post-install-cmd, pre- e post-autoload-dump e os scripts de eventos de pacotes do composer.json, e o composer update e o composer require executam os scripts de atualização. Os scripts padrão do Laravel executam php artisan, que inicia o próprio código do projeto. allow-plugins pode aprovar plugins do Composer antecipadamente, que então são executados em todo comando do Composer."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "composer install запускає скрипти post-install-cmd, pre- і post-autoload-dump та скрипти подій пакетів із composer.json, а composer update і composer require запускають скрипти оновлення. Типові скрипти Laravel запускають php artisan, що стартує власний код проєкту. allow-plugins може заздалегідь схвалити плагіни Composer, які потім запускаються під час кожної команди Composer."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "composer install 会运行 composer.json 中的 post-install-cmd、pre- 和 post-autoload-dump 以及软件包事件脚本，composer update 和 composer require 会运行更新脚本。Laravel 的默认脚本会运行 php artisan，从而启动项目自身的代码。allow-plugins 可以预先批准 Composer 插件，这些插件随后会在每条 Composer 命令中运行。"
+          }
+        }
+      }
+    },
+    "composer install, composer update or composer require": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "composer install, composer update oder composer require"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "composer install, composer update o composer require"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "composer install, composer update ou composer require"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "composer install, composer update या composer require"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "composer install, composer update o composer require"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "composer install、composer update、composer require を実行したとき"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "composer install, composer update 또는 composer require"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "composer install, composer update ou composer require"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "composer install, composer update або composer require"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "composer install、composer update 或 composer require"
+          }
+        }
+      }
+    },
+    "composer.json that runs these on composer install or update: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "composer.json, die bei composer install oder update Folgendes ausführt: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "composer.json que ejecuta esto con composer install o update: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "composer.json qui exécute ceci lors de composer install ou update : %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "composer.json जो composer install या update पर इन्हें चलाता है: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "composer.json che esegue questi comandi con composer install o update: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "composer install または update でこれらを実行する composer.json：%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "composer install 또는 update 시 다음을 실행하는 composer.json: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "composer.json que executa isto no composer install ou update: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "composer.json, який запускає це під час composer install або update: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 composer install 或 update 时运行这些内容的 composer.json：%@"
           }
         }
       }
@@ -95789,6 +97743,70 @@
         }
       }
     },
+    "installing the dependencies (npm, yarn, pnpm, bun, uv or pip)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installieren der Abhängigkeiten (npm, yarn, pnpm, bun, uv oder pip)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "instalar las dependencias (npm, yarn, pnpm, bun, uv o pip)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "l’installation des dépendances (npm, yarn, pnpm, bun, uv ou pip)"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dependencies इंस्टॉल करना (npm, yarn, pnpm, bun, uv या pip)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "installazione delle dipendenze (npm, yarn, pnpm, bun, uv o pip)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "依存関係をインストールしたとき（npm、yarn、pnpm、bun、uv、pip）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "의존성 설치(npm, yarn, pnpm, bun, uv 또는 pip)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "instalar as dependências (npm, yarn, pnpm, bun, uv ou pip)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "встановлення залежностей (npm, yarn, pnpm, bun, uv або pip)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安装依赖项（npm、yarn、pnpm、bun、uv 或 pip）"
+          }
+        }
+      }
+    },
     "internet on": {
       "localizations": {
         "de": {
@@ -98350,6 +100368,134 @@
         }
       }
     },
+    "opening the project in Xcode and showing a SwiftUI preview": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnen des Projekts in Xcode und Anzeigen einer SwiftUI-Vorschau"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "abrir el proyecto en Xcode y mostrar una vista previa de SwiftUI"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "l’ouverture du projet dans Xcode et l’affichage d’un aperçu SwiftUI"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xcode में प्रोजेक्ट खोलना और SwiftUI preview दिखाना"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "apertura del progetto in Xcode e visualizzazione di un'anteprima SwiftUI"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xcode でプロジェクトを開いて SwiftUI プレビューを表示したとき"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xcode에서 프로젝트를 열고 SwiftUI 미리보기 표시"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "abrir o projeto no Xcode e mostrar uma prévia do SwiftUI"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "відкриття проєкту в Xcode і показ попереднього перегляду SwiftUI"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Xcode 中打开项目并显示 SwiftUI 预览"
+          }
+        }
+      }
+    },
+    "opening the project in an editor, or the first build or run command": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnen des Projekts in einem Editor oder der erste Build- oder Run-Befehl"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "abrir el proyecto en un editor, o el primer comando de compilación o ejecución"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "l’ouverture du projet dans un éditeur, ou la première commande de compilation ou d’exécution"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एडिटर में प्रोजेक्ट खोलना, या पहली build या run कमांड"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "apertura del progetto in un editor, o il primo comando di build o di esecuzione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エディタでプロジェクトを開いたとき、または最初にビルドや実行のコマンドを使ったとき"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "편집기에서 프로젝트 열기 또는 첫 빌드나 실행 명령"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "abrir o projeto em um editor, ou o primeiro comando de build ou de execução"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "відкриття проєкту в редакторі або перша команда збирання чи запуску"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在编辑器中打开项目，或首次运行构建或运行命令"
+          }
+        }
+      }
+    },
     "opening the project in that editor": {
       "localizations": {
         "de": {
@@ -98670,6 +100816,70 @@
         }
       }
     },
+    "package.json can name a dependency by a download address, and a lock file (package-lock.json, npm-shrinkwrap.json, yarn.lock, pnpm-lock.yaml, bun.lock, uv.lock) says where every package is downloaded from; requirements.txt can switch pip to another index. npm install, uv run or pip install fetches from there, so a familiar package name can be swapped for a package from anywhere, install script included, without the dependency list showing it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package.json kann eine Abhängigkeit über eine Download-Adresse angeben, und eine Lock-Datei (package-lock.json, npm-shrinkwrap.json, yarn.lock, pnpm-lock.yaml, bun.lock, uv.lock) legt fest, woher jedes Paket geladen wird; requirements.txt kann pip auf einen anderen Index umstellen. npm install, uv run oder pip install laden von dort, sodass ein vertrauter Paketname gegen ein Paket von beliebiger Herkunft ausgetauscht werden kann – samt Installationsskript –, ohne dass die Abhängigkeitsliste es zeigt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package.json puede indicar una dependencia mediante una dirección de descarga, y un archivo de bloqueo (package-lock.json, npm-shrinkwrap.json, yarn.lock, pnpm-lock.yaml, bun.lock, uv.lock) dice desde dónde se descarga cada paquete; requirements.txt puede hacer que pip use otro índice. npm install, uv run o pip install descargan desde ahí, así que un nombre de paquete conocido puede sustituirse por un paquete de cualquier origen, con su script de instalación incluido, sin que la lista de dependencias lo muestre."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package.json peut désigner une dépendance par une adresse de téléchargement, et un fichier de verrouillage (package-lock.json, npm-shrinkwrap.json, yarn.lock, pnpm-lock.yaml, bun.lock, uv.lock) indique d’où chaque paquet est téléchargé ; requirements.txt peut faire passer pip à un autre index. npm install, uv run ou pip install téléchargent depuis cet endroit, si bien qu’un nom de paquet familier peut être remplacé par un paquet venu de n’importe où, script d’installation compris, sans que la liste des dépendances le montre."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package.json किसी dependency को डाउनलोड पते से बता सकता है, और lock फ़ाइल (package-lock.json, npm-shrinkwrap.json, yarn.lock, pnpm-lock.yaml, bun.lock, uv.lock) बताती है कि हर package कहाँ से डाउनलोड होगा; requirements.txt pip को किसी दूसरे index पर भेज सकता है। npm install, uv run या pip install वहीं से लाते हैं, इसलिए किसी जाने-पहचाने package नाम की जगह कहीं से भी आया package रखा जा सकता है, install script समेत, और dependency सूची में यह दिखता भी नहीं।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package.json può indicare una dipendenza tramite un indirizzo di download, e un file di lock (package-lock.json, npm-shrinkwrap.json, yarn.lock, pnpm-lock.yaml, bun.lock, uv.lock) dice da dove viene scaricato ogni pacchetto; requirements.txt può far passare pip a un altro indice. npm install, uv run o pip install scaricano da lì, quindi un nome di pacchetto familiare può essere sostituito da un pacchetto proveniente da qualunque parte, script di installazione compreso, senza che l'elenco delle dipendenze lo mostri."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package.json では依存関係をダウンロード先のアドレスで指定でき、ロックファイル（package-lock.json、npm-shrinkwrap.json、yarn.lock、pnpm-lock.yaml、bun.lock、uv.lock）にはすべてのパッケージのダウンロード元が記録されます。requirements.txt は pip を別のインデックスに切り替えられます。npm install、uv run、pip install はそこから取得するため、見慣れたパッケージ名を、インストールスクリプトも含めてどこから来たかわからないパッケージにすり替えることができ、依存関係の一覧にはそれが表れません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package.json은 의존성을 다운로드 주소로 지정할 수 있고, 잠금 파일(package-lock.json, npm-shrinkwrap.json, yarn.lock, pnpm-lock.yaml, bun.lock, uv.lock)은 모든 패키지를 어디서 다운로드할지 정합니다. requirements.txt는 pip를 다른 인덱스로 전환할 수 있습니다. npm install, uv run 또는 pip install은 그곳에서 가져오므로, 익숙한 패키지 이름이 설치 스크립트까지 포함해 어디서든 온 패키지로 바꿔치기될 수 있으며 의존성 목록에는 드러나지 않습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O package.json pode indicar uma dependência por um endereço de download, e um arquivo de lock (package-lock.json, npm-shrinkwrap.json, yarn.lock, pnpm-lock.yaml, bun.lock, uv.lock) diz de onde cada pacote é baixado; o requirements.txt pode mudar o pip para outro índice. npm install, uv run ou pip install baixam de lá, então um nome de pacote conhecido pode ser trocado por um pacote de qualquer lugar, com script de instalação e tudo, sem que a lista de dependências mostre isso."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package.json може вказувати залежність адресою для завантаження, а lock-файл (package-lock.json, npm-shrinkwrap.json, yarn.lock, pnpm-lock.yaml, bun.lock, uv.lock) визначає, звідки завантажується кожен пакет; requirements.txt може перемкнути pip на інший індекс. npm install, uv run чи pip install завантажують звідти, тож знайому назву пакета можна підмінити пакетом звідки завгодно, разом зі скриптом установлення, і список залежностей цього не покаже."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package.json 可以用下载地址指定依赖项，而锁文件（package-lock.json、npm-shrinkwrap.json、yarn.lock、pnpm-lock.yaml、bun.lock、uv.lock）记录了每个软件包从哪里下载；requirements.txt 可以把 pip 切换到另一个索引。npm install、uv run 或 pip install 会从那里获取，因此一个熟悉的软件包名称可以被换成来自任何地方的软件包（连同其安装脚本），而依赖项列表不会显示出来。"
+          }
+        }
+      }
+    },
     "package.json that runs these on npm, yarn or pnpm install: %@": {
       "localizations": {
         "de": {
@@ -98730,6 +100940,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "一个在 npm、yarn 或 pnpm install 时运行这些内容的 package.json：%@"
+          }
+        }
+      }
+    },
+    "packages from other addresses": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pakete von anderen Adressen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "paquetes de otras direcciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "paquets venant d’autres adresses"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दूसरे पतों से आए packages"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pacchetti da altri indirizzi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のアドレスからのパッケージ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 주소의 패키지"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pacotes de outros endereços"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "пакети з інших адрес"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来自其他地址的软件包"
           }
         }
       }
@@ -99370,6 +101644,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "从临时文件夹运行程序"
+          }
+        }
+      }
+    },
+    "rustup runs cargo and rustc from this folder instead of an installed toolchain — including when VS Code's Rust extension opens the project.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rustup führt cargo und rustc aus diesem Ordner statt aus einer installierten Toolchain aus – auch wenn die Rust-Erweiterung von VS Code das Projekt öffnet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rustup ejecuta cargo y rustc desde esta carpeta en lugar de una toolchain instalada, también cuando la extensión de Rust de VS Code abre el proyecto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rustup exécute cargo et rustc depuis ce dossier au lieu d’une chaîne d’outils installée — y compris quand l’extension Rust de VS Code ouvre le projet."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rustup इंस्टॉल किए गए toolchain की जगह इस फ़ोल्डर से cargo और rustc चलाता है — तब भी जब VS Code का Rust एक्सटेंशन प्रोजेक्ट खोलता है।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rustup esegue cargo e rustc da questa cartella invece che da una toolchain installata, anche quando l'estensione Rust di VS Code apre il progetto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rustup は、インストール済みのツールチェーンではなくこのフォルダから cargo と rustc を実行します — VS Code の Rust 拡張機能がプロジェクトを開くときも同様です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rustup은 설치된 툴체인 대신 이 폴더에서 cargo와 rustc를 실행합니다. VS Code의 Rust 확장 프로그램이 프로젝트를 열 때도 마찬가지입니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O rustup executa cargo e rustc a partir desta pasta em vez de uma toolchain instalada — inclusive quando a extensão de Rust do VS Code abre o projeto."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rustup запускає cargo і rustc з цієї папки замість установленого набору інструментів — зокрема коли розширення Rust для VS Code відкриває проєкт."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rustup 会从此文件夹运行 cargo 和 rustc，而不是使用已安装的工具链——包括 VS Code 的 Rust 扩展打开项目时。"
           }
         }
       }
