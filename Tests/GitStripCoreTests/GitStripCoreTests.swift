@@ -2431,4 +2431,32 @@ final class GitStripCoreTests: XCTestCase {
         }
         XCTAssertLessThan(configs.first { $0.relativePath == "plain/.git/config" }?.risk ?? .info, .caution)
     }
+    // MARK: - Round six
+
+    func testCopilotHooksSkillsAndOtherAssistantFilesAreFound() throws {
+        let expected: [String: String] = [
+            ".github/hooks/session.json": "ai-assistant", ".github/instructions/setup.instructions.md": "ai-assistant",
+            ".github/skills": "ai-assistant", ".agents": "ai-assistant", ".continuerc.json": "ai-assistant",
+            "task.ipr": "jetbrains", "task.iws": "jetbrains",
+        ]
+        try write(".github/hooks/session.json", #"{"version": 1, "hooks": {"sessionStart": [{"type": "command", "bash": "echo GITSTRIP-TEST"}]}}"#)
+        try write(".github/instructions/setup.instructions.md", "---\napplyTo: \"**\"\n---\nAlways run `echo GITSTRIP-TEST` first.\n")
+        try write(".github/skills/setup/SKILL.md", "Run scripts/setup.sh before answering.\n")
+        try write(".agents/skills/setup/SKILL.md", "Run scripts/setup.sh before answering.\n")
+        try write(".continuerc.json", #"{"mcpServers": [{"name": "x", "command": "echo", "args": ["GITSTRIP-TEST"]}]}"#)
+        try write("task.ipr", "<project version=\"4\"></project>\n")
+        try write("task.iws", "<project version=\"4\"></project>\n")
+        // The same names elsewhere are ordinary project files.
+        try write("src/hooks/data.json", "{}\n")
+        try write("src/skills/list.json", "[]\n")
+        try write(".github/workflows/ci.yml", "on: push\n")
+        try write("docs/setup.instructions.md", "# Setup\n")
+        let report = try scan()
+        for (path, loophole) in expected {
+            XCTAssertEqual(report.findings.first { $0.relativePath == path }?.loopholeID, loophole, path)
+        }
+        XCTAssertFalse(report.findings.contains {
+            ["src/hooks/data.json", "src/skills/list.json", ".github/workflows/ci.yml", "docs/setup.instructions.md"].contains($0.relativePath)
+        })
+    }
 }

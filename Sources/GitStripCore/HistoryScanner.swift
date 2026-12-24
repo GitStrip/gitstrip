@@ -473,9 +473,14 @@ public enum HistoryScanner {
         }
 
         /// Risky items in a tree, with paths relative to it. Cached per tree and depth.
-        func riskyItems(tree: String, depth: Int, parent: String = "") throws -> [Item] {
-            // The parent's name matters only for .config/mise and .mvn.
-            let key = "\(tree):\(depth):\([".config", ".mvn"].contains(parent.lowercased()) ? parent.lowercased() : "")"
+        func riskyItems(tree: String, depth: Int, parent: String = "", grandparent: String = "") throws -> [Item] {
+            // The parent's name matters only for .config/mise, .mvn and .github, and the grandparent's
+            // only for .github/hooks and .github/instructions.
+            let parents = [grandparent, parent].filter { !$0.isEmpty }
+            let lowerParents = parents.map { $0.lowercased() }
+            let context = lowerParents.first == ".github" || [".config", ".mvn", ".github"].contains(lowerParents.last ?? "")
+                ? lowerParents.joined(separator: "/") : ""
+            let key = "\(tree):\(depth):\(context)"
             if let cached = treeCache[key] { return cached }
             treeCache[key] = []   // a tree cannot contain itself, but be safe
             let list = try entries(of: tree)
@@ -488,14 +493,14 @@ public enum HistoryScanner {
             for entry in list {
                 switch entry.mode {
                 case "40000":
-                    if let rule = Session.folderRule(entry.name) {
+                    if let rule = Session.folderRule(entry.name, parents: parents) {
                         items.append(Item(path: entry.name + "/", reason: rule.0, severity: rule.1))
                     } else if entry.name.lowercased() == "mise",
                               try parent.lowercased() == ".config" || entries(of: entry.oid).contains(where: { $0.name.lowercased() == "config.toml" && $0.mode != "40000" }) {
                         let rule = Session.miseFolderRule()
                         items.append(Item(path: entry.name + "/", reason: rule.0, severity: rule.1))
                     } else {
-                        for inner in try riskyItems(tree: entry.oid, depth: depth + 1, parent: entry.name) {
+                        for inner in try riskyItems(tree: entry.oid, depth: depth + 1, parent: entry.name, grandparent: parent) {
                             items.append(Item(path: entry.name + "/" + inner.path, reason: inner.reason, severity: inner.severity))
                         }
                     }
@@ -508,7 +513,7 @@ public enum HistoryScanner {
                                           severity: max(rule.1, .high)))
                     }
                 default:
-                    if let item = try fileItem(name: entry.name, mode: entry.mode, oid: entry.oid, depth: depth, parent: parent) {
+                    if let item = try fileItem(name: entry.name, mode: entry.mode, oid: entry.oid, depth: depth, parent: parent, parents: parents) {
                         items.append(item)
                     }
                 }
@@ -541,16 +546,16 @@ public enum HistoryScanner {
             }
             for entry in paths {
                 let parts = entry.path.split(separator: "/").map(String.init)
-                if let index = parts.dropLast().firstIndex(where: { Session.folderRule($0) != nil }) {
+                if let index = parts.dropLast().indices.first(where: { Session.folderRule(parts[$0], parents: Array(parts[..<$0])) != nil }) {
                     let folder = parts[0...index].joined(separator: "/")
-                    if flaggedFolders.insert(folder).inserted, let rule = Session.folderRule(parts[index]) {
+                    if flaggedFolders.insert(folder).inserted, let rule = Session.folderRule(parts[index], parents: Array(parts[..<index])) {
                         items.append(Item(path: folder + "/", reason: rule.0, severity: rule.1))
                     }
                     continue
                 }
                 if flaggedFolders.contains(where: { entry.path.hasPrefix($0 + "/") }) { continue }
                 if let item = try fileItem(name: parts.last ?? entry.path, mode: entry.mode, oid: entry.oid, depth: parts.count - 1,
-                                           parent: parts.count >= 2 ? parts[parts.count - 2] : "") {
+                                           parent: parts.count >= 2 ? parts[parts.count - 2] : "", parents: Array(parts.dropLast())) {
                     let prefix = parts.dropLast().joined(separator: "/")
                     items.append(Item(path: prefix.isEmpty ? item.path : prefix + "/" + item.path, reason: item.reason, severity: item.severity))
                 }
@@ -596,17 +601,17 @@ public enum HistoryScanner {
             return (loophole.title + " — " + rule.trigger, loophole.severity >= .high ? .high : .caution)
         }
 
-        static func folderRule(_ name: String) -> (String, RiskLevel)? {
+        static func folderRule(_ name: String, parents: [String] = []) -> (String, RiskLevel)? {
             if Scanner.projectHookFolders.contains(name.lowercased()) {
                 return (loc("a hook folder: its files become live hooks once core.hooksPath points at it"), .high)
             }
-            guard let rule = ToolRule.match(name: name, isDirectory: true) else { return nil }
+            guard let rule = ToolRule.match(name: name, isDirectory: true, parents: parents) else { return nil }
             let loophole = LoopholeCatalogue.get(rule.loophole)
             return (loophole.title + " — " + rule.trigger, loophole.severity >= .high ? .high : .caution)
         }
 
-        func fileItem(name: String, mode: String, oid: String, depth: Int, parent: String = "") throws -> Item? {
-            if let rule = ToolRule.match(name: name, isDirectory: false) {
+        func fileItem(name: String, mode: String, oid: String, depth: Int, parent: String = "", parents: [String] = []) throws -> Item? {
+            if let rule = ToolRule.match(name: name, isDirectory: false, parents: parents) {
                 let loophole = LoopholeCatalogue.get(rule.loophole)
                 return Item(path: name, reason: loophole.title + " — " + rule.trigger, severity: loophole.severity >= .high ? .high : .caution)
             }

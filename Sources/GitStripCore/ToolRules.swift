@@ -13,12 +13,20 @@ public struct ToolRule {
     let isDirectory: Bool
     /// A regular expression the whole lowercased name must match, for families of names (mise.dev.toml).
     var pattern: String? = nil
+    /// The folders the item must sit directly inside, outermost first (for example [".github", "hooks"]),
+    /// for names that are only special in one place. Empty for anywhere.
+    var within: [String] = []
 
-    public static func match(name: String, isDirectory: Bool) -> ToolRule? {
+    /// `parents` are the names of the folders above the item, outermost first; only rules with
+    /// `within` look at them.
+    public static func match(name: String, isDirectory: Bool, parents: [String] = []) -> ToolRule? {
         let lower = name.lowercased()
+        let lowerParents = parents.map { $0.lowercased() }
         return all.first { rule in
-            rule.isDirectory == isDirectory && (rule.names.contains(lower) || rule.suffixes.contains { lower.hasSuffix($0) }
-                || rule.pattern.map { lower.range(of: "^(?:" + $0 + ")$", options: .regularExpression) != nil } == true)
+            rule.isDirectory == isDirectory
+                && (rule.within.isEmpty || Array(lowerParents.suffix(rule.within.count)) == rule.within)
+                && (rule.names.contains(lower) || rule.suffixes.contains { lower.hasSuffix($0) }
+                    || rule.pattern.map { lower.range(of: "^(?:" + $0 + ")$", options: .regularExpression) != nil } == true)
         }
     }
 
@@ -49,8 +57,13 @@ public struct ToolRule {
         ToolRule(loophole: "ai-assistant", trigger: loc("opening the project with an AI coding assistant (hooks, MCP servers, instructions)"),
                  names: [".claude", ".cursor", ".windsurf", ".continue", ".gemini", ".codex", ".roo", ".clinerules",
                          ".amazonq", ".aider.conf.d", ".junie", ".augment", ".opencode", ".qwen", ".trae", ".kilocode",
-                         ".factory", ".crush", ".qoder", ".goose", ".openhands", ".aiassistant"],
+                         ".factory", ".crush", ".qoder", ".goose", ".openhands", ".aiassistant",
+                         // Codex and other assistants load skills (instructions plus scripts) from .agents/skills.
+                         ".agents"],
                  suffixes: [], isDirectory: true),
+        // GitHub Copilot loads agent skills from .github/skills, as Claude Code does from .claude/skills.
+        ToolRule(loophole: "ai-assistant", trigger: loc("opening the project with an AI coding assistant (hooks, MCP servers, instructions)"),
+                 names: ["skills"], suffixes: [], isDirectory: true, within: [".github"]),
         ToolRule(loophole: "shell-env", trigger: loc("cd into the folder with mise installed"),
                  names: [".mise"], suffixes: [], isDirectory: true),
         ToolRule(loophole: "package-manager-config", trigger: loc("any yarn command"),
@@ -67,6 +80,10 @@ public struct ToolRule {
         // Files
         ToolRule(loophole: "vscode", trigger: loc("opening the workspace in VS Code"),
                  names: [], suffixes: [".code-workspace"], isDirectory: false),
+        // The older file-based JetBrains project format keeps what .idea holds (run configurations with
+        // before-launch tasks, external tools, startup tasks) in project.ipr and project.iws.
+        ToolRule(loophole: "jetbrains", trigger: loc("opening or running the project in a JetBrains IDE"),
+                 names: [], suffixes: [".ipr", ".iws"], isDirectory: false),
         ToolRule(loophole: "other-editors", trigger: loc("opening the project in Sublime Text"),
                  names: [], suffixes: [".sublime-project", ".sublime-workspace"], isDirectory: false),
         ToolRule(loophole: "other-editors", trigger: loc("opening the folder in Neovim, Vim or Emacs (once trusted, or with exrc on)"),
@@ -79,9 +96,16 @@ public struct ToolRule {
                          ".windsurfrules", ".clinerules", ".aider.conf.yml", ".aiderrules", "copilot-instructions.md",
                          "opencode.json", "opencode.jsonc", "crush.json", ".crush.json", "agent.md", ".goosehints",
                          ".roomodes", ".kilocodemodes", "agents.override.md", "warp.md", "qwen.md", "crush.md", ".rules",
-                         ".augment-guidelines"],
+                         ".augment-guidelines", ".continuerc.json"],
                  // Roo Code reads .roorules and .roorules-<mode>.
                  suffixes: [], isDirectory: false, pattern: #"\.roorules(-[a-z0-9_-]+)?"#),
+        // Copilot CLI and the Copilot coding agent run the commands in .github/hooks/*.json when a session
+        // starts, and Copilot Chat adds .github/instructions/*.instructions.md to every matching request,
+        // as it does copilot-instructions.md.
+        ToolRule(loophole: "ai-assistant", trigger: loc("opening the project with an AI coding assistant"),
+                 names: [], suffixes: [".json"], isDirectory: false, within: [".github", "hooks"]),
+        ToolRule(loophole: "ai-assistant", trigger: loc("opening the project with an AI coding assistant"),
+                 names: [], suffixes: [".instructions.md"], isDirectory: false, within: [".github", "instructions"]),
         ToolRule(loophole: "shell-env", trigger: loc("cd into the folder with direnv or mise installed"),
                  names: [".envrc", ".mise.toml", "mise.toml", ".mise.local.toml", "mise.local.toml", ".env.sh", ".rtx.toml",
                          ".autoenv.zsh", ".autoenv_leave.zsh"],

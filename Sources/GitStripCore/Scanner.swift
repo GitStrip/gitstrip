@@ -62,6 +62,7 @@ public final class Scanner {
             let name = url.lastPathComponent
             let lower = name.lowercased()
             let insideGit = isInsideGitDirectory(url)
+            let parents = relative(url).split(separator: "/").dropLast().map(String.init)
             // node_modules and build output are reported as one item each; their files are not checked one by one.
             let inNodeModules = url.deletingLastPathComponent().pathComponents.contains {
                 $0 == "node_modules" || ToolRule.buildOutputFolders.contains($0.lowercased())
@@ -75,7 +76,7 @@ public final class Scanner {
                 // what it points at is live under that name, while the target looks like an ordinary file.
                 if !insideGit && !inNodeModules, let target = linkTargetInside(url) {
                     let targetIsDir = isDirectory(target)
-                    if let rule = ToolRule.match(name: name, isDirectory: targetIsDir) {
+                    if let rule = ToolRule.match(name: name, isDirectory: targetIsDir, parents: parents) {
                         toolItems.append((url, rule))
                         ScanProgress.caught(relative(url))
                     } else if targetIsDir && Scanner.projectHookFolders.contains(lower) {
@@ -109,7 +110,7 @@ public final class Scanner {
                     toolItems.append((url, ToolRule.buildOutput))
                     continue
                 }
-                if let rule = ToolRule.match(name: name, isDirectory: true) ?? (isPythonEnvironment(url) ? ToolRule.pythonEnvironment : nil)
+                if let rule = ToolRule.match(name: name, isDirectory: true, parents: parents) ?? (isPythonEnvironment(url) ? ToolRule.pythonEnvironment : nil)
                     ?? (isMiseFolder(url) ? ToolRule.miseFolder : nil) {
                     toolItems.append((url, rule))
                     let walkedThrough = rule.loophole == "node-modules" || rule.loophole == "build-output"
@@ -135,7 +136,7 @@ public final class Scanner {
             if Scanner.isMavenSettingsFile(url) { mavenFiles.append(url) }
             if Scanner.isPnpmWorkspace(lower) { pnpmWorkspaces.append(url) }
             if name == ".gitmodules" { gitmodules.append(url) }
-            if let rule = ToolRule.match(name: name, isDirectory: false) {
+            if let rule = ToolRule.match(name: name, isDirectory: false, parents: parents) {
                 toolItems.append((url, rule))
                 ScanProgress.caught(relative(url))
             } else {
