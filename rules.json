@@ -510,7 +510,7 @@
       "handling" : "Removed",
       "handlingDetail" : "Deleted from the cleaned copy.",
       "id" : "other-editors",
-      "risk" : "Fleet, Zed, Nova and Sublime project files can define tasks and tool paths.",
+      "risk" : "Fleet, Zed, Nova, Helix and Sublime project files can define tasks and tool paths, and Neovim (.nvim.lua, .exrc, .lazy.lua) and Emacs (.dir-locals.el) run project files as code once trusted.",
       "severity" : "Caution",
       "title" : "Other editor project settings"
     },
@@ -537,7 +537,7 @@
       "handling" : "Removed",
       "handlingDetail" : "Deleted from the cleaned copy.",
       "id" : "shell-env",
-      "risk" : "direnv and mise run shell code when you cd into the folder (once allowed).",
+      "risk" : "direnv and mise run shell code when you cd into the folder (once allowed). mise reads mise.toml, mise.<environment>.toml, .config/mise.toml and mise/config.toml.",
       "severity" : "High risk",
       "title" : "Directory environment tools (.envrc, mise)"
     },
@@ -597,10 +597,19 @@
     },
     {
       "group" : "Editors, AI assistants and tools",
+      "handling" : "Removed",
+      "handlingDetail" : "A wrapper that downloads Maven from anywhere but https://repo.maven.apache.org/maven2/, and a jvm.config or maven.config that adds Java agents, extension class paths or settings files, are deleted from the cleaned copy.",
+      "id" : "maven-config",
+      "risk" : ".mvn/wrapper/maven-wrapper.properties says where to download Maven itself, and .mvn/jvm.config and maven.config add options to every Maven run — including Java agents, which run any code. IntelliJ reads them when it imports the project, and so does ./mvnw.",
+      "severity" : "Critical",
+      "title" : "Maven settings that load code (.mvn)"
+    },
+    {
+      "group" : "Editors, AI assistants and tools",
       "handling" : "Warned",
       "handlingDetail" : "Shown with the build code, for you to read. Not changed, because it is part of the project. When the editor asks whether you trust the folder, choose Restricted Mode (VS Code) or Preview in Safe Mode (IntelliJ) until you have read it.",
       "id" : "editor-auto-build",
-      "risk" : "Opening a Rust project in VS Code runs its build.rs and code-generating macros (the Rust extension checks the project by itself), and opening a Gradle project in IntelliJ or Android Studio runs its build scripts. That is the project's own code, running before you have chosen to run anything — even with .vscode and .idea removed.",
+      "risk" : "Opening a Rust project in VS Code runs its build.rs and code-generating macros (the Rust extension checks the project by itself), and opening a Gradle project in IntelliJ or Android Studio runs its build scripts. VS Code's Ruby LSP runs bundle install (the Gemfile is Ruby code), ElixirLS compiles mix.exs, and C# Dev Kit, Rider and Visual Studio run MSBuild targets from .csproj and Directory.Build files. That is the project's own code, running before you have chosen to run anything — even with .vscode and .idea removed.",
       "severity" : "High risk",
       "title" : "Projects that editors build as soon as they are opened"
     },

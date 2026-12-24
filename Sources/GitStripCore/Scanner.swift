@@ -45,6 +45,8 @@ public final class Scanner {
         var skippedDirs: [URL] = []
         var buildFiles: [URL] = []
         var gradleWrappers: [URL] = []
+        var mavenFiles: [URL] = []
+        var pnpmWorkspaces: [URL] = []
         var fileCount = 0
         var bundlerOutputDirs: [String] = []
 
@@ -91,7 +93,8 @@ public final class Scanner {
                     toolItems.append((url, ToolRule.buildOutput))
                     continue
                 }
-                if let rule = ToolRule.match(name: name, isDirectory: true) ?? (isPythonEnvironment(url) ? ToolRule.pythonEnvironment : nil) {
+                if let rule = ToolRule.match(name: name, isDirectory: true) ?? (isPythonEnvironment(url) ? ToolRule.pythonEnvironment : nil)
+                    ?? (isMiseFolder(url) ? ToolRule.miseFolder : nil) {
                     toolItems.append((url, rule))
                     let walkedThrough = rule.loophole == "node-modules" || rule.loophole == "build-output"
                     if !walkedThrough { ScanProgress.caught(relative(url)) }
@@ -111,8 +114,10 @@ public final class Scanner {
             }
             if insideGit || inNodeModules { continue }
             if name == "package.json" { packageFiles.append(url) }
-            if Scanner.editorBuildFiles.contains(lower) { buildFiles.append(url) }
+            if Scanner.isEditorBuildFile(lower) { buildFiles.append(url) }
             if lower == "gradle-wrapper.properties" { gradleWrappers.append(url) }
+            if Scanner.isMavenSettingsFile(url) { mavenFiles.append(url) }
+            if lower == "pnpm-workspace.yaml" || lower == "pnpm-workspace.yml" { pnpmWorkspaces.append(url) }
             if name == ".gitmodules" { gitmodules.append(url) }
             if let rule = ToolRule.match(name: name, isDirectory: false) {
                 toolItems.append((url, rule))
@@ -163,6 +168,8 @@ public final class Scanner {
         for (url, rule) in toolItems { addToolFinding(url, rule: rule) }
         for bundle in bundles { addBundleFinding(bundle) }
         for file in gradleWrappers { scanGradleWrapper(file) }
+        for file in mavenFiles { scanMavenSettings(file) }
+        for file in pnpmWorkspaces { scanPnpmWorkspace(file) }
         var sourcesChecked = 0
         for file in contentFiles where !seenPaths.contains(comparablePath(file)) {
             let verdict = ContentInspector.inspect(file, size: fileSize(file), isExecutable: isExecutable(file))
@@ -948,7 +955,94 @@ public final class Scanner {
             && !url.dropFirst(officialGradleDistributions.count).contains("/")
     }
 
-    static let editorBuildFiles: Set<String> = ["cargo.toml", "build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts"]
+    /// A folder called mise that mise reads settings from: .config/mise, or any mise folder holding config.toml.
+    private func isMiseFolder(_ dir: URL) -> Bool {
+        guard dir.lastPathComponent.lowercased() == "mise" else { return false }
+        return dir.deletingLastPathComponent().lastPathComponent.lowercased() == ".config"
+            || isRegularFile(dir.appendingPathComponent("config.toml"))
+    }
+
+    // MARK: Maven
+
+    static let officialMavenRepository = "https://repo.maven.apache.org/maven2/"
+
+    /// Files in a project's .mvn folder that Maven (and IntelliJ importing the project) reads on every run.
+    static func isMavenSettingsFile(_ url: URL) -> Bool {
+        let name = url.lastPathComponent.lowercased()
+        let parent = url.deletingLastPathComponent()
+        if name == "maven-wrapper.properties" { return true }
+        return parent.lastPathComponent.lowercased() == ".mvn" && ["jvm.config", "maven.config"].contains(name)
+    }
+
+    /// Maven wrapper downloading Maven from elsewhere, or .mvn/jvm.config and maven.config loading code
+    /// (Java agents) or settings files (which can name any repository) into every Maven run.
+    private func scanMavenSettings(_ url: URL) {
+        let text = TextSanitiser.decode(readPrefix(url)).text
+        let lines = text.components(separatedBy: .newlines)
+        var found: [Indicator] = []
+        if url.lastPathComponent.lowercased() == "maven-wrapper.properties" {
+            for (index, raw) in lines.enumerated() {
+                let line = raw.trimmingCharacters(in: .whitespaces)
+                guard !line.hasPrefix("#"), !line.hasPrefix("!"), let sep = line.firstIndex(where: { $0 == "=" || $0 == ":" }) else { continue }
+                let key = line[..<sep].trimmingCharacters(in: .whitespaces)
+                guard key == "distributionUrl" || key == "wrapperUrl" else { continue }
+                let value = line[line.index(after: sep)...].trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "\\", with: "")
+                guard !Scanner.isOfficialMaven(value) else { continue }
+                found.append(Indicator(ruleID: "maven-wrapper-url", title: loc("Maven downloaded from \(value)"),
+                                       detail: loc("The official address is \(Scanner.officialMavenRepository)"), severity: .critical, lines: [index + 1]))
+            }
+        } else {
+            let risky = #"(^|\s)(-javaagent|-agentpath|-agentlib|-xbootclasspath|-s|--settings|-gs|--global-settings|-xx:onoutofmemoryerror|-xx:onerror|-djava\.system\.class\.loader|-djdk\.module|--add-opens|-dmaven\.ext\.class\.path)\b"#
+            for (index, line) in lines.enumerated() where line.lowercased().range(of: risky, options: .regularExpression) != nil {
+                found.append(Indicator(ruleID: "maven-jvm-code", title: loc("Loads extra code or settings into every Maven run"),
+                                       detail: loc("Java agents, extension class paths and settings files given here run or change every Maven command, including IntelliJ importing the project."),
+                                       severity: .high, lines: [index + 1]))
+            }
+        }
+        guard !found.isEmpty else { return }
+        let critical = found.contains { $0.severity == .critical }
+        addSimple(kind: .toolConfig, loophole: "maven-config", action: .delete, url: url, name: relative(url),
+                  repository: "", trigger: loc("importing the project in IntelliJ, or any mvn or ./mvnw command"),
+                  summary: critical
+                      ? loc("This Maven wrapper downloads Maven itself from somewhere other than Maven Central. IntelliJ and ./mvnw fetch and run whatever is there. Stripping deletes the file, so the IDE uses a Maven it trusts.")
+                      : loc("This file adds Java agents or other code to every Maven run, including IntelliJ importing the project. Stripping deletes it."),
+                  content: text, risk: critical ? .critical : .high, indicators: found)
+    }
+
+    static func isOfficialMaven(_ url: String) -> Bool {
+        url.hasPrefix(officialMavenRepository) && !url.contains("@") && !url.contains("..") && !url.contains("?") && !url.contains("#")
+    }
+
+    static let editorBuildFiles: Set<String> = ["cargo.toml", "build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts",
+                                                "gemfile", "mix.exs", "directory.build.props", "directory.build.targets", "cmakelists.txt"]
+
+    /// pnpm 10 reads settings from pnpm-workspace.yaml that .npmrc used to hold: the shell every script
+    /// runs in, Node options, a pnpmfile run on install, config dependencies (which can bring pnpmfiles)
+    /// and re-enabling every dependency's install scripts.
+    private func scanPnpmWorkspace(_ url: URL) {
+        let text = TextSanitiser.decode(readPrefix(url)).text
+        let risky = #"^\s*['"]?(scriptShell|script-shell|nodeOptions|node-options|pnpmfile|globalPnpmfile|global-pnpmfile|configDependencies|npmPath|npm-path|dangerouslyAllowAllBuilds)['"]?\s*:"#
+        let registry = #"^\s*['"]?(registry|registries)['"]?\s*:(?![^\n]*registry\.npmjs\.org)"#
+        var lines: [Int] = []
+        for (index, line) in text.components(separatedBy: "\n").enumerated()
+        where line.range(of: risky, options: .regularExpression) != nil || line.range(of: registry, options: .regularExpression) != nil {
+            lines.append(index + 1)
+        }
+        guard !lines.isEmpty else { return }
+        let decoded = TextSanitiser.decode(Data(text.utf8))
+        let indicators = [Indicator(ruleID: "pnpm-workspace-settings", title: loc("Settings that change how pnpm runs scripts or where code comes from"),
+                                    detail: loc("scriptShell and nodeOptions change every script pnpm runs; pnpmfile and configDependencies run JavaScript on install; dangerouslyAllowAllBuilds lets every dependency's install script run; a registry setting changes where packages come from."),
+                                    severity: .high, lines: lines)]
+            + Heuristics.analyse(decoded.text, hiddenCharacterLines: decoded.hiddenCharacterLines)
+        addSimple(kind: .toolConfig, loophole: "package-manager-config", action: .delete, url: url, name: url.lastPathComponent,
+                  repository: "", trigger: loc("pnpm install and every pnpm command"),
+                  summary: loc("This pnpm-workspace.yaml has settings that run code or change where packages come from on every pnpm command. Stripping deletes it; put back the workspace list yourself once you have read it."),
+                  content: decoded.text, risk: Heuristics.risk(baseline: .high, indicators: indicators, isBinary: false), indicators: indicators)
+    }
+
+    static func isEditorBuildFile(_ lowercasedName: String) -> Bool {
+        editorBuildFiles.contains(lowercasedName) || [".csproj", ".fsproj", ".vbproj"].contains { lowercasedName.hasSuffix($0) }
+    }
 
     /// Rust and Gradle projects whose own code an editor runs as soon as the folder is opened.
     /// One warning per project folder, with the build code to read.
@@ -980,6 +1074,25 @@ public final class Scanner {
                 editors.append(loc("IntelliJ and Android Studio run the Gradle build scripts when they import the project"))
                 shown += gradle
             }
+            if let gemfile = entry.files.first(where: { $0.lastPathComponent.lowercased() == "gemfile" }) {
+                editors.append(loc("VS Code's Ruby LSP runs bundle install when the folder opens, and Bundler runs the Gemfile as Ruby code"))
+                shown.append(gemfile)
+            }
+            // Only the top CMakeLists.txt: CMake Tools configures from there, and the others are part of it.
+            if let cmake = entry.files.first(where: { $0.lastPathComponent.lowercased() == "cmakelists.txt" }),
+               !isRegularFile(dir.deletingLastPathComponent().appendingPathComponent("CMakeLists.txt")) {
+                editors.append(loc("VS Code's CMake Tools configures the project when the folder opens (it may ask first), and execute_process in CMakeLists.txt runs commands while it does"))
+                shown.append(cmake)
+            }
+            if let mix = entry.files.first(where: { $0.lastPathComponent.lowercased() == "mix.exs" }) {
+                editors.append(loc("VS Code's ElixirLS compiles the project when the folder opens, running mix.exs and the project's macros"))
+                shown.append(mix)
+            }
+            let msbuild = entry.files.filter { !Scanner.editorBuildFiles.contains($0.lastPathComponent.lowercased()) || $0.lastPathComponent.lowercased().hasPrefix("directory.build.") }
+            if !msbuild.isEmpty {
+                editors.append(loc("C# Dev Kit, Rider and Visual Studio run MSBuild targets from these project files when they load the project"))
+                shown += msbuild
+            }
             guard !shown.isEmpty, seenPaths.insert(comparablePath(dir) + "/#editor-build").inserted else { continue }
             var text = editors.map { "• " + $0 + "." }.joined(separator: "\n") + "\n"
             for file in shown {
@@ -992,7 +1105,7 @@ public final class Scanner {
                 kind: .autoRun, loophole: "editor-auto-build", action: .none,
                 relativePath: relative(first), absolutePath: first,
                 name: relative(dir).isEmpty || dir == root ? loc("Project: runs when opened in an editor") : loc("\(relative(dir)): runs when opened in an editor"),
-                trigger: loc("opening the folder in VS Code (Rust) or IntelliJ / Android Studio (Gradle), once you trust it"),
+                trigger: loc("opening the folder in VS Code (Rust, Ruby, Elixir, C#), IntelliJ / Android Studio (Gradle) or Rider, once you trust it"),
                 summary: loc("Opening this project in these editors runs the project's own build code before you have chosen to run anything: \(editors.joined(separator: "; ")). GitStrip does not change it because it is part of the project. Read it first, and when the editor asks whether you trust the folder, choose Restricted Mode (VS Code) or Preview in Safe Mode (IntelliJ)."),
                 content: decoded.text, byteSize: shown.reduce(0) { $0 + fileSize($1) }, indicators: indicators,
                 risk: Heuristics.risk(baseline: .caution, indicators: indicators, isBinary: false)))

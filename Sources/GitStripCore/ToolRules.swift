@@ -11,13 +11,19 @@ public struct ToolRule {
     /// Name suffixes (lowercased), e.g. ".code-workspace".
     let suffixes: [String]
     let isDirectory: Bool
+    /// A regular expression the whole lowercased name must match, for families of names (mise.dev.toml).
+    var pattern: String? = nil
 
     public static func match(name: String, isDirectory: Bool) -> ToolRule? {
         let lower = name.lowercased()
         return all.first { rule in
-            rule.isDirectory == isDirectory && (rule.names.contains(lower) || rule.suffixes.contains { lower.hasSuffix($0) })
+            rule.isDirectory == isDirectory && (rule.names.contains(lower) || rule.suffixes.contains { lower.hasSuffix($0) }
+                || rule.pattern.map { lower.range(of: "^(?:" + $0 + ")$", options: .regularExpression) != nil } == true)
         }
     }
+
+    /// A folder of mise settings (mise/config.toml, .config/mise/config.toml), which mise reads like mise.toml.
+    static let miseFolder = all.first { $0.loophole == "shell-env" && $0.isDirectory }!
 
     /// A Python environment found by its contents (pyvenv.cfg or conda-meta) rather than its name.
     static let pythonEnvironment = all.first { $0.loophole == "python-venv" }!
@@ -37,12 +43,13 @@ public struct ToolRule {
         ToolRule(loophole: "jetbrains", trigger: loc("opening or running the project in a JetBrains IDE"),
                  names: [".idea"], suffixes: [], isDirectory: true),
         ToolRule(loophole: "other-editors", trigger: loc("opening the project in that editor"),
-                 names: [".fleet", ".zed", ".nova", ".theia", ".kiro"], suffixes: [], isDirectory: true),
+                 names: [".fleet", ".zed", ".nova", ".theia", ".kiro", ".helix"], suffixes: [], isDirectory: true),
         ToolRule(loophole: "devcontainer", trigger: loc("\"Reopen in Container\" — initializeCommand even runs on your Mac"),
                  names: [".devcontainer"], suffixes: [], isDirectory: true),
         ToolRule(loophole: "ai-assistant", trigger: loc("opening the project with an AI coding assistant (hooks, MCP servers, instructions)"),
                  names: [".claude", ".cursor", ".windsurf", ".continue", ".gemini", ".codex", ".roo", ".clinerules",
-                         ".amazonq", ".aider.conf.d", ".junie", ".augment", ".opencode"],
+                         ".amazonq", ".aider.conf.d", ".junie", ".augment", ".opencode", ".qwen", ".trae", ".kilocode",
+                         ".factory", ".crush", ".qoder", ".goose"],
                  suffixes: [], isDirectory: true),
         ToolRule(loophole: "shell-env", trigger: loc("cd into the folder with mise installed"),
                  names: [".mise"], suffixes: [], isDirectory: true),
@@ -62,21 +69,30 @@ public struct ToolRule {
                  names: [], suffixes: [".code-workspace"], isDirectory: false),
         ToolRule(loophole: "other-editors", trigger: loc("opening the project in Sublime Text"),
                  names: [], suffixes: [".sublime-project", ".sublime-workspace"], isDirectory: false),
+        ToolRule(loophole: "other-editors", trigger: loc("opening the folder in Neovim, Vim or Emacs (once trusted, or with exrc on)"),
+                 names: [".nvim.lua", ".nvimrc", ".exrc", ".lazy.lua", ".vimrc", ".dir-locals.el", ".dir-locals-2.el"],
+                 suffixes: [], isDirectory: false),
         ToolRule(loophole: "devcontainer", trigger: loc("\"Reopen in Container\""),
                  names: [".devcontainer.json"], suffixes: [], isDirectory: false),
         ToolRule(loophole: "ai-assistant", trigger: loc("opening the project with an AI coding assistant"),
                  names: [".mcp.json", "claude.md", "claude.local.md", "agents.md", "gemini.md", ".cursorrules",
-                         ".windsurfrules", ".clinerules", ".aider.conf.yml", ".aiderrules", "copilot-instructions.md"],
+                         ".windsurfrules", ".clinerules", ".aider.conf.yml", ".aiderrules", "copilot-instructions.md",
+                         "opencode.json", "opencode.jsonc", "crush.json", ".crush.json", "agent.md", ".goosehints",
+                         ".roomodes", ".kilocodemodes"],
                  suffixes: [], isDirectory: false),
         ToolRule(loophole: "shell-env", trigger: loc("cd into the folder with direnv or mise installed"),
-                 names: [".envrc", ".mise.toml", "mise.toml", ".mise.local.toml", "mise.local.toml", ".env.sh"],
-                 suffixes: [], isDirectory: false),
+                 names: [".envrc", ".mise.toml", "mise.toml", ".mise.local.toml", "mise.local.toml", ".env.sh", ".rtx.toml"],
+                 // mise also reads mise.<environment>.toml (mise.dev.toml, .mise.test.local.toml…).
+                 suffixes: [], isDirectory: false, pattern: #"\.?(mise|rtx)\.[a-z0-9_-]+(\.local)?\.toml"#),
         ToolRule(loophole: "package-manager-config", trigger: loc("npm, yarn or pnpm commands"),
                  names: [".yarnrc.yml", ".yarnrc", ".npmrc", ".pnpmfile.cjs", ".pnpmfile.mjs", ".pnpmfile.js", "bunfig.toml"],
                  suffixes: [], isDirectory: false),
         ToolRule(loophole: "hook-manager-config", trigger: loc("pre-commit install, lefthook install or npm install"),
                  names: [".pre-commit-config.yaml", ".pre-commit-config.yml", "lefthook.yml", "lefthook.yaml",
                          ".lefthook.yml", ".lefthook.yaml", "lefthook-local.yml", ".simple-git-hooks.json",
+                         "lefthook.json", "lefthook.jsonc", "lefthook.toml", ".lefthook.json", ".lefthook.jsonc", ".lefthook.toml",
+                         "lefthook-local.yaml", "lefthook-local.json", "lefthook-local.jsonc", "lefthook-local.toml",
+                         ".lefthook-local.yml", ".lefthook-local.yaml", ".lefthook-local.json", ".lefthook-local.toml",
                          ".simple-git-hooks.js", ".simple-git-hooks.cjs", "simple-git-hooks.json", "simple-git-hooks.js",
                          ".huskyrc", ".huskyrc.json", ".huskyrc.js", "overcommit.yml", ".overcommit.yml"],
                  suffixes: [], isDirectory: false),

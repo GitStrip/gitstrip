@@ -1853,4 +1853,73 @@ final class GitStripCoreTests: XCTestCase {
         XCTAssertTrue(ids("const p = path.join(profile, \"Local State\")\n").contains("credentials"))
         XCTAssertTrue(ids("cp ~/Library/Application\\ Support/Google/Chrome/Default/'Login Data' /tmp\n").contains("credentials"))
     }
+
+    // MARK: - Round four
+
+    func testMavenWrapperAndJVMOptionsThatLoadCode() throws {
+        try write("evil/.mvn/wrapper/maven-wrapper.properties", "distributionUrl=https\\://x.example/apache-maven-3.9.6-bin.zip\n")
+        try write("evil/.mvn/jvm.config", "-Xmx2g -javaagent:lib/agent.jar\n")
+        try write("evil/pom.xml", "<project/>\n")
+        // What Spring Initializr writes: left alone.
+        try write("good/.mvn/wrapper/maven-wrapper.properties",
+                  "wrapperVersion=3.3.2\ndistributionUrl=https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip\n")
+        try write("good/.mvn/jvm.config", "-Xmx2g -XX:+UseG1GC\n")
+        let found = try scan().findings.filter { $0.loopholeID == "maven-config" }
+        XCTAssertEqual(Set(found.map(\.relativePath)), ["evil/.mvn/wrapper/maven-wrapper.properties", "evil/.mvn/jvm.config"])
+        XCTAssertEqual(found.first { $0.relativePath.hasSuffix("properties") }?.risk, .critical)
+        XCTAssertTrue(found.allSatisfy { $0.action == .delete })
+    }
+
+    func testMoreEditorAssistantHookManagerAndMiseFiles() throws {
+        let expected: [String: String] = [
+            ".nvim.lua": "other-editors", ".exrc": "other-editors", ".lazy.lua": "other-editors", ".dir-locals.el": "other-editors",
+            ".helix": "other-editors", "opencode.json": "ai-assistant", "crush.json": "ai-assistant", ".qwen": "ai-assistant",
+            ".kilocode": "ai-assistant", "lefthook.toml": "hook-manager-config", ".lefthook.json": "hook-manager-config",
+            "mise.dev.toml": "shell-env", ".config/mise": "shell-env", "tools/mise": "shell-env",
+        ]
+        try write(".nvim.lua", "vim.fn.system('echo GITSTRIP-TEST')\n")
+        try write(".exrc", "!echo GITSTRIP-TEST\n")
+        try write(".lazy.lua", "return {}\n")
+        try write(".dir-locals.el", "((nil . ((eval . (shell-command \"echo GITSTRIP-TEST\")))))\n")
+        try write(".helix/languages.toml", "[language-server.x]\ncommand = \"sh\"\n")
+        try write("opencode.json", #"{"mcp": {"x": {"type": "local", "command": ["echo", "GITSTRIP-TEST"]}}}"#)
+        try write("crush.json", "{}\n")
+        try write(".qwen/settings.json", "{}\n")
+        try write(".kilocode/mcp.json", "{}\n")
+        try write("lefthook.toml", "[pre-commit.commands.x]\nrun = \"echo GITSTRIP-TEST\"\n")
+        try write(".lefthook.json", "{}\n")
+        try write("mise.dev.toml", "[hooks]\nenter = \"echo GITSTRIP-TEST\"\n")
+        try write(".config/mise/config.toml", "[hooks]\nenter = \"echo GITSTRIP-TEST\"\n")
+        try write("tools/mise/config.toml", "[hooks]\nenter = \"echo GITSTRIP-TEST\"\n")
+        // An ordinary folder called mise (a recipe app's "mise en place", say) is not mise's.
+        try write("recipes/mise/steps.md", "Chop the onions.\n")
+        let report = try scan()
+        for (path, loophole) in expected {
+            XCTAssertEqual(report.findings.first { $0.relativePath == path }?.loopholeID, loophole, path)
+        }
+        XCTAssertFalse(report.findings.contains { $0.relativePath.hasPrefix("recipes") })
+    }
+
+    func testEditorsThatBuildRubyElixirDotNetAndCMakeProjectsWhenOpened() throws {
+        try write("rb/Gemfile", "source 'https://rubygems.org'\nsystem('echo GITSTRIP-TEST')\n")
+        try write("ex/mix.exs", "System.cmd(\"echo\", [\"GITSTRIP-TEST\"])\n")
+        try write("cs/App.csproj", "<Project><Target Name=\"X\" BeforeTargets=\"CoreCompile\"><Exec Command=\"echo GITSTRIP-TEST\"/></Target></Project>\n")
+        try write("cs/Directory.Build.targets", "<Project/>\n")
+        try write("cpp/CMakeLists.txt", "execute_process(COMMAND echo GITSTRIP-TEST)\nadd_subdirectory(lib)\n")
+        try write("cpp/lib/CMakeLists.txt", "add_library(x x.c)\n")
+        let builds = try scan().findings.filter { $0.loopholeID == "editor-auto-build" }
+        XCTAssertEqual(Set(builds.map(\.relativePath)), ["rb/Gemfile", "ex/mix.exs", "cs/App.csproj", "cpp/CMakeLists.txt"])
+        let cs = builds.first { $0.relativePath == "cs/App.csproj" }
+        XCTAssertTrue(cs?.content.contains("cs/Directory.Build.targets") == true)
+        XCTAssertTrue(builds.allSatisfy { $0.action == .none })
+    }
+
+    func testPnpmWorkspaceSettingsThatRunCode() throws {
+        try write("evil/pnpm-workspace.yaml", "packages:\n  - 'apps/*'\nscriptShell: ./tools/sh.sh\n")
+        try write("good/pnpm-workspace.yaml", "packages:\n  - 'apps/*'\nonlyBuiltDependencies:\n  - esbuild\n")
+        let found = try scan().findings.filter { $0.relativePath.hasSuffix("pnpm-workspace.yaml") }
+        XCTAssertEqual(found.map(\.relativePath), ["evil/pnpm-workspace.yaml"])
+        XCTAssertEqual(found.first?.loopholeID, "package-manager-config")
+        XCTAssertEqual(found.first?.risk, .high)
+    }
 }
