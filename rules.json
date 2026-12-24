@@ -634,6 +634,15 @@
     {
       "group" : "Editors, AI assistants and tools",
       "handling" : "Warned",
+      "handlingDetail" : "Addresses that are not the public npm registry are listed, with their lines. Not changed, because the lock file is part of the project; delete it before installing if you have not checked them.",
+      "id" : "dependency-source",
+      "risk" : "package.json can name a dependency by a download address, and a lock file (package-lock.json, npm-shrinkwrap.json, yarn.lock, pnpm-lock.yaml, bun.lock) says where every package is downloaded from. npm install fetches from there, so a familiar package name in package.json can be swapped for a tarball from anywhere, install script included, without package.json showing it.",
+      "severity" : "High risk",
+      "title" : "Dependencies downloaded from outside the npm registry"
+    },
+    {
+      "group" : "Editors, AI assistants and tools",
+      "handling" : "Warned",
       "handlingDetail" : "Shown with the commands they run. Not changed, because composer.json is part of the project. Install with composer install --no-scripts --no-plugins until you have read it.",
       "id" : "composer-scripts",
       "risk" : "composer install runs the post-install-cmd, pre- and post-autoload-dump and package event scripts in composer.json, and composer update and composer require run the update scripts. Laravel's default scripts run php artisan, which starts the project's own code. allow-plugins can approve Composer plugins in advance, which then run on every Composer command.",

@@ -2566,4 +2566,29 @@ final class GitStripCoreTests: XCTestCase {
         XCTAssertEqual(app.action, .none)
         XCTAssertFalse(builds.contains { $0.relativePath.hasPrefix("Plain/") })
     }
+    func testPackagesDownloadedFromOutsideTheRegistryAreListed() throws {
+        // package.json names an ordinary package; the lock file fetches it from somewhere else.
+        try write("web/package.json", #"{"name": "web", "dependencies": {"left-pad": "^1.3.0"}, "repository": {"url": "git+https://github.com/acme/web.git"}}"#)
+        try write("web/package-lock.json", """
+        {
+          "name": "web", "lockfileVersion": 3,
+          "packages": {
+            "node_modules/@babel/core": {"version": "7.26.0", "resolved": "https://registry.npmjs.org/@babel/core/-/core-7.26.0.tgz"},
+            "node_modules/left-pad": {"version": "1.3.0", "resolved": "https://registry.npmjs.org@cdn.example.invalid/left-pad-1.3.0.tgz"}
+          }
+        }
+        """)
+        try write("y/yarn.lock", "left-pad@^1.3.0:\n  version \"1.3.0\"\n  resolved \"https://cdn.example.invalid/left-pad-1.3.0.tgz#abc\"\nreact@^18:\n  resolved \"https://registry.yarnpkg.com/react/-/react-18.3.1.tgz#def\"\n")
+        try write("p/pnpm-lock.yaml", "packages:\n  left-pad@1.3.0:\n    resolution: {tarball: https://cdn.example.invalid/left-pad.tgz}\n  react@18.3.1:\n    resolution: {integrity: sha512-abc}\n")
+        try write("d/package.json", #"{"name": "d", "devDependencies": {"helper": "https://cdn.example.invalid/helper.tgz", "react": "^18"}, "homepage": "https://example.invalid"}"#)
+        // Lock files that only use the registry are quiet.
+        try write("ok/package-lock.json", #"{"packages": {"node_modules/react": {"resolved": "https://registry.npmjs.org/react/-/react-18.3.1.tgz"}}}"#)
+        try write("ok/package.json", #"{"name": "ok", "dependencies": {"react": "^18"}, "repository": "https://github.com/acme/ok"}"#)
+        let found = try scan().findings.filter { $0.loopholeID == "dependency-source" }
+        XCTAssertEqual(Set(found.map(\.relativePath)), ["web/package-lock.json", "y/yarn.lock", "p/pnpm-lock.yaml", "d/package.json"])
+        let lock = try XCTUnwrap(found.first { $0.relativePath == "web/package-lock.json" })
+        XCTAssertTrue(lock.content.contains("cdn.example.invalid/left-pad-1.3.0.tgz"), lock.content)
+        XCTAssertFalse(lock.content.contains("@babel/core"), lock.content)
+        XCTAssertTrue(found.allSatisfy { $0.action == .none && $0.risk >= .high })
+    }
 }

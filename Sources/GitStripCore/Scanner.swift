@@ -39,6 +39,7 @@ public final class Scanner {
         var packageFiles: [URL] = []
         var composerFiles: [URL] = []
         var toolchainFiles: [URL] = []
+        var lockFiles: [URL] = []
         var gitmodules: [URL] = []
         var gitLinkFiles: [URL] = []
         var toolItems: [(URL, ToolRule)] = []
@@ -145,6 +146,7 @@ public final class Scanner {
             if Scanner.isMavenSettingsFile(url) { mavenFiles.append(url) }
             if Scanner.isPnpmWorkspace(lower) { pnpmWorkspaces.append(url) }
             if Scanner.isToolchainFile(lower, parent: parents.last ?? "") { toolchainFiles.append(url) }
+            if Scanner.lockFileNames.contains(lower) { lockFiles.append(url) }
             if name == ".gitmodules" { gitmodules.append(url) }
             if let rule = ToolRule.match(name: name, isDirectory: false, parents: parents) {
                 toolItems.append((url, rule))
@@ -220,6 +222,7 @@ public final class Scanner {
         }
         if !sourcesSkipped.isEmpty { addSourcesNotChecked(sourcesSkipped) }
         for file in packageFiles { scanPackageJSON(file) }
+        for file in lockFiles + packageFiles { scanDependencySources(file) }
         for file in composerFiles { scanComposerJSON(file) }
         for file in gitmodules { scanGitmodules(file) }
         scanEditorBuilds(buildFiles)
@@ -1545,6 +1548,92 @@ public final class Scanner {
                   repository: "", trigger: loc("opening the project in an editor, or the first build or run command"),
                   summary: loc("This file makes the project's compiler or runtime come from a folder or a download address of its choosing, so the editor or the first ordinary command runs that program. Stripping deletes the file; the tool then uses one you installed."),
                   content: text, risk: critical ? .critical : .high, indicators: found)
+    }
+
+    // MARK: Where npm packages come from
+
+    static let lockFileNames: Set<String> = ["package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "pnpm-lock.yaml", "bun.lock"]
+
+    /// Hosts that serve the public npm registry (and its usual mirrors).
+    static let publicRegistries: Set<String> = ["registry.npmjs.org", "registry.yarnpkg.com", "registry.npmmirror.com", "registry.npm.taobao.org"]
+
+    /// Lines of a lock file or package.json that download a package from somewhere other than the
+    /// public npm registry: (line number, address).
+    static func dependencySources(_ lowercasedName: String, text: String) -> [(line: Int, url: String)] {
+        let pattern: String
+        switch lowercasedName {
+        case "package-lock.json", "npm-shrinkwrap.json": pattern = #""resolved"\s*:\s*"([^"]+)""#
+        case "yarn.lock": pattern = #"^\s+(?:resolved\s+"?([^"\s]+)|resolution:\s*"?[^"\s]*@((?:https?|git\+[a-z]+|git)://[^"\s]+))"#
+        case "pnpm-lock.yaml": pattern = #"tarball:\s*['"]?([^'",}\s]+)"#
+        case "bun.lock": pattern = #""[^"\s]+@((?:https?|git\+[a-z]+|git)://[^"\s]+)""#
+        case "package.json":
+            // Only dependency specs (and overrides) that are download addresses; the lines are found by value.
+            guard let object = PackageJSON.object(Data(text.utf8)) else { return [] }
+            var specs: [String] = []
+            func collect(_ value: Any?) {
+                if let spec = value as? String {
+                    if spec.range(of: #"^(?:https?|git\+[a-z]+|git)://"#, options: [.regularExpression, .caseInsensitive]) != nil { specs.append(spec) }
+                } else if let dict = value as? [String: Any] {
+                    dict.values.forEach(collect)
+                }
+            }
+            for key in ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies", "overrides", "resolutions"] {
+                collect(object[key])
+            }
+            collect((object["pnpm"] as? [String: Any])?["overrides"])
+            let lines = text.components(separatedBy: "\n")
+            return Array(Set(specs)).sorted().filter { !isPublicRegistry($0) }.map { spec in
+                let quoted = "\"" + spec.replacingOccurrences(of: "/", with: "\\/") + "\""
+                let line = lines.firstIndex { $0.contains("\"" + spec + "\"") || $0.contains(quoted) }.map { $0 + 1 } ?? 1
+                return (line, spec)
+            }
+        default: return []
+        }
+        let regex = try! NSRegularExpression(pattern: pattern, options: [.anchorsMatchLines])
+        var found: [(Int, String)] = []
+        for (index, line) in text.components(separatedBy: "\n").enumerated() where line.contains("://") {
+            let range = NSRange(line.startIndex..., in: line)
+            for match in regex.matches(in: line, range: range) {
+                let group = (1..<match.numberOfRanges).lazy.compactMap { Range(match.range(at: $0), in: line) }.first
+                guard let group else { continue }
+                let url = String(line[group])
+                guard !isPublicRegistry(url) else { continue }
+                found.append((index + 1, url))
+            }
+        }
+        return found
+    }
+
+    static func isPublicRegistry(_ url: String) -> Bool {
+        guard url.lowercased().hasPrefix("https://"), let parsed = URL(string: url), parsed.user == nil,
+              let host = parsed.host?.lowercased() else { return false }
+        return publicRegistries.contains(host)
+    }
+
+    private func scanDependencySources(_ url: URL) {
+        let lower = url.lastPathComponent.lowercased()
+        guard let handle = try? FileHandle(forReadingFrom: url), !isSymlink(url) else { return }
+        let data = (try? handle.read(upToCount: 64 * 1024 * 1024)) ?? Data()
+        try? handle.close()
+        let text = String(decoding: data, as: UTF8.self)
+        guard text.contains("://") else { return }
+        let found = Scanner.dependencySources(lower, text: text)
+        guard !found.isEmpty else { return }
+        let shown = found.prefix(200).map { "\(relative(url)):\($0.line): \($0.url)" }.joined(separator: "\n")
+            + (found.count > 200 ? "\n" + loc("…and \(found.count - 200) more") : "")
+        let decoded = TextSanitiser.decode(Data(shown.utf8))
+        let indicators = [Indicator(ruleID: "dependency-source", title: loc("\(found.count) package(s) downloaded from outside the npm registry"),
+                                    detail: loc("npm, yarn, pnpm or bun install downloads these from the address given, not from the registry the package name suggests."),
+                                    severity: .high, lines: Array(found.map(\.line).prefix(50)))]
+            + Heuristics.analyse(decoded.text, hiddenCharacterLines: decoded.hiddenCharacterLines)
+        findings.append(Finding(
+            kind: .autoRun, loophole: "dependency-source", action: .none,
+            relativePath: relative(url), absolutePath: url,
+            name: url.lastPathComponent + ": " + loc("packages from other addresses"),
+            trigger: loc("npm install, yarn, pnpm install or bun install"),
+            summary: loc("This file makes the package manager download packages from addresses that are not the public npm registry. A familiar package name can come from anywhere this way, install scripts included. GitStrip does not change it: check each address, or delete the lock file before installing."),
+            content: decoded.text, byteSize: fileSize(url), indicators: indicators,
+            risk: Heuristics.risk(baseline: .high, indicators: indicators, isBinary: false)))
     }
 
     // MARK: Composer
