@@ -715,8 +715,10 @@ final class AppModel {
         let record = self.record?.id == item.id ? self.record : evidence.load(item.id)
         do {
             try SampleExport.write(held: quarantine.heldURL(item), originalName: item.originalName, record: record, to: url)
+            watcher.noteWritten(url)
             NSWorkspace.shared.activateFileViewerSelecting([url])
         } catch {
+            watcher.cancelWrite(url)
             NSAlert(error: error).runModal()
         }
     }
@@ -930,6 +932,7 @@ final class AppModel {
                                        keptStillPresent: after.strippable.count - unexpected.count)
                 }.value
                 done = summary
+                if output != workspace.source { watcher.noteWritten(output) }
                 if var r = record {
                     r.outcome = .init(cleanedCopy: output.path, removed: summary.removed, kept: summary.kept,
                                       verifiedClean: summary.unexpectedRemaining.isEmpty, completedAt: Date())
@@ -937,6 +940,7 @@ final class AppModel {
                 }
                 phase = .done
             } catch {
+                watcher.cancelWrite(output)
                 phase = .failed(loc("Stripping failed: \(error.localizedDescription)\n\nNothing was saved. If this was a folder, some items may already have been removed — drop it again to re-check."))
             }
         }

@@ -2105,4 +2105,25 @@ final class GitStripCoreTests: XCTestCase {
         XCTAssertFalse(text.contains("feature"), "a branch with the same install scripts is not reported: \(text)")
         XCTAssertEqual(history.first?.risk, .critical)
     }
+
+    func testADownloadSavedAgainUnderTheSameNameDoesNotMatchTheFirst() throws {
+        // The watcher checks each download once and leaves alone files the person moved back. wget,
+        // curl -R and some browsers give a download the server's Last-Modified date, and an archive can
+        // be padded to any size, so size and date alone let a second download pass as the first.
+        let url = temp.appendingPathComponent("task.zip")
+        let date = Date(timeIntervalSince1970: 1_700_000_000)
+        try Data(repeating: 1, count: 4096).write(to: url)
+        try fm.setAttributes([.modificationDate: date], ofItemAtPath: url.path)
+        let first = try XCTUnwrap(FileFingerprint.of(url))
+        XCTAssertEqual(FileFingerprint.of(url), first, "an unchanged file still matches")
+        try fm.removeItem(at: url)
+        try Data(repeating: 2, count: 4096).write(to: url)
+        try fm.setAttributes([.modificationDate: date], ofItemAtPath: url.path)
+        let second = try XCTUnwrap(FileFingerprint.of(url))
+        XCTAssertEqual(second.size, first.size)
+        XCTAssertEqual(second.modified, first.modified)
+        XCTAssertNotEqual(second, first)
+        // Exemptions saved before the file number was recorded no longer match.
+        XCTAssertNotEqual(FileFingerprint(size: second.size, modified: second.modified, file: nil), second)
+    }
 }

@@ -54,14 +54,11 @@ final class DownloadsWatcher {
     private var fromProjects: Set<String> = []
     /// Paths being watched for their download to finish: last size and modification date seen.
     private var settling: [String: (size: Int64, modified: Date, checks: Int)] = [:]
-    /// Items already handed over (path + size + date), so one download is checked once.
+    /// Items already handed over (path, file number, size and date), so one download is checked once.
     private var handled: Set<String> = []
-    /// A file's size and modification date: an exemption only covers the file as it was, so a new
-    /// download saved under the same name is checked like any other.
-    struct Fingerprint: Codable, Equatable {
-        var size: Int64
-        var modified: Double
-    }
+    /// An exemption only covers the file as it was (size, date and file number), so a new download
+    /// saved under the same name is checked like any other.
+    typealias Fingerprint = FileFingerprint
 
     /// A malicious file the person moved back from the holding area. GitStrip does not warn about it
     /// again while it is unchanged; the Holding Area lists these so the person can undo that.
@@ -133,8 +130,12 @@ final class DownloadsWatcher {
 
     /// GitStrip has just written this file: do not check it while it stays as it is.
     func noteWritten(_ url: URL) {
+        pendingWrites[comparablePath(url)] = nil
         if let fingerprint = fingerprint(of: url) { written[comparablePath(url)] = fingerprint }
     }
+
+    /// A write GitStrip expected did not happen: a later download under that name must be checked.
+    func cancelWrite(_ url: URL) { pendingWrites[comparablePath(url)] = nil }
 
     /// The person moved a malicious file back on purpose: do not warn about it again while it is unchanged.
     func noteMovedBack(_ url: URL, reason: String) {
@@ -153,12 +154,7 @@ final class DownloadsWatcher {
         if present != movedBack { movedBack = present }
     }
 
-    private func fingerprint(of url: URL) -> Fingerprint? {
-        guard let attrs = try? FileManager.default.attributesOfItem(atPath: url.path) else { return nil }
-        let isDir = attrs[.type] as? FileAttributeType == .typeDirectory
-        let size = isDir ? folderSize(url) : ((attrs[.size] as? NSNumber)?.int64Value ?? 0)
-        return Fingerprint(size: size, modified: (attrs[.modificationDate] as? Date ?? .distantPast).timeIntervalSince1970)
-    }
+    private func fingerprint(of url: URL) -> Fingerprint? { FileFingerprint.of(url) }
 
     /// Whether a settled item is one GitStrip should leave alone: a file it wrote, or one the person
     /// moved back, each only while unchanged. A changed one loses its exemption.
@@ -364,14 +360,14 @@ final class DownloadsWatcher {
         Task {
             try? await Task.sleep(for: .seconds(2))
             let fm = FileManager.default
-            guard let attrs = try? fm.attributesOfItem(atPath: url.path) else {
+            guard let attrs = try? fm.attributesOfItem(atPath: url.path), let print = FileFingerprint.of(url) else {
                 settling[url.path] = nil
                 setArriving(url, false)
                 return
             }
             let isDir = attrs[.type] as? FileAttributeType == .typeDirectory
-            let size = isDir ? folderSize(url) : ((attrs[.size] as? NSNumber)?.int64Value ?? 0)
-            let modified = attrs[.modificationDate] as? Date ?? .distantPast
+            let size = print.size
+            let modified = Date(timeIntervalSince1970: print.modified)
             let previous = settling[url.path] ?? (-1, .distantPast, 0)
             if (size != previous.size || modified != previous.modified) && previous.checks < 900 {
                 settling[url.path] = (size, modified, previous.checks + 1)
@@ -382,24 +378,14 @@ final class DownloadsWatcher {
             settling[url.path] = nil
             setArriving(url, false)
             let inProjects = fromProjects.remove(url.path) != nil
-            let key = "\(url.path)|\(size)|\(modified.timeIntervalSince1970)"
+            let key = "\(url.path)|\(print.file ?? 0)|\(size)|\(print.modified)"
             guard !handled.contains(key) else { return }
-            guard !exempt(url, Fingerprint(size: size, modified: modified.timeIntervalSince1970)) else { return }
+            guard !exempt(url, print) else { return }
             if isDir ? folderLooksLikeAProject(url, archivesAtTop: inProjects) : (ArchiveTool.isArchive(url) || ArchiveTool.looksLikeArchive(url)) {
                 handled.insert(key)
                 onItem?(url, inProjects)
             }
         }
-    }
-
-    private func folderSize(_ url: URL) -> Int64 {
-        var total: Int64 = 0, count = 0
-        let e = FileManager.default.enumerator(at: url, includingPropertiesForKeys: [.fileSizeKey], options: [], errorHandler: { _, _ in true })
-        while let item = e?.nextObject() as? URL, count < 50_000 {
-            total += Int64((try? item.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0)
-            count += 1
-        }
-        return total + Int64(count)
     }
 
     /// A new folder is worth checking if it holds a git folder or any editor/AI/tool settings near the top.
@@ -409,8 +395,11 @@ final class DownloadsWatcher {
         guard let e = FileManager.default.enumerator(at: url, includingPropertiesForKeys: [.isDirectoryKey], options: [],
                                                      errorHandler: { _, _ in true }) else { return false }
         var seen = 0
-        while let item = e.nextObject() as? URL, seen < 20_000 {
+        while let item = e.nextObject() as? URL {
             seen += 1
+            // Too big to look through: check it rather than assume it is not a project. Thousands of
+            // filler files ahead of the .vscode folder must not hide it.
+            if seen > 20_000 { return true }
             if e.level > 4 { e.skipDescendants(); continue }
             let name = item.lastPathComponent
             let isDir = (try? item.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true
