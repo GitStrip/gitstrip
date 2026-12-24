@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.2
+
+- Released alongside GitStrip 2.5.2, which fixes 21 ways around its checks found in a sixth round of bypass testing, and finds Composer install scripts, packages from outside the public registries and toolchains taken from the project.
+
 ## 2.5.1
 
 - Released alongside GitStrip 2.5.1, which fixes a GitHub Action report problem when a job has more than one GitStrip step.
