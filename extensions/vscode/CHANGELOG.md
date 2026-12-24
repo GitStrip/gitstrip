@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.0
+
+- Released alongside GitStrip 2.5.0, whose GitHub Action and command line can allow findings a project trusts, pinned to the file's contents.
+
 ## 2.4.5
 
 - Released alongside GitStrip 2.4.5, which fixes 17 ways around its checks found in a fifth round of bypass testing.
