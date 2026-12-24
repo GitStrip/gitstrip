@@ -2294,4 +2294,33 @@ final class GitStripCoreTests: XCTestCase {
         let text = try ws.scanAll().findings.filter { $0.loopholeID == "git-history" }.map(\.content).joined(separator: "\n")
         XCTAssertTrue(text.contains(".vscode/") && text.contains("ORIG_HEAD"), text)
     }
+
+    func testARepositoryStillBeingClonedIsRecognised() throws {
+        // git clone makes the folder and .git first, then waits for the server. The Downloads and
+        // project-folder watcher checked a folder once it stopped changing, so a clone that paused there
+        // was checked empty and never again.
+        let clone = temp.appendingPathComponent("task")
+        try write("task/.git/HEAD", "ref: refs/heads/main\n")
+        try write("task/.git/config", "[core]\n\trepositoryformatversion = 0\n")
+        try fm.createDirectory(at: clone.appendingPathComponent(".git/objects/pack"), withIntermediateDirectories: true)
+        try fm.createDirectory(at: clone.appendingPathComponent(".git/refs/heads"), withIntermediateDirectories: true)
+        XCTAssertTrue(CloneProgress.isCloning(clone), "waiting for the server")
+        try write("task/.git/objects/pack/tmp_pack_Ab12Cd", "PACK")
+        XCTAssertTrue(CloneProgress.isCloning(clone), "receiving the pack")
+        try fm.removeItem(at: clone.appendingPathComponent(".git/objects/pack/tmp_pack_Ab12Cd"))
+        try write("task/.git/packed-refs", "# pack-refs with: peeled fully-peeled sorted\n\(String(repeating: "a", count: 40)) refs/heads/main\n")
+        try write("task/.git/index.lock", "")
+        XCTAssertTrue(CloneProgress.isCloning(clone), "checking the files out")
+        try fm.removeItem(at: clone.appendingPathComponent(".git/index.lock"))
+        try write("task/.git/index", "DIRC")
+        XCTAssertFalse(CloneProgress.isCloning(clone), "finished")
+        // An ordinary repository, and a folder with no repository, are not clones in progress.
+        let repo = temp.appendingPathComponent("own")
+        try write("own/README.md", "# own\n")
+        try git(["init", "-q", "-b", "main"], in: repo)
+        try git(["add", "."], in: repo)
+        try git(["commit", "-q", "-m", "one"], in: repo)
+        XCTAssertFalse(CloneProgress.isCloning(repo))
+        XCTAssertFalse(CloneProgress.isCloning(temp))
+    }
 }

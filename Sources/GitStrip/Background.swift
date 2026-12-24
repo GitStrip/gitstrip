@@ -375,16 +375,30 @@ final class DownloadsWatcher {
                 checkSettled(url)
                 return
             }
+            // git clone makes the folder and its .git first, then can sit unchanged for seconds while the
+            // server prepares the download. Checked only then, the repository would look empty and nothing
+            // would look at it again once the files arrived. Check it as it is (a folder made to look like a
+            // clone must not delay its check), then keep watching until the clone has finished.
+            if isDir && previous.checks < 900 && CloneProgress.isCloning(url) {
+                handOver(url, print, isDir: true, inProjects: fromProjects.contains(url.path))
+                settling[url.path] = (size, modified, previous.checks + 1)
+                checkSettled(url)
+                return
+            }
             settling[url.path] = nil
             setArriving(url, false)
-            let inProjects = fromProjects.remove(url.path) != nil
-            let key = "\(url.path)|\(print.file ?? 0)|\(size)|\(print.modified)"
-            guard !handled.contains(key) else { return }
-            guard !exempt(url, print) else { return }
-            if isDir ? folderLooksLikeAProject(url, archivesAtTop: inProjects) : (ArchiveTool.isArchive(url) || ArchiveTool.looksLikeArchive(url)) {
-                handled.insert(key)
-                onItem?(url, inProjects)
-            }
+            handOver(url, print, isDir: isDir, inProjects: fromProjects.remove(url.path) != nil)
+        }
+    }
+
+    /// Hands a settled item to GitStrip, once for each version of it, unless it is exempt or not worth checking.
+    private func handOver(_ url: URL, _ print: FileFingerprint, isDir: Bool, inProjects: Bool) {
+        let key = "\(url.path)|\(print.file ?? 0)|\(print.size)|\(print.modified)"
+        guard !handled.contains(key) else { return }
+        guard !exempt(url, print) else { return }
+        if isDir ? folderLooksLikeAProject(url, archivesAtTop: inProjects) : (ArchiveTool.isArchive(url) || ArchiveTool.looksLikeArchive(url)) {
+            handled.insert(key)
+            onItem?(url, inProjects)
         }
     }
 
