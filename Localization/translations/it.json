@@ -1597,7 +1597,12 @@
     "opening the folder in VS Code (Rust, Ruby, Elixir, C#), IntelliJ / Android Studio (Gradle) or Rider, once you trust it": "l'apertura della cartella in VS Code (Rust, Ruby, Elixir, C#), IntelliJ / Android Studio (Gradle) o Rider, una volta che ti fidi",
     "pnpm install and every pnpm command": "pnpm install e ogni comando pnpm",
     "scriptShell and nodeOptions change every script pnpm runs; pnpmfile and configDependencies run JavaScript on install; dangerouslyAllowAllBuilds lets every dependency's install script run; a registry setting changes where packages come from.": "scriptShell e nodeOptions modificano ogni script eseguito da pnpm; pnpmfile e configDependencies eseguono JavaScript all'installazione; dangerouslyAllowAllBuilds lascia eseguire lo script di installazione di ogni dipendenza; un'impostazione del registry cambia la provenienza dei pacchetti.",
-    "a link to %@ that tools will use as %@": "un link a %@ che gli strumenti useranno come %@"
+    "a link to %@ that tools will use as %@": "un link a %@ che gli strumenti useranno come %@",
+    "Italy": "Italia",
+    "Spain": "Spagna",
+    "Report online crime through the Commissariato di P.S. online. A formal complaint (denuncia) is made at a Polizia Postale office or any police station.": "Segnala i reati online tramite il Commissariato di P.S. online. La denuncia formale si presenta in un ufficio della Polizia Postale o in qualsiasi commissariato.",
+    "Make a complaint (denuncia) at a police station or Guardia Civil post. Online complaints cover only some offences and must be confirmed in person.": "Presenta denuncia in un commissariato o in una caserma della Guardia Civil. La denuncia online copre solo alcuni reati e va confermata di persona.",
+    "Free, confidential national cyber security helpline, open every day from 8:00 to 23:00. It gives advice; it does not take police reports.": "Linea di assistenza nazionale per la sicurezza informatica, gratuita e riservata, attiva tutti i giorni dalle 8:00 alle 23:00. Offre consigli; non raccoglie denunce."
   },
   "InfoPlist": {
     "NSDesktopFolderUsageDescription": "GitStrip controlla gli archivi salvati sulla Scrivania (se lo attivi) e cerca progetti che eseguono codice quando vengono aperti.",

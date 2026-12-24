@@ -1537,6 +1537,11 @@
     "opening the folder in VS Code (Rust, Ruby, Elixir, C#), IntelliJ / Android Studio (Gradle) or Rider, once you trust it": "VS Code (Rust, Ruby, Elixir, C#), IntelliJ / Android Studio (Gradle) या Rider में फ़ोल्डर खोलना, जब आप उस पर भरोसा कर दें",
     "pnpm install and every pnpm command": "pnpm install और हर pnpm कमांड",
     "scriptShell and nodeOptions change every script pnpm runs; pnpmfile and configDependencies run JavaScript on install; dangerouslyAllowAllBuilds lets every dependency's install script run; a registry setting changes where packages come from.": "scriptShell और nodeOptions pnpm की चलाई हर script को बदलते हैं; pnpmfile और configDependencies install पर JavaScript चलाते हैं; dangerouslyAllowAllBuilds हर dependency की install script को चलने देता है; registry सेटिंग बदल देती है कि packages कहाँ से आते हैं।",
-    "a link to %@ that tools will use as %@": "%1$@ का लिंक, जिसे टूल इस रूप में इस्तेमाल करेंगे: %2$@"
+    "a link to %@ that tools will use as %@": "%1$@ का लिंक, जिसे टूल इस रूप में इस्तेमाल करेंगे: %2$@",
+    "Italy": "इटली",
+    "Spain": "स्पेन",
+    "Report online crime through the Commissariato di P.S. online. A formal complaint (denuncia) is made at a Polizia Postale office or any police station.": "ऑनलाइन अपराध की रिपोर्ट Commissariato di P.S. online के ज़रिए करें। औपचारिक शिकायत (denuncia) Polizia Postale के दफ़्तर या किसी भी पुलिस थाने में दर्ज होती है।",
+    "Make a complaint (denuncia) at a police station or Guardia Civil post. Online complaints cover only some offences and must be confirmed in person.": "किसी पुलिस थाने या Guardia Civil चौकी में शिकायत (denuncia) दर्ज करें। ऑनलाइन शिकायत केवल कुछ अपराधों के लिए है और उसकी पुष्टि ख़ुद जाकर करनी होती है।",
+    "Free, confidential national cyber security helpline, open every day from 8:00 to 23:00. It gives advice; it does not take police reports.": "मुफ़्त, गोपनीय राष्ट्रीय साइबर सुरक्षा हेल्पलाइन, हर दिन 8:00 से 23:00 तक खुली। यह सलाह देती है; पुलिस रिपोर्ट दर्ज नहीं करती।"
   }
 }

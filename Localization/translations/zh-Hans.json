@@ -1501,7 +1501,12 @@
     "opening the folder in VS Code (Rust, Ruby, Elixir, C#), IntelliJ / Android Studio (Gradle) or Rider, once you trust it": "在 VS Code（Rust、Ruby、Elixir、C#）、IntelliJ / Android Studio（Gradle）或 Rider 中打开文件夹，一旦你信任它",
     "pnpm install and every pnpm command": "pnpm install 和每条 pnpm 命令",
     "scriptShell and nodeOptions change every script pnpm runs; pnpmfile and configDependencies run JavaScript on install; dangerouslyAllowAllBuilds lets every dependency's install script run; a registry setting changes where packages come from.": "scriptShell 和 nodeOptions 会改变 pnpm 运行的每个脚本；pnpmfile 和 configDependencies 会在安装时运行 JavaScript；dangerouslyAllowAllBuilds 允许每个依赖项的安装脚本运行；registry 设置会改变软件包来源。",
-    "a link to %@ that tools will use as %@": "指向 %1$@ 的链接，工具会把它当作：%2$@"
+    "a link to %@ that tools will use as %@": "指向 %1$@ 的链接，工具会把它当作：%2$@",
+    "Italy": "意大利",
+    "Spain": "西班牙",
+    "Report online crime through the Commissariato di P.S. online. A formal complaint (denuncia) is made at a Polizia Postale office or any police station.": "通过 Commissariato di P.S. online 举报网络犯罪。正式报案（denuncia）需前往 Polizia Postale 办公室或任何警察局。",
+    "Make a complaint (denuncia) at a police station or Guardia Civil post. Online complaints cover only some offences and must be confirmed in person.": "前往警察局或 Guardia Civil 站点报案（denuncia）。网上报案只适用于部分罪行，且须本人到场确认。",
+    "Free, confidential national cyber security helpline, open every day from 8:00 to 23:00. It gives advice; it does not take police reports.": "免费、保密的国家网络安全求助热线，每天 8:00 至 23:00 开放。它提供建议，但不受理报案。"
   },
   "InfoPlist": {
     "NSDesktopFolderUsageDescription": "GitStrip 会检查存储到桌面的压缩包（如果你打开了此功能），并查找打开时会运行代码的项目。",

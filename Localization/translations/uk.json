@@ -1617,6 +1617,11 @@
     "opening the folder in VS Code (Rust, Ruby, Elixir, C#), IntelliJ / Android Studio (Gradle) or Rider, once you trust it": "відкриття папки у VS Code (Rust, Ruby, Elixir, C#), IntelliJ / Android Studio (Gradle) або Rider, щойно ви їй довіритеся",
     "pnpm install and every pnpm command": "pnpm install і кожна команда pnpm",
     "scriptShell and nodeOptions change every script pnpm runs; pnpmfile and configDependencies run JavaScript on install; dangerouslyAllowAllBuilds lets every dependency's install script run; a registry setting changes where packages come from.": "scriptShell і nodeOptions змінюють кожен скрипт, який запускає pnpm; pnpmfile і configDependencies запускають JavaScript під час установлення; dangerouslyAllowAllBuilds дозволяє запускати скрипт установлення кожної залежності; налаштування реєстру змінює, звідки беруться пакети.",
-    "a link to %@ that tools will use as %@": "посилання на %1$@, яке інструменти використають як %2$@"
+    "a link to %@ that tools will use as %@": "посилання на %1$@, яке інструменти використають як %2$@",
+    "Italy": "Італія",
+    "Spain": "Іспанія",
+    "Report online crime through the Commissariato di P.S. online. A formal complaint (denuncia) is made at a Polizia Postale office or any police station.": "Повідомляйте про злочини в інтернеті через Commissariato di P.S. online. Офіційну заяву (denuncia) подають у відділенні Polizia Postale або в будь-якому відділку поліції.",
+    "Make a complaint (denuncia) at a police station or Guardia Civil post. Online complaints cover only some offences and must be confirmed in person.": "Подайте заяву (denuncia) у відділку поліції або на посту Guardia Civil. Онлайн-заяви приймають лише щодо деяких правопорушень, і їх треба підтвердити особисто.",
+    "Free, confidential national cyber security helpline, open every day from 8:00 to 23:00. It gives advice; it does not take police reports.": "Безкоштовна конфіденційна національна лінія допомоги з кібербезпеки, працює щодня з 8:00 до 23:00. Вона консультує, але не приймає заяв до поліції."
   }
 }

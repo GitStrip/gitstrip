@@ -1546,7 +1546,12 @@
     "opening the folder in VS Code (Rust, Ruby, Elixir, C#), IntelliJ / Android Studio (Gradle) or Rider, once you trust it": "abrir la carpeta en VS Code (Rust, Ruby, Elixir, C#), IntelliJ / Android Studio (Gradle) o Rider, una vez que confíes en ella",
     "pnpm install and every pnpm command": "pnpm install y cualquier comando de pnpm",
     "scriptShell and nodeOptions change every script pnpm runs; pnpmfile and configDependencies run JavaScript on install; dangerouslyAllowAllBuilds lets every dependency's install script run; a registry setting changes where packages come from.": "scriptShell y nodeOptions cambian todos los scripts que ejecuta pnpm; pnpmfile y configDependencies ejecutan JavaScript al instalar; dangerouslyAllowAllBuilds permite que se ejecute el script de instalación de cada dependencia; un ajuste de registry cambia de dónde vienen los paquetes.",
-    "a link to %@ that tools will use as %@": "un enlace a %1$@ que las herramientas usarán como %2$@"
+    "a link to %@ that tools will use as %@": "un enlace a %1$@ que las herramientas usarán como %2$@",
+    "Italy": "Italia",
+    "Spain": "España",
+    "Report online crime through the Commissariato di P.S. online. A formal complaint (denuncia) is made at a Polizia Postale office or any police station.": "Denuncia los delitos en línea a través del Commissariato di P.S. online. La denuncia formal se presenta en una oficina de la Polizia Postale o en cualquier comisaría.",
+    "Make a complaint (denuncia) at a police station or Guardia Civil post. Online complaints cover only some offences and must be confirmed in person.": "Presenta una denuncia en una comisaría o en un puesto de la Guardia Civil. La denuncia por internet solo cubre algunos delitos y debe ratificarse en persona.",
+    "Free, confidential national cyber security helpline, open every day from 8:00 to 23:00. It gives advice; it does not take police reports.": "Línea nacional de ayuda en ciberseguridad, gratuita y confidencial, abierta todos los días de 8:00 a 23:00. Ofrece asesoramiento; no recoge denuncias."
   },
   "InfoPlist": {
     "NSDesktopFolderUsageDescription": "GitStrip comprueba los archivos comprimidos guardados en el Escritorio (si activas esa opción) y busca proyectos que ejecutan código al abrirse.",

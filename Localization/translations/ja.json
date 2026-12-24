@@ -1501,7 +1501,12 @@
     "opening the folder in VS Code (Rust, Ruby, Elixir, C#), IntelliJ / Android Studio (Gradle) or Rider, once you trust it": "VS Code（Rust、Ruby、Elixir、C#）、IntelliJ／Android Studio（Gradle）、Rider でフォルダを開いて信頼したとき",
     "pnpm install and every pnpm command": "pnpm install とすべての pnpm コマンド",
     "scriptShell and nodeOptions change every script pnpm runs; pnpmfile and configDependencies run JavaScript on install; dangerouslyAllowAllBuilds lets every dependency's install script run; a registry setting changes where packages come from.": "scriptShell と nodeOptions は pnpm が実行するすべてのスクリプトを変えます。pnpmfile と configDependencies はインストール時に JavaScript を実行します。dangerouslyAllowAllBuilds はすべての依存関係のインストールスクリプトの実行を許可します。registry の設定はパッケージの取得元を変えます。",
-    "a link to %@ that tools will use as %@": "%1$@ へのリンク。ツールはこれを次のものとして使います: %2$@"
+    "a link to %@ that tools will use as %@": "%1$@ へのリンク。ツールはこれを次のものとして使います: %2$@",
+    "Italy": "イタリア",
+    "Spain": "スペイン",
+    "Report online crime through the Commissariato di P.S. online. A formal complaint (denuncia) is made at a Polizia Postale office or any police station.": "オンライン犯罪は Commissariato di P.S. online から届け出ます。正式な被害届（denuncia）は Polizia Postale の事務所か最寄りの警察署で出します。",
+    "Make a complaint (denuncia) at a police station or Guardia Civil post. Online complaints cover only some offences and must be confirmed in person.": "警察署または Guardia Civil の詰所で被害届（denuncia）を出します。オンラインの届け出は一部の犯罪に限られ、本人が出向いて確認する必要があります。",
+    "Free, confidential national cyber security helpline, open every day from 8:00 to 23:00. It gives advice; it does not take police reports.": "無料で秘密が守られる国のサイバーセキュリティ相談窓口で、毎日 8:00〜23:00 に受け付けています。助言はしますが、被害届は受理しません。"
   },
   "InfoPlist": {
     "NSDesktopFolderUsageDescription": "GitStrip は、デスクトップに保存されたアーカイブを確認し（オンにした場合）、開いたときにコードを実行するプロジェクトを探します。",

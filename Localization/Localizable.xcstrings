@@ -35336,6 +35336,70 @@
         }
       }
     },
+    "Free, confidential national cyber security helpline, open every day from 8:00 to 23:00. It gives advice; it does not take police reports.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kostenlose, vertrauliche nationale Hotline für Cybersicherheit, täglich von 8:00 bis 23:00 Uhr. Sie berät, nimmt aber keine Anzeigen auf."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Línea nacional de ayuda en ciberseguridad, gratuita y confidencial, abierta todos los días de 8:00 a 23:00. Ofrece asesoramiento; no recoge denuncias."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ligne nationale d’aide en cybersécurité, gratuite et confidentielle, ouverte tous les jours de 8 h à 23 h. Elle conseille, mais ne prend pas de plaintes."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मुफ़्त, गोपनीय राष्ट्रीय साइबर सुरक्षा हेल्पलाइन, हर दिन 8:00 से 23:00 तक खुली। यह सलाह देती है; पुलिस रिपोर्ट दर्ज नहीं करती।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linea di assistenza nazionale per la sicurezza informatica, gratuita e riservata, attiva tutti i giorni dalle 8:00 alle 23:00. Offre consigli; non raccoglie denunce."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無料で秘密が守られる国のサイバーセキュリティ相談窓口で、毎日 8:00〜23:00 に受け付けています。助言はしますが、被害届は受理しません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "무료이며 비밀이 보장되는 국가 사이버 보안 상담 전화로, 매일 8:00부터 23:00까지 운영합니다. 상담만 하며 경찰 신고는 받지 않습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linha nacional de ajuda em cibersegurança, gratuita e confidencial, aberta todos os dias das 8:00 às 23:00. Dá orientação; não registra ocorrências policiais."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Безкоштовна конфіденційна національна лінія допомоги з кібербезпеки, працює щодня з 8:00 до 23:00. Вона консультує, але не приймає заяв до поліції."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "免费、保密的国家网络安全求助热线，每天 8:00 至 23:00 开放。它提供建议，但不受理报案。"
+          }
+        }
+      }
+    },
     "From %@ · %@ · %@": {
       "localizations": {
         "de": {
@@ -46127,6 +46191,70 @@
         }
       }
     },
+    "Italy": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Italien"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Italia"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Italie"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इटली"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Italia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "イタリア"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이탈리아"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Itália"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Італія"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "意大利"
+          }
+        }
+      }
+    },
     "Item checked": {
       "localizations": {
         "de": {
@@ -50046,6 +50174,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "源代码项目中的 Mach-O、ELF 或 Windows 程序在审查时很少需要，而且可能被脚本或应用运行。"
+          }
+        }
+      }
+    },
+    "Make a complaint (denuncia) at a police station or Guardia Civil post. Online complaints cover only some offences and must be confirmed in person.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anzeige (denuncia) bei einer Polizeiwache oder einem Posten der Guardia Civil erstatten. Online-Anzeigen gelten nur für bestimmte Delikte und müssen persönlich bestätigt werden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presenta una denuncia en una comisaría o en un puesto de la Guardia Civil. La denuncia por internet solo cubre algunos delitos y debe ratificarse en persona."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portez plainte (denuncia) dans un commissariat ou un poste de la Guardia Civil. La plainte en ligne ne couvre que certaines infractions et doit être confirmée en personne."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "किसी पुलिस थाने या Guardia Civil चौकी में शिकायत (denuncia) दर्ज करें। ऑनलाइन शिकायत केवल कुछ अपराधों के लिए है और उसकी पुष्टि ख़ुद जाकर करनी होती है।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presenta denuncia in un commissariato o in una caserma della Guardia Civil. La denuncia online copre solo alcuni reati e va confermata di persona."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "警察署または Guardia Civil の詰所で被害届（denuncia）を出します。オンラインの届け出は一部の犯罪に限られ、本人が出向いて確認する必要があります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "경찰서나 Guardia Civil 초소에서 고소(denuncia)합니다. 온라인 고소는 일부 범죄만 가능하며 직접 방문해 확인해야 합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registre a queixa (denuncia) em uma delegacia ou posto da Guardia Civil. A queixa on-line cobre apenas alguns crimes e precisa ser confirmada pessoalmente."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подайте заяву (denuncia) у відділку поліції або на посту Guardia Civil. Онлайн-заяви приймають лише щодо деяких правопорушень, і їх треба підтвердити особисто."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前往警察局或 Guardia Civil 站点报案（denuncia）。网上报案只适用于部分罪行，且须本人到场确认。"
           }
         }
       }
@@ -64508,6 +64700,70 @@
         }
       }
     },
+    "Report online crime through the Commissariato di P.S. online. A formal complaint (denuncia) is made at a Polizia Postale office or any police station.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Online-Straftaten über das Commissariato di P.S. online melden. Eine förmliche Anzeige (denuncia) wird bei einer Dienststelle der Polizia Postale oder jeder Polizeiwache erstattet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denuncia los delitos en línea a través del Commissariato di P.S. online. La denuncia formal se presenta en una oficina de la Polizia Postale o en cualquier comisaría."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signalez les infractions en ligne via le Commissariato di P.S. online. La plainte formelle (denuncia) se dépose dans un bureau de la Polizia Postale ou dans n’importe quel commissariat."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऑनलाइन अपराध की रिपोर्ट Commissariato di P.S. online के ज़रिए करें। औपचारिक शिकायत (denuncia) Polizia Postale के दफ़्तर या किसी भी पुलिस थाने में दर्ज होती है।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segnala i reati online tramite il Commissariato di P.S. online. La denuncia formale si presenta in un ufficio della Polizia Postale o in qualsiasi commissariato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オンライン犯罪は Commissariato di P.S. online から届け出ます。正式な被害届（denuncia）は Polizia Postale の事務所か最寄りの警察署で出します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "온라인 범죄는 Commissariato di P.S. online을 통해 신고합니다. 정식 고소(denuncia)는 Polizia Postale 사무소나 가까운 경찰서에서 합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denuncie crimes on-line pelo Commissariato di P.S. online. A queixa formal (denuncia) é feita em um escritório da Polizia Postale ou em qualquer delegacia."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повідомляйте про злочини в інтернеті через Commissariato di P.S. online. Офіційну заяву (denuncia) подають у відділенні Polizia Postale або в будь-якому відділку поліції."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通过 Commissariato di P.S. online 举报网络犯罪。正式报案（denuncia）需前往 Polizia Postale 办公室或任何警察局。"
+          }
+        }
+      }
+    },
     "Report online fraud at any police station or through your state police's online station (Onlinewache).": {
       "localizations": {
         "de": {
@@ -70085,6 +70341,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "带有高可信度危险信号的源代码"
+          }
+        }
+      }
+    },
+    "Spain": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spanien"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "España"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espagne"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्पेन"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spagna"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スペイン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스페인"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espanha"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Іспанія"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "西班牙"
           }
         }
       }

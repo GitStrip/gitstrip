@@ -1161,6 +1161,8 @@ final class GitStripCoreTests: XCTestCase {
     func testReportingRegions() {
         XCTAssertEqual(ReportingRegion.defaultID(locale: Locale(identifier: "en_GB")), "GB")
         XCTAssertEqual(ReportingRegion.defaultID(locale: Locale(identifier: "fr_FR")), "FR")
+        XCTAssertEqual(ReportingRegion.defaultID(locale: Locale(identifier: "it_IT")), "IT")
+        XCTAssertEqual(ReportingRegion.defaultID(locale: Locale(identifier: "es_ES")), "ES")
         XCTAssertEqual(ReportingRegion.defaultID(locale: Locale(identifier: "pt_BR")), "OTHER")
         XCTAssertEqual(Set(ReportingRegion.all.map(\.id)).count, ReportingRegion.all.count, "ids are unique")
         for region in ReportingRegion.all {

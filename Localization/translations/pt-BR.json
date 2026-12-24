@@ -1555,6 +1555,11 @@
     "opening the folder in VS Code (Rust, Ruby, Elixir, C#), IntelliJ / Android Studio (Gradle) or Rider, once you trust it": "abrir a pasta no VS Code (Rust, Ruby, Elixir, C#), no IntelliJ / Android Studio (Gradle) ou no Rider, depois que você confiar nela",
     "pnpm install and every pnpm command": "pnpm install e todo comando pnpm",
     "scriptShell and nodeOptions change every script pnpm runs; pnpmfile and configDependencies run JavaScript on install; dangerouslyAllowAllBuilds lets every dependency's install script run; a registry setting changes where packages come from.": "scriptShell e nodeOptions alteram todo script que o pnpm executa; pnpmfile e configDependencies executam JavaScript na instalação; dangerouslyAllowAllBuilds permite que o script de instalação de toda dependência seja executado; uma configuração de registry muda de onde os pacotes vêm.",
-    "a link to %@ that tools will use as %@": "um link para %1$@ que as ferramentas usarão como %2$@"
+    "a link to %@ that tools will use as %@": "um link para %1$@ que as ferramentas usarão como %2$@",
+    "Italy": "Itália",
+    "Spain": "Espanha",
+    "Report online crime through the Commissariato di P.S. online. A formal complaint (denuncia) is made at a Polizia Postale office or any police station.": "Denuncie crimes on-line pelo Commissariato di P.S. online. A queixa formal (denuncia) é feita em um escritório da Polizia Postale ou em qualquer delegacia.",
+    "Make a complaint (denuncia) at a police station or Guardia Civil post. Online complaints cover only some offences and must be confirmed in person.": "Registre a queixa (denuncia) em uma delegacia ou posto da Guardia Civil. A queixa on-line cobre apenas alguns crimes e precisa ser confirmada pessoalmente.",
+    "Free, confidential national cyber security helpline, open every day from 8:00 to 23:00. It gives advice; it does not take police reports.": "Linha nacional de ajuda em cibersegurança, gratuita e confidencial, aberta todos os dias das 8:00 às 23:00. Dá orientação; não registra ocorrências policiais."
   }
 }

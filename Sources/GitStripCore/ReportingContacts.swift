@@ -121,6 +121,22 @@ public struct ReportingRegion: Identifiable, Sendable, Hashable {
             ],
             emergency: "110", note: nil),
         ReportingRegion(
+            id: "IT", name: loc("Italy"),
+            contacts: [
+                Contact("Polizia Postale e delle Comunicazioni", loc("Report online crime through the Commissariato di P.S. online. A formal complaint (denuncia) is made at a Polizia Postale office or any police station."),
+                        url: "https://www.commissariatodips.it"),
+            ],
+            emergency: "112", note: nil),
+        ReportingRegion(
+            id: "ES", name: loc("Spain"),
+            contacts: [
+                Contact("Policía Nacional / Guardia Civil", loc("Make a complaint (denuncia) at a police station or Guardia Civil post. Online complaints cover only some offences and must be confirmed in person."),
+                        url: "https://www.policia.es"),
+                Contact("INCIBE 017", loc("Free, confidential national cyber security helpline, open every day from 8:00 to 23:00. It gives advice; it does not take police reports."),
+                        url: "https://www.incibe.es/linea-de-ayuda-en-ciberseguridad", phone: "017"),
+            ],
+            emergency: "112", note: nil),
+        ReportingRegion(
             id: "SG", name: loc("Singapore"),
             contacts: [
                 Contact("Singapore Police Force", loc("Make a police report online through the police e-services."), url: "https://www.police.gov.sg"),

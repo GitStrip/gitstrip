@@ -1561,6 +1561,11 @@
     "opening the folder in VS Code (Rust, Ruby, Elixir, C#), IntelliJ / Android Studio (Gradle) or Rider, once you trust it": "l’ouverture du dossier dans VS Code (Rust, Ruby, Elixir, C#), IntelliJ / Android Studio (Gradle) ou Rider, une fois que vous lui faites confiance",
     "pnpm install and every pnpm command": "pnpm install et chaque commande pnpm",
     "scriptShell and nodeOptions change every script pnpm runs; pnpmfile and configDependencies run JavaScript on install; dangerouslyAllowAllBuilds lets every dependency's install script run; a registry setting changes where packages come from.": "scriptShell et nodeOptions changent chaque script exécuté par pnpm ; pnpmfile et configDependencies exécutent du JavaScript à l’installation ; dangerouslyAllowAllBuilds laisse s’exécuter le script d’installation de chaque dépendance ; un réglage de registre change la provenance des paquets.",
-    "a link to %@ that tools will use as %@": "un lien vers %1$@ que les outils utiliseront comme %2$@"
+    "a link to %@ that tools will use as %@": "un lien vers %1$@ que les outils utiliseront comme %2$@",
+    "Italy": "Italie",
+    "Spain": "Espagne",
+    "Report online crime through the Commissariato di P.S. online. A formal complaint (denuncia) is made at a Polizia Postale office or any police station.": "Signalez les infractions en ligne via le Commissariato di P.S. online. La plainte formelle (denuncia) se dépose dans un bureau de la Polizia Postale ou dans n’importe quel commissariat.",
+    "Make a complaint (denuncia) at a police station or Guardia Civil post. Online complaints cover only some offences and must be confirmed in person.": "Portez plainte (denuncia) dans un commissariat ou un poste de la Guardia Civil. La plainte en ligne ne couvre que certaines infractions et doit être confirmée en personne.",
+    "Free, confidential national cyber security helpline, open every day from 8:00 to 23:00. It gives advice; it does not take police reports.": "Ligne nationale d’aide en cybersécurité, gratuite et confidentielle, ouverte tous les jours de 8 h à 23 h. Elle conseille, mais ne prend pas de plaintes."
   }
 }

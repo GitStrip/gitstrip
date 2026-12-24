@@ -1501,7 +1501,12 @@
     "opening the folder in VS Code (Rust, Ruby, Elixir, C#), IntelliJ / Android Studio (Gradle) or Rider, once you trust it": "VS Code(Rust, Ruby, Elixir, C#), IntelliJ / Android Studio(Gradle) 또는 Rider에서 폴더를 열고 신뢰할 때",
     "pnpm install and every pnpm command": "pnpm install 및 모든 pnpm 명령",
     "scriptShell and nodeOptions change every script pnpm runs; pnpmfile and configDependencies run JavaScript on install; dangerouslyAllowAllBuilds lets every dependency's install script run; a registry setting changes where packages come from.": "scriptShell과 nodeOptions는 pnpm이 실행하는 모든 스크립트를 바꿉니다. pnpmfile과 configDependencies는 설치 시 JavaScript를 실행합니다. dangerouslyAllowAllBuilds는 모든 종속성의 설치 스크립트 실행을 허용합니다. registry 설정은 패키지를 가져오는 곳을 바꿉니다.",
-    "a link to %@ that tools will use as %@": "%1$@에 대한 링크이며, 도구가 다음으로 사용합니다: %2$@"
+    "a link to %@ that tools will use as %@": "%1$@에 대한 링크이며, 도구가 다음으로 사용합니다: %2$@",
+    "Italy": "이탈리아",
+    "Spain": "스페인",
+    "Report online crime through the Commissariato di P.S. online. A formal complaint (denuncia) is made at a Polizia Postale office or any police station.": "온라인 범죄는 Commissariato di P.S. online을 통해 신고합니다. 정식 고소(denuncia)는 Polizia Postale 사무소나 가까운 경찰서에서 합니다.",
+    "Make a complaint (denuncia) at a police station or Guardia Civil post. Online complaints cover only some offences and must be confirmed in person.": "경찰서나 Guardia Civil 초소에서 고소(denuncia)합니다. 온라인 고소는 일부 범죄만 가능하며 직접 방문해 확인해야 합니다.",
+    "Free, confidential national cyber security helpline, open every day from 8:00 to 23:00. It gives advice; it does not take police reports.": "무료이며 비밀이 보장되는 국가 사이버 보안 상담 전화로, 매일 8:00부터 23:00까지 운영합니다. 상담만 하며 경찰 신고는 받지 않습니다."
   },
   "InfoPlist": {
     "NSDesktopFolderUsageDescription": "GitStrip은 데스크탑에 저장된 아카이브를 확인하고(이 기능을 켠 경우), 열 때 코드를 실행하는 프로젝트를 찾습니다.",
