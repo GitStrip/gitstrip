@@ -171,6 +171,13 @@ final class DownloadsWatcher {
         }
         if let index = movedBack.firstIndex(where: { $0.path == path }) {
             if movedBack[index].fingerprint == current { return true }
+            // Saved by 2.4.4, before file numbers were kept: still the person's choice if size and date
+            // match, so take the file number from now on rather than warn about it again.
+            let saved = movedBack[index].fingerprint
+            if saved.file == nil, saved.size == current.size, saved.modified == current.modified {
+                movedBack[index].fingerprint.file = current.file
+                return true
+            }
             movedBack.remove(at: index)
         }
         return false

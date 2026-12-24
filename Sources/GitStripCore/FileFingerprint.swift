@@ -11,7 +11,8 @@ public struct FileFingerprint: Codable, Hashable, Sendable {
     public var size: Int64
     public var modified: Double
     /// The file system's number for the item (its inode). Missing from fingerprints saved by
-    /// GitStrip 2.4.4 and earlier, which then no longer match, so those files are checked again.
+    /// GitStrip 2.4.4 and earlier; the watcher fills it in the first time such a file is seen
+    /// unchanged in size and date.
     public var file: UInt64?
 
     public init(size: Int64, modified: Double, file: UInt64?) {

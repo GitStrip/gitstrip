@@ -103,6 +103,7 @@ Known and left alone, for now:
 - **Large disguised archives on other branches:** an archive over 64 MB stored on another branch under a name that does not look like an archive is read by name only.
 - **Dropped file events.** If macOS drops file events under heavy load, the watcher does not rescan the folder. This needs the attacker to flood the disk with events at the right moment.
 - **Disk images (`.dmg`).** The watcher ignores them and GitStrip does not open them: mounting an untrusted image is its own attack surface. A take-home task delivered as a disk image is unusual; GitStrip flags `.dmg` files found inside archives.
+- **Files moved back under 2.4.4.** Their records have no file number, so the first time one is seen with the same size and date it keeps its exemption and gains the file number. Until then such a record matches as loosely as in 2.4.4; this only lasts until the file is next seen, and only for files the person chose to move back.
 - **`curl -o` over the same file.** Overwriting a file in place keeps its file number. A moved-back file replaced this way with exactly the same size and date keeps its exemption; this needs the person to fetch the replacement over the very file they chose to keep.
 - **`.irbrc`, `.pryrc`:** IRB and Pry load them from the current folder, but only when you start a Ruby console there yourself, and `rails console` runs the project's code anyway.
 - **`.lfsconfig`:** Git LFS reads only a short list of settings from it, none of which run commands.
