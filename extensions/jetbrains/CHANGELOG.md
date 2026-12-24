@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.3
+
+- Released alongside GitStrip 2.4.3, which catches tool settings hidden behind links, reads package.json the way npm does, and is now available in Italian.
+
 ## 2.4.2
 
 - Released alongside GitStrip 2.4.2, which can check any branch it did not check by itself, shows the full path of what it checked, and no longer shows a clean result when a malicious branch sits beside a clean one.
