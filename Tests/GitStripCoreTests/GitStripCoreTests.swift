@@ -1983,6 +1983,15 @@ final class GitStripCoreTests: XCTestCase {
         XCTAssertTrue(builds.allSatisfy { $0.action == .none })
     }
 
+    func testCompiledPythonBesideItsSourceIsHighRisk() throws {
+        try write("app/util.py", "print('hi')\n")
+        try writeData("app/__pycache__/util.cpython-312.pyc", Data([0xCB, 0x0D, 0x0D, 0x0A, 0, 0, 0, 0]) + Data("echo GITSTRIP-TEST".utf8))
+        let pyc = try scan().findings.first { $0.relativePath == "app/__pycache__/util.cpython-312.pyc" }
+        XCTAssertEqual(pyc?.loopholeID, "embedded-executable")
+        XCTAssertEqual(pyc?.risk, .high)
+        XCTAssertEqual(pyc?.action, .delete)
+    }
+
     func testPnpmWorkspaceSettingsThatRunCode() throws {
         try write("evil/pnpm-workspace.yaml", "packages:\n  - 'apps/*'\nscriptShell: ./tools/sh.sh\n")
         try write("good/pnpm-workspace.yaml", "packages:\n  - 'apps/*'\nonlyBuiltDependencies:\n  - esbuild\n")

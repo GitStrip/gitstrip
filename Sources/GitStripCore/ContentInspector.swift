@@ -137,6 +137,16 @@ enum ContentInspector {
         let head = [UInt8](headData)
         let actual = kind(of: head)
 
+        // Python runs __pycache__/name.cpython-3xx.pyc instead of name.py when the source looks unchanged
+        // (the .pyc records the .py's size and time, which an archive keeps), or always for an unchecked-hash
+        // .pyc. So the code you read is not the code that runs.
+        if ["pyc", "pyo"].contains(ext) {
+            hits.append(Hit(loophole: "embedded-executable", title: loc("Compiled Python (.\(ext))"),
+                            detail: loc("Python can run this compiled file instead of the .py source next to it, so the code you read may not be the code that runs. A project never needs to ship it; Python recreates it."),
+                            severity: .high, evidence: ""))
+            return hits
+        }
+
         // Disguised files and programs.
         if let actual {
             let isProgram = [.macho, .elf, .pe, .wasm].contains(actual)
