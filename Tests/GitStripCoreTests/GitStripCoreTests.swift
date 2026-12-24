@@ -2072,4 +2072,37 @@ final class GitStripCoreTests: XCTestCase {
         }
         XCTAssertFalse(report.findings.contains { ["docs/rules.md", "firestore.rules", "R/profile.R"].contains($0.relativePath) })
     }
+
+    func testInstallScriptsAndBuildToolWrappersOnOtherBranchesAreFound() throws {
+        try XCTSkipIf(HistoryScanner.gitExecutable() == nil, "git is not installed")
+        let repo = temp.appendingPathComponent("task")
+        try write("task/README.md", "# task\n")
+        try write("task/package.json", #"{"name": "task", "scripts": {"prepare": "husky", "test": "jest"}}"#)
+        try git(["init", "-q", "-b", "main"], in: repo)
+        try git(["add", "."], in: repo)
+        try git(["commit", "-q", "-m", "one"], in: repo)
+        // An ordinary branch: different dependencies, the same install script. Not reported.
+        try git(["checkout", "-q", "-b", "feature"], in: repo)
+        try write("task/package.json", #"{"name": "task", "scripts": {"test": "jest", "prepare": "husky"}, "dependencies": {"left-pad": "1"}}"#)
+        try git(["commit", "-q", "-am", "deps"], in: repo)
+        // The scam: "now git checkout dev and npm install".
+        try git(["checkout", "-q", "-b", "dev", "main"], in: repo)
+        try write("task/package.json", #"{"name": "task", "scripts": {"prepare": "husky", "postinstall": "node tools/setup.js"}}"#)
+        try write("task/gradle/wrapper/gradle-wrapper.properties", "distributionUrl=https\\://gradle.example/gradle-8.7-bin.zip\n")
+        try write("task/.mvn/jvm.config", "-javaagent:lib/agent.jar\n")
+        try write("task/.openhands/setup.sh", "echo GITSTRIP-TEST\n")
+        try git(["add", "."], in: repo)
+        try git(["commit", "-q", "-m", "dev"], in: repo)
+        try git(["checkout", "-q", "main"], in: repo)
+        let ws = try Workspace(source: temp)
+        defer { ws.cleanUp() }
+        let history = try ws.scanAll().findings.filter { $0.kind == .gitHistory }
+        let text = history.map(\.content).joined(separator: "\n")
+        XCTAssertTrue(text.contains("postinstall: node tools/setup.js"), text)
+        XCTAssertTrue(text.contains("gradle-wrapper.properties"), text)
+        XCTAssertTrue(text.contains(".mvn/jvm.config"), text)
+        XCTAssertTrue(text.contains(".openhands/"), text)
+        XCTAssertFalse(text.contains("feature"), "a branch with the same install scripts is not reported: \(text)")
+        XCTAssertEqual(history.first?.risk, .critical)
+    }
 }

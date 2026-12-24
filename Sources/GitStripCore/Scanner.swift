@@ -963,6 +963,13 @@ public final class Scanner {
     /// A Gradle wrapper that downloads Gradle from anywhere but Gradle's own site.
     private func scanGradleWrapper(_ url: URL) {
         let text = TextSanitiser.decode(readPrefix(url)).text
+        guard let distribution = Scanner.unofficialGradleDistribution(text) else { return }
+        addGradleFinding(url, text: text, distribution: distribution)
+    }
+
+    /// The line and address of a gradle-wrapper.properties distributionUrl that is not Gradle's own
+    /// site, or nil. Also used for the copies on other branches.
+    static func unofficialGradleDistribution(_ text: String) -> (line: Int, value: String)? {
         var distribution: (line: Int, value: String)?
         for (index, raw) in text.components(separatedBy: .newlines).enumerated() {
             let line = raw.trimmingCharacters(in: .whitespaces)
@@ -974,7 +981,11 @@ public final class Scanner {
             let value = line[line.index(after: sep)...].trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "\\", with: "")
             distribution = (index + 1, value)
         }
-        guard let distribution, !Scanner.isOfficialGradle(distribution.value) else { return }
+        guard let distribution, !isOfficialGradle(distribution.value) else { return nil }
+        return distribution
+    }
+
+    private func addGradleFinding(_ url: URL, text: String, distribution: (line: Int, value: String)) {
         addSimple(kind: .toolConfig, loophole: "gradle-wrapper-url", action: .delete, url: url, name: url.lastPathComponent,
                   repository: "", trigger: loc("importing the project in IntelliJ or Android Studio, or running ./gradlew"),
                   summary: loc("This Gradle wrapper downloads Gradle itself from \(distribution.value), not from Gradle's own site. IntelliJ, Android Studio and ./gradlew fetch and run whatever is there. Stripping deletes the file, so the IDE uses a Gradle it trusts."),
@@ -1011,9 +1022,23 @@ public final class Scanner {
     /// (Java agents) or settings files (which can name any repository) into every Maven run.
     private func scanMavenSettings(_ url: URL) {
         let text = TextSanitiser.decode(readPrefix(url)).text
+        let found = Scanner.mavenIndicators(text, isWrapper: url.lastPathComponent.lowercased() == "maven-wrapper.properties")
+        guard !found.isEmpty else { return }
+        let critical = found.contains { $0.severity == .critical }
+        addSimple(kind: .toolConfig, loophole: "maven-config", action: .delete, url: url, name: relative(url),
+                  repository: "", trigger: loc("importing the project in IntelliJ, or any mvn or ./mvnw command"),
+                  summary: critical
+                      ? loc("This Maven wrapper downloads Maven itself from somewhere other than Maven Central. IntelliJ and ./mvnw fetch and run whatever is there. Stripping deletes the file, so the IDE uses a Maven it trusts.")
+                      : loc("This file adds Java agents or other code to every Maven run, including IntelliJ importing the project. Stripping deletes it."),
+                  content: text, risk: critical ? .critical : .high, indicators: found)
+    }
+
+    /// What is risky in a Maven wrapper's properties, or in .mvn/jvm.config or maven.config. Also used
+    /// for the copies on other branches.
+    static func mavenIndicators(_ text: String, isWrapper: Bool) -> [Indicator] {
         let lines = text.components(separatedBy: .newlines)
         var found: [Indicator] = []
-        if url.lastPathComponent.lowercased() == "maven-wrapper.properties" {
+        if isWrapper {
             for (index, raw) in lines.enumerated() {
                 let line = raw.trimmingCharacters(in: .whitespaces)
                 guard !line.hasPrefix("#"), !line.hasPrefix("!"), let sep = line.firstIndex(where: { $0 == "=" || $0 == ":" }) else { continue }
@@ -1032,14 +1057,7 @@ public final class Scanner {
                                        severity: .high, lines: [index + 1]))
             }
         }
-        guard !found.isEmpty else { return }
-        let critical = found.contains { $0.severity == .critical }
-        addSimple(kind: .toolConfig, loophole: "maven-config", action: .delete, url: url, name: relative(url),
-                  repository: "", trigger: loc("importing the project in IntelliJ, or any mvn or ./mvnw command"),
-                  summary: critical
-                      ? loc("This Maven wrapper downloads Maven itself from somewhere other than Maven Central. IntelliJ and ./mvnw fetch and run whatever is there. Stripping deletes the file, so the IDE uses a Maven it trusts.")
-                      : loc("This file adds Java agents or other code to every Maven run, including IntelliJ importing the project. Stripping deletes it."),
-                  content: text, risk: critical ? .critical : .high, indicators: found)
+        return found
     }
 
     static func isOfficialMaven(_ url: String) -> Bool {
@@ -1167,6 +1185,31 @@ public final class Scanner {
     /// Hook managers configured inside package.json. husky 4, yorkie, pre-commit and ghooks install
     /// these as git hooks from their own install scripts, so npm install arms them.
     private static let packageHookKeys = ["husky", "gitHooks", "simple-git-hooks", "pre-commit", "precommit"]
+
+    /// What in a package.json runs or installs something by itself (install scripts, hook-manager
+    /// settings, a Corepack download address), one line each and sorted; empty when there is nothing.
+    /// Used for the copies on other branches, which are compared with the one on disk.
+    static func packageInstallTriggers(_ data: Data) -> [String] {
+        guard let object = PackageJSON.object(data) else { return [] }
+        func text(_ value: Any) -> String {
+            (try? JSONSerialization.data(withJSONObject: value, options: [.sortedKeys, .fragmentsAllowed, .withoutEscapingSlashes]))
+                .map { String(decoding: $0, as: UTF8.self) } ?? "\(value)"
+        }
+        let scripts = object["scripts"] as? [String: Any] ?? [:]
+        var lines = lifecycleScripts.compactMap { key in (scripts[key] as? String).map { "\(key): \($0)" } }
+        for key in packageHookKeys {
+            guard let value = object[key] else { continue }
+            if key == "husky" {
+                guard let hooks = (value as? [String: Any])?["hooks"] else { continue }
+                lines.append("husky.hooks: " + text(hooks))
+            } else {
+                lines.append("\(key): " + text(value))
+            }
+        }
+        if let ghooks = (object["config"] as? [String: Any])?["ghooks"] { lines.append("config.ghooks: " + text(ghooks)) }
+        if let manager = object["packageManager"] as? String, manager.contains("://") { lines.append("packageManager: \(manager)") }
+        return lines.sorted()
+    }
 
     private func scanPackageJSON(_ url: URL) {
         // Read the whole file: a package.json padded past the usual read limit is still read by npm.

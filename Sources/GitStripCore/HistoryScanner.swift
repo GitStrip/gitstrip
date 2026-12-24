@@ -279,9 +279,16 @@ public enum HistoryScanner {
                 let trimmed = path.hasSuffix("/") ? String(path.dropLast()) : path
                 return trimmed.isEmpty || (try? FileManager.default.attributesOfItem(atPath: worktreeURL.appendingPathComponent(trimmed).path)) != nil
             }
+            // A package.json whose install triggers are the same as the one on disk at that path is
+            // already shown by the working-tree scan; only branches that add or change them matter.
+            func sameAsOnDisk(_ item: Item) -> Bool {
+                guard item.path == "package.json" || item.path.hasSuffix("/package.json"),
+                      let data = try? Data(contentsOf: worktreeURL.appendingPathComponent(item.path)) else { return false }
+                return Session.packageReason(data) == item.reason
+            }
             let elsewhere = order.filter { item in
                 let labels = Set(where_[item] ?? [])
-                return !labels.isSubset(of: currentSources) || !onDisk(item.path)
+                return (!labels.isSubset(of: currentSources) || !onDisk(item.path)) && !sameAsOnDisk(item)
             }
             guard !elsewhere.isEmpty || !comesBack.isEmpty || truncatedRefs || blobBudget <= 0 else { return [] }
 
@@ -420,8 +427,8 @@ public enum HistoryScanner {
 
         /// Risky items in a tree, with paths relative to it. Cached per tree and depth.
         func riskyItems(tree: String, depth: Int, parent: String = "") throws -> [Item] {
-            // The parent's name matters only for .config/mise.
-            let key = "\(tree):\(depth):\(parent.lowercased() == ".config")"
+            // The parent's name matters only for .config/mise and .mvn.
+            let key = "\(tree):\(depth):\([".config", ".mvn"].contains(parent.lowercased()) ? parent.lowercased() : "")"
             if let cached = treeCache[key] { return cached }
             treeCache[key] = []   // a tree cannot contain itself, but be safe
             let list = try entries(of: tree)
@@ -448,7 +455,7 @@ public enum HistoryScanner {
                 case "160000":
                     continue   // a submodule: its contents come from elsewhere
                 default:
-                    if let item = try fileItem(name: entry.name, mode: entry.mode, oid: entry.oid, depth: depth) {
+                    if let item = try fileItem(name: entry.name, mode: entry.mode, oid: entry.oid, depth: depth, parent: parent) {
                         items.append(item)
                     }
                 }
@@ -489,7 +496,8 @@ public enum HistoryScanner {
                     continue
                 }
                 if flaggedFolders.contains(where: { entry.path.hasPrefix($0 + "/") }) { continue }
-                if let item = try fileItem(name: parts.last ?? entry.path, mode: entry.mode, oid: entry.oid, depth: parts.count - 1) {
+                if let item = try fileItem(name: parts.last ?? entry.path, mode: entry.mode, oid: entry.oid, depth: parts.count - 1,
+                                           parent: parts.count >= 2 ? parts[parts.count - 2] : "") {
                     let prefix = parts.dropLast().joined(separator: "/")
                     items.append(Item(path: prefix.isEmpty ? item.path : prefix + "/" + item.path, reason: item.reason, severity: item.severity))
                 }
@@ -544,7 +552,7 @@ public enum HistoryScanner {
             return (loophole.title + " — " + rule.trigger, loophole.severity >= .high ? .high : .caution)
         }
 
-        func fileItem(name: String, mode: String, oid: String, depth: Int) throws -> Item? {
+        func fileItem(name: String, mode: String, oid: String, depth: Int, parent: String = "") throws -> Item? {
             if let rule = ToolRule.match(name: name, isDirectory: false) {
                 let loophole = LoopholeCatalogue.get(rule.loophole)
                 return Item(path: name, reason: loophole.title + " — " + rule.trigger, severity: loophole.severity >= .high ? .high : .caution)
@@ -569,10 +577,42 @@ public enum HistoryScanner {
                 return Item(path: name, reason: LoopholeCatalogue.get("package-manager-config").title + " — " + loc("pnpm install and every pnpm command"),
                             severity: .high)
             }
+            // package.json install scripts, and Gradle and Maven wrappers that fetch the build tool from
+            // elsewhere: what switching branch and then installing or opening the project would run.
+            if let item = try buildFileItem(name: name, oid: oid, parent: parent) { return item }
             if let verdict = try blobVerdict(name: name, oid: oid) {
                 return Item(path: name, reason: verdict.0, severity: verdict.1)
             }
             return nil
+        }
+
+        func buildFileItem(name: String, oid: String, parent: String) throws -> Item? {
+            let lower = name.lowercased()
+            let isMaven = lower == "maven-wrapper.properties" || (parent.lowercased() == ".mvn" && ["jvm.config", "maven.config"].contains(lower))
+            guard name == "package.json" || lower == "gradle-wrapper.properties" || isMaven,
+                  let object = try catFile?.read(oid, maxSize: 64 * 1024 * 1024), object.type == "blob" else { return nil }
+            if name == "package.json" {
+                return Session.packageReason(object.data).map { Item(path: name, reason: $0, severity: .high) }
+            }
+            let text = TextSanitiser.decode(object.data).text
+            if lower == "gradle-wrapper.properties" {
+                guard let distribution = Scanner.unofficialGradleDistribution(text) else { return nil }
+                return Item(path: name, reason: loc("a Gradle wrapper that downloads Gradle from \(distribution.value) — importing the project in IntelliJ or Android Studio, or running ./gradlew"),
+                            severity: .critical)
+            }
+            let found = Scanner.mavenIndicators(text, isWrapper: lower == "maven-wrapper.properties")
+            guard !found.isEmpty else { return nil }
+            return Item(path: name, reason: LoopholeCatalogue.get("maven-config").title + " — " + found.map(\.title).joined(separator: "; "),
+                        severity: found.contains { $0.severity == .critical } ? .critical : .high)
+        }
+
+        /// How a package.json's install-time triggers are described. The copy on disk is described the
+        /// same way, so a branch whose triggers are the same as on disk is not reported.
+        static func packageReason(_ data: Data) -> String? {
+            let triggers = Scanner.packageInstallTriggers(data)
+            guard !triggers.isEmpty else { return nil }
+            let shown = triggers.map { $0.count > 160 ? String($0.prefix(160)) + "…" : $0 }.joined(separator: "; ")
+            return loc("package.json that runs these on npm, yarn or pnpm install: \(shown)")
         }
 
         static func linkEscapes(_ target: String, depth: Int) -> Bool {
