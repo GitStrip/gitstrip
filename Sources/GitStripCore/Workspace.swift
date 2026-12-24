@@ -93,12 +93,14 @@ public final class Workspace: @unchecked Sendable {
 
     /// The single folder that holds everything at the top of the scan, as most archives (and a
     /// downloaded repository) have, ignoring `__MACOSX` and `.DS_Store`; nil when there is none, as in
-    /// a repository checkout. Allow entries and skipped paths may leave out this folder, and only it.
+    /// a repository checkout, or when it is hidden. Allow entries and skipped paths may leave out this
+    /// folder, and only it.
     public var topFolder: String? {
         guard let root = layers.first?.root,
               let names = try? fm.contentsOfDirectory(atPath: root.path) else { return nil }
         let kept = names.filter { $0 != "__MACOSX" && $0 != ".DS_Store" }
-        guard kept.count == 1, let only = kept.first,
+        // A hidden folder (.git, .vscode) is never a wrapper: "hooks/pre-commit" must not mean ".git/hooks/pre-commit".
+        guard kept.count == 1, let only = kept.first, !only.hasPrefix("."),
               let values = try? root.appendingPathComponent(only).resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey]),
               values.isDirectory == true, values.isSymbolicLink != true else { return nil }
         return only

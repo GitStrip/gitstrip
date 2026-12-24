@@ -2466,6 +2466,8 @@ final class GitStripCoreTests: XCTestCase {
         try write("unpacked/__MACOSX/._task", "x")
         let unpacked = try scanFindings(temp.appendingPathComponent("unpacked"))
         XCTAssertEqual(unpacked.topFolder, "task")
+        try write("bare/.git/hooks/pre-commit", "#!/bin/sh\necho GITSTRIP-TEST\n", executable: true)
+        XCTAssertNil(try scanFindings(temp.appendingPathComponent("bare")).topFolder, "a hidden folder is never a wrapper")
         let wrapped = AllowList.parse(".vscode  rule:vscode\n").apply(to: unpacked.findings, topFolder: unpacked.topFolder)
         XCTAssertEqual(wrapped.allowed.map(\.relativePath), ["task/.vscode"])
         let finding = syntheticFinding("task/.git/hooks/pre-commit")
