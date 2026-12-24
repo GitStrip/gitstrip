@@ -1483,6 +1483,17 @@ final class GitStripCoreTests: XCTestCase {
         }
         // GITSTRIP_LIVE_SANDBOX_ONLY=builtIn (or docker, podman, appleContainer) tests one tool.
         let only = ProcessInfo.processInfo.environment["GITSTRIP_LIVE_SANDBOX_ONLY"]
+        // The built-in sandbox's helper lives inside the app, which the tests do not run from. Use the
+        // one in a built app (Scripts/build-app.sh) unless GITSTRIP_VM_HELPER names another.
+        if ProcessInfo.processInfo.environment["GITSTRIP_VM_HELPER"]?.isEmpty ?? true {
+            let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            let helper = root.appendingPathComponent("dist/GitStrip.app/Contents/Helpers/gitstrip-vm")
+            if fm.isExecutableFile(atPath: helper.path) {
+                setenv("GITSTRIP_VM_HELPER", helper.path, 1)
+            } else if only == nil || only == "builtIn" {
+                print("live sandbox: built-in virtual machine not tested — build the app with Scripts/build-app.sh first")
+            }
+        }
         let installed = Sandbox.detect().filter { only == nil || $0.runtime.rawValue == only }
         XCTAssertFalse(installed.isEmpty, "no container tool installed")
         let project = temp.appendingPathComponent("live")
