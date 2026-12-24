@@ -623,6 +623,15 @@
       "title" : "npm install scripts"
     },
     {
+      "group" : "Editors, AI assistants and tools",
+      "handling" : "Warned",
+      "handlingDetail" : "Shown with the commands they run. Not changed, because composer.json is part of the project. Install with composer install --no-scripts --no-plugins until you have read it.",
+      "id" : "composer-scripts",
+      "risk" : "composer install runs the post-install-cmd, pre- and post-autoload-dump and package event scripts in composer.json, and composer update and composer require run the update scripts. Laravel's default scripts run php artisan, which starts the project's own code. allow-plugins can approve Composer plugins in advance, which then run on every Composer command.",
+      "severity" : "Caution",
+      "title" : "Composer install scripts"
+    },
+    {
       "group" : "Files that hide code",
       "handling" : "Removed",
       "handlingDetail" : "Found by comparing the file signature with the extension. Deleted from the cleaned copy.",

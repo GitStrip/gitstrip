@@ -243,6 +243,10 @@ public enum LoopholeCatalogue {
                  risk: loc("preinstall, install, postinstall and prepare run automatically on npm, yarn or pnpm install."),
                  handling: .warned, handlingDetail: loc("Shown with the script files they run. Not changed, because package.json is part of the project."),
                  severity: .caution),
+        Loophole(id: "composer-scripts", group: .tooling, title: loc("Composer install scripts"),
+                 risk: loc("composer install runs the post-install-cmd, pre- and post-autoload-dump and package event scripts in composer.json, and composer update and composer require run the update scripts. Laravel's default scripts run php artisan, which starts the project's own code. allow-plugins can approve Composer plugins in advance, which then run on every Composer command."),
+                 handling: .warned, handlingDetail: loc("Shown with the commands they run. Not changed, because composer.json is part of the project. Install with composer install --no-scripts --no-plugins until you have read it."),
+                 severity: .caution),
 
         // MARK: Files that hide code
         Loophole(id: "disguised-file", group: .content, title: loc("Files whose contents do not match their name"),

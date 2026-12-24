@@ -37,6 +37,7 @@ public final class Scanner {
 
         var projectHookDirs: [URL] = []
         var packageFiles: [URL] = []
+        var composerFiles: [URL] = []
         var gitmodules: [URL] = []
         var gitLinkFiles: [URL] = []
         var toolItems: [(URL, ToolRule)] = []
@@ -83,6 +84,7 @@ public final class Scanner {
                         projectHookDirs.append(target)
                     } else if !targetIsDir {
                         if name == "package.json" { packageFiles.append(target) }
+                        if name == "composer.json" { composerFiles.append(target) }
                         if Scanner.isEditorBuildFile(lower) { buildFiles.append(target) }
                         if lower == "gradle-wrapper.properties" { gradleWrappers.append(target) }
                     }
@@ -131,6 +133,8 @@ public final class Scanner {
             }
             if insideGit || inNodeModules { continue }
             if name == "package.json" { packageFiles.append(url) }
+            // Composer runs only the scripts of the composer.json it is run beside, never those of installed packages.
+            if name == "composer.json" && !parents.contains(where: { $0.lowercased() == "vendor" }) { composerFiles.append(url) }
             if Scanner.isEditorBuildFile(lower) { buildFiles.append(url) }
             if lower == "gradle-wrapper.properties" { gradleWrappers.append(url) }
             if Scanner.isMavenSettingsFile(url) { mavenFiles.append(url) }
@@ -209,6 +213,7 @@ public final class Scanner {
         }
         if !sourcesSkipped.isEmpty { addSourcesNotChecked(sourcesSkipped) }
         for file in packageFiles { scanPackageJSON(file) }
+        for file in composerFiles { scanComposerJSON(file) }
         for file in gitmodules { scanGitmodules(file) }
         scanEditorBuilds(buildFiles)
 
@@ -1395,6 +1400,86 @@ public final class Scanner {
             summary: loc("These scripts run automatically when you install the project's dependencies — before you have run any of the code yourself. Fake-interview projects often hide malware here or in a file these scripts load. GitStrip does not change package.json: read it, or install with npm install --ignore-scripts."),
             content: decoded.text, byteSize: fileSize(url), indicators: indicators,
             risk: Heuristics.risk(baseline: implicitGyp || !hookConfig.isEmpty ? .caution : .info, indicators: indicators, isBinary: false)))
+    }
+
+    // MARK: Composer
+
+    /// Composer events whose scripts run by themselves: on composer install (install, autoload and
+    /// package events), on composer update, require and remove (update events), and on create-project.
+    static let composerEvents = ["pre-install-cmd", "post-install-cmd", "pre-update-cmd", "post-update-cmd",
+                                 "pre-autoload-dump", "post-autoload-dump", "pre-operations-exec",
+                                 "pre-package-install", "post-package-install", "pre-package-update", "post-package-update",
+                                 "pre-package-uninstall", "post-package-uninstall",
+                                 "post-root-package-install", "post-create-project-cmd"]
+
+    /// The commands Composer runs by itself for a composer.json, one line each ("event: command"),
+    /// following "@name" references to the project's other scripts. Empty when there are none. Also
+    /// used for the copies on other branches, which are compared with the one on disk.
+    static func composerInstallTriggers(_ data: Data) -> [String] {
+        guard let object = PackageJSON.object(data) else { return [] }
+        let scripts = object["scripts"] as? [String: Any] ?? [:]
+        func commands(_ value: Any?) -> [String] {
+            if let one = value as? String { return [one] }
+            return (value as? [Any])?.compactMap { $0 as? String } ?? []
+        }
+        var lines: [String] = []
+        for event in composerEvents {
+            var queue = commands(scripts[event]).map { (event, $0) }
+            var visited: Set<String> = [event]
+            while !queue.isEmpty {
+                let (from, command) = queue.removeFirst()
+                lines.append("\(from): \(command)")
+                // "@other" runs another script from the same file; @php, @composer and @putenv are built in.
+                let trimmed = command.trimmingCharacters(in: .whitespaces)
+                guard trimmed.hasPrefix("@") else { continue }
+                let name = String(trimmed.dropFirst().prefix { !$0.isWhitespace })
+                guard !["php", "composer", "putenv"].contains(name), visited.insert(name).inserted else { continue }
+                queue += commands(scripts[name]).map { (name, $0) }
+            }
+        }
+        let config = object["config"] as? [String: Any]
+        if let plugins = config?["allow-plugins"] as? Bool, plugins {
+            lines.append("allow-plugins: true")
+        } else if let plugins = config?["allow-plugins"] as? [String: Any] {
+            for (name, allowed) in plugins.sorted(by: { $0.key < $1.key }) where (allowed as? Bool) == true {
+                lines.append("allow-plugins: \(name)")
+            }
+        }
+        return lines
+    }
+
+    private func scanComposerJSON(_ url: URL) {
+        guard let handle = try? FileHandle(forReadingFrom: url) else { return }
+        let data = (try? handle.read(upToCount: 64 * 1024 * 1024)) ?? Data()
+        try? handle.close()
+        let lines = Scanner.composerInstallTriggers(data)
+        let scripts = lines.filter { !$0.hasPrefix("allow-plugins: ") }
+        guard !scripts.isEmpty || lines.contains("allow-plugins: true") else { return }
+        var text = "// " + loc("Scripts from composer.json that Composer runs by itself on composer install, update or require:") + "\n"
+        text += scripts.joined(separator: "\n") + "\n"
+        let plugins = lines.filter { $0.hasPrefix("allow-plugins: ") }
+        if !plugins.isEmpty {
+            text += "\n// " + loc("Composer plugins approved in advance (they run on every Composer command once installed):") + "\n"
+            text += plugins.joined(separator: "\n") + "\n"
+        }
+        var extra: [Indicator] = []
+        if lines.contains("allow-plugins: true") {
+            extra.append(Indicator(ruleID: "composer-all-plugins", title: loc("Every Composer plugin is approved in advance"),
+                                   detail: loc("allow-plugins: true lets any dependency that is a Composer plugin run its code on every Composer command, without the usual question."),
+                                   severity: .caution, lines: []))
+        }
+        let decoded = TextSanitiser.decode(Data(text.utf8))
+        let indicators = extra + Heuristics.analyse(decoded.text, hiddenCharacterLines: decoded.hiddenCharacterLines)
+        let events = Array(Set(scripts.compactMap { $0.split(separator: ":").first.map(String.init) }
+            .filter { Scanner.composerEvents.contains($0) })).sorted()
+        findings.append(Finding(
+            kind: .autoRun, loophole: "composer-scripts", action: .none,
+            relativePath: relative(url), absolutePath: url,
+            name: "composer.json: " + (events.isEmpty ? "allow-plugins" : events.joined(separator: ", ")),
+            trigger: loc("composer install, composer update or composer require"),
+            summary: loc("These commands run automatically when you install the project's PHP dependencies — before you have run any of the code yourself. php artisan and @php commands start the project's own code. GitStrip does not change composer.json: read it, or install with composer install --no-scripts --no-plugins."),
+            content: decoded.text, byteSize: fileSize(url), indicators: indicators,
+            risk: Heuristics.risk(baseline: extra.isEmpty ? .info : .caution, indicators: indicators, isBinary: false)))
     }
 
     private func scanGitmodules(_ url: URL) {

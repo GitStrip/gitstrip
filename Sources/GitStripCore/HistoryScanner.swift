@@ -309,9 +309,10 @@ public enum HistoryScanner {
             // A package.json whose install triggers are the same as the one on disk at that path is
             // already shown by the working-tree scan; only branches that add or change them matter.
             func sameAsOnDisk(_ item: Item) -> Bool {
-                guard item.path == "package.json" || item.path.hasSuffix("/package.json"),
+                let isComposer = item.path == "composer.json" || item.path.hasSuffix("/composer.json")
+                guard item.path == "package.json" || item.path.hasSuffix("/package.json") || isComposer,
                       let data = try? Data(contentsOf: worktreeURL.appendingPathComponent(item.path)) else { return false }
-                return Session.packageReason(data) == item.reason
+                return (isComposer ? Session.composerReason(data) : Session.packageReason(data)) == item.reason
             }
             let elsewhere = order.filter { item in
                 let labels = Set(where_[item] ?? [])
@@ -637,20 +638,26 @@ public enum HistoryScanner {
             }
             // package.json install scripts, and Gradle and Maven wrappers that fetch the build tool from
             // elsewhere: what switching branch and then installing or opening the project would run.
-            if let item = try buildFileItem(name: name, oid: oid, parent: parent) { return item }
+            if let item = try buildFileItem(name: name, oid: oid, parent: parent, depth: depth) { return item }
             if let verdict = try blobVerdict(name: name, oid: oid) {
                 return Item(path: name, reason: verdict.0, severity: verdict.1)
             }
             return nil
         }
 
-        func buildFileItem(name: String, oid: String, parent: String) throws -> Item? {
+        func buildFileItem(name: String, oid: String, parent: String, depth: Int = 0) throws -> Item? {
             let lower = name.lowercased()
+            // Installed packages (vendor/<vendor>/<package>/composer.json) sit three folders down; their
+            // scripts never run. The project's own composer.json is at the top or in a subproject.
+            if name == "composer.json" && depth > 2 { return nil }
             let isMaven = lower == "maven-wrapper.properties" || (parent.lowercased() == ".mvn" && ["jvm.config", "maven.config"].contains(lower))
-            guard name == "package.json" || lower == "gradle-wrapper.properties" || isMaven,
+            guard name == "package.json" || name == "composer.json" || lower == "gradle-wrapper.properties" || isMaven,
                   let object = try catFile?.read(oid, maxSize: 64 * 1024 * 1024), object.type == "blob" else { return nil }
             if name == "package.json" {
                 return Session.packageReason(object.data).map { Item(path: name, reason: $0, severity: .high) }
+            }
+            if name == "composer.json" {
+                return Session.composerReason(object.data).map { Item(path: name, reason: $0, severity: .high) }
             }
             let text = TextSanitiser.decode(object.data).text
             if lower == "gradle-wrapper.properties" {
@@ -671,6 +678,15 @@ public enum HistoryScanner {
             guard !triggers.isEmpty else { return nil }
             let shown = triggers.map { $0.count > 160 ? String($0.prefix(160)) + "…" : $0 }.joined(separator: "; ")
             return loc("package.json that runs these on npm, yarn or pnpm install: \(shown)")
+        }
+
+        /// How a composer.json's install-time commands are described, compared with the copy on disk
+        /// in the same way as package.json.
+        static func composerReason(_ data: Data) -> String? {
+            let triggers = Scanner.composerInstallTriggers(data).filter { !$0.hasPrefix("allow-plugins: ") || $0 == "allow-plugins: true" }
+            guard !triggers.isEmpty else { return nil }
+            let shown = triggers.map { $0.count > 160 ? String($0.prefix(160)) + "…" : $0 }.joined(separator: "; ")
+            return loc("composer.json that runs these on composer install or update: \(shown)")
         }
 
         static func linkEscapes(_ target: String, depth: Int) -> Bool {
