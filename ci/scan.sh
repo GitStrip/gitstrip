@@ -17,6 +17,29 @@ ALLOW="${ALLOW#"${ALLOW%%[![:space:]]*}"}"; ALLOW="${ALLOW%"${ALLOW##*[![:space:
 ALLOW_DISPLAY=""
 if [[ -n "$ALLOW" && "$ALLOW" != "none" ]]; then
     case "$ALLOW" in /*) ALLOW_PATH="$ALLOW" ;; *) ALLOW_PATH="$GITHUB_WORKSPACE/$ALLOW" ;; esac
+    # A relative allow file must really be in the repository: no "..", and neither the file nor a
+    # folder on the way to it may be a link (a checked-out .github that is a link could point into what
+    # is being scanned, or anywhere on the runner).
+    if [[ "$ALLOW" != /* ]]; then
+        IFS='/' read -r -a PARTS <<< "$ALLOW"
+        WALK="$GITHUB_WORKSPACE"
+        for PART in "${PARTS[@]}"; do
+            [[ -z "$PART" || "$PART" == "." ]] && continue
+            if [[ "$PART" == ".." ]]; then
+                echo "::error::The allow file $ALLOW must be inside this repository (no ..)."
+                exit 2
+            fi
+            WALK="$WALK/$PART"
+            if [[ -L "$WALK" ]]; then
+                echo "::error::The allow file $ALLOW is reached through a link ($PART); GitStrip reads only a plain file in this repository."
+                exit 2
+            fi
+        done
+    fi
+    if [[ -e "$ALLOW_PATH" && ! -f "$ALLOW_PATH" ]]; then
+        echo "::error::The allow file $ALLOW is not a plain file."
+        exit 2
+    fi
     if [[ -f "$ALLOW_PATH" ]]; then
         USAGE="$("$SCANNER" 2>&1)"
         if [[ "$USAGE" != *--allow-file* ]]; then
@@ -35,8 +58,14 @@ export ALLOW_DISPLAY
 # Each run gets its own file, so a later GitStrip step in the same job does not overwrite this report.
 REPORT="$(mktemp "$RUNNER_TEMP/gitstrip-report-XXXXXXXX")" || { echo "::error::Could not create the report file."; exit 2; }
 mv "$REPORT" "$REPORT.json" && REPORT="$REPORT.json"
+# The scanner's progress (on standard error) names files from the scanned repository. Workflow
+# commands are turned off while it runs, with a token it cannot guess, so a file name holding a line
+# break cannot pass for one (::stop-commands:: would silence every annotation after it).
+TOKEN="gitstrip-$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
+echo "::stop-commands::$TOKEN"
 "$SCANNER" "${ARGS[@]}" > "$REPORT"
 STATUS=$?
+echo "::$TOKEN::"
 echo "report=$REPORT" >> "$GITHUB_OUTPUT"
 if (( STATUS > 1 )); then
     echo "::error::GitStrip could not scan $SCAN_PATH (exit status $STATUS)."

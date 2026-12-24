@@ -133,19 +133,35 @@ func print(_ items: Any..., separator: String = " ", terminator: String = "\n") 
 
 var allowOutcome: AllowList.Outcome?
 
+/// A name from the scanned project, made safe to print: control and invisible characters are shown
+/// as \u{…}, so a file name cannot start a new line in a CI log (where a line starting "::" is a
+/// workflow command) or send escape sequences to a terminal.
+func shown(_ text: String) -> String {
+    var out = ""
+    for scalar in text.unicodeScalars {
+        switch scalar.properties.generalCategory {
+        case .control, .format, .lineSeparator, .paragraphSeparator, .privateUse, .surrogate, .unassigned:
+            out += "\\u{\(String(scalar.value, radix: 16, uppercase: true))}"
+        default:
+            out.unicodeScalars.append(scalar)
+        }
+    }
+    return out
+}
+
 func printReport(_ report: ScanReport) {
     print("Scanned \(report.scannedFileCount) files in \(report.repositories.count) git folder(s), \(report.nestedArchives.count) nested archive(s).")
-    for nested in report.nestedArchives { print("  nested: \(nested)") }
+    for nested in report.nestedArchives { print("  nested: \(shown(nested))") }
     print("Inactive .sample hooks: \(report.inertSampleCount)")
     if report.findings.isEmpty { print("No hooks or auto-run code found.") }
     for f in report.findings {
         let action = f.strippable ? "STRIP" : "WARN "
         let changed = allowOutcome?.changed.contains(f.id) == true ? "  (changed since it was allowed)" : ""
-        print("[\(action)] [\(f.risk.label.uppercased())] \(f.loopholeID): \(f.location)\(changed)")
+        print("[\(action)] [\(f.risk.label.uppercased())] \(f.loopholeID): \(shown(f.location))\(changed)")
         if !quiet {
             for i in f.indicators {
                 let lines = i.lines.prefix(8).map(String.init).joined(separator: ",")
-                print("      - \(i.severity.label): \(i.title)\(lines.isEmpty ? "" : " [lines \(lines)]")")
+                print("      - \(i.severity.label): \(shown(i.title))\(lines.isEmpty ? "" : " [lines \(lines)]")")
             }
         }
         if allowLines || allowOutcome != nil {
@@ -199,8 +215,8 @@ do {
         for problem in list.problems { FileHandle.standardError.write(Data("warning: \(allowFile) \(problem)\n".utf8)) }
         let outcome = list.apply(to: report.findings, topFolder: topFolder)
         print("Allowed \(outcome.allowed.count) finding(s) by \(allowFile).")
-        for f in outcome.allowed { print("  allowed: \(f.loopholeID): \(f.location)") }
-        for entry in outcome.unused { print("  unused: line \(entry.line): \(entry.path) matched nothing") }
+        for f in outcome.allowed { print("  allowed: \(f.loopholeID): \(shown(f.location))") }
+        for entry in outcome.unused { print("  unused: line \(entry.line): \(shown(entry.path)) matched nothing") }
         report = ScanReport(root: report.root, findings: outcome.kept, repositories: report.repositories, gitDirectories: report.gitDirectories,
                             inertSamplePaths: report.inertSamplePaths, nestedArchives: report.nestedArchives, scannedFileCount: report.scannedFileCount)
         allowOutcome = outcome
@@ -227,7 +243,7 @@ do {
         let result = try workspace.strip(report.strippable, report: report)
         try workspace.writeCleanedArchive(to: output)
         print("\nRemoved \(result.removed.count) item(s):")
-        if !quiet { result.removed.forEach { print("  - \($0)") } }
+        if !quiet { result.removed.forEach { print("  - \(shown($0))") } }
         result.notes.forEach { print("  note: \($0)") }
 
         // Verify by opening the written file from scratch.
@@ -235,7 +251,7 @@ do {
         defer { check.cleanUp() }
         let after = try check.scanAll()
         print("\nVerification of \(output.lastPathComponent): \(after.strippable.count) strippable item(s), \(after.inertSampleCount) .sample file(s) remain.")
-        for f in after.strippable { print("  REMAINING: \(f.loopholeID): \(f.location)") }
+        for f in after.strippable { print("  REMAINING: \(f.loopholeID): \(shown(f.location))") }
         record.outcome = .init(cleanedCopy: output.path, removed: result.removed, kept: [],
                                verifiedClean: after.strippable.isEmpty, completedAt: Date())
         if failOn == nil { exitCode = after.strippable.isEmpty ? 0 : 1 }

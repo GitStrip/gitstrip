@@ -10,6 +10,7 @@ import html
 import json
 import os
 import sys
+import unicodedata
 
 RISKS = ["info", "caution", "high", "critical"]
 LABELS = {"critical": "Critical", "high": "High risk", "caution": "Caution", "info": "Info"}
@@ -23,15 +24,29 @@ def command_property(text: str) -> str:
     return command_data(text).replace(":", "%3A").replace(",", "%2C")
 
 
+HIDDEN = {"Cc", "Cf", "Zl", "Zp", "Co", "Cs", "Cn"}
+
+
+def visible(text: str) -> str:
+    """Control and invisible characters (line breaks, direction overrides, zero-width marks) shown
+    as \\u{...}, so a crafted file name cannot make the summary read as something else."""
+    return "".join(f"\\u{{{ord(c):X}}}" if unicodedata.category(c) in HIDDEN else c for c in text)
+
+
+# Markdown punctuation that could style, link or mention: written as character references.
+MARKDOWN = {c: f"&#{ord(c)};" for c in "|`[]*_~\\!:@#()"}
+
+
 def cell(text: str) -> str:
-    """Safe inside a Markdown table cell: HTML-escaped, no pipes or line breaks, no stray backticks."""
-    text = html.escape(" ".join(text.split()), quote=True)
-    return text.replace("|", "&#124;").replace("`", "&#96;").replace("[", "&#91;").replace("]", "&#93;")
+    """Safe inside a Markdown table cell: HTML-escaped, one line, no Markdown styling, links,
+    mentions or autolinks, hidden characters shown."""
+    text = visible(text)
+    return "".join(MARKDOWN.get(c) or html.escape(c, quote=True) for c in text).replace("www.", "www&#46;")
 
 
 def pre(text: str) -> str:
-    """Safe inside <pre>: HTML-escaped, one line."""
-    return html.escape(text.replace("\r", " ").replace("\n", " "), quote=True)
+    """Safe inside <pre>: HTML-escaped, one line, hidden characters shown."""
+    return html.escape(visible(text), quote=True)
 
 
 def workspace_file(base, workspace, f):
@@ -41,7 +56,9 @@ def workspace_file(base, workspace, f):
     candidate = os.path.normpath(os.path.join(base, f.get("path", "")))
     if not os.path.isfile(candidate):
         return None
-    rel = os.path.relpath(os.path.realpath(candidate), os.path.realpath(workspace))
+    # The folder is resolved, not the file itself: a finding that is a link is shown on the link.
+    real = os.path.join(os.path.realpath(os.path.dirname(candidate)), os.path.basename(candidate))
+    rel = os.path.relpath(real, os.path.realpath(workspace))
     return None if rel.startswith("..") else rel
 
 
@@ -113,12 +130,21 @@ def main() -> None:
         lines += ["", "GitStrip only reads files; nothing was run. Details of each rule: "
                   "https://github.com/GitStrip/gitstrip/blob/main/docs/rules.md"]
         pasteable = [f["allowLine"] for f in failing if f.get("allowLine")]
-        if pasteable:
+        unpinnable = [f for f in failing if not f.get("allowLine") and f.get("allowNote")]
+        if pasteable or unpinnable:
             lines += ["", "<details><summary>Trusting one of these</summary>", "",
                       f"If you have read a file and trust it as it is now, add its line to <code>{html.escape(allow_file)}</code> "
                       "in this repository. Each line holds a fingerprint of the file's contents: if the file changes, "
                       "GitStrip flags it again. Read the file first: never add a line only to make this check pass.",
-                      "", "<pre>" + "\n".join(pre(t) for t in pasteable[:100]) + "</pre>", "</details>"]
+                      ""]
+            if pasteable:
+                lines += ["<pre>" + "\n".join(pre(t) for t in pasteable[:100]) + "</pre>"]
+            for f in unpinnable[:50]:
+                where = f.get("path", "")
+                if f.get("container"):
+                    where = f"{f['container']} ▸ {where}"
+                lines += ["", f"- {cell(where)}: {cell(f.get('allowNote', ''))}"]
+            lines += ["</details>"]
     if allowed:
         lines += ["", f"### Allowed by {cell(allow_file)} ({len(allowed)})", "",
                   "| Risk | What | Where |", "| --- | --- | --- |"]

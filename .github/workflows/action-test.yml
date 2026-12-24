@@ -37,7 +37,7 @@ jobs:
         env:
           BAD_REPORT: ${{ steps.bad.outputs.report }}
         run: |
-          python3 -c 'import json,sys; print("\n".join(f["allowLine"] for f in json.load(open(sys.argv[1]))["findings"]))' "$BAD_REPORT" > "$RUNNER_TEMP/allow-all"
+          python3 -c 'import json,sys; print("\n".join(f["allowLine"] for f in json.load(open(sys.argv[1]))["findings"] if f.get("allowLine")))' "$BAD_REPORT" > "$RUNNER_TEMP/allow-all"
           cat "$RUNNER_TEMP/allow-all"
       - name: Malicious fixture, allowed
         id: allowed
