@@ -52,7 +52,7 @@ scripts/postinstall.sh  sha256:3f9a1c0e…  # npm install scripts
 
 You don't write these lines by hand. When the check fails, the job summary has a **Trusting one of these** section with the line for each finding. Copy the ones you trust into the file.
 
-Each line holds a path and a fingerprint of its contents. For a file, that is its SHA-256 (the same as `shasum -a 256 <file>`). For a folder, it covers every file in it. An allowance lasts only as long as the contents stay exactly as you read them:
+Each line holds a path and a fingerprint of its contents. For a file, that is its SHA-256 (the same as `shasum -a 256 <file>`). For a folder, it covers every file in it, with names, links and executable bits. For a link, it covers where the link points and the file it reaches. An allowance lasts only as long as the contents stay exactly as you read them:
 
 - If someone later changes the file, or adds a file to an allowed folder, the finding comes back and is marked **changed since it was allowed**. To pass again, the pull request has to update the allow file too, so reviewers see both changes together.
 - Allowed findings still appear in the job summary under **Allowed by .github/gitstrip-allow**, and as notices on the files. Nothing disappears silently.
@@ -60,11 +60,15 @@ Each line holds a path and a fingerprint of its contents. For a file, that is it
 
 A line can name a rule instead of a fingerprint, such as `.vscode  rule:vscode`. That allows that kind of finding at that path *whatever it contains*. It's weaker, so keep it for things that change all the time; the IDs are in [What GitStrip checks](rules.md). Lines starting with `#` are comments, and a `# note` after a line is kept as a reminder of why.
 
-Paths are relative to the scanned folder. When scanning an archive, a path may leave out the archive's single top folder. Inside a nested archive, the path starts with the archive chain as the summary shows it (`vendor/lib.zip ▸ hooks/pre-commit`).
+Paths are relative to the scanned folder and must match exactly, letter for letter: `.vscode` allows the `.vscode` folder at the top, not `packages/app/.vscode`. When the scan has a single top folder that holds everything (as most archives do), a path may leave out that folder, and only that one. Inside a nested archive, the path starts with the archive chain as the summary shows it (`vendor/lib.zip ▸ hooks/pre-commit`).
+
+Some findings can't be pinned by a fingerprint, because GitStrip can't read all of what they are about: a folder of more than 20,000 entries or 256 MB, a file it can't read, a link to a folder or to somewhere outside the project, and anything found only in git history or on another branch. The summary says so instead of giving a line. Such a finding can only be allowed with a `rule:` line. A file whose name holds line breaks, invisible characters, `▸`, odd spaces, or a part starting with `#`, `sha256:` or `rule:` can't be allowed at all: its line could be read back as something else. Rename it if you trust it.
+
+The file is read a line at a time, as git shows it: only a line feed ends a line (CRLF files are fine). A line holding control or invisible characters, such as a stray carriage return or a direction mark, is ignored and listed, so a line can't hide an entry that looks like a comment in review.
 
 Things to know:
 
-- The allow list is read from the repository running the workflow (`$GITHUB_WORKSPACE`), never from a folder, archive or link being scanned. So a project you were sent can't allow its own hooks.
+- The allow list is read from the repository running the workflow (`$GITHUB_WORKSPACE`), never from a folder, archive or link being scanned. So a project you were sent can't allow its own hooks. The file must be a plain file: if it, or a folder on the way to it, is a link, or the path uses `..`, the step stops with an error.
 - Anyone who can change your repository can change the allow file. On `pull_request`, a contributor's pull request could add both a file and its allow line, so review changes to `.github/gitstrip-allow` as closely as code. You can make that a rule with a [CODEOWNERS](https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners) entry for it.
 - `skip` still exists, for whole folders you never want checked, such as deliberate test samples. Skipped findings are not listed anywhere. Prefer the allow list for anything else.
 - Allow lists need GitStrip 2.5.0 or later. If the `version` input picks an older scanner and an allow file is in use, the step stops with an error rather than ignoring the file.
