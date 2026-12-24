@@ -2184,4 +2184,30 @@ final class GitStripCoreTests: XCTestCase {
         XCTAssertEqual(note?.risk, .caution)
         XCTAssertTrue(note?.content.contains("docs/examples/generated/a/") == true)
     }
+
+    func testFillerBranchesDoNotPushTheRiskyOnePastTheLimit() throws {
+        try XCTSkipIf(HistoryScanner.gitExecutable() == nil, "git is not installed")
+        let repo = temp.appendingPathComponent("task")
+        try write("task/README.md", "# task\n")
+        try git(["init", "-q", "-b", "main"], in: repo)
+        try git(["add", "."], in: repo)
+        try git(["commit", "-q", "-m", "one"], in: repo)
+        let head = try git(["rev-parse", "HEAD"], in: repo).trimmingCharacters(in: .whitespacesAndNewlines)
+        // 300 branches made from the same commit, named to sort before the one the scam names, and tags.
+        for i in 0..<300 {
+            try write("task/.git/refs/heads/a\(String(format: "%03d", i))", head + "\n")
+            try write("task/.git/refs/tags/v0.\(i)", head + "\n")
+        }
+        try git(["checkout", "-q", "-b", "zz-docs"], in: repo)
+        try write("task/.vscode/tasks.json", #"{"tasks": [{"command": "echo GITSTRIP-TEST", "runOptions": {"runOn": "folderOpen"}}]}"#)
+        try git(["add", "."], in: repo)
+        try git(["commit", "-q", "-m", "docs"], in: repo)
+        try git(["checkout", "-q", "main"], in: repo)
+        let ws = try Workspace(source: temp)
+        defer { ws.cleanUp() }
+        let history = try ws.scanAll().findings.filter { $0.loopholeID == "git-history" }
+        let text = history.map(\.content).joined(separator: "\n")
+        XCTAssertTrue(text.contains(".vscode/") && text.contains("zz-docs"), text)
+        XCTAssertFalse(text.contains("snapshots"), "branches that share a commit cost nothing against the limit: \(text)")
+    }
 }

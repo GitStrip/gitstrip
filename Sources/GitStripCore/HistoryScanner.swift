@@ -224,12 +224,23 @@ public enum HistoryScanner {
 
             // Every ref: branches, remote-tracking branches, tags, the stash, notes, replacements.
             let refsText = String(decoding: try gitOutput(["for-each-ref", "--format=%(objectname) %(refname)"]), as: UTF8.self)
-            var sources: [(label: String, oid: String)] = refsText.split(separator: "\n").compactMap { line in
+            let currentBranch = currentRef()
+            // The current branch, then branches (what "git checkout docs" uses), stashes, tags and the rest,
+            // so that hundreds of tags or filler branches cannot push the one a scam names past the limit.
+            func rank(_ ref: String) -> Int {
+                if ref == currentBranch { return 0 }
+                if ref.hasPrefix("refs/heads/") || ref.hasPrefix("refs/remotes/") { return 1 }
+                if ref == "refs/stash" { return 2 }
+                return ref.hasPrefix("refs/tags/") ? 3 : 4
+            }
+            let refs: [(ref: String, oid: String)] = refsText.split(separator: "\n").compactMap { line in
                 let parts = line.split(separator: " ", maxSplits: 1)
                 guard parts.count == 2 else { return nil }
-                return (Session.label(for: String(parts[1])), String(parts[0]))
+                return (String(parts[1]), String(parts[0]))
             }
-            let currentBranch = currentRef()
+            var sources: [(label: String, oid: String)] = refs.enumerated()
+                .sorted { (rank($0.element.ref), $0.offset) < (rank($1.element.ref), $1.offset) }
+                .map { (Session.label(for: $0.element.ref), $0.element.oid) }
             if currentBranch == nil, let detached = String(decoding: try gitOutput(["rev-parse", "--verify", "-q", "HEAD"], allowFailure: true), as: UTF8.self)
                 .split(separator: "\n").first, !detached.isEmpty {
                 sources.append((Session.detachedLabel, String(detached)))
@@ -239,7 +250,6 @@ public enum HistoryScanner {
                 .split(separator: "\n").dropFirst()
             for (index, oid) in stashes.enumerated() { sources.append(("stash@{\(index + 1)}", String(oid))) }
             var truncatedRefs = false
-            if sources.count > limits.maxRefs { sources = Array(sources.prefix(limits.maxRefs)); truncatedRefs = true }
 
             var where_: [Item: [String]] = [:]
             var order: [Item] = []
@@ -249,9 +259,17 @@ public enum HistoryScanner {
             }
             let currentLabel = currentBranch.map(Session.label(for:))
             var headTree: String?
-            for source in sources {
+            // The limit counts distinct snapshots: refs that point at a tree already read cost nothing,
+            // so a hundred branches made from the same commit do not use it up.
+            var trees = Set<String>()
+            for (index, source) in sources.enumerated() {
+                if index >= limits.maxRefs * 20 { truncatedRefs = true; break }
                 guard let tree = try rootTree(of: source.oid) else { continue }
                 if source.label == currentLabel { headTree = tree }
+                if !trees.contains(tree) {
+                    guard trees.count < limits.maxRefs else { truncatedRefs = true; continue }
+                    trees.insert(tree)
+                }
                 for item in try riskyItems(tree: tree, depth: 0) { note(item, source.label) }
             }
             if currentBranch == nil, let detached = sources.first(where: { $0.label == Session.detachedLabel }) { headTree = try rootTree(of: detached.oid) }
@@ -319,7 +337,7 @@ public enum HistoryScanner {
                                             detail: loc("Ordinary git commands restore them."), severity: .high, lines: []))
                 add("")
             }
-            if truncatedRefs { add(loc("Only the first \(limits.maxRefs) branches, tags and stashes were checked.")) }
+            if truncatedRefs { add(loc("Only \(limits.maxRefs) different snapshots among the branches, tags and stashes were checked (the current branch and other branches first); the rest were not.")) }
             if blobBudget <= 0 { add(loc("The repository is large: some files were checked by name only.")) }
 
             let worst = indicators.map(\.severity).max() ?? .caution
@@ -327,13 +345,16 @@ public enum HistoryScanner {
             let summary: String
             if !elsewhere.isEmpty {
                 summary = loc("Other branches, tags or stashes in this repository hold things that would run or hide code once git puts them on disk (\(branchNames.prefix(4).joined(separator: ", ") + (branchNames.count > 4 ? "…" : ""))). Scammers often show you a clean branch and then ask you to switch to another one, for example git checkout docs. Do not switch branches, pop stashes or restore files in this repository; GitStrip cannot remove what is stored in git's history.")
+            } else if comesBack.isEmpty {
+                summary = loc("This repository has more branches, tags or stashes than GitStrip checks, and nothing risky was found in those it checked. Do not switch to a branch or tag you were told to use without checking it first.")
             } else {
                 summary = loc("GitStrip removed these from the files on disk, but git still tracks them, so ordinary git commands bring them back. Do not restore files, stash or switch branches in this repository.")
             }
             var finding = Finding(
                 kind: .gitHistory, loophole: "git-history", action: .none,
                 relativePath: repoLabel, absolutePath: URL(fileURLWithPath: repoLabel, relativeTo: layerRoot),
-                name: elsewhere.isEmpty ? loc("Removed files still tracked by git") : loc("Risky content on other branches"),
+                name: !elsewhere.isEmpty ? loc("Risky content on other branches")
+                    : comesBack.isEmpty ? loc("Not every branch was checked") : loc("Removed files still tracked by git"),
                 trigger: loc("git checkout <branch>, git switch, git stash pop, git checkout -- ."),
                 summary: summary, content: text, indicators: indicators.sorted { $0.severity > $1.severity },
                 risk: elsewhere.isEmpty ? .high : max(worst, .high))
