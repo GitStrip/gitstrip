@@ -1882,6 +1882,49 @@ final class GitStripCoreTests: XCTestCase {
         result.check.cleanUp()
     }
 
+    func testPackageJSONIsReadTheWayNPMReadsIt() throws {
+        // JSON.parse keeps the last of two identical keys; JSONSerialization kept the first.
+        try write("dup/package.json", #"{"name": "a", "scripts": {"test": "jest"}, "scripts": {"postinstall": "echo GITSTRIP-TEST"}}"#)
+        try writeData("bom/package.json", Data([0xEF, 0xBB, 0xBF]) + Data(#"{"scripts": {"preinstall": "echo GITSTRIP-TEST"}}"#.utf8))
+        // Padded past the usual read limit.
+        try write("big/package.json", #"{"scripts": {"install": "echo GITSTRIP-TEST"},"# + String(repeating: " ", count: 3 * 1024 * 1024) + #""name": "b"}"#)
+        // Escaped key names are the same key to npm.
+        try write("esc/package.json", #"{"scripts": {"post\u0069nstall": "echo GITSTRIP-TEST"}}"#)
+        let found = try scan().findings.filter { $0.loopholeID == "npm-lifecycle" }
+        XCTAssertEqual(Set(found.map(\.relativePath)), ["dup/package.json", "bom/package.json", "big/package.json", "esc/package.json"])
+        XCTAssertEqual(found.first { $0.relativePath == "dup/package.json" }?.name, "package.json: postinstall")
+        XCTAssertEqual(PackageJSON.object(Data(#"{"a": 1, "a": {"b": [true, null, "\u00e9"]}}"#.utf8))?["a"] as? [String: [AnyHashable]],
+                       ["b": [true, NSNull(), "é"]])
+    }
+
+    func testInstallTriggersNPMAddsByItself() throws {
+        // binding.gyp with no install script: npm runs node-gyp rebuild, which runs <!(…) commands.
+        try write("native/package.json", #"{"name": "n", "version": "1.0.0"}"#)
+        try write("native/binding.gyp", "{\"targets\": [{\"target_name\": \"x\",\n \"sources\": [\"<!(echo GITSTRIP-TEST)\"]}]}\n")
+        // With its own install script, npm does not add one.
+        try write("own/package.json", #"{"name": "o", "scripts": {"install": "echo own"}}"#)
+        try write("own/binding.gyp", "{\"targets\": []}\n")
+        // "dependencies" runs whenever node_modules changes; pnpm:devPreinstall before a pnpm install.
+        try write("deps/package.json", #"{"scripts": {"dependencies": "echo GITSTRIP-TEST", "pnpm:devPreinstall": "echo GITSTRIP-TEST"}}"#)
+        // Hook managers configured in package.json, and a package manager downloaded from a URL.
+        try write("hooks/package.json", #"{"husky": {"hooks": {"pre-commit": "echo GITSTRIP-TEST"}}, "gitHooks": {"pre-push": "echo GITSTRIP-TEST"}, "packageManager": "yarn@https://x.example/yarn.tgz"}"#)
+        // husky 9 keeps nothing in package.json but "prepare": "husky": no hooks key, no extra item.
+        try write("plain/package.json", #"{"husky": {}, "devDependencies": {"husky": "^9.0.0"}}"#)
+        let found = try scan().findings.filter { $0.loopholeID == "npm-lifecycle" }
+        let native = found.first { $0.relativePath == "native/package.json" }
+        XCTAssertEqual(native?.name, "package.json: install")
+        XCTAssertTrue(native?.content.contains("node-gyp rebuild") == true)
+        XCTAssertTrue(native?.content.contains("<!(echo GITSTRIP-TEST)") == true)
+        XCTAssertTrue(native?.indicators.contains { $0.ruleID == "node-gyp-implicit" && !$0.lines.isEmpty } == true)
+        XCTAssertEqual(found.first { $0.relativePath == "own/package.json" }?.content.contains("node-gyp"), false)
+        XCTAssertEqual(found.first { $0.relativePath == "deps/package.json" }?.name, "package.json: dependencies, pnpm:devPreinstall")
+        let hooks = found.first { $0.relativePath == "hooks/package.json" }
+        XCTAssertTrue(hooks?.indicators.contains { $0.ruleID == "hook-manager" } == true)
+        XCTAssertTrue(hooks?.indicators.contains { $0.ruleID == "package-manager-url" } == true)
+        XCTAssertEqual(hooks?.risk, .high)
+        XCTAssertFalse(found.contains { $0.relativePath == "plain/package.json" })
+    }
+
     func testMavenWrapperAndJVMOptionsThatLoadCode() throws {
         try write("evil/.mvn/wrapper/maven-wrapper.properties", "distributionUrl=https\\://x.example/apache-maven-3.9.6-bin.zip\n")
         try write("evil/.mvn/jvm.config", "-Xmx2g -javaagent:lib/agent.jar\n")

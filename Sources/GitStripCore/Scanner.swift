@@ -752,8 +752,7 @@ public final class Scanner {
     /// where a payload would sit, so it keeps the full source checks.
     private func isBundlerOutput(_ dir: URL) -> Bool {
         let package = dir.deletingLastPathComponent().appendingPathComponent("package.json")
-        guard let data = try? Data(contentsOf: package),
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+        guard let json = PackageJSON.object(at: package),
               let scripts = json["scripts"] as? [String: Any] else { return false }
         let commands = scripts.values.compactMap { $0 as? String }.joined(separator: "\n")
         let bundler = #"\b(vite|webpack|rollup|parcel|esbuild|tsup|ncc|rspack|rsbuild|unbuild|react-scripts|vue-cli-service|gatsby|remix)\b|\b(ng|next|nuxt|nuxi|astro|svelte-kit|bun)\s+(build|generate|export)\b"#
@@ -805,8 +804,7 @@ public final class Scanner {
         let name = folder.lastPathComponent
         for candidate in [folder.deletingLastPathComponent(), root] {
             let package = candidate.appendingPathComponent("package.json")
-            guard let data = try? Data(contentsOf: package),
-                  let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+            guard let json = PackageJSON.object(at: package),
                   let scripts = json["scripts"] as? [String: Any] else { continue }
             let hooks = ["preinstall", "install", "postinstall", "prepare", "prepublish"]
             let running = hooks.filter { (scripts[$0] as? String)?.contains(name) == true }
@@ -1149,23 +1147,71 @@ public final class Scanner {
 
     // MARK: - Read-only warnings
 
+    /// Scripts npm, yarn, pnpm or bun run by themselves on install. "dependencies" runs whenever
+    /// node_modules changes (npm 8+); "pnpm:devPreinstall" runs before a pnpm install.
     private static let lifecycleScripts = ["preinstall", "install", "postinstall", "preprepare", "prepare",
-                                           "postprepare", "prepublish", "prepack", "postpack"]
+                                           "postprepare", "prepublish", "prepack", "postpack", "dependencies",
+                                           "pnpm:devPreinstall"]
+
+    /// Hook managers configured inside package.json. husky 4, yorkie, pre-commit and ghooks install
+    /// these as git hooks from their own install scripts, so npm install arms them.
+    private static let packageHookKeys = ["husky", "gitHooks", "simple-git-hooks", "pre-commit", "precommit"]
 
     private func scanPackageJSON(_ url: URL) {
-        let data = readPrefix(url)
-        guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let scripts = object["scripts"] as? [String: Any] else { return }
-        let found = Scanner.lifecycleScripts.compactMap { key -> (String, String)? in
+        // Read the whole file: a package.json padded past the usual read limit is still read by npm.
+        guard let handle = try? FileHandle(forReadingFrom: url) else { return }
+        let data = (try? handle.read(upToCount: 64 * 1024 * 1024)) ?? Data()
+        try? handle.close()
+        guard let object = PackageJSON.object(data) else { return }
+        let scripts = object["scripts"] as? [String: Any] ?? [:]
+        var found = Scanner.lifecycleScripts.compactMap { key -> (String, String)? in
             guard let value = scripts[key] as? String else { return nil }
             return (key, value)
         }
-        guard !found.isEmpty else { return }
 
-        var text = "// " + loc("Lifecycle scripts from package.json — npm, yarn and pnpm run these automatically on install.") + "\n"
-        for (key, value) in found { text += "\"\(key)\": \(quoted(value))\n" }
-
+        // With a binding.gyp and no install or preinstall script, npm runs "node-gyp rebuild" itself,
+        // and gyp runs every <!(…) command in binding.gyp. Nothing in package.json says so.
         let packageDir = url.deletingLastPathComponent()
+        let gypLink = packageDir.appendingPathComponent("binding.gyp")
+        let gyp = isSymlink(gypLink) ? linkTargetInside(gypLink) : (isRegularFile(gypLink) ? gypLink : nil)
+        let implicitGyp = gyp != nil && scripts["install"] == nil && scripts["preinstall"] == nil
+        if implicitGyp { found.append(("install", "node-gyp rebuild")) }
+
+        var hookConfig: [(String, Any)] = Scanner.packageHookKeys.compactMap { key in
+            guard let value = object[key] else { return nil }
+            if key == "husky" {
+                // husky 4 keeps its hooks under "hooks"; newer husky has no settings here.
+                guard let hooks = (value as? [String: Any])?["hooks"] else { return nil }
+                return ("husky.hooks", hooks)
+            }
+            return (key, value)
+        }
+        if let ghooks = (object["config"] as? [String: Any])?["ghooks"] { hookConfig.append(("config.ghooks", ghooks)) }
+        // Corepack downloads and runs the package manager named here on the first yarn or pnpm command.
+        let packageManager = (object["packageManager"] as? String).flatMap { $0.contains("://") ? $0 : nil }
+        if let packageManager { hookConfig.append(("packageManager", packageManager)) }
+        guard !found.isEmpty || !hookConfig.isEmpty else { return }
+
+        var text = ""
+        if !found.isEmpty {
+            text += "// " + loc("Lifecycle scripts from package.json — npm, yarn and pnpm run these automatically on install.") + "\n"
+            for (key, value) in found {
+                text += "\"\(key)\": \(quoted(value))"
+                if implicitGyp && key == "install" && value == "node-gyp rebuild" {
+                    text += "   // " + loc("not in package.json: npm adds it because binding.gyp is there")
+                }
+                text += "\n"
+            }
+        }
+        for (key, value) in hookConfig {
+            let json = (try? JSONSerialization.data(withJSONObject: value, options: [.prettyPrinted, .fragmentsAllowed, .withoutEscapingSlashes]))
+                .flatMap { String(data: $0, encoding: .utf8) } ?? "\(value)"
+            text += "\n// " + (key == "packageManager"
+                ? loc("Package manager that Corepack downloads and runs on the first yarn or pnpm command:")
+                : loc("Git hooks defined in package.json (\(key)) — installed by the hook manager when the dependencies are installed, then run by git:")) + "\n"
+            text += "\"\(key)\": \(json)\n"
+        }
+
         let nodeFile = try! NSRegularExpression(pattern: #"\bnode\s+([^\s;&|]+\.(?:c|m)?js)\b"#)
         for (_, value) in found {
             for match in nodeFile.matches(in: value, range: NSRange(value.startIndex..., in: value)) {
@@ -1175,17 +1221,41 @@ public final class Scanner {
                 text += "\n// ───── \(relative(script)) ─────\n" + TextSanitiser.decode(readPrefix(script)).text + "\n"
             }
         }
+        var extra: [Indicator] = []
+        if implicitGyp, let gyp {
+            let body = TextSanitiser.decode(readPrefix(gyp)).text
+            let offset = text.components(separatedBy: "\n").count + 1
+            text += "\n// ───── \(relative(gyp)) " + loc("(read by node-gyp on install)") + " ─────\n" + body + "\n"
+            let commandLines = body.components(separatedBy: "\n").enumerated()
+                .filter { $0.element.contains("<!") }.map { offset + $0.offset + 1 }
+            extra.append(Indicator(ruleID: "node-gyp-implicit", title: loc("npm builds binding.gyp on install"),
+                                   detail: commandLines.isEmpty
+                                       ? loc("There is no install script, so npm runs node-gyp rebuild by itself, which builds this native code.")
+                                       : loc("There is no install script, so npm runs node-gyp rebuild by itself — and the <!(…) commands in binding.gyp run in a shell while it does."),
+                                   severity: .caution, lines: commandLines))
+        }
+        if let packageManager {
+            extra.append(Indicator(ruleID: "package-manager-url", title: loc("Downloads the package manager from \(packageManager)"),
+                                   detail: loc("With Corepack, the first yarn or pnpm command downloads and runs the program at this address instead of the official release."),
+                                   severity: .high, lines: []))
+        }
+        if hookConfig.contains(where: { $0.0 != "packageManager" }) {
+            extra.append(Indicator(ruleID: "hook-manager", title: loc("Git hooks defined in package.json"),
+                                   detail: loc("A hook manager installs these as git hooks when the dependencies are installed; git then runs them on commit or push."),
+                                   severity: .caution, lines: []))
+        }
 
         let decoded = TextSanitiser.decode(Data(text.utf8))
-        let indicators = Heuristics.analyse(decoded.text, hiddenCharacterLines: decoded.hiddenCharacterLines)
+        let indicators = extra + Heuristics.analyse(decoded.text, hiddenCharacterLines: decoded.hiddenCharacterLines)
+        let names = found.map(\.0) + hookConfig.map(\.0)
         findings.append(Finding(
             kind: .autoRun, loophole: "npm-lifecycle", action: .none,
             relativePath: relative(url), absolutePath: url,
-            name: "package.json: " + found.map(\.0).joined(separator: ", "),
-            trigger: loc("npm install, yarn or pnpm install"),
+            name: "package.json: " + names.joined(separator: ", "),
+            trigger: hookConfig.isEmpty || !found.isEmpty ? loc("npm install, yarn or pnpm install") : loc("npm install, then git commit or push"),
             summary: loc("These scripts run automatically when you install the project's dependencies — before you have run any of the code yourself. Fake-interview projects often hide malware here or in a file these scripts load. GitStrip does not change package.json: read it, or install with npm install --ignore-scripts."),
             content: decoded.text, byteSize: fileSize(url), indicators: indicators,
-            risk: Heuristics.risk(baseline: .info, indicators: indicators, isBinary: false)))
+            risk: Heuristics.risk(baseline: implicitGyp || !hookConfig.isEmpty ? .caution : .info, indicators: indicators, isBinary: false)))
     }
 
     private func scanGitmodules(_ url: URL) {
