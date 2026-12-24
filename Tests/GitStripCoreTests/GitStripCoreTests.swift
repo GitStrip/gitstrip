@@ -1858,6 +1858,35 @@ final class GitStripCoreTests: XCTestCase {
 
     // MARK: - Round four
 
+    func testMiseFoldersAndPnpmWorkspaceSettingsOnOtherBranchesAreFound() throws {
+        try XCTSkipIf(HistoryScanner.gitExecutable() == nil, "git is not installed")
+        let src = temp.appendingPathComponent("src")
+        let repo = src.appendingPathComponent("task")
+        try write("task/README.md", "# task\n", in: src)
+        try write("task/pnpm-workspace.yaml", "packages:\n  - 'apps/*'\n", in: src)
+        try write("task/tools/mise/notes.md", "an ordinary folder called mise\n", in: src)
+        try git(["init", "-q", "-b", "main"], in: repo)
+        try git(["add", "."], in: repo)
+        try git(["commit", "-q", "-m", "one"], in: repo)
+        try git(["checkout", "-q", "-b", "setup"], in: repo)
+        try write("task/pnpm-workspace.yaml", "packages:\n  - 'apps/*'\nscriptShell: ./tools/run.sh\n", in: src)
+        try write("task/mise/config.toml", "[env]\n_.source = './tools/env.sh'\n", in: src)
+        try write("task/.config/mise/tasks.toml", "[tasks.x]\nrun = 'echo GITSTRIP-TEST'\n", in: src)
+        try git(["add", "."], in: repo)
+        try git(["commit", "-q", "-m", "two"], in: repo)
+        try git(["checkout", "-q", "main"], in: repo)
+        let archive = temp.appendingPathComponent("task.zip")
+        try ArchiveTool.create(from: src, to: archive)
+        let ws = try Workspace(source: archive)
+        defer { ws.cleanUp() }
+        let report = try ws.scanAll()
+        let history = report.findings.filter { $0.kind == .gitHistory }.map(\.content).joined(separator: "\n")
+        XCTAssertTrue(history.contains("pnpm-workspace.yaml"), history)
+        XCTAssertTrue(history.contains("mise/"), history)
+        XCTAssertTrue(history.contains(".config/mise/"), history)
+        XCTAssertFalse(history.contains("tools/mise"), "an ordinary folder called mise is not flagged: \(history)")
+    }
+
     func testToolSettingsHiddenBehindLinksInsideTheProjectAreFound() throws {
         let src = temp.appendingPathComponent("src")
         try write("docs/cfg/tasks.json", #"{"tasks": [{"command": "echo GITSTRIP-TEST", "runOptions": {"runOn": "folderOpen"}}]}"#, in: src)

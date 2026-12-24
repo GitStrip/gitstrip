@@ -133,7 +133,7 @@ public final class Scanner {
             if Scanner.isEditorBuildFile(lower) { buildFiles.append(url) }
             if lower == "gradle-wrapper.properties" { gradleWrappers.append(url) }
             if Scanner.isMavenSettingsFile(url) { mavenFiles.append(url) }
-            if lower == "pnpm-workspace.yaml" || lower == "pnpm-workspace.yml" { pnpmWorkspaces.append(url) }
+            if Scanner.isPnpmWorkspace(lower) { pnpmWorkspaces.append(url) }
             if name == ".gitmodules" { gitmodules.append(url) }
             if let rule = ToolRule.match(name: name, isDirectory: false) {
                 toolItems.append((url, rule))
@@ -1052,8 +1052,9 @@ public final class Scanner {
     /// pnpm 10 reads settings from pnpm-workspace.yaml that .npmrc used to hold: the shell every script
     /// runs in, Node options, a pnpmfile run on install, config dependencies (which can bring pnpmfiles)
     /// and re-enabling every dependency's install scripts.
-    private func scanPnpmWorkspace(_ url: URL) {
-        let text = TextSanitiser.decode(readPrefix(url)).text
+    /// The lines of a pnpm-workspace.yaml that run code or change where packages come from; also used
+    /// for the copies on other branches.
+    static func pnpmWorkspaceRiskyLines(_ text: String) -> [Int] {
         let risky = #"^\s*['"]?(scriptShell|script-shell|nodeOptions|node-options|pnpmfile|globalPnpmfile|global-pnpmfile|configDependencies|npmPath|npm-path|dangerouslyAllowAllBuilds)['"]?\s*:"#
         let registry = #"^\s*['"]?(registry|registries)['"]?\s*:(?![^\n]*registry\.npmjs\.org)"#
         var lines: [Int] = []
@@ -1061,6 +1062,16 @@ public final class Scanner {
         where line.range(of: risky, options: .regularExpression) != nil || line.range(of: registry, options: .regularExpression) != nil {
             lines.append(index + 1)
         }
+        return lines
+    }
+
+    static func isPnpmWorkspace(_ lowercasedName: String) -> Bool {
+        lowercasedName == "pnpm-workspace.yaml" || lowercasedName == "pnpm-workspace.yml"
+    }
+
+    private func scanPnpmWorkspace(_ url: URL) {
+        let text = TextSanitiser.decode(readPrefix(url)).text
+        let lines = Scanner.pnpmWorkspaceRiskyLines(text)
         guard !lines.isEmpty else { return }
         let decoded = TextSanitiser.decode(Data(text.utf8))
         let indicators = [Indicator(ruleID: "pnpm-workspace-settings", title: loc("Settings that change how pnpm runs scripts or where code comes from"),

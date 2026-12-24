@@ -419,8 +419,9 @@ public enum HistoryScanner {
         }
 
         /// Risky items in a tree, with paths relative to it. Cached per tree and depth.
-        func riskyItems(tree: String, depth: Int) throws -> [Item] {
-            let key = "\(tree):\(depth)"
+        func riskyItems(tree: String, depth: Int, parent: String = "") throws -> [Item] {
+            // The parent's name matters only for .config/mise.
+            let key = "\(tree):\(depth):\(parent.lowercased() == ".config")"
             if let cached = treeCache[key] { return cached }
             treeCache[key] = []   // a tree cannot contain itself, but be safe
             let list = try entries(of: tree)
@@ -435,8 +436,12 @@ public enum HistoryScanner {
                 case "40000":
                     if let rule = Session.folderRule(entry.name) {
                         items.append(Item(path: entry.name + "/", reason: rule.0, severity: rule.1))
+                    } else if entry.name.lowercased() == "mise",
+                              try parent.lowercased() == ".config" || entries(of: entry.oid).contains(where: { $0.name.lowercased() == "config.toml" && $0.mode != "40000" }) {
+                        let rule = Session.miseFolderRule()
+                        items.append(Item(path: entry.name + "/", reason: rule.0, severity: rule.1))
                     } else {
-                        for inner in try riskyItems(tree: entry.oid, depth: depth + 1) {
+                        for inner in try riskyItems(tree: entry.oid, depth: depth + 1, parent: entry.name) {
                             items.append(Item(path: entry.name + "/" + inner.path, reason: inner.reason, severity: inner.severity))
                         }
                     }
@@ -469,6 +474,9 @@ public enum HistoryScanner {
             for (folder, names) in folders {
                 if !folder.isEmpty, let shape = Session.folderShape(names: names) {
                     items.append(Item(path: folder + "/", reason: shape.0, severity: shape.1)); flaggedFolders.insert(folder)
+                } else if Session.isMiseFolder(folder, names: names) {
+                    let rule = Session.miseFolderRule()
+                    items.append(Item(path: folder + "/", reason: rule.0, severity: rule.1)); flaggedFolders.insert(folder)
                 }
             }
             for entry in paths {
@@ -514,6 +522,19 @@ public enum HistoryScanner {
             return nil
         }
 
+        /// A folder mise reads settings from: .config/mise, or any folder called mise holding config.toml.
+        static func isMiseFolder(_ path: String, names: [(String, Bool)]) -> Bool {
+            let parts = path.lowercased().split(separator: "/")
+            guard parts.last == "mise" else { return false }
+            return (parts.count >= 2 && parts[parts.count - 2] == ".config") || names.contains { !$0.1 && $0.0.lowercased() == "config.toml" }
+        }
+
+        static func miseFolderRule() -> (String, RiskLevel) {
+            let rule = ToolRule.miseFolder
+            let loophole = LoopholeCatalogue.get(rule.loophole)
+            return (loophole.title + " — " + rule.trigger, loophole.severity >= .high ? .high : .caution)
+        }
+
         static func folderRule(_ name: String) -> (String, RiskLevel)? {
             if Scanner.projectHookFolders.contains(name.lowercased()) {
                 return (loc("a hook folder: its files become live hooks once core.hooksPath points at it"), .high)
@@ -540,6 +561,13 @@ public enum HistoryScanner {
                     return Item(path: name, reason: loc("a link to \(target), outside the project"), severity: secret ? .critical : .high)
                 }
                 return nil
+            }
+            // pnpm-workspace.yaml is only risky for some of its settings, so it is read (it is small).
+            if Scanner.isPnpmWorkspace(name.lowercased()),
+               let object = try catFile?.read(oid, maxSize: 1024 * 1024), object.type == "blob",
+               !Scanner.pnpmWorkspaceRiskyLines(TextSanitiser.decode(object.data).text).isEmpty {
+                return Item(path: name, reason: LoopholeCatalogue.get("package-manager-config").title + " — " + loc("pnpm install and every pnpm command"),
+                            severity: .high)
             }
             if let verdict = try blobVerdict(name: name, oid: oid) {
                 return Item(path: name, reason: verdict.0, severity: verdict.1)

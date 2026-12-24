@@ -57,6 +57,7 @@ Found by attacking 2.4.2, with harmless marker payloads. Each has a regression t
 | lefthook's JSON, JSONC and TOML configs | Missed (YAML only) | Removed |
 | mise config outside `.config/mise.toml`: `mise.<env>.toml`, `.rtx.toml`, `.config/mise/`, `mise/config.toml` | Missed | Removed. An ordinary folder called `mise` is left alone |
 | Projects whose editor runs their code on opening: Gemfile (Ruby LSP runs `bundle install`), `mix.exs` (ElixirLS), `.csproj` and `Directory.Build.*` (MSBuild targets), top-level `CMakeLists.txt` (CMake Tools) | No warning | Warned, as Rust and Gradle already were. Nothing is removed: it is the project's own code |
+| mise folders (`mise/config.toml`, `.config/mise/`) and risky `pnpm-workspace.yaml` settings on other branches, which switching branch puts on disk | Not checked on other branches | Reported, like the copies in the files you were given. Checking them adds no measurable time |
 | A compiled `__pycache__/*.pyc` beside clean source, which Python can run instead of the source you read | Removed, but rated caution as an unknown binary | Named as compiled Python and rated high |
 
 Tried and already caught: `.GIT` in capitals with `includeIf` pointing at a project file; a `.git` file with Windows line endings pointing at an inner bare repository; `.git/hooks` as a link to a project folder; a `.gitattributes` filter with matching config; chains of worktree `commondir` files.
@@ -68,4 +69,3 @@ Known and left alone, for now:
 - **Package.swift**: Xcode evaluates it in a sandbox.
 - **JetBrains `.run` folders**: run configurations do nothing until you click Run.
 - **Copilot files in `.github`** (hooks, prompts, instructions): it is not clear Copilot runs them by itself, and `.github` is in nearly every project.
-- **mise and `pnpm-workspace.yaml` on other branches** are not checked yet; the other new names are.
