@@ -2582,14 +2582,26 @@ final class GitStripCoreTests: XCTestCase {
         try write("y/yarn.lock", "left-pad@^1.3.0:\n  version \"1.3.0\"\n  resolved \"https://cdn.example.invalid/left-pad-1.3.0.tgz#abc\"\nreact@^18:\n  resolved \"https://registry.yarnpkg.com/react/-/react-18.3.1.tgz#def\"\n")
         try write("p/pnpm-lock.yaml", "packages:\n  left-pad@1.3.0:\n    resolution: {tarball: https://cdn.example.invalid/left-pad.tgz}\n  react@18.3.1:\n    resolution: {integrity: sha512-abc}\n")
         try write("d/package.json", #"{"name": "d", "devDependencies": {"helper": "https://cdn.example.invalid/helper.tgz", "react": "^18"}, "homepage": "https://example.invalid"}"#)
+        try write("py/requirements.txt", "--extra-index-url https://pypi.example.invalid/simple\nrequests==2.32.3\nhelper @ https://cdn.example.invalid/helper-1.0.tar.gz\n# see https://example.invalid/docs\n")
+        try write("uvp/uv.lock", "[[package]]\nname = \"requests\"\nsource = { registry = \"https://pypi.org/simple\" }\nsdist = { url = \"https://files.pythonhosted.org/packages/r/requests-2.32.3.tar.gz\" }\n\n[[package]]\nname = \"helper\"\nsource = { url = \"https://cdn.example.invalid/helper-1.0.tar.gz\" }\n")
+        try write("ok/requirements.txt", "--index-url https://pypi.org/simple\nrequests==2.32.3  # https://example.invalid\ntorch==2.5.1\n-f https://download.pytorch.org/whl/torch_stable.html\n")
+        try write("ok/uv.lock", "[[package]]\nname = \"requests\"\nsource = { registry = \"https://pypi.org/simple\" }\n")
         // Lock files that only use the registry are quiet.
         try write("ok/package-lock.json", #"{"packages": {"node_modules/react": {"resolved": "https://registry.npmjs.org/react/-/react-18.3.1.tgz"}}}"#)
         try write("ok/package.json", #"{"name": "ok", "dependencies": {"react": "^18"}, "repository": "https://github.com/acme/ok"}"#)
         let found = try scan().findings.filter { $0.loopholeID == "dependency-source" }
-        XCTAssertEqual(Set(found.map(\.relativePath)), ["web/package-lock.json", "y/yarn.lock", "p/pnpm-lock.yaml", "d/package.json"])
+        XCTAssertEqual(Set(found.map(\.relativePath)), ["web/package-lock.json", "y/yarn.lock", "p/pnpm-lock.yaml", "d/package.json",
+                                                       "py/requirements.txt", "uvp/uv.lock"])
+        let requirements = try XCTUnwrap(found.first { $0.relativePath == "py/requirements.txt" })
+        XCTAssertTrue(requirements.content.contains("pypi.example.invalid") && requirements.content.contains("cdn.example.invalid/helper"), requirements.content)
+        XCTAssertFalse(requirements.content.contains("example.invalid/docs"), requirements.content)
         let lock = try XCTUnwrap(found.first { $0.relativePath == "web/package-lock.json" })
         XCTAssertTrue(lock.content.contains("cdn.example.invalid/left-pad-1.3.0.tgz"), lock.content)
         XCTAssertFalse(lock.content.contains("@babel/core"), lock.content)
         XCTAssertTrue(found.allSatisfy { $0.action == .none && $0.risk >= .high })
+        // Private packages from GitHub are common in real projects: shown, but only as a caution.
+        try write("priv/requirements.txt", "git+ssh://git@github.com/acme/common.git@2.0.0#egg=common\n")
+        let priv = try XCTUnwrap(try scan().findings.first { $0.loopholeID == "dependency-source" && $0.relativePath == "priv/requirements.txt" })
+        XCTAssertEqual(priv.risk, .caution)
     }
 }

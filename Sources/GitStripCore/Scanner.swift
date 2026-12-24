@@ -146,7 +146,7 @@ public final class Scanner {
             if Scanner.isMavenSettingsFile(url) { mavenFiles.append(url) }
             if Scanner.isPnpmWorkspace(lower) { pnpmWorkspaces.append(url) }
             if Scanner.isToolchainFile(lower, parent: parents.last ?? "") { toolchainFiles.append(url) }
-            if Scanner.lockFileNames.contains(lower) { lockFiles.append(url) }
+            if Scanner.lockFileNames.contains(lower) || Scanner.isRequirementsFile(lower) { lockFiles.append(url) }
             if name == ".gitmodules" { gitmodules.append(url) }
             if let rule = ToolRule.match(name: name, isDirectory: false, parents: parents) {
                 toolItems.append((url, rule))
@@ -1552,10 +1552,16 @@ public final class Scanner {
 
     // MARK: Where npm packages come from
 
-    static let lockFileNames: Set<String> = ["package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "pnpm-lock.yaml", "bun.lock"]
+    static let lockFileNames: Set<String> = ["package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "pnpm-lock.yaml", "bun.lock", "uv.lock"]
 
-    /// Hosts that serve the public npm registry (and its usual mirrors).
-    static let publicRegistries: Set<String> = ["registry.npmjs.org", "registry.yarnpkg.com", "registry.npmmirror.com", "registry.npm.taobao.org"]
+    /// pip requirements files (requirements.txt, requirements-dev.txt, requirements/base.txt is not matched).
+    static func isRequirementsFile(_ lowercasedName: String) -> Bool {
+        lowercasedName.hasPrefix("requirements") && lowercasedName.hasSuffix(".txt")
+    }
+
+    /// Hosts that serve the public npm registry (and its usual mirrors) and PyPI (and PyTorch's own index).
+    static let publicRegistries: Set<String> = ["registry.npmjs.org", "registry.yarnpkg.com", "registry.npmmirror.com", "registry.npm.taobao.org",
+                                                "pypi.org", "files.pythonhosted.org", "download.pytorch.org"]
 
     /// Lines of a lock file or package.json that download a package from somewhere other than the
     /// public npm registry: (line number, address).
@@ -1566,6 +1572,7 @@ public final class Scanner {
         case "yarn.lock": pattern = #"^\s+(?:resolved\s+"?([^"\s]+)|resolution:\s*"?[^"\s]*@((?:https?|git\+[a-z]+|git)://[^"\s]+))"#
         case "pnpm-lock.yaml": pattern = #"tarball:\s*['"]?([^'",}\s]+)"#
         case "bun.lock": pattern = #""[^"\s]+@((?:https?|git\+[a-z]+|git)://[^"\s]+)""#
+        case "uv.lock": pattern = #"\b(?:registry|url|git)\s*=\s*"([^"]+)""#
         case "package.json":
             // Only dependency specs (and overrides) that are download addresses; the lines are found by value.
             guard let object = PackageJSON.object(Data(text.utf8)) else { return [] }
@@ -1587,7 +1594,10 @@ public final class Scanner {
                 let line = lines.firstIndex { $0.contains("\"" + spec + "\"") || $0.contains(quoted) }.map { $0 + 1 } ?? 1
                 return (line, spec)
             }
-        default: return []
+        default:
+            guard isRequirementsFile(lowercasedName) else { return [] }
+            // pip options that change the index, links to search, and requirements given as addresses.
+            pattern = #"^\s*(?:(?:-i|--index-url|--extra-index-url|-f|--find-links)(?:\s+|\s*=\s*)(\S+)|(?:-e\s+)?(?:[A-Za-z0-9._\[\],-]+\s*@\s*)?((?:https?|git\+[a-z]+|git|file)://\S+))"#
         }
         let regex = try! NSRegularExpression(pattern: pattern, options: [.anchorsMatchLines])
         var found: [(Int, String)] = []
@@ -1622,18 +1632,30 @@ public final class Scanner {
         let shown = found.prefix(200).map { "\(relative(url)):\($0.line): \($0.url)" }.joined(separator: "\n")
             + (found.count > 200 ? "\n" + loc("…and \(found.count - 200) more") : "")
         let decoded = TextSanitiser.decode(Data(shown.utf8))
-        let indicators = [Indicator(ruleID: "dependency-source", title: loc("\(found.count) package(s) downloaded from outside the npm registry"),
-                                    detail: loc("npm, yarn, pnpm or bun install downloads these from the address given, not from the registry the package name suggests."),
-                                    severity: .high, lines: Array(found.map(\.line).prefix(50)))]
+        // Git repositories on the big code hosts are common in real projects (private packages), so
+        // they alone are a caution; any other address is high.
+        let onlyCodeHosts = found.allSatisfy { Scanner.isCodeHostRepository($0.url) }
+        let indicators = [Indicator(ruleID: "dependency-source", title: loc("\(found.count) package(s) downloaded from outside the public registries"),
+                                    detail: loc("Installing the dependencies downloads these from the address given, not from the registry the package name suggests."),
+                                    severity: onlyCodeHosts ? .caution : .high, lines: Array(found.map(\.line).prefix(50)))]
             + Heuristics.analyse(decoded.text, hiddenCharacterLines: decoded.hiddenCharacterLines)
         findings.append(Finding(
             kind: .autoRun, loophole: "dependency-source", action: .none,
             relativePath: relative(url), absolutePath: url,
             name: url.lastPathComponent + ": " + loc("packages from other addresses"),
-            trigger: loc("npm install, yarn, pnpm install or bun install"),
-            summary: loc("This file makes the package manager download packages from addresses that are not the public npm registry. A familiar package name can come from anywhere this way, install scripts included. GitStrip does not change it: check each address, or delete the lock file before installing."),
+            trigger: loc("installing the dependencies (npm, yarn, pnpm, bun, uv or pip)"),
+            summary: loc("This file makes the package manager download packages from addresses that are not the public npm registry or PyPI. A familiar package name can come from anywhere this way, install scripts included. GitStrip does not change it: check each address, or delete the lock file before installing."),
             content: decoded.text, byteSize: fileSize(url), indicators: indicators,
-            risk: Heuristics.risk(baseline: .high, indicators: indicators, isBinary: false)))
+            risk: Heuristics.risk(baseline: onlyCodeHosts ? .caution : .high, indicators: indicators, isBinary: false)))
+    }
+
+    /// A git repository on GitHub, GitLab or Bitbucket (git+ssh://git@github.com/…, git+https://github.com/…).
+    static func isCodeHostRepository(_ url: String) -> Bool {
+        let lower = url.lowercased()
+        guard lower.hasPrefix("git+") || lower.hasPrefix("git://") || lower.hasPrefix("ssh://") else { return false }
+        let rest = lower.drop { $0 != ":" }.dropFirst(3)
+        let host = rest.split(separator: "/").first.map { $0.split(separator: "@").last.map(String.init) ?? "" } ?? ""
+        return ["github.com", "gitlab.com", "bitbucket.org"].contains(host.split(separator: ":").first.map(String.init) ?? host)
     }
 
     // MARK: Composer
