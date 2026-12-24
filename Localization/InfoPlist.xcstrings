@@ -35,6 +35,12 @@
             "value": "GitStrip डेस्कटॉप पर सेव किए गए आर्काइव जाँचता है (अगर आप यह चालू करें) और ऐसे प्रोजेक्ट ढूँढता है जो खोलते ही कोड चलाते हैं।"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip controlla gli archivi salvati sulla Scrivania (se lo attivi) e cerca progetti che eseguono codice quando vengono aperti."
+          }
+        },
         "ja": {
           "stringUnit": {
             "state": "translated",
@@ -99,6 +105,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "“इस Mac को जाँचें” Documents में ऐसे प्रोजेक्ट ढूँढता है जिनकी एडिटर सेटिंग्ज़ फ़ोल्डर खोलते ही कोड चलाती हैं। कुछ भी बदला नहीं जाता।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Controlla questo Mac” cerca in Documenti i progetti le cui impostazioni dell'editor eseguono codice quando apri la cartella. Non viene modificato nulla."
           }
         },
         "ja": {
@@ -167,6 +179,12 @@
             "value": "GitStrip Downloads में आए नए आर्काइव में git hooks और अपने-आप चलने वाला दूसरा कोड जाँचता है, और ख़तरनाक आर्काइव को अपने होल्डिंग एरिया में ले जाता है।"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip controlla i nuovi archivi in Download alla ricerca di hook di git e di altro codice che si esegue da solo, e sposta quelli dannosi nella sua area di quarantena."
+          }
+        },
         "ja": {
           "stringUnit": {
             "state": "translated",
@@ -231,6 +249,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "© 2026 District5 Ltd. MIT लाइसेंस। डाउनलोड किए गए प्रोजेक्ट में अपने-आप चलने वाला कोड जाँचता है।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2026 District5 Ltd. Licenza MIT. Controlla i progetti scaricati alla ricerca di codice che si esegue da solo."
           }
         },
         "ja": {

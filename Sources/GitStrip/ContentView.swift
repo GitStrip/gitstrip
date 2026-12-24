@@ -145,7 +145,8 @@ struct SidebarBrand: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: "GitStrip").font(Theme.display(19)).foregroundStyle(Theme.ink)
-                Text("Checks code before it runs").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text("Checks code before it runs").font(.caption).foregroundStyle(.secondary)
+                    .lineLimit(2).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
         }

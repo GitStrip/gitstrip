@@ -24,7 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LOC = ROOT / "Localization"
-LANGS = ["es", "pt-BR", "fr", "de", "hi", "uk", "zh-Hans", "ja", "ko"]
+LANGS = ["es", "pt-BR", "fr", "de", "it", "hi", "uk", "zh-Hans", "ja", "ko"]
 CATALOGUES = {"Localizable": LOC / "Localizable.xcstrings", "InfoPlist": LOC / "InfoPlist.xcstrings"}
 SPEC = re.compile(r"%(?:(\d+)\$)?[-+#0 ']*\d*(?:\.\d+)?(lld|llu|ld|lu|hhd|hd|d|i|u|x|X|o|f|e|g|@|c|s|%)")
 PLURAL_CATEGORIES = {"zero", "one", "two", "few", "many", "other"}

@@ -62,7 +62,7 @@ cp "$VM_BIN/gitstrip-vm" "$APP/Contents/Helpers/gitstrip-vm"
 # text and Localization/InfoPlist.xcstrings the permission prompts; each becomes <lang>.lproj/*.strings.
 # Unfinished translations (any state other than "translated", or empty) are left out, so a missing one
 # falls back to English rather than showing a blank.
-LANGUAGES=(en es pt-BR fr de hi uk zh-Hans ja ko)   # keep in step with Scripts/update-strings.sh
+LANGUAGES=(en es pt-BR fr de it hi uk zh-Hans ja ko)   # keep in step with Scripts/update-strings.sh
 LOC_TMP="$(mktemp -d)"
 for catalogue in Localization/Localizable.xcstrings Localization/InfoPlist.xcstrings; do
     python3 -I - "$catalogue" "$LOC_TMP/$(basename "$catalogue")" <<'PY'

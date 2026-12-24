@@ -13,7 +13,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # Keep in step with CFBundleLocalizations in Scripts/build-app.sh.
-LANGUAGES=(en es pt-BR fr de hi uk zh-Hans ja ko)
+LANGUAGES=(en es pt-BR fr de it hi uk zh-Hans ja ko)
 
 CATALOGUE="Localization/Localizable.xcstrings"
 SCRATCH=".build/strings"
