@@ -423,7 +423,7 @@ public enum HistoryScanner {
             var i = 0
             while i < bytes.count {
                 guard let space = bytes[i...].firstIndex(of: 0x20), let nul = bytes[space...].firstIndex(of: 0) else { break }
-                let mode = String(decoding: bytes[i..<space], as: UTF8.self)
+                let mode = Session.canonicalMode(String(decoding: bytes[i..<space], as: UTF8.self))
                 let name = String(decoding: bytes[(space + 1)..<nul], as: UTF8.self)
                 let idStart = nul + 1
                 guard idStart + idLength <= bytes.count else { break }
@@ -432,6 +432,19 @@ public enum HistoryScanner {
                 i = idStart + idLength
             }
             return result
+        }
+
+        /// The mode as git uses it (canon_mode in git's source): git reads the octal number, so a tree
+        /// written with "040000" or "40755" is still a folder git checks out, and anything it does not
+        /// recognise is a submodule. Comparing the text exactly would skip such a folder unread.
+        static func canonicalMode(_ raw: String) -> String {
+            guard let value = UInt32(raw, radix: 8) else { return raw }
+            switch value & 0o170000 {
+            case 0o100000: return value & 0o111 != 0 ? "100755" : "100644"
+            case 0o120000: return "120000"
+            case 0o040000: return "40000"
+            default: return "160000"
+            }
         }
 
         func treeHasPath(_ tree: String, _ path: String) throws -> Bool {
@@ -474,7 +487,13 @@ public enum HistoryScanner {
                         }
                     }
                 case "160000":
-                    continue   // a submodule: its contents come from elsewhere
+                    // A submodule: its contents come from elsewhere, but `git submodule update` fills it in,
+                    // from the submodule's git folder in the archive if there is one. One named like a tool's
+                    // folder (.vscode, .husky) would make that commit's files live under that name.
+                    if let rule = Session.folderRule(entry.name) {
+                        items.append(Item(path: entry.name + "/", reason: loc("a submodule that git submodule update fills in as \(rule.0)"),
+                                          severity: max(rule.1, .high)))
+                    }
                 default:
                     if let item = try fileItem(name: entry.name, mode: entry.mode, oid: entry.oid, depth: depth, parent: parent) {
                         items.append(item)

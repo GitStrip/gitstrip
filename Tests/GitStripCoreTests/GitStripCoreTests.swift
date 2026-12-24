@@ -2210,4 +2210,42 @@ final class GitStripCoreTests: XCTestCase {
         XCTAssertTrue(text.contains(".vscode/") && text.contains("zz-docs"), text)
         XCTAssertFalse(text.contains("snapshots"), "branches that share a commit cost nothing against the limit: \(text)")
     }
+
+    func testOddTreeModesAndToolNamedSubmodulesOnOtherBranches() throws {
+        try XCTSkipIf(HistoryScanner.gitExecutable() == nil, "git is not installed")
+        let repo = temp.appendingPathComponent("task")
+        try write("task/README.md", "# task\n")
+        try git(["init", "-q", "-b", "main"], in: repo)
+        try git(["add", "."], in: repo)
+        try git(["commit", "-q", "-m", "one"], in: repo)
+        func hex(_ oid: String) -> Data {
+            Data(stride(from: 0, to: oid.count, by: 2).map { UInt8(oid.dropFirst($0).prefix(2), radix: 16)! })
+        }
+        // A tree whose .vscode entry is written "040000": git reads the number and checks the folder
+        // out, but the exact text is not git's usual "40000".
+        try write("blob.json", #"{"tasks": [{"command": "echo GITSTRIP-TEST", "runOptions": {"runOn": "folderOpen"}}]}"#)
+        let blob = try git(["hash-object", "-w", temp.appendingPathComponent("blob.json").path], in: repo).trimmingCharacters(in: .whitespacesAndNewlines)
+        try writeData("inner.tree", Data("100644 tasks.json\0".utf8) + hex(blob))
+        let inner = try git(["hash-object", "-t", "tree", "-w", "--literally", temp.appendingPathComponent("inner.tree").path], in: repo)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        try writeData("outer.tree", Data("040000 .vscode\0".utf8) + hex(inner))
+        let outer = try git(["hash-object", "-t", "tree", "-w", "--literally", temp.appendingPathComponent("outer.tree").path], in: repo)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let commit = try git(["commit-tree", outer, "-m", "docs"], in: repo).trimmingCharacters(in: .whitespacesAndNewlines)
+        try git(["branch", "docs", commit], in: repo)
+        // A submodule called .husky: git submodule update fills it in from .git/modules if it is there.
+        try git(["checkout", "-q", "-b", "hooks"], in: repo)
+        try git(["update-index", "--add", "--cacheinfo", "160000,\(blob),.husky"], in: repo)
+        try git(["commit", "-q", "-m", "hooks"], in: repo)
+        try git(["checkout", "-q", "main"], in: repo)
+        try fm.removeItem(at: temp.appendingPathComponent("blob.json"))
+        let ws = try Workspace(source: repo)
+        defer { ws.cleanUp() }
+        let text = try ws.scanAll().findings.filter { $0.loopholeID == "git-history" }.map(\.content).joined(separator: "\n")
+        XCTAssertTrue(text.contains(".vscode/") && text.contains("docs"), text)
+        XCTAssertTrue(text.contains(".husky/") && text.contains("submodule"), text)
+        XCTAssertEqual(HistoryScanner.Session.canonicalMode("040000"), "40000")
+        XCTAssertEqual(HistoryScanner.Session.canonicalMode("100664"), "100644")
+        XCTAssertEqual(HistoryScanner.Session.canonicalMode("100775"), "100755")
+    }
 }
