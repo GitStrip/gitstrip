@@ -99,7 +99,7 @@ Fail a job when a pull request, checkout, archive or link contains something tha
           fail-on: high
 ```
 
-Inputs, outputs, versions and other CI systems: [Checking repositories in CI](docs/ci.md).
+If your project relies on something GitStrip flags, such as an install script, list it in `.github/gitstrip-allow` with the fingerprint the job summary gives you. If the file changes later, GitStrip flags it again. Inputs, outputs, the allow list, versions and other CI systems: [Checking repositories in CI](docs/ci.md).
 
 ## Command line
 

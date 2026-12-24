@@ -50,7 +50,7 @@ The CLI never moves the file you give it. A link is checked the same way as in t
 
 ```
 gitstrip-scan <archive-or-folder-or-link> [--ref <branch>] [--strip-to <output-archive>] [--report <file.pdf>] [--notes <text>] [--quiet]
-                     [--json] [--fail-on caution|high|critical] [--skip <path>]... [--no-record]
+                     [--json] [--fail-on caution|high|critical] [--skip <path>]... [--allow-file <file>] [--allow-lines] [--no-record]
 gitstrip-scan --list-rules | --list-rules-json
 gitstrip-scan --list-records
 gitstrip-scan --record-pdf <record-id> <file.pdf>
@@ -68,6 +68,8 @@ gitstrip-scan --sandbox <cleaned-archive-or-folder> [--runtime appleContainer|do
 | `--json` | Print the result as JSON on standard output; progress and the readable report go to standard error. |
 | `--fail-on <risk>` | Exit with 1 only for findings at this risk or above (`caution`, `high` or `critical`), whether they can be stripped or not. |
 | `--skip <path>` | Leave out findings under this path (repeatable). A path matches whole path components, at the top of the scan or just below its single top folder — useful for a folder of deliberate test samples. |
+| `--allow-file <file>` | Let through findings listed in this file: a path with the fingerprint of its contents, or with a rule (see [the allow list](ci.md#trusting-a-file-the-allow-list)). A finding whose fingerprint no longer matches is reported as changed since it was allowed. The scanner never reads an allow list from what it is scanning unless you name one here. |
+| `--allow-lines` | Print, under each finding, the line that would allow it as it is now. |
 | `--no-record` | Keep no evidence record of this scan (used by CI and the editor extensions). Records are only kept for archives, not folders. |
 
 ## Exit status
@@ -87,8 +89,10 @@ gitstrip-scan --sandbox <cleaned-archive-or-folder> [--runtime appleContainer|do
 | `repositories`, `nestedArchives` | Git repositories and archives found inside. |
 | `counts` | Findings by risk (`info`, `caution`, `high`, `critical`) and by action (`remove`, `warn`). |
 | `findings` | One object per finding, below. |
+| `allowed` | With `--allow-file`: the findings the allow list let through, in the same form. They are not in `findings` or `counts`. |
+| `allowList` | With `--allow-file`: `file`, the number of `entries`, `unused` lines that matched nothing and `problems` (lines that could not be read). |
 
-Each finding has `rule` (the ID from [What GitStrip checks](rules.md)), `title`, `kind`, `risk`, `action` (`remove`: GitStrip strips it from a cleaned copy; `warn`: it cannot be cleaned, so read it), `path` (inside the scanned folder or archive), `container` (the nested archive it is in, if any), `name`, `trigger` (when it would run), `summary`, `indicators` (content rules that matched, each with `rule`, `title`, `risk` and line numbers in `lines`) and `excerpt` (the start of a text file, at most 4,000 characters; absent for binary files). Everything in `path`, `name` and `excerpt` comes from the scanned project, so treat it as untrusted text.
+Each finding has `rule` (the ID from [What GitStrip checks](rules.md)), `title`, `kind`, `risk`, `action` (`remove`: GitStrip strips it from a cleaned copy; `warn`: it cannot be cleaned, so read it), `path` (inside the scanned folder or archive), `container` (the nested archive it is in, if any), `name`, `trigger` (when it would run), `summary`, `indicators` (content rules that matched, each with `rule`, `title`, `risk` and line numbers in `lines`) `excerpt` (the start of a text file, at most 4,000 characters; absent for binary files), `fingerprint` (what an allow list pins: the file's SHA-256, or a digest of a folder or link), `allowLine` (the line that would allow it) and, with `--allow-file`, `changedSinceAllowed` when the allow list had its path with a fingerprint that no longer matches. Everything in `path`, `name` and `excerpt` comes from the scanned project, so treat it as untrusted text.
 
 The rule catalogue itself is published as [`rules.json`](../rules.json) (`--list-rules-json`).
 

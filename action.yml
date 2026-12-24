@@ -15,6 +15,9 @@ inputs:
   skip:
     description: Paths to leave out, one per line (for example a folder of deliberate test samples).
     default: ""
+  allow-file:
+    description: "Findings the repository trusts: a file of paths with fingerprints, read from this repository (not from what is scanned). Missing is fine for the default; set to none to use no allow file."
+    default: .github/gitstrip-allow
   version:
     description: GitStrip version to use, such as 2.4.0. Defaults to the version this action was pinned to, or the latest release.
     default: ""
@@ -49,5 +52,6 @@ runs:
         SCAN_PATH: ${{ inputs.path }}
         FAIL_ON: ${{ inputs.fail-on }}
         SKIP: ${{ inputs.skip }}
+        ALLOW_FILE: ${{ inputs.allow-file }}
         SCANNER: ${{ steps.setup.outputs.scanner }}
       run: bash "$GITHUB_ACTION_PATH/ci/scan.sh"

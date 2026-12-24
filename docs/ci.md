@@ -5,6 +5,7 @@ The GitStrip GitHub Action scans a checkout, or any folder, archive or link, and
 Useful for open source projects, where a pull request could add a VS Code task or git setting that runs on every contributor's machine; for job sites and coding-test platforms checking projects that recruiters upload; and for security teams checking a repository someone was sent.
 
 - [Example workflow](#example-workflow)
+- [Trusting a file: the allow list](#trusting-a-file-the-allow-list)
 - [Inputs](#inputs)
 - [Outputs](#outputs)
 - [What it does](#what-it-does)
@@ -39,13 +40,45 @@ To leave out a folder of deliberate test samples (GitStrip's own repository has 
             TestFixtures
 ```
 
+## Trusting a file: the allow list
+
+Some projects rely on something GitStrip flags, such as an install script, a build wrapper or shared editor tasks. Once you have read it and trust it, add it to `.github/gitstrip-allow` in your repository:
+
+```
+# Read and trusted. If one of these changes, GitStrip flags it again.
+scripts/postinstall.sh  sha256:3f9a1c0e…  # npm install scripts
+.vscode                 sha256:b71e02d4…  # VS Code workspace settings
+```
+
+You don't write these lines by hand. When the check fails, the job summary has a **Trusting one of these** section with the line for each finding. Copy the ones you trust into the file.
+
+Each line holds a path and a fingerprint of its contents. For a file, that is its SHA-256 (the same as `shasum -a 256 <file>`). For a folder, it covers every file in it. An allowance lasts only as long as the contents stay exactly as you read them:
+
+- If someone later changes the file, or adds a file to an allowed folder, the finding comes back and is marked **changed since it was allowed**. To pass again, the pull request has to update the allow file too, so reviewers see both changes together.
+- Allowed findings still appear in the job summary under **Allowed by .github/gitstrip-allow**, and as notices on the files. Nothing disappears silently.
+- Lines that no longer match anything (the file was deleted or isn't flagged any more) and lines that can't be read are listed, so the file stays tidy. A line that can't be read is ignored, which can only make the check stricter.
+
+A line can name a rule instead of a fingerprint, such as `.vscode  rule:vscode`. That allows that kind of finding at that path *whatever it contains*. It's weaker, so keep it for things that change all the time; the IDs are in [What GitStrip checks](rules.md). Lines starting with `#` are comments, and a `# note` after a line is kept as a reminder of why.
+
+Paths are relative to the scanned folder. When scanning an archive, a path may leave out the archive's single top folder. Inside a nested archive, the path starts with the archive chain as the summary shows it (`vendor/lib.zip ▸ hooks/pre-commit`).
+
+Things to know:
+
+- The allow list is read from the repository running the workflow (`$GITHUB_WORKSPACE`), never from a folder, archive or link being scanned. So a project you were sent can't allow its own hooks.
+- Anyone who can change your repository can change the allow file. On `pull_request`, a contributor's pull request could add both a file and its allow line, so review changes to `.github/gitstrip-allow` as closely as code. You can make that a rule with a [CODEOWNERS](https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners) entry for it.
+- `skip` still exists, for whole folders you never want checked, such as deliberate test samples. Skipped findings are not listed anywhere. Prefer the allow list for anything else.
+- Allow lists need GitStrip 2.5.0 or later. If the `version` input picks an older scanner and an allow file is in use, the step stops with an error rather than ignoring the file.
+
+The command line reads the same file with `gitstrip-scan . --allow-file .github/gitstrip-allow`; `--allow-lines` prints the line for each finding.
+
 ## Inputs
 
 | Input | Default | What it does |
 |---|---|---|
 | `path` | `.` | The folder, archive or link to scan. |
 | `fail-on` | `high` | Fail on findings at this risk or above: `caution`, `high` or `critical`. |
-| `skip` | | Paths to leave out, one per line, such as a folder of deliberate test samples. |
+| `skip` | | Paths to leave out, one per line, such as a folder of deliberate test samples. Findings under them are not checked or listed. |
+| `allow-file` | `.github/gitstrip-allow` | The [allow list](#trusting-a-file-the-allow-list), read from this repository. It's fine for the default file not to exist; a file you name here must exist. `none` uses no allow list. |
 | `version` | | GitStrip version to use, such as `2.4.0`. Defaults to the version the action was pinned to, or the latest release. |
 | `scanner-path` | | Use this `gitstrip-scan` binary instead of downloading one (for testing). |
 
@@ -59,8 +92,8 @@ To leave out a folder of deliberate test samples (GitStrip's own repository has 
 ## What it does
 
 1. Downloads the Linux build of `gitstrip-scan` for the runner (x86-64 or ARM64) from the GitStrip release and checks it against the release's SHA-256 file. It installs `bsdtar` and `zip` if the runner lacks them. The action runs on Linux runners only (`runs-on: ubuntu-latest`).
-2. Runs `gitstrip-scan <path> --json --no-record --fail-on <fail-on>`, with a `--skip` for each line of `skip`.
-3. Adds an annotation on the affected file for each finding at or above `fail-on` (up to 50), and writes a table of every finding (up to 100) to the job summary, with a link to [What GitStrip checks](rules.md).
+2. Runs `gitstrip-scan <path> --json --no-record --fail-on <fail-on>`, with a `--skip` for each line of `skip` and `--allow-file` for the allow list, if there is one.
+3. Adds an annotation on the affected file for each finding at or above `fail-on` (up to 50), and a notice for each allowed one. Writes a table of every finding (up to 100) to the job summary, with a link to [What GitStrip checks](rules.md), the lines to add to the allow list, and what the allow list let through.
 4. Fails the step if there was a finding at or above `fail-on`, or if the scan could not run.
 
 Every string in the report comes from the repository being scanned, so the action escapes it before writing annotations or the summary: a crafted file name cannot inject a workflow command or Markdown. The scripts are in [`ci/`](../ci/) and the action itself in [`action.yml`](../action.yml).

@@ -67,6 +67,8 @@ public enum LoopholeCatalogue {
         return found
     }
 
+    public static func exists(_ id: String) -> Bool { byID[id] != nil }
+
     private static let byID: [String: Loophole] = Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
 
     public static func group(_ group: LoopholeGroup) -> [Loophole] { all.filter { $0.group == group } }

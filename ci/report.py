@@ -29,6 +29,22 @@ def cell(text: str) -> str:
     return text.replace("|", "&#124;").replace("`", "&#96;").replace("[", "&#91;").replace("]", "&#93;")
 
 
+def pre(text: str) -> str:
+    """Safe inside <pre>: HTML-escaped, one line."""
+    return html.escape(text.replace("\r", " ").replace("\n", " "), quote=True)
+
+
+def workspace_file(base, workspace, f):
+    """The finding's file relative to the workspace, when it is a file there (for annotations)."""
+    if not base or f.get("container"):
+        return None
+    candidate = os.path.normpath(os.path.join(base, f.get("path", "")))
+    if not os.path.isfile(candidate):
+        return None
+    rel = os.path.relpath(os.path.realpath(candidate), os.path.realpath(workspace))
+    return None if rel.startswith("..") else rel
+
+
 def main() -> None:
     report_path, fail_on, scanned = sys.argv[1], sys.argv[2], sys.argv[3]
     with open(report_path, encoding="utf-8") as f:
@@ -39,41 +55,82 @@ def main() -> None:
     workspace = os.environ.get("GITHUB_WORKSPACE", os.getcwd())
     base = scanned if os.path.isdir(scanned) else None
 
+    allow_file = os.environ.get("ALLOW_DISPLAY", "") or ".github/gitstrip-allow"
+    allowed = report.get("allowed") or []
+    allow_list = report.get("allowList")
+
     for f in failing[:50]:
         title = f"{f.get('title', f.get('rule', 'finding'))} ({LABELS.get(f.get('risk'), f.get('risk'))})"
+        if f.get("changedSinceAllowed"):
+            title = f"Changed since it was allowed: {title}"
         message = f"{f.get('summary', '')} Runs when: {f.get('trigger', '')}"
         props = [f"title={command_property(title)}"]
-        if base and not f.get("container"):
-            candidate = os.path.normpath(os.path.join(base, f.get("path", "")))
-            if os.path.isfile(candidate):
-                rel = os.path.relpath(os.path.realpath(candidate), os.path.realpath(workspace))
-                if not rel.startswith(".."):
-                    props.insert(0, f"file={command_property(rel)}")
-                    lines = sorted({n for i in f.get("indicators", []) for n in i.get("lines", [])})
-                    if lines:
-                        props.insert(1, f"line={lines[0]}")
+        rel = workspace_file(base, workspace, f)
+        if rel:
+            props.insert(0, f"file={command_property(rel)}")
+            lines = sorted({n for i in f.get("indicators", []) for n in i.get("lines", [])})
+            if lines:
+                props.insert(1, f"line={lines[0]}")
         level = "error" if f.get("action") == "remove" or f.get("risk") == "critical" else "warning"
         print(f"::{level} {','.join(props)}::{command_data(message)}")
 
+    # Allowed findings are shown on the file too, so a pull request that allows something new says so.
+    for f in allowed[:50]:
+        props = [f"title={command_property('Allowed by ' + allow_file + ': ' + f.get('title', f.get('rule', 'finding')))}"]
+        rel = workspace_file(base, workspace, f)
+        if rel:
+            props.insert(0, f"file={command_property(rel)}")
+        print(f"::notice {','.join(props)}::{command_data(f.get('summary', ''))}")
+    if allow_list:
+        for problem in allow_list.get("problems", []):
+            props = [f"file={command_property(allow_file)}"]
+            head = problem.split(":", 1)[0]
+            if head.startswith("line ") and head[5:].isdigit():
+                props.append(f"line={head[5:]}")
+            print(f"::warning {','.join(props)}::{command_data('This line was ignored: ' + problem)}")
+
     lines = ["## GitStrip", ""]
     counts = report.get("counts", {})
+    allowed_note = f" {len(allowed)} allowed by {allow_file}." if allowed else ""
     if not findings:
-        lines.append(f"No hooks, auto-run settings or hidden code found in {report.get('scannedFiles', 0)} files.")
+        lines.append(f"No hooks, auto-run settings or hidden code found in {report.get('scannedFiles', 0)} files.{allowed_note}")
     else:
         lines.append(f"{len(failing)} finding(s) at **{LABELS[fail_on]}** or above "
                      f"(critical {counts.get('critical', 0)}, high {counts.get('high', 0)}, caution {counts.get('caution', 0)}), "
-                     f"in {report.get('scannedFiles', 0)} files.")
+                     f"in {report.get('scannedFiles', 0)} files.{allowed_note}")
         lines += ["", "| Risk | What | Where | Runs when |", "| --- | --- | --- | --- |"]
         ordered = sorted(findings, key=lambda f: -RISKS.index(f.get("risk", "info")))
         for f in ordered[:100]:
             where = f.get("path", "")
             if f.get("container"):
                 where = f"{f['container']} ▸ {where}"
-            lines.append(f"| {LABELS.get(f.get('risk'), '')} | {cell(f.get('title', ''))} | {cell(where)} | {cell(f.get('trigger', ''))} |")
+            what = cell(f.get('title', ''))
+            if f.get("changedSinceAllowed"):
+                what += " (<strong>changed since it was allowed</strong>)"
+            lines.append(f"| {LABELS.get(f.get('risk'), '')} | {what} | {cell(where)} | {cell(f.get('trigger', ''))} |")
         if len(findings) > 100:
             lines.append(f"| | …and {len(findings) - 100} more | | |")
         lines += ["", "GitStrip only reads files; nothing was run. Details of each rule: "
                   "https://github.com/GitStrip/gitstrip/blob/main/docs/rules.md"]
+        pasteable = [f["allowLine"] for f in failing if f.get("allowLine")]
+        if pasteable:
+            lines += ["", "<details><summary>Trusting one of these</summary>", "",
+                      f"If you have read a file and trust it as it is now, add its line to <code>{html.escape(allow_file)}</code> "
+                      "in this repository. Each line holds a fingerprint of the file's contents: if the file changes, "
+                      "GitStrip flags it again. Read the file first: never add a line only to make this check pass.",
+                      "", "<pre>" + "\n".join(pre(t) for t in pasteable[:100]) + "</pre>", "</details>"]
+    if allowed:
+        lines += ["", f"### Allowed by {cell(allow_file)} ({len(allowed)})", "",
+                  "| Risk | What | Where |", "| --- | --- | --- |"]
+        for f in allowed[:100]:
+            where = f.get("path", "")
+            if f.get("container"):
+                where = f"{f['container']} ▸ {where}"
+            lines.append(f"| {LABELS.get(f.get('risk'), '')} | {cell(f.get('title', ''))} | {cell(where)} |")
+    if allow_list and (allow_list.get("unused") or allow_list.get("problems")):
+        lines += ["", f"Lines in {cell(allow_file)} that did nothing:", ""]
+        lines += [f"- {cell(t)}: matched no finding (the file is gone or no longer flagged)" for t in allow_list.get("unused", [])[:50]]
+        lines += [f"- {cell(t)} (ignored)" for t in allow_list.get("problems", [])[:50]]
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a", encoding="utf-8") as out:

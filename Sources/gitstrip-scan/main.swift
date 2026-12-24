@@ -9,7 +9,9 @@ import GitStripCore
 // and verifies it by opening it again from scratch. With --report, writes a PDF evidence report.
 // Each scan of an archive is also kept as an evidence record for 7 days (90 days by default; see README).
 // --json prints a machine-readable result (JSONReport) on standard output and everything else on
-// standard error; --fail-on, --skip and --no-record are for CI and editor extensions.
+// standard error; --fail-on, --skip, --allow-file and --no-record are for CI and editor extensions.
+// --allow-file reads a list of findings the project trusts (see AllowList); --allow-lines prints the
+// line that would allow each finding.
 // Exit status: 0 nothing strippable found (or verified clean), 1 something found, 2 error.
 // With --fail-on <risk>, 1 means a finding at that risk or above (strippable or not).
 
@@ -20,7 +22,7 @@ Localisation.isEnabled = false
 func usage() -> Never {
     FileHandle.standardError.write(Data("""
     usage: gitstrip-scan <archive-or-folder-or-link> [--ref <branch>] [--strip-to <output-archive>] [--report <file.pdf>] [--notes <text>] [--quiet]
-                         [--json] [--fail-on caution|high|critical] [--skip <path>]... [--no-record]
+                         [--json] [--fail-on caution|high|critical] [--skip <path>]... [--allow-file <file>] [--allow-lines] [--no-record]
            gitstrip-scan --list-rules | --list-rules-json
            gitstrip-scan --list-records
            gitstrip-scan --record-pdf <record-id> <file.pdf>
@@ -99,6 +101,8 @@ var json = false
 var failOn: RiskLevel?
 var skips: [String] = []
 var keepRecord = true
+var allowFile: String?
+var allowLines = false
 while let arg = args.first {
     args.removeFirst()
     func value() -> String { guard let v = args.first else { usage() }; args.removeFirst(); return v }
@@ -113,6 +117,8 @@ while let arg = args.first {
         guard let level = JSONReport.risk(named: value()), level != .info else { usage() }
         failOn = level
     case "--skip": skips.append(value())
+    case "--allow-file": allowFile = value()
+    case "--allow-lines": allowLines = true
     case "--no-record": keepRecord = false
     default: usage()
     }
@@ -125,6 +131,8 @@ func print(_ items: Any..., separator: String = " ", terminator: String = "\n") 
     if jsonOutput { FileHandle.standardError.write(Data(text.utf8)) } else { Swift.print(text, terminator: "") }
 }
 
+var allowOutcome: AllowList.Outcome?
+
 func printReport(_ report: ScanReport) {
     print("Scanned \(report.scannedFileCount) files in \(report.repositories.count) git folder(s), \(report.nestedArchives.count) nested archive(s).")
     for nested in report.nestedArchives { print("  nested: \(nested)") }
@@ -132,12 +140,16 @@ func printReport(_ report: ScanReport) {
     if report.findings.isEmpty { print("No hooks or auto-run code found.") }
     for f in report.findings {
         let action = f.strippable ? "STRIP" : "WARN "
-        print("[\(action)] [\(f.risk.label.uppercased())] \(f.loopholeID): \(f.location)")
+        let changed = allowOutcome?.changed.contains(f.id) == true ? "  (changed since it was allowed)" : ""
+        print("[\(action)] [\(f.risk.label.uppercased())] \(f.loopholeID): \(f.location)\(changed)")
         if !quiet {
             for i in f.indicators {
                 let lines = i.lines.prefix(8).map(String.init).joined(separator: ",")
                 print("      - \(i.severity.label): \(i.title)\(lines.isEmpty ? "" : " [lines \(lines)]")")
             }
+        }
+        if allowLines || allowOutcome != nil {
+            print("      allow: \(AllowList.line(for: f, fingerprint: allowOutcome?.fingerprints[f.id] ?? AllowList.fingerprint(of: f)))")
         }
     }
 }
@@ -170,8 +182,27 @@ do {
         report = ScanReport(root: report.root, findings: kept, repositories: report.repositories, gitDirectories: report.gitDirectories,
                             inertSamplePaths: report.inertSamplePaths, nestedArchives: report.nestedArchives, scannedFileCount: report.scannedFileCount)
     }
+    var allowList: AllowList?
+    if let allowFile {
+        let list: AllowList
+        do { list = try AllowList.load(URL(fileURLWithPath: allowFile)) } catch {
+            FileHandle.standardError.write(Data("error: could not read the allow file \(allowFile): \(error.localizedDescription)\n".utf8))
+            exit(2)
+        }
+        for problem in list.problems { FileHandle.standardError.write(Data("warning: \(allowFile) \(problem)\n".utf8)) }
+        let outcome = list.apply(to: report.findings)
+        print("Allowed \(outcome.allowed.count) finding(s) by \(allowFile).")
+        for f in outcome.allowed { print("  allowed: \(f.loopholeID): \(f.location)") }
+        for entry in outcome.unused { print("  unused: line \(entry.line): \(entry.path) matched nothing") }
+        report = ScanReport(root: report.root, findings: outcome.kept, repositories: report.repositories, gitDirectories: report.gitDirectories,
+                            inertSamplePaths: report.inertSamplePaths, nestedArchives: report.nestedArchives, scannedFileCount: report.scannedFileCount)
+        allowOutcome = outcome
+        allowList = list
+    }
     printReport(report)
-    if json { Swift.print(JSONReport(report: report, target: input).encoded()) }
+    if json {
+        Swift.print(JSONReport(report: report, target: input, allow: allowOutcome, allowList: allowList, allowFile: allowFile).encoded())
+    }
 
     let store = EvidenceStore()
     var record = EvidenceRecord(workspace: workspace, report: report)

@@ -20,6 +20,22 @@ public struct JSONReport: Codable, Sendable {
         public let indicators: [Signal]
         /// The start of the file (text only), shown as text, never run.
         public let excerpt: String?
+        /// What an allow list pins: the file's SHA-256, or a digest of a folder or link (see AllowList).
+        public var fingerprint: String?
+        /// The line to add to an allow list to trust this finding as it is now.
+        public var allowLine: String?
+        /// True when an allow list had this path with a fingerprint that no longer matches.
+        public var changedSinceAllowed: Bool?
+    }
+
+    /// The allow list the scan used (`--allow-file`).
+    public struct AllowSummary: Codable, Sendable {
+        public let file: String
+        public let entries: Int
+        /// Entries that matched nothing, as written ("path  pin"), with their line numbers.
+        public let unused: [String]
+        /// Lines that could not be read.
+        public let problems: [String]
     }
 
     public struct Signal: Codable, Sendable {
@@ -38,6 +54,9 @@ public struct JSONReport: Codable, Sendable {
     public let nestedArchives: [String]
     public let counts: [String: Int]
     public let findings: [Item]
+    /// Findings an allow list let through; not in `findings` or `counts`.
+    public var allowed: [Item]?
+    public var allowList: AllowSummary?
 
     /// Risk names used in the JSON and accepted by `--fail-on`.
     public static func name(_ risk: RiskLevel) -> String {
@@ -53,8 +72,10 @@ public struct JSONReport: Codable, Sendable {
         RiskLevel.allCases.first { self.name($0) == name.lowercased() }
     }
 
-    public init(report: ScanReport, target: String, findings: [Finding]? = nil) {
-        let findings = findings ?? report.findings
+    /// With `allow`, `findings` are the ones the allow list kept and `allowed` the ones it let through.
+    public init(report: ScanReport, target: String, findings: [Finding]? = nil,
+                allow: AllowList.Outcome? = nil, allowList: AllowList? = nil, allowFile: String? = nil) {
+        let findings = findings ?? allow?.kept ?? report.findings
         tool = "gitstrip-scan"
         version = GitStripInfo.version
         self.target = target
@@ -67,12 +88,26 @@ public struct JSONReport: Codable, Sendable {
         counts["remove"] = findings.filter(\.strippable).count
         counts["warn"] = findings.filter { !$0.strippable }.count
         self.counts = counts
-        self.findings = findings.map { f in
-            Item(rule: f.loopholeID, title: f.loophole.title, kind: f.kind.rawValue, risk: JSONReport.name(f.risk),
-                 action: f.strippable ? "remove" : "warn", path: f.relativePath, container: f.container,
-                 name: f.name, trigger: f.trigger, summary: f.summary,
-                 indicators: f.indicators.map { Signal(rule: $0.ruleID, title: $0.title, risk: JSONReport.name($0.severity), lines: $0.lines) },
-                 excerpt: f.isBinary || f.content.isEmpty ? nil : String(f.content.prefix(4000)))
+        func item(_ f: Finding) -> Item {
+            var item = Item(rule: f.loopholeID, title: f.loophole.title, kind: f.kind.rawValue, risk: JSONReport.name(f.risk),
+                            action: f.strippable ? "remove" : "warn", path: f.relativePath, container: f.container,
+                            name: f.name, trigger: f.trigger, summary: f.summary,
+                            indicators: f.indicators.map { Signal(rule: $0.ruleID, title: $0.title, risk: JSONReport.name($0.severity), lines: $0.lines) },
+                            excerpt: f.isBinary || f.content.isEmpty ? nil : String(f.content.prefix(4000)))
+            let print = allow?.fingerprints[f.id] ?? AllowList.fingerprint(of: f)
+            item.fingerprint = print
+            item.allowLine = AllowList.line(for: f, fingerprint: print)
+            if allow?.changed.contains(f.id) == true { item.changedSinceAllowed = true }
+            return item
+        }
+        self.findings = findings.map(item)
+        if let allow {
+            allowed = allow.allowed.map(item)
+        }
+        if let allowList, let allowFile {
+            self.allowList = AllowSummary(file: allowFile, entries: allowList.entries.count,
+                                          unused: (allow?.unused ?? []).map { "line \($0.line): \($0.path)" },
+                                          problems: allowList.problems)
         }
     }
 
