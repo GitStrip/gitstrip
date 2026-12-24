@@ -32,7 +32,9 @@ if [[ -n "$ALLOW" && "$ALLOW" != "none" ]]; then
 fi
 export ALLOW_DISPLAY
 
-REPORT="$RUNNER_TEMP/gitstrip-report.json"
+# Each run gets its own file, so a later GitStrip step in the same job does not overwrite this report.
+REPORT="$(mktemp "$RUNNER_TEMP/gitstrip-report-XXXXXXXX")" || { echo "::error::Could not create the report file."; exit 2; }
+mv "$REPORT" "$REPORT.json" && REPORT="$REPORT.json"
 "$SCANNER" "${ARGS[@]}" > "$REPORT"
 STATUS=$?
 echo "report=$REPORT" >> "$GITHUB_OUTPUT"
