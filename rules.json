@@ -618,7 +618,7 @@
       "handling" : "Warned",
       "handlingDetail" : "Shown with the build code, for you to read. Not changed, because it is part of the project. When the editor asks whether you trust the folder, choose Restricted Mode (VS Code) or Preview in Safe Mode (IntelliJ) until you have read it.",
       "id" : "editor-auto-build",
-      "risk" : "Opening a Rust project in VS Code runs its build.rs and code-generating macros (the Rust extension checks the project by itself), and opening a Gradle project in IntelliJ or Android Studio runs its build scripts. VS Code's Ruby LSP runs bundle install (the Gemfile is Ruby code), ElixirLS compiles mix.exs, and C# Dev Kit, Rider and Visual Studio run MSBuild targets from .csproj and Directory.Build files. That is the project's own code, running before you have chosen to run anything — even with .vscode and .idea removed.",
+      "risk" : "Opening a Rust project in VS Code runs its build.rs and code-generating macros (the Rust extension checks the project by itself), and opening a Gradle project in IntelliJ or Android Studio runs its build scripts. VS Code's Ruby LSP runs bundle install (the Gemfile is Ruby code), ElixirLS compiles mix.exs, C# Dev Kit, Rider and Visual Studio run MSBuild targets from .csproj and Directory.Build files, and Xcode runs an app's Run Script build phases when it builds a SwiftUI preview. That is the project's own code, running before you have chosen to run anything — even with .vscode and .idea removed.",
       "severity" : "High risk",
       "title" : "Projects that editors build as soon as they are opened"
     },

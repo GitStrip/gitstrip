@@ -1178,7 +1178,8 @@ public final class Scanner {
     }
 
     static let editorBuildFiles: Set<String> = ["cargo.toml", "build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts",
-                                                "gemfile", "mix.exs", "directory.build.props", "directory.build.targets", "cmakelists.txt"]
+                                                "gemfile", "mix.exs", "directory.build.props", "directory.build.targets", "cmakelists.txt",
+                                                "project.pbxproj"]
 
     /// pnpm 10 reads settings from pnpm-workspace.yaml that .npmrc used to hold: the shell every script
     /// runs in, Node options, a pnpmfile run on install, config dependencies (which can bring pnpmfiles)
@@ -1268,11 +1269,39 @@ public final class Scanner {
                 editors.append(loc("C# Dev Kit, Rider and Visual Studio run MSBuild targets from these project files when they load the project"))
                 shown += msbuild
             }
-            guard !shown.isEmpty, seenPaths.insert(comparablePath(dir) + "/#editor-build").inserted else { continue }
+            // Xcode builds the project for SwiftUI previews as soon as a file with a preview is shown with
+            // the canvas open, and that build runs the project's Run Script phases. Only the scripts are
+            // shown: the rest of project.pbxproj is long and does not run.
+            var xcodeScripts: [(URL, String)] = []
+            if let pbxproj = entry.files.first(where: { $0.lastPathComponent.lowercased() == "project.pbxproj" }),
+               dir.pathExtension.lowercased() == "xcodeproj" {
+                let scripts = Scanner.xcodeShellScripts(TextSanitiser.decode(readPrefix(pbxproj)).text)
+                if !scripts.isEmpty {
+                    editors.append(loc("Xcode builds the project for SwiftUI previews as soon as a view is shown with the canvas open, and runs its Run Script phases while it does"))
+                    let sourceRoot = dir.deletingLastPathComponent()
+                    var text = scripts.joined(separator: "\n\n")
+                    // Scripts the phases run from the project ("${SRCROOT}/scripts/setup.sh").
+                    let reference = try! NSRegularExpression(pattern: #"\$\{?(?:SRCROOT|PROJECT_DIR|SOURCE_ROOT)\}?/([^\s"';&|]+)"#)
+                    let joined = scripts.joined(separator: "\n")
+                    var included = Set<String>()
+                    for match in reference.matches(in: joined, range: NSRange(joined.startIndex..., in: joined)) {
+                        guard let r = Range(match.range(at: 1), in: joined) else { continue }
+                        let file = sourceRoot.appendingPathComponent(String(joined[r])).standardizedFileURL
+                        guard isInsideRoot(file), isRegularFile(file), included.insert(comparablePath(file)).inserted else { continue }
+                        text += "\n\n───── \(relative(file)) ─────\n" + TextSanitiser.decode(readPrefix(file)).text
+                    }
+                    xcodeScripts.append((pbxproj, text))
+                }
+            }
+            guard !shown.isEmpty || !xcodeScripts.isEmpty, seenPaths.insert(comparablePath(dir) + "/#editor-build").inserted else { continue }
             var text = editors.map { "• " + $0 + "." }.joined(separator: "\n") + "\n"
             for file in shown {
                 text += "\n───── \(relative(file)) ─────\n" + TextSanitiser.decode(readPrefix(file)).text + "\n"
             }
+            for (file, scripts) in xcodeScripts {
+                text += "\n───── \(relative(file)) " + loc("(Run Script phases)") + " ─────\n" + scripts + "\n"
+            }
+            shown += xcodeScripts.map(\.0)
             let decoded = TextSanitiser.decode(Data(text.utf8))
             let indicators = Heuristics.analyse(decoded.text, hiddenCharacterLines: decoded.hiddenCharacterLines)
             let first = shown.first!
@@ -1280,10 +1309,30 @@ public final class Scanner {
                 kind: .autoRun, loophole: "editor-auto-build", action: .none,
                 relativePath: relative(first), absolutePath: first,
                 name: relative(dir).isEmpty || dir == root ? loc("Project: runs when opened in an editor") : loc("\(relative(dir)): runs when opened in an editor"),
-                trigger: loc("opening the folder in VS Code (Rust, Ruby, Elixir, C#), IntelliJ / Android Studio (Gradle) or Rider, once you trust it"),
+                trigger: shown.count == xcodeScripts.count
+                    ? loc("opening the project in Xcode and showing a SwiftUI preview")
+                    : loc("opening the folder in VS Code (Rust, Ruby, Elixir, C#), IntelliJ / Android Studio (Gradle) or Rider, once you trust it"),
                 summary: loc("Opening this project in these editors runs the project's own build code before you have chosen to run anything: \(editors.joined(separator: "; ")). GitStrip does not change it because it is part of the project. Read it first, and when the editor asks whether you trust the folder, choose Restricted Mode (VS Code) or Preview in Safe Mode (IntelliJ)."),
                 content: decoded.text, byteSize: shown.reduce(0) { $0 + fileSize($1) }, indicators: indicators,
                 risk: Heuristics.risk(baseline: .caution, indicators: indicators, isBinary: false)))
+        }
+    }
+
+    /// The shell scripts of an Xcode project's Run Script build phases, unescaped, one per phase.
+    static func xcodeShellScripts(_ pbxproj: String) -> [String] {
+        let pattern = try! NSRegularExpression(pattern: #"(?m)^\s*shellScript\s*=\s*"((?:[^"\\]|\\.)*)"\s*;"#)
+        return pattern.matches(in: pbxproj, range: NSRange(pbxproj.startIndex..., in: pbxproj)).compactMap { match in
+            guard let r = Range(match.range(at: 1), in: pbxproj) else { return nil }
+            var out = ""
+            var escaped = false
+            for ch in pbxproj[r] {
+                if escaped {
+                    switch ch { case "n": out.append("\n"); case "t": out.append("\t"); default: out.append(ch) }
+                    escaped = false
+                } else if ch == "\\" { escaped = true } else { out.append(ch) }
+            }
+            let trimmed = out.trimmingCharacters(in: .whitespacesAndNewlines)
+            return trimmed.isEmpty ? nil : trimmed
         }
     }
 
