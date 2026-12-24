@@ -1575,6 +1575,9 @@
     "Checking %@…": "Перевірка %@…",
     "Checking new files in Downloads, %@": "Перевірка нових файлів у Завантаженнях, %@",
     "GitStrip: checking %@": "GitStrip: перевірка %@",
-    "New in %@": "Нове в %@"
+    "New in %@": "Нове в %@",
+    "GitStrip checks it as soon as it is complete.": "GitStrip перевірить це, щойно воно завершиться.",
+    "Waiting for %@ to finish copying": "Очікування завершення копіювання %@",
+    "Waiting for %@ to finish downloading": "Очікування завершення завантаження %@"
   }
 }

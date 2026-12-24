@@ -1459,7 +1459,10 @@
     "Checking %@…": "%@ 검사 중…",
     "Checking new files in Downloads, %@": "다운로드, %@의 새 파일 검사 중",
     "GitStrip: checking %@": "GitStrip: %@ 검사 중",
-    "New in %@": "%@에 새로 추가됨"
+    "New in %@": "%@에 새로 추가됨",
+    "GitStrip checks it as soon as it is complete.": "완료되는 즉시 GitStrip이 검사합니다.",
+    "Waiting for %@ to finish copying": "%@ 복사가 끝나기를 기다리는 중",
+    "Waiting for %@ to finish downloading": "%@ 다운로드가 끝나기를 기다리는 중"
   },
   "InfoPlist": {
     "NSDesktopFolderUsageDescription": "GitStrip은 데스크탑에 저장된 아카이브를 확인하고(이 기능을 켠 경우), 열 때 코드를 실행하는 프로젝트를 찾습니다.",

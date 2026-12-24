@@ -1459,7 +1459,10 @@
     "Checking %@…": "%@ をチェック中…",
     "Checking new files in Downloads, %@": "ダウンロード、%@ の新しいファイルをチェック中",
     "GitStrip: checking %@": "GitStrip：%@ をチェック中",
-    "New in %@": "%@ に追加"
+    "New in %@": "%@ に追加",
+    "GitStrip checks it as soon as it is complete.": "完了するとすぐに GitStrip がチェックします。",
+    "Waiting for %@ to finish copying": "%@ のコピー完了を待っています",
+    "Waiting for %@ to finish downloading": "%@ のダウンロード完了を待っています"
   },
   "InfoPlist": {
     "NSDesktopFolderUsageDescription": "GitStrip は、デスクトップに保存されたアーカイブを確認し（オンにした場合）、開いたときにコードを実行するプロジェクトを探します。",

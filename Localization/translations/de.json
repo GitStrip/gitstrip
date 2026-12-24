@@ -1555,7 +1555,10 @@
     "Checking %@…": "%@ wird geprüft …",
     "Checking new files in Downloads, %@": "Neue Dateien in Downloads, %@ werden geprüft",
     "GitStrip: checking %@": "GitStrip: %@ wird geprüft",
-    "New in %@": "Neu in %@"
+    "New in %@": "Neu in %@",
+    "GitStrip checks it as soon as it is complete.": "GitStrip prüft es, sobald es vollständig ist.",
+    "Waiting for %@ to finish copying": "Warten, bis %@ fertig kopiert ist",
+    "Waiting for %@ to finish downloading": "Warten, bis %@ fertig geladen ist"
   },
   "InfoPlist": {
     "NSDesktopFolderUsageDescription": "GitStrip prüft auf dem Schreibtisch gesicherte Archive (wenn du das einschaltest) und sucht nach Projekten, die beim Öffnen Code ausführen.",

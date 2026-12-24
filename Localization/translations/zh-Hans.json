@@ -1459,7 +1459,10 @@
     "Checking %@…": "正在检查 %@…",
     "Checking new files in Downloads, %@": "正在检查“下载”、%@ 中的新文件",
     "GitStrip: checking %@": "GitStrip：正在检查 %@",
-    "New in %@": "%@ 中的新项目"
+    "New in %@": "%@ 中的新项目",
+    "GitStrip checks it as soon as it is complete.": "完成后 GitStrip 会立即检查。",
+    "Waiting for %@ to finish copying": "正在等待 %@ 复制完成",
+    "Waiting for %@ to finish downloading": "正在等待 %@ 下载完成"
   },
   "InfoPlist": {
     "NSDesktopFolderUsageDescription": "GitStrip 会检查存储到桌面的压缩包（如果你打开了此功能），并查找打开时会运行代码的项目。",

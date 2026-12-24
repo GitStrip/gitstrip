@@ -1504,7 +1504,10 @@
     "Checking %@…": "Comprobando %@…",
     "Checking new files in Downloads, %@": "Comprobando archivos nuevos en Descargas, %@",
     "GitStrip: checking %@": "GitStrip: comprobando %@",
-    "New in %@": "Nuevo en %@"
+    "New in %@": "Nuevo en %@",
+    "GitStrip checks it as soon as it is complete.": "GitStrip lo comprobará en cuanto esté completo.",
+    "Waiting for %@ to finish copying": "Esperando a que termine de copiarse %@",
+    "Waiting for %@ to finish downloading": "Esperando a que termine de descargarse %@"
   },
   "InfoPlist": {
     "NSDesktopFolderUsageDescription": "GitStrip comprueba los archivos comprimidos guardados en el Escritorio (si activas esa opción) y busca proyectos que ejecutan código al abrirse.",

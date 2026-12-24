@@ -1495,6 +1495,9 @@
     "Checking %@…": "%@ जाँचा जा रहा है…",
     "Checking new files in Downloads, %@": "डाउनलोड, %@ में नई फ़ाइलें जाँची जा रही हैं",
     "GitStrip: checking %@": "GitStrip: %@ जाँचा जा रहा है",
-    "New in %@": "%@ में नया"
+    "New in %@": "%@ में नया",
+    "GitStrip checks it as soon as it is complete.": "पूरा होते ही GitStrip इसे जाँचेगा।",
+    "Waiting for %@ to finish copying": "%@ की कॉपी पूरी होने का इंतज़ार",
+    "Waiting for %@ to finish downloading": "%@ का डाउनलोड पूरा होने का इंतज़ार"
   }
 }

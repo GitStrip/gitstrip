@@ -187,7 +187,7 @@ struct MenuBarLabel: View {
 
     var body: some View {
         Image(systemName: !model.pending.isEmpty ? "exclamationmark.shield.fill"
-              : model.backgroundChecking != nil ? "hourglass"
+              : (model.backgroundChecking != nil || !model.watcher.arriving.isEmpty) ? "hourglass"
               : (model.watcher.isRunning ? "scissors" : "scissors.badge.ellipsis"))
             .accessibilityLabel(!model.pending.isEmpty ? loc("GitStrip: \(model.pending.count) malicious download(s) to review")
                                 : model.backgroundChecking.map { loc("GitStrip: checking \($0.lastPathComponent)") } ?? "GitStrip")
@@ -209,6 +209,10 @@ struct MenuBarContent: View {
         if let checking = model.backgroundChecking {
             Text("Checking \(checking.lastPathComponent)…")
             if !model.backgroundQueue.isEmpty { Text("\(model.backgroundQueue.count) more waiting") }
+        }
+        ForEach(model.watcher.arriving, id: \.url) { a in
+            Text(a.inProjectFolder ? "Waiting for \(a.url.lastPathComponent) to finish copying"
+                                   : "Waiting for \(a.url.lastPathComponent) to finish downloading")
         }
         if model.watcher.isRunning && !model.watcher.unreadable.isEmpty {
             Button("GitStrip Cannot See Downloads — Allow…") { NSWorkspace.shared.open(DownloadsWatcher.filesAndFoldersSettings) }

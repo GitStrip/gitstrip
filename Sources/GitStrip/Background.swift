@@ -35,6 +35,16 @@ final class DownloadsWatcher {
     /// A new item to check, and whether it is in one of the project folders (rather than Downloads).
     var onItem: ((URL, Bool) -> Void)?
 
+    /// Something on its way that GitStrip will check once it has finished arriving.
+    struct Arrival: Equatable {
+        var url: URL
+        var inProjectFolder: Bool
+    }
+    /// What is still downloading or being copied, oldest first, so the app can say it is waiting for it.
+    private(set) var arriving: [Arrival] = []
+    /// Browsers' partial downloads (photo.zip.crdownload) mapped to the name they will end up with.
+    private var partials: [String: URL] = [:]
+
     private var stream: FSEventStreamRef?
     /// Directory-level events for the project folders (cheap even while builds write thousands of files).
     private var projectStream: FSEventStreamRef?
@@ -216,6 +226,29 @@ final class DownloadsWatcher {
         stream = nil
         isRunning = false
         unreadable = []
+        arriving = []
+        partials = [:]
+    }
+
+    private func setArriving(_ url: URL, _ on: Bool, inProjectFolder: Bool = false) {
+        let present = arriving.contains { $0.url.path == url.path }
+        if on, !present { arriving.append(Arrival(url: url, inProjectFolder: inProjectFolder)) }
+        if !on, present { arriving.removeAll { $0.url.path == url.path } }
+    }
+
+    /// A browser writes to a temporary name (.crdownload, .part, .download) and renames it when the
+    /// download finishes; while that file exists, the archive it will become is on its way.
+    private func notePartial(_ url: URL) {
+        let lower = url.lastPathComponent.lowercased()
+        guard let suffix = DownloadsWatcher.partialSuffixes.first(where: lower.hasSuffix) else { return }
+        let final = URL(fileURLWithPath: String(url.path.dropLast(suffix.count)))
+        guard ArchiveTool.isArchive(final) else { return }
+        if FileManager.default.fileExists(atPath: url.path) {
+            partials[url.path] = final
+            setArriving(final, true)
+        } else if partials.removeValue(forKey: url.path) != nil, settling[final.path] == nil {
+            setArriving(final, false)
+        }
     }
 
     private func received(_ paths: [String], _ flags: [FSEventStreamEventFlags]) {
@@ -230,8 +263,14 @@ final class DownloadsWatcher {
                     || (isFile && roots.contains(comparablePath(parent.deletingLastPathComponent()))) else { continue }
             let interesting = flag & UInt32(kFSEventStreamEventFlagItemCreated | kFSEventStreamEventFlagItemRenamed
                                             | kFSEventStreamEventFlagItemModified) != 0
+            notePartial(url)
             guard interesting, FileManager.default.fileExists(atPath: path) else { continue }
             consider(url)
+        }
+        // A cancelled download can vanish without an event that names it.
+        for (partial, final) in partials where !FileManager.default.fileExists(atPath: partial) {
+            partials[partial] = nil
+            if settling[final.path] == nil { setArriving(final, false) }
         }
     }
 
@@ -241,6 +280,9 @@ final class DownloadsWatcher {
         guard !name.hasPrefix("."), !DownloadsWatcher.partialSuffixes.contains(where: lower.hasSuffix),
               !ignored.contains(comparablePath(url)), settling[url.path] == nil else { return }
         settling[url.path] = (-1, .distantPast, 0)
+        // An archive is shown as on its way at once; a new folder only once it is still growing after
+        // the first look, so making an empty folder does not flash a message.
+        if ArchiveTool.isArchive(url) { setArriving(url, true, inProjectFolder: fromProjects.contains(url.path)) }
         checkSettled(url)
     }
 
@@ -249,17 +291,23 @@ final class DownloadsWatcher {
         Task {
             try? await Task.sleep(for: .seconds(2))
             let fm = FileManager.default
-            guard let attrs = try? fm.attributesOfItem(atPath: url.path) else { settling[url.path] = nil; return }
+            guard let attrs = try? fm.attributesOfItem(atPath: url.path) else {
+                settling[url.path] = nil
+                setArriving(url, false)
+                return
+            }
             let isDir = attrs[.type] as? FileAttributeType == .typeDirectory
             let size = isDir ? folderSize(url) : ((attrs[.size] as? NSNumber)?.int64Value ?? 0)
             let modified = attrs[.modificationDate] as? Date ?? .distantPast
             let previous = settling[url.path] ?? (-1, .distantPast, 0)
             if (size != previous.size || modified != previous.modified) && previous.checks < 900 {
                 settling[url.path] = (size, modified, previous.checks + 1)
+                if isDir && previous.checks >= 1 { setArriving(url, true, inProjectFolder: fromProjects.contains(url.path)) }
                 checkSettled(url)
                 return
             }
             settling[url.path] = nil
+            setArriving(url, false)
             let inProjects = fromProjects.remove(url.path) != nil
             let key = "\(url.path)|\(size)|\(modified.timeIntervalSince1970)"
             guard !handled.contains(key) else { return }

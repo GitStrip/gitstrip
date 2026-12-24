@@ -163,7 +163,9 @@ struct WatchStatus: View {
         let on = watcher.isRunning
         let blocked = !watcher.unreadable.isEmpty
         if let checking = model.backgroundChecking {
-            BackgroundCheckStatus(url: checking, waiting: model.backgroundQueue.count)
+            BackgroundCheckStatus(url: checking, waiting: model.backgroundQueue.count + watcher.arriving.count)
+        } else if let next = watcher.arriving.first {
+            ArrivingStatus(arrival: next, others: watcher.arriving.count - 1 + model.backgroundQueue.count)
         } else {
             idle(on: on, blocked: blocked)
         }
@@ -219,6 +221,40 @@ struct BackgroundCheckStatus: View {
         .padding(10)
         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.tileCheck.opacity(0.14)))
         .help(url.path.tildePath)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Shown while something new is still downloading or being copied, before GitStrip can check it.
+struct ArrivingStatus: View {
+    let arrival: DownloadsWatcher.Arrival
+    let others: Int
+
+    var body: some View {
+        let name = arrival.url.lastPathComponent
+        HStack(alignment: .top, spacing: 9) {
+            Image(systemName: "arrow.down.circle")
+                .foregroundStyle(Theme.tileCheck)
+                .symbolEffect(.pulse)
+                .padding(.top, 1)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(arrival.inProjectFolder ? "Waiting for \(name) to finish copying" : "Waiting for \(name) to finish downloading")
+                    .font(.callout.weight(.semibold))
+                    .lineLimit(3).truncationMode(.middle)
+                Text("GitStrip checks it as soon as it is complete.")
+                    .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if others > 0 {
+                    Text("\(others) more waiting")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.tileCheck.opacity(0.10)))
+        .help(arrival.url.path.tildePath)
         .accessibilityElement(children: .combine)
     }
 }

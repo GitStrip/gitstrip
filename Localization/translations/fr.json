@@ -1519,6 +1519,9 @@
     "Checking %@…": "Vérification de %@…",
     "Checking new files in Downloads, %@": "Vérification des nouveaux fichiers dans Téléchargements, %@",
     "GitStrip: checking %@": "GitStrip : vérification de %@",
-    "New in %@": "Nouveau dans %@"
+    "New in %@": "Nouveau dans %@",
+    "GitStrip checks it as soon as it is complete.": "GitStrip le vérifiera dès qu’il sera complet.",
+    "Waiting for %@ to finish copying": "En attente de la fin de la copie de %@",
+    "Waiting for %@ to finish downloading": "En attente de la fin du téléchargement de %@"
   }
 }
