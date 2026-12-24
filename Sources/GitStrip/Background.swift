@@ -56,8 +56,30 @@ final class DownloadsWatcher {
     private var settling: [String: (size: Int64, modified: Date, checks: Int)] = [:]
     /// Items already handed over (path + size + date), so one download is checked once.
     private var handled: Set<String> = []
-    /// Paths GitStrip put there itself (restored originals, saved copies): never re-held.
-    private var ignored: Set<String> = []
+    /// A file's size and modification date: an exemption only covers the file as it was, so a new
+    /// download saved under the same name is checked like any other.
+    struct Fingerprint: Codable, Equatable {
+        var size: Int64
+        var modified: Double
+    }
+
+    /// A malicious file the person moved back from the holding area. GitStrip does not warn about it
+    /// again while it is unchanged; the Holding Area lists these so the person can undo that.
+    struct MovedBack: Codable, Identifiable, Equatable {
+        var path: String
+        var name: String
+        var reason: String
+        var date: Date
+        var fingerprint: Fingerprint
+        var id: String { path }
+    }
+    private(set) var movedBack: [MovedBack] = [] {
+        didSet { UserDefaults.standard.set(try? JSONEncoder().encode(movedBack), forKey: "movedBack") }
+    }
+    /// Files GitStrip is about to write (clean copies, exported samples), and when it said so.
+    private var pendingWrites: [String: Date] = [:]
+    /// Files GitStrip wrote, as they were when written.
+    private var written: [String: Fingerprint] = [:]
 
     static let partialSuffixes = [".crdownload", ".download", ".part", ".partial", ".opdownload", ".tmp", ".filepart", ".!ut"]
 
@@ -67,6 +89,7 @@ final class DownloadsWatcher {
         watchDesktop = d.object(forKey: "watchDesktop") as? Bool ?? false
         notifyClean = d.object(forKey: "notifyClean") as? Bool ?? false
         projectFolders = (d.stringArray(forKey: "watchProjectFolders") ?? []).map { URL(fileURLWithPath: $0, isDirectory: true) }
+        movedBack = d.data(forKey: "movedBack").flatMap { try? JSONDecoder().decode([MovedBack].self, from: $0) } ?? []
     }
 
     /// Common places for projects that exist on this Mac and are not watched yet.
@@ -105,7 +128,57 @@ final class DownloadsWatcher {
             + projectFolders.map(\.lastPathComponent)
     }
 
-    func ignore(_ url: URL) { ignored.insert(comparablePath(url)) }
+    /// GitStrip is about to write this file: do not check the version it writes.
+    func expectWrite(_ url: URL) { pendingWrites[comparablePath(url)] = Date() }
+
+    /// GitStrip has just written this file: do not check it while it stays as it is.
+    func noteWritten(_ url: URL) {
+        if let fingerprint = fingerprint(of: url) { written[comparablePath(url)] = fingerprint }
+    }
+
+    /// The person moved a malicious file back on purpose: do not warn about it again while it is unchanged.
+    func noteMovedBack(_ url: URL, reason: String) {
+        guard let fingerprint = fingerprint(of: url) else { return }
+        let path = comparablePath(url)
+        movedBack.removeAll { $0.path == path }
+        movedBack.insert(MovedBack(path: path, name: url.lastPathComponent, reason: reason, date: Date(), fingerprint: fingerprint), at: 0)
+    }
+
+    /// Stop exempting a moved-back file. The caller checks it again.
+    func forgetMovedBack(_ item: MovedBack) { movedBack.removeAll { $0.path == item.path } }
+
+    /// Drops moved-back files that are no longer there.
+    func pruneMovedBack() {
+        let present = movedBack.filter { FileManager.default.fileExists(atPath: $0.path) }
+        if present != movedBack { movedBack = present }
+    }
+
+    private func fingerprint(of url: URL) -> Fingerprint? {
+        guard let attrs = try? FileManager.default.attributesOfItem(atPath: url.path) else { return nil }
+        let isDir = attrs[.type] as? FileAttributeType == .typeDirectory
+        let size = isDir ? folderSize(url) : ((attrs[.size] as? NSNumber)?.int64Value ?? 0)
+        return Fingerprint(size: size, modified: (attrs[.modificationDate] as? Date ?? .distantPast).timeIntervalSince1970)
+    }
+
+    /// Whether a settled item is one GitStrip should leave alone: a file it wrote, or one the person
+    /// moved back, each only while unchanged. A changed one loses its exemption.
+    private func exempt(_ url: URL, _ current: Fingerprint) -> Bool {
+        let path = comparablePath(url)
+        // An expected write left over from a save that never happened must not exempt a later download.
+        if let when = pendingWrites.removeValue(forKey: path), Date().timeIntervalSince(when) < 600 {
+            written[path] = current
+            return true
+        }
+        if let known = written[path] {
+            if known == current { return true }
+            written[path] = nil
+        }
+        if let index = movedBack.firstIndex(where: { $0.path == path }) {
+            if movedBack[index].fingerprint == current { return true }
+            movedBack.remove(at: index)
+        }
+        return false
+    }
 
     func restart() {
         stop()
@@ -278,7 +351,7 @@ final class DownloadsWatcher {
         let name = url.lastPathComponent
         let lower = name.lowercased()
         guard !name.hasPrefix("."), !DownloadsWatcher.partialSuffixes.contains(where: lower.hasSuffix),
-              !ignored.contains(comparablePath(url)), settling[url.path] == nil else { return }
+              settling[url.path] == nil else { return }
         settling[url.path] = (-1, .distantPast, 0)
         // An archive is shown as on its way at once; a new folder only once it is still growing after
         // the first look, so making an empty folder does not flash a message.
@@ -311,6 +384,7 @@ final class DownloadsWatcher {
             let inProjects = fromProjects.remove(url.path) != nil
             let key = "\(url.path)|\(size)|\(modified.timeIntervalSince1970)"
             guard !handled.contains(key) else { return }
+            guard !exempt(url, Fingerprint(size: size, modified: modified.timeIntervalSince1970)) else { return }
             if isDir ? folderLooksLikeAProject(url, archivesAtTop: inProjects) : (ArchiveTool.isArchive(url) || ArchiveTool.looksLikeArchive(url)) {
                 handled.insert(key)
                 onItem?(url, inProjects)

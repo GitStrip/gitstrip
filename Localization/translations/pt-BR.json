@@ -1560,6 +1560,10 @@
     "Spain": "Espanha",
     "Report online crime through the Commissariato di P.S. online. A formal complaint (denuncia) is made at a Polizia Postale office or any police station.": "Denuncie crimes on-line pelo Commissariato di P.S. online. A queixa formal (denuncia) é feita em um escritório da Polizia Postale ou em qualquer delegacia.",
     "Make a complaint (denuncia) at a police station or Guardia Civil post. Online complaints cover only some offences and must be confirmed in person.": "Registre a queixa (denuncia) em uma delegacia ou posto da Guardia Civil. A queixa on-line cobre apenas alguns crimes e precisa ser confirmada pessoalmente.",
-    "Free, confidential national cyber security helpline, open every day from 8:00 to 23:00. It gives advice; it does not take police reports.": "Linha nacional de ajuda em cibersegurança, gratuita e confidencial, aberta todos os dias das 8:00 às 23:00. Dá orientação; não registra ocorrências policiais."
+    "Free, confidential national cyber security helpline, open every day from 8:00 to 23:00. It gives advice; it does not take police reports.": "Linha nacional de ajuda em cibersegurança, gratuita e confidencial, aberta todos os dias das 8:00 às 23:00. Dá orientação; não registra ocorrências policiais.",
+    "GitStrip does not warn about these again while they stay exactly as they are. If one changes, or a new file arrives with its name, it is checked like any other.": "O GitStrip não avisa de novo sobre estes arquivos enquanto continuarem exatamente iguais. Se um mudar, ou chegar um arquivo novo com o mesmo nome, ele é verificado como qualquer outro.",
+    "In %@ · %@ · moved back %@": "Em %@ · %@ · devolvido %@",
+    "Moved back by you": "Devolvidos por você",
+    "Stop treating it as allowed, and check it now as if it had just arrived": "Parar de tratá-lo como permitido e verificá-lo agora como se tivesse acabado de chegar"
   }
 }

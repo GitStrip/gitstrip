@@ -1602,7 +1602,11 @@
     "Spain": "Spagna",
     "Report online crime through the Commissariato di P.S. online. A formal complaint (denuncia) is made at a Polizia Postale office or any police station.": "Segnala i reati online tramite il Commissariato di P.S. online. La denuncia formale si presenta in un ufficio della Polizia Postale o in qualsiasi commissariato.",
     "Make a complaint (denuncia) at a police station or Guardia Civil post. Online complaints cover only some offences and must be confirmed in person.": "Presenta denuncia in un commissariato o in una caserma della Guardia Civil. La denuncia online copre solo alcuni reati e va confermata di persona.",
-    "Free, confidential national cyber security helpline, open every day from 8:00 to 23:00. It gives advice; it does not take police reports.": "Linea di assistenza nazionale per la sicurezza informatica, gratuita e riservata, attiva tutti i giorni dalle 8:00 alle 23:00. Offre consigli; non raccoglie denunce."
+    "Free, confidential national cyber security helpline, open every day from 8:00 to 23:00. It gives advice; it does not take police reports.": "Linea di assistenza nazionale per la sicurezza informatica, gratuita e riservata, attiva tutti i giorni dalle 8:00 alle 23:00. Offre consigli; non raccoglie denunce.",
+    "GitStrip does not warn about these again while they stay exactly as they are. If one changes, or a new file arrives with its name, it is checked like any other.": "GitStrip non ti avvisa più per questi file finché restano esattamente come sono. Se uno cambia, o arriva un nuovo file con lo stesso nome, viene controllato come qualsiasi altro.",
+    "In %@ · %@ · moved back %@": "In %@ · %@ · rimesso al suo posto %@",
+    "Moved back by you": "Rimessi al loro posto da te",
+    "Stop treating it as allowed, and check it now as if it had just arrived": "Non considerarlo più consentito e controllalo ora come se fosse appena arrivato"
   },
   "InfoPlist": {
     "NSDesktopFolderUsageDescription": "GitStrip controlla gli archivi salvati sulla Scrivania (se lo attivi) e cerca progetti che eseguono codice quando vengono aperti.",

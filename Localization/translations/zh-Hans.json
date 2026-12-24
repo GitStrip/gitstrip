@@ -1506,7 +1506,11 @@
     "Spain": "西班牙",
     "Report online crime through the Commissariato di P.S. online. A formal complaint (denuncia) is made at a Polizia Postale office or any police station.": "通过 Commissariato di P.S. online 举报网络犯罪。正式报案（denuncia）需前往 Polizia Postale 办公室或任何警察局。",
     "Make a complaint (denuncia) at a police station or Guardia Civil post. Online complaints cover only some offences and must be confirmed in person.": "前往警察局或 Guardia Civil 站点报案（denuncia）。网上报案只适用于部分罪行，且须本人到场确认。",
-    "Free, confidential national cyber security helpline, open every day from 8:00 to 23:00. It gives advice; it does not take police reports.": "免费、保密的国家网络安全求助热线，每天 8:00 至 23:00 开放。它提供建议，但不受理报案。"
+    "Free, confidential national cyber security helpline, open every day from 8:00 to 23:00. It gives advice; it does not take police reports.": "免费、保密的国家网络安全求助热线，每天 8:00 至 23:00 开放。它提供建议，但不受理报案。",
+    "GitStrip does not warn about these again while they stay exactly as they are. If one changes, or a new file arrives with its name, it is checked like any other.": "只要这些文件保持完全不变，GitStrip 就不会再次提醒。如果其中一个有变化，或有同名的新文件到达，就会像其他文件一样被检查。",
+    "In %@ · %@ · moved back %@": "位于 %@ · %@ · 移回于 %@",
+    "Moved back by you": "你移回的文件",
+    "Stop treating it as allowed, and check it now as if it had just arrived": "不再视为允许，并立即像刚收到一样检查它"
   },
   "InfoPlist": {
     "NSDesktopFolderUsageDescription": "GitStrip 会检查存储到桌面的压缩包（如果你打开了此功能），并查找打开时会运行代码的项目。",

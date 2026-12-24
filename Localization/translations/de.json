@@ -1602,7 +1602,11 @@
     "Spain": "Spanien",
     "Report online crime through the Commissariato di P.S. online. A formal complaint (denuncia) is made at a Polizia Postale office or any police station.": "Online-Straftaten über das Commissariato di P.S. online melden. Eine förmliche Anzeige (denuncia) wird bei einer Dienststelle der Polizia Postale oder jeder Polizeiwache erstattet.",
     "Make a complaint (denuncia) at a police station or Guardia Civil post. Online complaints cover only some offences and must be confirmed in person.": "Anzeige (denuncia) bei einer Polizeiwache oder einem Posten der Guardia Civil erstatten. Online-Anzeigen gelten nur für bestimmte Delikte und müssen persönlich bestätigt werden.",
-    "Free, confidential national cyber security helpline, open every day from 8:00 to 23:00. It gives advice; it does not take police reports.": "Kostenlose, vertrauliche nationale Hotline für Cybersicherheit, täglich von 8:00 bis 23:00 Uhr. Sie berät, nimmt aber keine Anzeigen auf."
+    "Free, confidential national cyber security helpline, open every day from 8:00 to 23:00. It gives advice; it does not take police reports.": "Kostenlose, vertrauliche nationale Hotline für Cybersicherheit, täglich von 8:00 bis 23:00 Uhr. Sie berät, nimmt aber keine Anzeigen auf.",
+    "GitStrip does not warn about these again while they stay exactly as they are. If one changes, or a new file arrives with its name, it is checked like any other.": "GitStrip warnt nicht erneut vor diesen Dateien, solange sie genau so bleiben. Ändert sich eine oder kommt eine neue Datei mit ihrem Namen an, wird sie wie jede andere geprüft.",
+    "In %@ · %@ · moved back %@": "In %@ · %@ · zurückgelegt %@",
+    "Moved back by you": "Von dir zurückgelegt",
+    "Stop treating it as allowed, and check it now as if it had just arrived": "Nicht mehr als erlaubt behandeln und jetzt prüfen, als wäre sie gerade angekommen"
   },
   "InfoPlist": {
     "NSDesktopFolderUsageDescription": "GitStrip prüft auf dem Schreibtisch gesicherte Archive (wenn du das einschaltest) und sucht nach Projekten, die beim Öffnen Code ausführen.",

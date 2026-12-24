@@ -702,10 +702,43 @@ struct HoldingPage: View {
                            subtitle: "Files GitStrip judges malicious are moved here and deleted after \(Retention.label(model.retentionDays)), unless you keep their evidence record.",
                            symbol: "archivebox.fill", tint: Theme.signal)
                 HoldingAreaList().card()
+                if !model.watcher.movedBack.isEmpty {
+                    MovedBackList().card()
+                }
             }
             .padding(32)
             .frame(maxWidth: 920, alignment: .leading)
             .frame(maxWidth: .infinity)
+        }
+        .onAppear { model.watcher.pruneMovedBack() }
+    }
+}
+
+/// Malicious files the person moved back from the holding area, which GitStrip no longer warns about
+/// while they are unchanged, each with a way to undo that.
+struct MovedBackList: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Moved back by you").font(.headline)
+            Text("GitStrip does not warn about these again while they stay exactly as they are. If one changes, or a new file arrives with its name, it is checked like any other.")
+                .font(.callout).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            ForEach(model.watcher.movedBack) { item in
+                HStack(spacing: 10) {
+                    Image(systemName: "arrow.uturn.backward.circle.fill").foregroundStyle(Theme.hook)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: item.name).font(.body.weight(.semibold))
+                        Text(verbatim: String(localized: "In \(URL(fileURLWithPath: item.path).deletingLastPathComponent().path.tildePath) · \(item.reason) · moved back \(item.date.formatted(date: .abbreviated, time: .shortened))"))
+                            .font(.caption).foregroundStyle(.secondary).lineLimit(2).truncationMode(.middle)
+                    }
+                    Spacer()
+                    Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: item.path)]) }
+                    Button("Check Again") { model.checkAgain(item) }
+                        .help("Stop treating it as allowed, and check it now as if it had just arrived")
+                }
+            }
         }
     }
 }

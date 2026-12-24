@@ -1506,7 +1506,11 @@
     "Spain": "스페인",
     "Report online crime through the Commissariato di P.S. online. A formal complaint (denuncia) is made at a Polizia Postale office or any police station.": "온라인 범죄는 Commissariato di P.S. online을 통해 신고합니다. 정식 고소(denuncia)는 Polizia Postale 사무소나 가까운 경찰서에서 합니다.",
     "Make a complaint (denuncia) at a police station or Guardia Civil post. Online complaints cover only some offences and must be confirmed in person.": "경찰서나 Guardia Civil 초소에서 고소(denuncia)합니다. 온라인 고소는 일부 범죄만 가능하며 직접 방문해 확인해야 합니다.",
-    "Free, confidential national cyber security helpline, open every day from 8:00 to 23:00. It gives advice; it does not take police reports.": "무료이며 비밀이 보장되는 국가 사이버 보안 상담 전화로, 매일 8:00부터 23:00까지 운영합니다. 상담만 하며 경찰 신고는 받지 않습니다."
+    "Free, confidential national cyber security helpline, open every day from 8:00 to 23:00. It gives advice; it does not take police reports.": "무료이며 비밀이 보장되는 국가 사이버 보안 상담 전화로, 매일 8:00부터 23:00까지 운영합니다. 상담만 하며 경찰 신고는 받지 않습니다.",
+    "GitStrip does not warn about these again while they stay exactly as they are. If one changes, or a new file arrives with its name, it is checked like any other.": "이 파일들이 그대로 유지되는 동안 GitStrip은 다시 경고하지 않습니다. 하나라도 바뀌거나 같은 이름의 새 파일이 도착하면 다른 파일처럼 검사합니다.",
+    "In %@ · %@ · moved back %@": "위치: %@ · %@ · %@에 되돌림",
+    "Moved back by you": "내가 되돌린 파일",
+    "Stop treating it as allowed, and check it now as if it had just arrived": "허용 상태를 해제하고, 방금 도착한 것처럼 지금 검사합니다"
   },
   "InfoPlist": {
     "NSDesktopFolderUsageDescription": "GitStrip은 데스크탑에 저장된 아카이브를 확인하고(이 기능을 켠 경우), 열 때 코드를 실행하는 프로젝트를 찾습니다.",

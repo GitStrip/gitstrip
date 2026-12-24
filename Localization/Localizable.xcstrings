@@ -39124,6 +39124,70 @@
         }
       }
     },
+    "GitStrip does not warn about these again while they stay exactly as they are. If one changes, or a new file arrives with its name, it is checked like any other.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip warnt nicht erneut vor diesen Dateien, solange sie genau so bleiben. Ändert sich eine oder kommt eine neue Datei mit ihrem Namen an, wird sie wie jede andere geprüft."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip no vuelve a avisar de estos archivos mientras sigan exactamente igual. Si uno cambia, o llega un archivo nuevo con su nombre, se comprueba como cualquier otro."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip ne vous avertit plus pour ces fichiers tant qu’ils restent exactement identiques. Si l’un change, ou si un nouveau fichier arrive sous son nom, il est vérifié comme les autres."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जब तक ये फ़ाइलें बिल्कुल वैसी ही रहती हैं, GitStrip इनके बारे में दोबारा चेतावनी नहीं देता। अगर कोई बदलती है, या उसी नाम की नई फ़ाइल आती है, तो उसे बाक़ी फ़ाइलों की तरह जाँचा जाता है।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip non ti avvisa più per questi file finché restano esattamente come sono. Se uno cambia, o arriva un nuovo file con lo stesso nome, viene controllato come qualsiasi altro."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これらのファイルがまったく変わらない限り、GitStrip は再度警告しません。変更された場合や、同じ名前の新しいファイルが届いた場合は、ほかのファイルと同じようにチェックします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 파일들이 그대로 유지되는 동안 GitStrip은 다시 경고하지 않습니다. 하나라도 바뀌거나 같은 이름의 새 파일이 도착하면 다른 파일처럼 검사합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O GitStrip não avisa de novo sobre estes arquivos enquanto continuarem exatamente iguais. Se um mudar, ou chegar um arquivo novo com o mesmo nome, ele é verificado como qualquer outro."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip більше не попереджає про ці файли, доки вони лишаються точно такими самими. Якщо котрийсь зміниться або з'явиться новий файл із такою самою назвою, його перевірять як будь-який інший."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只要这些文件保持完全不变，GitStrip 就不会再次提醒。如果其中一个有变化，或有同名的新文件到达，就会像其他文件一样被检查。"
+          }
+        }
+      }
+    },
     "GitStrip downloads one small file from GitHub to see whether a newer version exists; nothing about you or your files is sent. An update is installed only if it carries GitStrip's own signature and Apple's notarisation.": {
       "localizations": {
         "de": {
@@ -44331,6 +44395,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "图像"
+          }
+        }
+      }
+    },
+    "In %@ · %@ · moved back %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In %@ · %@ · zurückgelegt %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "In %1$@ · %2$@ · moved back %3$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En %@ · %@ · devuelto %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans %@ · %@ · remis en place %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ में · %@ · %@ को वापस रखी गई"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In %@ · %@ · rimesso al suo posto %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "場所: %@ · %@ · %@ に戻しました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "위치: %@ · %@ · %@에 되돌림"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em %@ · %@ · devolvido %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У %@ · %@ · повернено %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "位于 %@ · %@ · 移回于 %@"
           }
         }
       }
@@ -52222,6 +52356,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "已由用户移回"
+          }
+        }
+      }
+    },
+    "Moved back by you": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von dir zurückgelegt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devueltos por ti"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remis en place par vous"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके द्वारा वापस रखी गईं"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimessi al loro posto da te"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたが戻したファイル"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내가 되돌린 파일"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devolvidos por você"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повернені вами"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你移回的文件"
           }
         }
       }
@@ -70661,6 +70859,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "停止"
+          }
+        }
+      }
+    },
+    "Stop treating it as allowed, and check it now as if it had just arrived": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht mehr als erlaubt behandeln und jetzt prüfen, als wäre sie gerade angekommen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dejar de tratarlo como permitido y comprobarlo ahora como si acabara de llegar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne plus le considérer comme autorisé, et le vérifier maintenant comme s’il venait d’arriver"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इसे अनुमति-प्राप्त मानना बंद करें, और अभी ऐसे जाँचें जैसे यह अभी आई हो"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non considerarlo più consentito e controllalo ora come se fosse appena arrivato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "許可扱いをやめ、届いたばかりのファイルとして今すぐチェックします"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "허용 상태를 해제하고, 방금 도착한 것처럼 지금 검사합니다"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parar de tratá-lo como permitido e verificá-lo agora como se tivesse acabado de chegar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Більше не вважати дозволеним і перевірити зараз, ніби він щойно з'явився"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不再视为允许，并立即像刚收到一样检查它"
           }
         }
       }

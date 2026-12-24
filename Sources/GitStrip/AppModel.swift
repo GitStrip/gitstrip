@@ -232,7 +232,7 @@ final class AppModel {
             do {
                 let file = try await RemoteFetch.download(target)
                 fetchedFolder = file.deletingLastPathComponent()
-                watcher.ignore(file)
+                watcher.noteWritten(file)
                 // The scam often hinges on another branch ("now git checkout docs"), so check them all.
                 var others: [Finding] = []
                 if checkOtherBranches {
@@ -274,6 +274,14 @@ final class AppModel {
 
     /// Called by the Downloads watcher for a new archive (or a folder a browser just unpacked).
     /// Checks run one at a time.
+    /// Undoes "move it back": GitStrip checks the file again now, and warns about it as it would a new download.
+    func checkAgain(_ item: DownloadsWatcher.MovedBack) {
+        watcher.forgetMovedBack(item)
+        let url = URL(fileURLWithPath: item.path)
+        guard FileManager.default.fileExists(atPath: url.path) else { return }
+        scanInBackground(url)
+    }
+
     func scanInBackground(_ url: URL, inProjectFolder: Bool = false) {
         guard !backgroundQueue.contains(url) else { return }
         if inProjectFolder { projectFolderItems.insert(url) }
@@ -544,7 +552,7 @@ final class AppModel {
         guard alert.runModal() == .alertSecondButtonReturn else { return }
         do {
             let url = try quarantine.restore(item)
-            watcher.ignore(url)
+            watcher.noteMovedBack(url, reason: item.reason)
             held = nil
             originalURL = url
             setQuarantineStatus(.restored)
@@ -575,7 +583,7 @@ final class AppModel {
         }
         do {
             let url = try quarantine.restore(item, to: destination)
-            watcher.ignore(url)
+            watcher.noteMovedBack(url, reason: item.reason)
             updateStoredQuarantine(id: item.id, status: .restored)
             if held?.id == item.id { held = nil; originalURL = url }
             NSWorkspace.shared.activateFileViewerSelecting([url])
@@ -703,7 +711,7 @@ final class AppModel {
         panel.nameFieldStringValue = "\(ArchiveTool.splitName(URL(fileURLWithPath: item.originalName)).base)-sample-password-infected.zip"
         panel.allowedContentTypes = [.zip]
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        watcher.ignore(url)
+        watcher.expectWrite(url)
         let record = self.record?.id == item.id ? self.record : evidence.load(item.id)
         do {
             try SampleExport.write(held: quarantine.heldURL(item), originalName: item.originalName, record: record, to: url)
@@ -874,7 +882,7 @@ final class AppModel {
             panel.canCreateDirectories = true
             guard panel.runModal() == .OK, let url = panel.url else { return }
             output = url
-            watcher.ignore(url)
+            watcher.expectWrite(url)
         } else {
             let alert = NSAlert()
             alert.alertStyle = .warning
