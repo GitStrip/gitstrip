@@ -1,0 +1,38 @@
+name: Business enquiry
+description: Sponsorship, the hosted scanning API, support or custom work for your organisation.
+title: "[Business] "
+labels: [business]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for your interest in supporting or using GitStrip.
+        **This issue is public.** Leave out anything confidential, and don't post email addresses or phone
+        numbers here: say what you're interested in, and a maintainer will reply on this issue and suggest
+        a private way to continue.
+  - type: input
+    id: organisation
+    attributes:
+      label: Organisation (optional)
+  - type: dropdown
+    id: interest
+    attributes:
+      label: What are you interested in?
+      multiple: true
+      options:
+        - Hosted scanning API
+        - Sponsoring GitStrip
+        - Support or custom work
+        - Something else
+    validations: { required: true }
+  - type: textarea
+    id: details
+    attributes:
+      label: What would you like to do?
+      description: For the API, what you'd check (uploaded archives, repository links, pull requests) and how it fits your product.
+    validations: { required: true }
+  - type: input
+    id: volume
+    attributes:
+      label: Roughly how many projects a month? (optional)
+      placeholder: "500"

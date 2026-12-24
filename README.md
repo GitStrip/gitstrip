@@ -135,6 +135,16 @@ Use another device to change your passwords and move any crypto, revoke SSH keys
 - [Building and releasing](docs/building-and-releasing.md)
 - [Press material](docs/README.md#press-and-promotional-material)
 
+## Sponsoring GitStrip
+
+GitStrip is free for everyone it protects, and it will stay that way. Sponsorship pays for new rules, rounds of bypass testing, translations and keeping the reporting contacts up to date.
+
+- **Sponsor the project** through [GitHub Sponsors](https://github.com/sponsors/GitStrip), monthly or once.
+- **Companies** that sponsor can be thanked by name here and on the website, if they wish. Job sites, coding-test platforms, recruiters, crypto and web3 companies and security vendors all see the damage these scams do.
+- **Hosted scanning API:** for platforms that receive projects from strangers and would rather not run the scanner themselves. See [GitStrip for businesses](https://gitstrip.github.io/for-business/).
+
+To talk about any of these, open a [business enquiry](https://github.com/GitStrip/gitstrip/issues/new?template=business.yml).
+
 ## Contributing, security and licence
 
 New tricks become rules and test cases: see [CONTRIBUTING.md](CONTRIBUTING.md), or report one with the [issue templates](https://github.com/GitStrip/gitstrip/issues/new/choose). Report flaws in GitStrip itself privately, as described in [SECURITY.md](SECURITY.md).
