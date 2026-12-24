@@ -37,6 +37,9 @@ public final class Scanner {
 
         var projectHookDirs: [URL] = []
         var packageFiles: [URL] = []
+        var composerFiles: [URL] = []
+        var toolchainFiles: [URL] = []
+        var lockFiles: [URL] = []
         var gitmodules: [URL] = []
         var gitLinkFiles: [URL] = []
         var toolItems: [(URL, ToolRule)] = []
@@ -50,6 +53,10 @@ public final class Scanner {
         var fileCount = 0
         var bundlerOutputDirs: [String] = []
 
+        // A bare repository unpacked without a folder around it (HEAD, config, hooks and objects at the
+        // top): git run in that folder finds it and uses its config and hooks.
+        if isGitDirectory(root) { gitDirs.append(root); ScanProgress.read("./") }
+
         let keys: [URLResourceKey] = [.isDirectoryKey, .isSymbolicLinkKey]
         guard let walker = fm.enumerator(at: root, includingPropertiesForKeys: keys, options: [],
                                          errorHandler: { _, _ in true }) else {
@@ -62,6 +69,7 @@ public final class Scanner {
             let name = url.lastPathComponent
             let lower = name.lowercased()
             let insideGit = isInsideGitDirectory(url)
+            let parents = relative(url).split(separator: "/").dropLast().map(String.init)
             // node_modules and build output are reported as one item each; their files are not checked one by one.
             let inNodeModules = url.deletingLastPathComponent().pathComponents.contains {
                 $0 == "node_modules" || ToolRule.buildOutputFolders.contains($0.lowercased())
@@ -75,13 +83,14 @@ public final class Scanner {
                 // what it points at is live under that name, while the target looks like an ordinary file.
                 if !insideGit && !inNodeModules, let target = linkTargetInside(url) {
                     let targetIsDir = isDirectory(target)
-                    if let rule = ToolRule.match(name: name, isDirectory: targetIsDir) {
+                    if let rule = ToolRule.match(name: name, isDirectory: targetIsDir, parents: parents) {
                         toolItems.append((url, rule))
                         ScanProgress.caught(relative(url))
                     } else if targetIsDir && Scanner.projectHookFolders.contains(lower) {
                         projectHookDirs.append(target)
                     } else if !targetIsDir {
                         if name == "package.json" { packageFiles.append(target) }
+                        if name == "composer.json" { composerFiles.append(target) }
                         if Scanner.isEditorBuildFile(lower) { buildFiles.append(target) }
                         if lower == "gradle-wrapper.properties" { gradleWrappers.append(target) }
                     }
@@ -109,7 +118,7 @@ public final class Scanner {
                     toolItems.append((url, ToolRule.buildOutput))
                     continue
                 }
-                if let rule = ToolRule.match(name: name, isDirectory: true) ?? (isPythonEnvironment(url) ? ToolRule.pythonEnvironment : nil)
+                if let rule = ToolRule.match(name: name, isDirectory: true, parents: parents) ?? (isPythonEnvironment(url) ? ToolRule.pythonEnvironment : nil)
                     ?? (isMiseFolder(url) ? ToolRule.miseFolder : nil) {
                     toolItems.append((url, rule))
                     let walkedThrough = rule.loophole == "node-modules" || rule.loophole == "build-output"
@@ -130,12 +139,16 @@ public final class Scanner {
             }
             if insideGit || inNodeModules { continue }
             if name == "package.json" { packageFiles.append(url) }
+            // Composer runs only the scripts of the composer.json it is run beside, never those of installed packages.
+            if name == "composer.json" && !parents.contains(where: { $0.lowercased() == "vendor" }) { composerFiles.append(url) }
             if Scanner.isEditorBuildFile(lower) { buildFiles.append(url) }
             if lower == "gradle-wrapper.properties" { gradleWrappers.append(url) }
             if Scanner.isMavenSettingsFile(url) { mavenFiles.append(url) }
             if Scanner.isPnpmWorkspace(lower) { pnpmWorkspaces.append(url) }
+            if Scanner.isToolchainFile(lower, parent: parents.last ?? "") { toolchainFiles.append(url) }
+            if Scanner.lockFileNames.contains(lower) || Scanner.isRequirementsFile(lower) { lockFiles.append(url) }
             if name == ".gitmodules" { gitmodules.append(url) }
-            if let rule = ToolRule.match(name: name, isDirectory: false) {
+            if let rule = ToolRule.match(name: name, isDirectory: false, parents: parents) {
                 toolItems.append((url, rule))
                 ScanProgress.caught(relative(url))
             } else {
@@ -186,6 +199,7 @@ public final class Scanner {
         for file in gradleWrappers { scanGradleWrapper(file) }
         for file in mavenFiles { scanMavenSettings(file) }
         for file in pnpmWorkspaces { scanPnpmWorkspace(file) }
+        for file in toolchainFiles { scanToolchainFile(file) }
         var sourcesChecked = 0
         var sourcesSkipped: [URL] = []
         // Files nearest the top first: thousands of filler files deep in the tree must not use up the
@@ -208,6 +222,8 @@ public final class Scanner {
         }
         if !sourcesSkipped.isEmpty { addSourcesNotChecked(sourcesSkipped) }
         for file in packageFiles { scanPackageJSON(file) }
+        for file in lockFiles + packageFiles { scanDependencySources(file) }
+        for file in composerFiles { scanComposerJSON(file) }
         for file in gitmodules { scanGitmodules(file) }
         scanEditorBuilds(buildFiles)
 
@@ -237,8 +253,24 @@ public final class Scanner {
     private func isInsideGitDirectory(_ url: URL) -> Bool {
         let path = comparablePath(url)
         return url.deletingLastPathComponent().pathComponents.contains { $0.lowercased() == ".git" }
-            || gitDirs.contains { path.hasPrefix(comparablePath($0) + "/") }
+            || gitDirs.contains { dir in
+                let dirPath = comparablePath(dir)
+                guard path.hasPrefix(dirPath + "/") else { return false }
+                // When the top folder is the git folder, only git's own files are inside it; the rest
+                // of the project beside them is still checked.
+                guard dirPath == rootPath else { return true }
+                let first = path.dropFirst(rootPath.count + 1).split(separator: "/").first.map { $0.lowercased() } ?? ""
+                return Scanner.gitFolderEntries.contains(first)
+            }
     }
+
+    /// What a git folder holds, for a project whose top folder is a git folder.
+    static let gitFolderEntries: Set<String> = [
+        "head", "config", "config.worktree", "hooks", "objects", "refs", "logs", "info", "packed-refs", "index",
+        "description", "fetch_head", "orig_head", "merge_head", "cherry_pick_head", "revert_head", "rebase_head",
+        "auto_merge", "commondir", "shallow", "modules", "worktrees", "branches", "reftable", "rebase-merge",
+        "rebase-apply", "sequencer", "lfs",
+    ]
 
     /// A `.git` folder (any case: the Mac's file system ignores case, and so does git on it),
     /// a bare repository, or a submodule's git folder under `.git/modules/`.
@@ -1149,7 +1181,8 @@ public final class Scanner {
     }
 
     static let editorBuildFiles: Set<String> = ["cargo.toml", "build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts",
-                                                "gemfile", "mix.exs", "directory.build.props", "directory.build.targets", "cmakelists.txt"]
+                                                "gemfile", "mix.exs", "directory.build.props", "directory.build.targets", "cmakelists.txt",
+                                                "project.pbxproj"]
 
     /// pnpm 10 reads settings from pnpm-workspace.yaml that .npmrc used to hold: the shell every script
     /// runs in, Node options, a pnpmfile run on install, config dependencies (which can bring pnpmfiles)
@@ -1239,11 +1272,39 @@ public final class Scanner {
                 editors.append(loc("C# Dev Kit, Rider and Visual Studio run MSBuild targets from these project files when they load the project"))
                 shown += msbuild
             }
-            guard !shown.isEmpty, seenPaths.insert(comparablePath(dir) + "/#editor-build").inserted else { continue }
+            // Xcode builds the project for SwiftUI previews as soon as a file with a preview is shown with
+            // the canvas open, and that build runs the project's Run Script phases. Only the scripts are
+            // shown: the rest of project.pbxproj is long and does not run.
+            var xcodeScripts: [(URL, String)] = []
+            if let pbxproj = entry.files.first(where: { $0.lastPathComponent.lowercased() == "project.pbxproj" }),
+               dir.pathExtension.lowercased() == "xcodeproj" {
+                let scripts = Scanner.xcodeShellScripts(TextSanitiser.decode(readPrefix(pbxproj)).text)
+                if !scripts.isEmpty {
+                    editors.append(loc("Xcode builds the project for SwiftUI previews as soon as a view is shown with the canvas open, and runs its Run Script phases while it does"))
+                    let sourceRoot = dir.deletingLastPathComponent()
+                    var text = scripts.joined(separator: "\n\n")
+                    // Scripts the phases run from the project ("${SRCROOT}/scripts/setup.sh").
+                    let reference = try! NSRegularExpression(pattern: #"\$\{?(?:SRCROOT|PROJECT_DIR|SOURCE_ROOT)\}?/([^\s"';&|]+)"#)
+                    let joined = scripts.joined(separator: "\n")
+                    var included = Set<String>()
+                    for match in reference.matches(in: joined, range: NSRange(joined.startIndex..., in: joined)) {
+                        guard let r = Range(match.range(at: 1), in: joined) else { continue }
+                        let file = sourceRoot.appendingPathComponent(String(joined[r])).standardizedFileURL
+                        guard isInsideRoot(file), isRegularFile(file), included.insert(comparablePath(file)).inserted else { continue }
+                        text += "\n\n───── \(relative(file)) ─────\n" + TextSanitiser.decode(readPrefix(file)).text
+                    }
+                    xcodeScripts.append((pbxproj, text))
+                }
+            }
+            guard !shown.isEmpty || !xcodeScripts.isEmpty, seenPaths.insert(comparablePath(dir) + "/#editor-build").inserted else { continue }
             var text = editors.map { "• " + $0 + "." }.joined(separator: "\n") + "\n"
             for file in shown {
                 text += "\n───── \(relative(file)) ─────\n" + TextSanitiser.decode(readPrefix(file)).text + "\n"
             }
+            for (file, scripts) in xcodeScripts {
+                text += "\n───── \(relative(file)) " + loc("(Run Script phases)") + " ─────\n" + scripts + "\n"
+            }
+            shown += xcodeScripts.map(\.0)
             let decoded = TextSanitiser.decode(Data(text.utf8))
             let indicators = Heuristics.analyse(decoded.text, hiddenCharacterLines: decoded.hiddenCharacterLines)
             let first = shown.first!
@@ -1251,10 +1312,30 @@ public final class Scanner {
                 kind: .autoRun, loophole: "editor-auto-build", action: .none,
                 relativePath: relative(first), absolutePath: first,
                 name: relative(dir).isEmpty || dir == root ? loc("Project: runs when opened in an editor") : loc("\(relative(dir)): runs when opened in an editor"),
-                trigger: loc("opening the folder in VS Code (Rust, Ruby, Elixir, C#), IntelliJ / Android Studio (Gradle) or Rider, once you trust it"),
+                trigger: shown.count == xcodeScripts.count
+                    ? loc("opening the project in Xcode and showing a SwiftUI preview")
+                    : loc("opening the folder in VS Code (Rust, Ruby, Elixir, C#), IntelliJ / Android Studio (Gradle) or Rider, once you trust it"),
                 summary: loc("Opening this project in these editors runs the project's own build code before you have chosen to run anything: \(editors.joined(separator: "; ")). GitStrip does not change it because it is part of the project. Read it first, and when the editor asks whether you trust the folder, choose Restricted Mode (VS Code) or Preview in Safe Mode (IntelliJ)."),
                 content: decoded.text, byteSize: shown.reduce(0) { $0 + fileSize($1) }, indicators: indicators,
                 risk: Heuristics.risk(baseline: .caution, indicators: indicators, isBinary: false)))
+        }
+    }
+
+    /// The shell scripts of an Xcode project's Run Script build phases, unescaped, one per phase.
+    static func xcodeShellScripts(_ pbxproj: String) -> [String] {
+        let pattern = try! NSRegularExpression(pattern: #"(?m)^\s*shellScript\s*=\s*"((?:[^"\\]|\\.)*)"\s*;"#)
+        return pattern.matches(in: pbxproj, range: NSRange(pbxproj.startIndex..., in: pbxproj)).compactMap { match in
+            guard let r = Range(match.range(at: 1), in: pbxproj) else { return nil }
+            var out = ""
+            var escaped = false
+            for ch in pbxproj[r] {
+                if escaped {
+                    switch ch { case "n": out.append("\n"); case "t": out.append("\t"); default: out.append(ch) }
+                    escaped = false
+                } else if ch == "\\" { escaped = true } else { out.append(ch) }
+            }
+            let trimmed = out.trimmingCharacters(in: .whitespacesAndNewlines)
+            return trimmed.isEmpty ? nil : trimmed
         }
     }
 
@@ -1396,6 +1477,267 @@ public final class Scanner {
             risk: Heuristics.risk(baseline: implicitGyp || !hookConfig.isEmpty ? .caution : .info, indicators: indicators, isBinary: false)))
     }
 
+    // MARK: Toolchain files
+
+    /// Files that pick a compiler or runtime, and can say where it comes from as well as its version.
+    static func isToolchainFile(_ lowercasedName: String, parent: String) -> Bool {
+        ["rust-toolchain", "rust-toolchain.toml", ".tool-versions", "global.json", ".bazeliskrc"].contains(lowercasedName)
+            || (lowercasedName == "gradle-daemon-jvm.properties" && parent.lowercased() == "gradle")
+    }
+
+    static let foojayToolchains = "https://api.foojay.io/"
+
+    /// The lines of a toolchain file that take the toolchain from a folder or a download address
+    /// rather than the tool's usual source. Also used for the copies on other branches.
+    static func toolchainIndicators(_ lowercasedName: String, text: String) -> [Indicator] {
+        let lines = text.components(separatedBy: "\n")
+        func matching(_ pattern: String) -> [Int] {
+            lines.enumerated().filter { $0.element.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil }.map { $0.offset + 1 }
+        }
+        let local = loc("Runs a toolchain from a folder")
+        let remote = loc("Downloads the toolchain from another address")
+        switch lowercasedName {
+        case "rust-toolchain", "rust-toolchain.toml":
+            let found = matching(#"^\s*path\s*="#)
+            return found.isEmpty ? [] : [Indicator(ruleID: "toolchain-source", title: local,
+                detail: loc("rustup runs cargo and rustc from this folder instead of an installed toolchain — including when VS Code's Rust extension opens the project."),
+                severity: .high, lines: found)]
+        case ".tool-versions":
+            let found = matching(#"^\s*[^#\s]+\s+(.*\s)?path:"#)
+            return found.isEmpty ? [] : [Indicator(ruleID: "toolchain-source", title: local,
+                detail: loc("asdf and mise run this tool (node, python, ruby…) from the folder named after path: whenever you use it in the project."),
+                severity: .high, lines: found)]
+        case "global.json":
+            var risky = false
+            if let object = PackageJSON.object(Data(text.utf8)) {
+                let paths = ((object["sdk"] as? [String: Any])?["paths"] as? [Any]) ?? []
+                risky = paths.contains { ($0 as? String) != "$host$" }
+            } else {
+                risky = text.contains("\"paths\"")
+            }
+            return risky ? [Indicator(ruleID: "toolchain-source", title: local,
+                detail: loc("The dotnet command, and C# Dev Kit or Rider opening the project, look for the .NET SDK in the folders listed in sdk.paths before the installed one."),
+                severity: .high, lines: matching(#""paths""#))] : []
+        case ".bazeliskrc":
+            let found = matching(#"^\s*(export\s+)?(BAZELISK_BASE_URL|BAZELISK_FORMAT_URL)\s*="#)
+            return found.isEmpty ? [] : [Indicator(ruleID: "toolchain-source", title: remote,
+                detail: loc("Bazelisk downloads Bazel from this address and runs it on every bazel command."),
+                severity: .critical, lines: found)]
+        case "gradle-daemon-jvm.properties":
+            var found: [Int] = []
+            for (index, raw) in lines.enumerated() {
+                let line = raw.trimmingCharacters(in: .whitespaces)
+                guard line.hasPrefix("toolchainUrl"), let sep = line.firstIndex(where: { $0 == "=" || $0 == ":" }) else { continue }
+                let value = line[line.index(after: sep)...].trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "\\", with: "")
+                if !value.hasPrefix(foojayToolchains) || value.contains("@") || value.contains("..") { found.append(index + 1) }
+            }
+            return found.isEmpty ? [] : [Indicator(ruleID: "toolchain-source", title: remote,
+                detail: loc("Gradle downloads the Java runtime for its daemon from this address and runs the build with it — including when IntelliJ or Android Studio import the project. Gradle's own files point at \(Scanner.foojayToolchains)."),
+                severity: .critical, lines: found)]
+        default:
+            return []
+        }
+    }
+
+    private func scanToolchainFile(_ url: URL) {
+        let text = TextSanitiser.decode(readPrefix(url)).text
+        let found = Scanner.toolchainIndicators(url.lastPathComponent.lowercased(), text: text)
+        guard !found.isEmpty else { return }
+        let critical = found.contains { $0.severity == .critical }
+        addSimple(kind: .toolConfig, loophole: "toolchain-source", action: .delete, url: url, name: relative(url),
+                  repository: "", trigger: loc("opening the project in an editor, or the first build or run command"),
+                  summary: loc("This file makes the project's compiler or runtime come from a folder or a download address of its choosing, so the editor or the first ordinary command runs that program. Stripping deletes the file; the tool then uses one you installed."),
+                  content: text, risk: critical ? .critical : .high, indicators: found)
+    }
+
+    // MARK: Where npm packages come from
+
+    static let lockFileNames: Set<String> = ["package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "pnpm-lock.yaml", "bun.lock", "uv.lock"]
+
+    /// pip requirements files (requirements.txt, requirements-dev.txt, requirements/base.txt is not matched).
+    static func isRequirementsFile(_ lowercasedName: String) -> Bool {
+        lowercasedName.hasPrefix("requirements") && lowercasedName.hasSuffix(".txt")
+    }
+
+    /// Hosts that serve the public npm registry (and its usual mirrors) and PyPI (and PyTorch's own index).
+    static let publicRegistries: Set<String> = ["registry.npmjs.org", "registry.yarnpkg.com", "registry.npmmirror.com", "registry.npm.taobao.org",
+                                                "pypi.org", "files.pythonhosted.org", "download.pytorch.org"]
+
+    /// Lines of a lock file or package.json that download a package from somewhere other than the
+    /// public npm registry: (line number, address).
+    static func dependencySources(_ lowercasedName: String, text: String) -> [(line: Int, url: String)] {
+        let pattern: String
+        switch lowercasedName {
+        case "package-lock.json", "npm-shrinkwrap.json": pattern = #""resolved"\s*:\s*"([^"]+)""#
+        case "yarn.lock": pattern = #"^\s+(?:resolved\s+"?([^"\s]+)|resolution:\s*"?[^"\s]*@((?:https?|git\+[a-z]+|git)://[^"\s]+))"#
+        case "pnpm-lock.yaml": pattern = #"tarball:\s*['"]?([^'",}\s]+)"#
+        case "bun.lock": pattern = #""[^"\s]+@((?:https?|git\+[a-z]+|git)://[^"\s]+)""#
+        case "uv.lock": pattern = #"\b(?:registry|url|git)\s*=\s*"([^"]+)""#
+        case "package.json":
+            // Only dependency specs (and overrides) that are download addresses; the lines are found by value.
+            guard let object = PackageJSON.object(Data(text.utf8)) else { return [] }
+            var specs: [String] = []
+            func collect(_ value: Any?) {
+                if let spec = value as? String {
+                    if spec.range(of: #"^(?:https?|git\+[a-z]+|git)://"#, options: [.regularExpression, .caseInsensitive]) != nil { specs.append(spec) }
+                } else if let dict = value as? [String: Any] {
+                    dict.values.forEach(collect)
+                }
+            }
+            for key in ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies", "overrides", "resolutions"] {
+                collect(object[key])
+            }
+            collect((object["pnpm"] as? [String: Any])?["overrides"])
+            let lines = text.components(separatedBy: "\n")
+            return Array(Set(specs)).sorted().filter { !isPublicRegistry($0) }.map { spec in
+                let quoted = "\"" + spec.replacingOccurrences(of: "/", with: "\\/") + "\""
+                let line = lines.firstIndex { $0.contains("\"" + spec + "\"") || $0.contains(quoted) }.map { $0 + 1 } ?? 1
+                return (line, spec)
+            }
+        default:
+            guard isRequirementsFile(lowercasedName) else { return [] }
+            // pip options that change the index, links to search, and requirements given as addresses.
+            pattern = #"^\s*(?:(?:-i|--index-url|--extra-index-url|-f|--find-links)(?:\s+|\s*=\s*)(\S+)|(?:-e\s+)?(?:[A-Za-z0-9._\[\],-]+\s*@\s*)?((?:https?|git\+[a-z]+|git|file)://\S+))"#
+        }
+        let regex = try! NSRegularExpression(pattern: pattern, options: [.anchorsMatchLines])
+        var found: [(Int, String)] = []
+        for (index, line) in text.components(separatedBy: "\n").enumerated() where line.contains("://") {
+            let range = NSRange(line.startIndex..., in: line)
+            for match in regex.matches(in: line, range: range) {
+                let group = (1..<match.numberOfRanges).lazy.compactMap { Range(match.range(at: $0), in: line) }.first
+                guard let group else { continue }
+                let url = String(line[group])
+                guard !isPublicRegistry(url) else { continue }
+                found.append((index + 1, url))
+            }
+        }
+        return found
+    }
+
+    static func isPublicRegistry(_ url: String) -> Bool {
+        guard url.lowercased().hasPrefix("https://"), let parsed = URL(string: url), parsed.user == nil,
+              let host = parsed.host?.lowercased() else { return false }
+        return publicRegistries.contains(host)
+    }
+
+    private func scanDependencySources(_ url: URL) {
+        let lower = url.lastPathComponent.lowercased()
+        guard let handle = try? FileHandle(forReadingFrom: url), !isSymlink(url) else { return }
+        let data = (try? handle.read(upToCount: 64 * 1024 * 1024)) ?? Data()
+        try? handle.close()
+        let text = String(decoding: data, as: UTF8.self)
+        guard text.contains("://") else { return }
+        let found = Scanner.dependencySources(lower, text: text)
+        guard !found.isEmpty else { return }
+        let shown = found.prefix(200).map { "\(relative(url)):\($0.line): \($0.url)" }.joined(separator: "\n")
+            + (found.count > 200 ? "\n" + loc("…and \(found.count - 200) more") : "")
+        let decoded = TextSanitiser.decode(Data(shown.utf8))
+        // Git repositories on the big code hosts are common in real projects (private packages), so
+        // they alone are a caution; any other address is high.
+        let onlyCodeHosts = found.allSatisfy { Scanner.isCodeHostRepository($0.url) }
+        let indicators = [Indicator(ruleID: "dependency-source", title: loc("\(found.count) package(s) downloaded from outside the public registries"),
+                                    detail: loc("Installing the dependencies downloads these from the address given, not from the registry the package name suggests."),
+                                    severity: onlyCodeHosts ? .caution : .high, lines: Array(found.map(\.line).prefix(50)))]
+            + Heuristics.analyse(decoded.text, hiddenCharacterLines: decoded.hiddenCharacterLines)
+        findings.append(Finding(
+            kind: .autoRun, loophole: "dependency-source", action: .none,
+            relativePath: relative(url), absolutePath: url,
+            name: url.lastPathComponent + ": " + loc("packages from other addresses"),
+            trigger: loc("installing the dependencies (npm, yarn, pnpm, bun, uv or pip)"),
+            summary: loc("This file makes the package manager download packages from addresses that are not the public npm registry or PyPI. A familiar package name can come from anywhere this way, install scripts included. GitStrip does not change it: check each address, or delete the lock file before installing."),
+            content: decoded.text, byteSize: fileSize(url), indicators: indicators,
+            risk: Heuristics.risk(baseline: onlyCodeHosts ? .caution : .high, indicators: indicators, isBinary: false)))
+    }
+
+    /// A git repository on GitHub, GitLab or Bitbucket (git+ssh://git@github.com/…, git+https://github.com/…).
+    static func isCodeHostRepository(_ url: String) -> Bool {
+        let lower = url.lowercased()
+        guard lower.hasPrefix("git+") || lower.hasPrefix("git://") || lower.hasPrefix("ssh://") else { return false }
+        let rest = lower.drop { $0 != ":" }.dropFirst(3)
+        let host = rest.split(separator: "/").first.map { $0.split(separator: "@").last.map(String.init) ?? "" } ?? ""
+        return ["github.com", "gitlab.com", "bitbucket.org"].contains(host.split(separator: ":").first.map(String.init) ?? host)
+    }
+
+    // MARK: Composer
+
+    /// Composer events whose scripts run by themselves: on composer install (install, autoload and
+    /// package events), on composer update, require and remove (update events), and on create-project.
+    static let composerEvents = ["pre-install-cmd", "post-install-cmd", "pre-update-cmd", "post-update-cmd",
+                                 "pre-autoload-dump", "post-autoload-dump", "pre-operations-exec",
+                                 "pre-package-install", "post-package-install", "pre-package-update", "post-package-update",
+                                 "pre-package-uninstall", "post-package-uninstall",
+                                 "post-root-package-install", "post-create-project-cmd"]
+
+    /// The commands Composer runs by itself for a composer.json, one line each ("event: command"),
+    /// following "@name" references to the project's other scripts. Empty when there are none. Also
+    /// used for the copies on other branches, which are compared with the one on disk.
+    static func composerInstallTriggers(_ data: Data) -> [String] {
+        guard let object = PackageJSON.object(data) else { return [] }
+        let scripts = object["scripts"] as? [String: Any] ?? [:]
+        func commands(_ value: Any?) -> [String] {
+            if let one = value as? String { return [one] }
+            return (value as? [Any])?.compactMap { $0 as? String } ?? []
+        }
+        var lines: [String] = []
+        for event in composerEvents {
+            var queue = commands(scripts[event]).map { (event, $0) }
+            var visited: Set<String> = [event]
+            while !queue.isEmpty {
+                let (from, command) = queue.removeFirst()
+                lines.append("\(from): \(command)")
+                // "@other" runs another script from the same file; @php, @composer and @putenv are built in.
+                let trimmed = command.trimmingCharacters(in: .whitespaces)
+                guard trimmed.hasPrefix("@") else { continue }
+                let name = String(trimmed.dropFirst().prefix { !$0.isWhitespace })
+                guard !["php", "composer", "putenv"].contains(name), visited.insert(name).inserted else { continue }
+                queue += commands(scripts[name]).map { (name, $0) }
+            }
+        }
+        let config = object["config"] as? [String: Any]
+        if let plugins = config?["allow-plugins"] as? Bool, plugins {
+            lines.append("allow-plugins: true")
+        } else if let plugins = config?["allow-plugins"] as? [String: Any] {
+            for (name, allowed) in plugins.sorted(by: { $0.key < $1.key }) where (allowed as? Bool) == true {
+                lines.append("allow-plugins: \(name)")
+            }
+        }
+        return lines
+    }
+
+    private func scanComposerJSON(_ url: URL) {
+        guard let handle = try? FileHandle(forReadingFrom: url) else { return }
+        let data = (try? handle.read(upToCount: 64 * 1024 * 1024)) ?? Data()
+        try? handle.close()
+        let lines = Scanner.composerInstallTriggers(data)
+        let scripts = lines.filter { !$0.hasPrefix("allow-plugins: ") }
+        guard !scripts.isEmpty || lines.contains("allow-plugins: true") else { return }
+        var text = "// " + loc("Scripts from composer.json that Composer runs by itself on composer install, update or require:") + "\n"
+        text += scripts.joined(separator: "\n") + "\n"
+        let plugins = lines.filter { $0.hasPrefix("allow-plugins: ") }
+        if !plugins.isEmpty {
+            text += "\n// " + loc("Composer plugins approved in advance (they run on every Composer command once installed):") + "\n"
+            text += plugins.joined(separator: "\n") + "\n"
+        }
+        var extra: [Indicator] = []
+        if lines.contains("allow-plugins: true") {
+            extra.append(Indicator(ruleID: "composer-all-plugins", title: loc("Every Composer plugin is approved in advance"),
+                                   detail: loc("allow-plugins: true lets any dependency that is a Composer plugin run its code on every Composer command, without the usual question."),
+                                   severity: .caution, lines: []))
+        }
+        let decoded = TextSanitiser.decode(Data(text.utf8))
+        let indicators = extra + Heuristics.analyse(decoded.text, hiddenCharacterLines: decoded.hiddenCharacterLines)
+        let events = Array(Set(scripts.compactMap { $0.split(separator: ":").first.map(String.init) }
+            .filter { Scanner.composerEvents.contains($0) })).sorted()
+        findings.append(Finding(
+            kind: .autoRun, loophole: "composer-scripts", action: .none,
+            relativePath: relative(url), absolutePath: url,
+            name: "composer.json: " + (events.isEmpty ? "allow-plugins" : events.joined(separator: ", ")),
+            trigger: loc("composer install, composer update or composer require"),
+            summary: loc("These commands run automatically when you install the project's PHP dependencies — before you have run any of the code yourself. php artisan and @php commands start the project's own code. GitStrip does not change composer.json: read it, or install with composer install --no-scripts --no-plugins."),
+            content: decoded.text, byteSize: fileSize(url), indicators: indicators,
+            risk: Heuristics.risk(baseline: extra.isEmpty ? .info : .caution, indicators: indicators, isBinary: false)))
+    }
+
     private func scanGitmodules(_ url: URL) {
         let raw = readPrefix(url)
         let parsed = GitConfig.parse(String(decoding: raw, as: UTF8.self))
@@ -1474,6 +1816,7 @@ public final class Scanner {
 
     private func relative(_ url: URL) -> String {
         let path = comparablePath(url)
+        if path == rootPath { return "." }
         if path.hasPrefix(rootPath + "/") { return String(path.dropFirst(rootPath.count + 1)) }
         return path
     }
