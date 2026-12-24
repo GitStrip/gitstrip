@@ -7642,7 +7642,64 @@
         }
       }
     },
-    "(read by node-gyp on install)": {},
+    "(read by node-gyp on install)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(von node-gyp bei der Installation gelesen)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(lo lee node-gyp al instalar)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(lu par node-gyp à l’installation)"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(install पर node-gyp इसे पढ़ता है)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "（インストール時に node-gyp が読み込みます）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(설치 시 node-gyp가 읽음)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(lido pelo node-gyp na instalação)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(node-gyp читає під час установлення)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "（安装时由 node-gyp 读取）"
+          }
+        }
+      }
+    },
     "(the folder is empty today — anything put there later would run)": {
       "localizations": {
         "de": {
@@ -8753,7 +8810,64 @@
         }
       }
     },
-    ".mvn/wrapper/maven-wrapper.properties says where to download Maven itself, and .mvn/jvm.config and maven.config add options to every Maven run — including Java agents, which run any code. IntelliJ reads them when it imports the project, and so does ./mvnw.": {},
+    ".mvn/wrapper/maven-wrapper.properties says where to download Maven itself, and .mvn/jvm.config and maven.config add options to every Maven run — including Java agents, which run any code. IntelliJ reads them when it imports the project, and so does ./mvnw.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".mvn/wrapper/maven-wrapper.properties legt fest, woher Maven selbst heruntergeladen wird, und .mvn/jvm.config und maven.config fügen jedem Maven-Lauf Optionen hinzu – auch Java-Agents, die beliebigen Code ausführen. IntelliJ liest sie beim Import des Projekts, ebenso ./mvnw."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".mvn/wrapper/maven-wrapper.properties indica desde dónde descargar el propio Maven, y .mvn/jvm.config y maven.config añaden opciones a cada ejecución de Maven, incluidos agentes Java, que ejecutan cualquier código. IntelliJ los lee al importar el proyecto, y también ./mvnw."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".mvn/wrapper/maven-wrapper.properties indique où télécharger Maven lui-même, et .mvn/jvm.config et maven.config ajoutent des options à chaque exécution de Maven — y compris des agents Java, qui exécutent n’importe quel code. IntelliJ les lit quand il importe le projet, et ./mvnw aussi."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".mvn/wrapper/maven-wrapper.properties बताता है कि ख़ुद Maven कहाँ से डाउनलोड करना है, और .mvn/jvm.config तथा maven.config हर Maven run में options जोड़ते हैं — जिनमें Java agents भी शामिल हैं, जो कोई भी कोड चला सकते हैं। IntelliJ प्रोजेक्ट import करते समय इन्हें पढ़ता है, और ./mvnw भी।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".mvn/wrapper/maven-wrapper.properties は Maven 本体のダウンロード元を指定し、.mvn/jvm.config と maven.config はすべての Maven 実行にオプションを追加します。これには任意のコードを実行できる Java エージェントも含まれます。IntelliJ はプロジェクトのインポート時にこれらを読み込み、./mvnw も同様です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".mvn/wrapper/maven-wrapper.properties는 Maven 자체를 어디에서 다운로드할지 지정하고, .mvn/jvm.config와 maven.config는 모든 Maven 실행에 옵션을 추가합니다. 여기에는 어떤 코드든 실행할 수 있는 Java 에이전트도 포함됩니다. IntelliJ는 프로젝트를 가져올 때 이 파일들을 읽으며, ./mvnw도 마찬가지입니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".mvn/wrapper/maven-wrapper.properties informa de onde baixar o próprio Maven, e .mvn/jvm.config e maven.config acrescentam opções a toda execução do Maven — incluindo agentes Java, que executam qualquer código. O IntelliJ os lê ao importar o projeto, assim como o ./mvnw."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".mvn/wrapper/maven-wrapper.properties вказує, звідки завантажувати сам Maven, а .mvn/jvm.config і maven.config додають параметри до кожного запуску Maven — зокрема Java-агенти, які запускають будь-який код. IntelliJ читає їх, коли імпортує проєкт, і ./mvnw теж."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".mvn/wrapper/maven-wrapper.properties 指定从哪里下载 Maven 本身，.mvn/jvm.config 和 maven.config 则为每次 Maven 运行添加选项——包括可运行任意代码的 Java agent。IntelliJ 在导入项目时会读取它们，./mvnw 也一样。"
+          }
+        }
+      }
+    },
     "/JavaScript, /OpenAction, /AA, /Launch, /EmbeddedFile, /RichMedia and /XFA let a PDF run script, open programs or carry hidden files.": {
       "localizations": {
         "de": {
@@ -9856,7 +9970,64 @@
         }
       }
     },
-    "A hook manager installs these as git hooks when the dependencies are installed; git then runs them on commit or push.": {},
+    "A hook manager installs these as git hooks when the dependencies are installed; git then runs them on commit or push.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Hook-Manager installiert diese als Git-Hooks, wenn die Abhängigkeiten installiert werden; git führt sie dann bei Commit oder Push aus."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un gestor de hooks los instala como hooks de git cuando se instalan las dependencias; después git los ejecuta al hacer commit o push."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un gestionnaire de hooks les installe comme hooks git lors de l’installation des dépendances ; git les exécute ensuite au commit ou au push."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dependencies इंस्टॉल होने पर hook manager इन्हें git hooks के रूप में इंस्टॉल करता है; फिर git इन्हें commit या push पर चलाता है।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "依存関係のインストール時に、フックマネージャーがこれらを git フックとしてインストールします。その後、git はコミットやプッシュの際にそれらを実行します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "종속성을 설치할 때 훅 관리자가 이것들을 git 훅으로 설치합니다. 그러면 git이 커밋이나 푸시 시 실행합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um gerenciador de hooks os instala como hooks do git quando as dependências são instaladas; depois o git os executa no commit ou no push."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Менеджер хуків установлює їх як git-хуки під час установлення залежностей; потім git запускає їх під час commit або push."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安装依赖项时，钩子管理器会将这些安装为 git 钩子；之后 git 会在提交或推送时运行它们。"
+          }
+        }
+      }
+    },
     "A hooked repository can be hidden in a zip inside a tar inside a 7z, or in a file renamed to look like data.": {
       "localizations": {
         "de": {
@@ -10849,7 +11020,64 @@
         }
       }
     },
-    "A wrapper that downloads Maven from anywhere but https://repo.maven.apache.org/maven2/, and a jvm.config or maven.config that adds Java agents, extension class paths or settings files, are deleted from the cleaned copy.": {},
+    "A wrapper that downloads Maven from anywhere but https://repo.maven.apache.org/maven2/, and a jvm.config or maven.config that adds Java agents, extension class paths or settings files, are deleted from the cleaned copy.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Wrapper, der Maven von woanders als https://repo.maven.apache.org/maven2/ herunterlädt, sowie eine jvm.config oder maven.config, die Java-Agents, Klassenpfade für Erweiterungen oder Settings-Dateien hinzufügt, werden aus der bereinigten Kopie gelöscht."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un wrapper que descargue Maven desde cualquier sitio que no sea https://repo.maven.apache.org/maven2/, y un jvm.config o maven.config que añada agentes Java, rutas de clases de extensiones o archivos de settings, se eliminan de la copia limpia."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un wrapper qui télécharge Maven depuis une autre adresse que https://repo.maven.apache.org/maven2/, ainsi qu’un jvm.config ou un maven.config qui ajoute des agents Java, des chemins de classes d’extension ou des fichiers de réglages, sont supprimés de la copie nettoyée."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जो wrapper https://repo.maven.apache.org/maven2/ के अलावा कहीं और से Maven डाउनलोड करता है, और जो jvm.config या maven.config Java agents, extension class paths या settings फ़ाइलें जोड़ता है, उन्हें साफ़ की गई कॉपी से हटा दिया जाता है।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "https://repo.maven.apache.org/maven2/ 以外から Maven をダウンロードするラッパーと、Java エージェント、拡張クラスパス、設定ファイルを追加する jvm.config や maven.config は、クリーンなコピーから削除されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "https://repo.maven.apache.org/maven2/가 아닌 곳에서 Maven을 다운로드하는 래퍼와, Java 에이전트, 확장 클래스 경로 또는 설정 파일을 추가하는 jvm.config나 maven.config는 정리된 사본에서 삭제됩니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um wrapper que baixa o Maven de qualquer lugar que não seja https://repo.maven.apache.org/maven2/, e um jvm.config ou maven.config que acrescenta agentes Java, class paths de extensões ou arquivos de settings, são apagados da cópia limpa."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обгортка, яка завантажує Maven не з https://repo.maven.apache.org/maven2/, а також jvm.config або maven.config, що додає Java-агенти, шляхи класів розширень чи файли налаштувань, видаляються з очищеної копії."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从 https://repo.maven.apache.org/maven2/ 以外的任何地方下载 Maven 的包装器，以及添加 Java agent、扩展类路径或设置文件的 jvm.config 或 maven.config，都会从清理后的副本中删除。"
+          }
+        }
+      }
+    },
     "A wrapper whose distributionUrl is not https://services.gradle.org/distributions/ is deleted from the cleaned copy; the IDE then uses a Gradle it trusts.": {
       "localizations": {
         "de": {
@@ -16088,7 +16316,64 @@
         }
       }
     },
-    "C# Dev Kit, Rider and Visual Studio run MSBuild targets from these project files when they load the project": {},
+    "C# Dev Kit, Rider and Visual Studio run MSBuild targets from these project files when they load the project": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C# Dev Kit, Rider und Visual Studio führen beim Laden des Projekts MSBuild-Targets aus diesen Projektdateien aus"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C# Dev Kit, Rider y Visual Studio ejecutan targets de MSBuild de estos archivos de proyecto al cargar el proyecto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C# Dev Kit, Rider et Visual Studio exécutent les cibles MSBuild de ces fichiers projet quand ils chargent le projet"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C# Dev Kit, Rider और Visual Studio प्रोजेक्ट लोड करते समय इन प्रोजेक्ट फ़ाइलों के MSBuild targets चलाते हैं"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C# Dev Kit、Rider、Visual Studio はプロジェクトの読み込み時に、これらのプロジェクトファイルの MSBuild ターゲットを実行します"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C# Dev Kit, Rider 및 Visual Studio는 프로젝트를 불러올 때 이 프로젝트 파일의 MSBuild 대상을 실행합니다"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C# Dev Kit, Rider e Visual Studio executam targets do MSBuild destes arquivos de projeto quando carregam o projeto"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C# Dev Kit, Rider і Visual Studio запускають цілі MSBuild із цих файлів проєкту, коли завантажують проєкт"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C# Dev Kit、Rider 和 Visual Studio 在加载项目时会运行这些项目文件中的 MSBuild 目标"
+          }
+        }
+      }
+    },
     "Calls": {
       "localizations": {
         "de": {
@@ -20271,7 +20556,64 @@
         }
       }
     },
-    "Compiled Python (.%@)": {},
+    "Compiled Python (.%@)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kompiliertes Python (.%@)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Python compilado (.%@)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Python compilé (.%@)"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compiled Python (.%@)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンパイル済み Python（.%@）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴파일된 Python(.%@)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Python compilado (.%@)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скомпільований Python (.%@)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已编译的 Python（.%@）"
+          }
+        }
+      }
+    },
     "Compiled program (%@)": {
       "localizations": {
         "de": {
@@ -25274,7 +25616,64 @@
         }
       }
     },
-    "Downloads the package manager from %@": {},
+    "Downloads the package manager from %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lädt den Paketmanager von %@ herunter"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descarga el gestor de paquetes desde %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Télécharge le gestionnaire de paquets depuis %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package manager को %@ से डाउनलोड करता है"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ からパッケージマネージャーをダウンロードします"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@에서 패키지 관리자를 다운로드합니다"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baixa o gerenciador de pacotes de %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завантажує менеджер пакетів із %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从 %@ 下载软件包管理器"
+          }
+        }
+      }
+    },
     "Drag over part of the screen, or press Space and click a window": {
       "localizations": {
         "de": {
@@ -30115,7 +30514,64 @@
         }
       }
     },
-    "Fleet, Zed, Nova, Helix and Sublime project files can define tasks and tool paths, and Neovim (.nvim.lua, .exrc, .lazy.lua) and Emacs (.dir-locals.el) run project files as code once trusted.": {},
+    "Fleet, Zed, Nova, Helix and Sublime project files can define tasks and tool paths, and Neovim (.nvim.lua, .exrc, .lazy.lua) and Emacs (.dir-locals.el) run project files as code once trusted.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projektdateien von Fleet, Zed, Nova, Helix und Sublime können Tasks und Werkzeugpfade festlegen, und Neovim (.nvim.lua, .exrc, .lazy.lua) und Emacs (.dir-locals.el) führen Projektdateien als Code aus, sobald du ihnen vertraust."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los archivos de proyecto de Fleet, Zed, Nova, Helix y Sublime pueden definir tareas y rutas de herramientas, y Neovim (.nvim.lua, .exrc, .lazy.lua) y Emacs (.dir-locals.el) ejecutan archivos del proyecto como código una vez que confías en ellos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les fichiers de projet de Fleet, Zed, Nova, Helix et Sublime peuvent définir des tâches et des chemins d’outils, et Neovim (.nvim.lua, .exrc, .lazy.lua) et Emacs (.dir-locals.el) exécutent des fichiers du projet comme du code une fois que vous leur faites confiance."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fleet, Zed, Nova, Helix और Sublime की प्रोजेक्ट फ़ाइलें tasks और tool paths तय कर सकती हैं, और Neovim (.nvim.lua, .exrc, .lazy.lua) तथा Emacs (.dir-locals.el) भरोसा कर लेने पर प्रोजेक्ट फ़ाइलों को कोड की तरह चलाते हैं।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fleet、Zed、Nova、Helix、Sublime のプロジェクトファイルはタスクやツールのパスを定義でき、Neovim（.nvim.lua、.exrc、.lazy.lua）と Emacs（.dir-locals.el）は、一度信頼するとプロジェクトファイルをコードとして実行します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fleet, Zed, Nova, Helix 및 Sublime 프로젝트 파일은 작업과 도구 경로를 정의할 수 있으며, Neovim(.nvim.lua, .exrc, .lazy.lua)과 Emacs(.dir-locals.el)는 한번 신뢰하면 프로젝트 파일을 코드로 실행합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os arquivos de projeto do Fleet, Zed, Nova, Helix e Sublime podem definir tarefas e caminhos de ferramentas, e o Neovim (.nvim.lua, .exrc, .lazy.lua) e o Emacs (.dir-locals.el) executam arquivos do projeto como código depois que você confia neles."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файли проєкту Fleet, Zed, Nova, Helix і Sublime можуть визначати завдання та шляхи до інструментів, а Neovim (.nvim.lua, .exrc, .lazy.lua) і Emacs (.dir-locals.el) запускають файли проєкту як код, щойно ви їм довіритеся."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fleet、Zed、Nova、Helix 和 Sublime 的项目文件可以定义任务和工具路径，而 Neovim（.nvim.lua、.exrc、.lazy.lua）和 Emacs（.dir-locals.el）在信任项目后会将项目文件作为代码运行。"
+          }
+        }
+      }
+    },
     "FlexibleFerret (2025–26) installer script": {
       "localizations": {
         "de": {
@@ -33028,8 +33484,122 @@
         }
       }
     },
-    "Git hooks defined in package.json": {},
-    "Git hooks defined in package.json (%@) — installed by the hook manager when the dependencies are installed, then run by git:": {},
+    "Git hooks defined in package.json": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In package.json definierte Git-Hooks"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hooks de git definidos en package.json"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hooks git définis dans package.json"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package.json में तय किए गए git hooks"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package.json で定義された git フック"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package.json에 정의된 git 훅"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hooks do git definidos no package.json"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git-хуки, визначені в package.json"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package.json 中定义的 git 钩子"
+          }
+        }
+      }
+    },
+    "Git hooks defined in package.json (%@) — installed by the hook manager when the dependencies are installed, then run by git:": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In package.json definierte Git-Hooks (%@) – der Hook-Manager installiert sie, wenn die Abhängigkeiten installiert werden, danach führt git sie aus:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hooks de git definidos en package.json (%@): el gestor de hooks los instala cuando se instalan las dependencias y después git los ejecuta:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hooks git définis dans package.json (%@) — installés par le gestionnaire de hooks lors de l’installation des dépendances, puis exécutés par git :"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package.json (%@) में तय किए गए git hooks — dependencies इंस्टॉल होने पर hook manager इन्हें इंस्टॉल करता है, फिर git इन्हें चलाता है:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package.json で定義された git フック（%@）— 依存関係のインストール時にフックマネージャーがインストールし、その後 git が実行します："
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package.json에 정의된 git 훅(%@) — 종속성을 설치할 때 훅 관리자가 설치하고, 이후 git이 실행합니다:"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hooks do git definidos no package.json (%@) — instalados pelo gerenciador de hooks quando as dependências são instaladas e depois executados pelo git:"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git-хуки, визначені в package.json (%@), — менеджер хуків установлює їх під час установлення залежностей, а потім їх запускає git:"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package.json 中定义的 git 钩子（%@）——安装依赖项时由钩子管理器安装，之后由 git 运行："
+          }
+        }
+      }
+    },
     "Git is not installed on this Mac, so GitStrip could not read this repository's other branches, tags and stashes.": {
       "localizations": {
         "de": {
@@ -36872,7 +37442,64 @@
         }
       }
     },
-    "Hidden behind a link to %@": {},
+    "Hidden behind a link to %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinter einem Link auf %@ versteckt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oculto tras un enlace a %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caché derrière un lien vers %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ के लिंक के पीछे छिपा हुआ"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ へのリンクの背後に隠されています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@에 대한 링크 뒤에 숨겨져 있음"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oculto atrás de um link para %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приховано за посиланням на %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏在指向 %@ 的链接背后"
+          }
+        }
+      }
+    },
     "Hidden data begins at byte %lld (SHA-256 %@).\nReadable strings in it:\n%@": {
       "localizations": {
         "de": {
@@ -41462,7 +42089,64 @@
         }
       }
     },
-    "Java agents, extension class paths and settings files given here run or change every Maven command, including IntelliJ importing the project.": {},
+    "Java agents, extension class paths and settings files given here run or change every Maven command, including IntelliJ importing the project.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier angegebene Java-Agents, Klassenpfade für Erweiterungen und Settings-Dateien werden bei jedem Maven-Befehl ausgeführt oder verändern ihn, auch wenn IntelliJ das Projekt importiert."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los agentes Java, las rutas de clases de extensiones y los archivos de settings indicados aquí se ejecutan en cada comando de Maven o lo modifican, incluido cuando IntelliJ importa el proyecto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les agents Java, les chemins de classes d’extension et les fichiers de réglages indiqués ici exécutent ou modifient chaque commande Maven, y compris l’importation du projet par IntelliJ."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यहाँ दिए गए Java agents, extension class paths और settings फ़ाइलें हर Maven कमांड पर चलती हैं या उसे बदलती हैं, जिसमें IntelliJ का प्रोजेक्ट import करना भी शामिल है।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここで指定された Java エージェント、拡張クラスパス、設定ファイルは、IntelliJ によるプロジェクトのインポートを含め、すべての Maven コマンドで実行されるか、その動作を変えます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기에 지정된 Java 에이전트, 확장 클래스 경로 및 설정 파일은 IntelliJ의 프로젝트 가져오기를 포함해 모든 Maven 명령에서 실행되거나 동작을 바꿉니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os agentes Java, class paths de extensões e arquivos de settings indicados aqui são executados em todo comando do Maven ou o alteram, inclusive quando o IntelliJ importa o projeto."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Указані тут Java-агенти, шляхи класів розширень і файли налаштувань виконуються з кожною командою Maven або змінюють її, зокрема під час імпорту проєкту в IntelliJ."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这里指定的 Java agent、扩展类路径和设置文件会运行或改变每条 Maven 命令，包括 IntelliJ 导入项目时。"
+          }
+        }
+      }
+    },
     "Java class": {
       "localizations": {
         "de": {
@@ -43802,7 +44486,64 @@
         }
       }
     },
-    "Loads extra code or settings into every Maven run": {},
+    "Loads extra code or settings into every Maven run": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lädt bei jedem Maven-Lauf zusätzlichen Code oder Einstellungen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga código o ajustes adicionales en cada ejecución de Maven"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charge du code ou des réglages supplémentaires à chaque exécution de Maven"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हर Maven run में अतिरिक्त कोड या सेटिंग्ज़ लोड करता है"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべての Maven 実行に追加のコードや設定を読み込みます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 Maven 실행에 추가 코드나 설정을 불러옴"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carrega código ou configurações extras em toda execução do Maven"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завантажує додатковий код або налаштування в кожен запуск Maven"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向每次 Maven 运行加载额外的代码或设置"
+          }
+        }
+      }
+    },
     "Local headers no central entry points at (seen only by streaming tools):": {
       "localizations": {
         "de": {
@@ -45369,8 +46110,122 @@
         }
       }
     },
-    "Maven downloaded from %@": {},
-    "Maven settings that load code (.mvn)": {},
+    "Maven downloaded from %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maven wird von %@ heruntergeladen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maven se descarga desde %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maven téléchargé depuis %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maven %@ से डाउनलोड होता है"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ からダウンロードされる Maven"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@에서 다운로드한 Maven"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maven baixado de %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maven завантажується з %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从 %@ 下载的 Maven"
+          }
+        }
+      }
+    },
+    "Maven settings that load code (.mvn)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maven-Einstellungen, die Code laden (.mvn)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes de Maven que cargan código (.mvn)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages Maven qui chargent du code (.mvn)"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कोड लोड करने वाली Maven सेटिंग्ज़ (.mvn)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コードを読み込む Maven の設定（.mvn）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "코드를 불러오는 Maven 설정(.mvn)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurações do Maven que carregam código (.mvn)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Налаштування Maven, що завантажують код (.mvn)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会加载代码的 Maven 设置（.mvn）"
+          }
+        }
+      }
+    },
     "Mentions crypto wallets": {
       "localizations": {
         "de": {
@@ -51762,7 +52617,64 @@
         }
       }
     },
-    "Opening a Rust project in VS Code runs its build.rs and code-generating macros (the Rust extension checks the project by itself), and opening a Gradle project in IntelliJ or Android Studio runs its build scripts. VS Code's Ruby LSP runs bundle install (the Gemfile is Ruby code), ElixirLS compiles mix.exs, and C# Dev Kit, Rider and Visual Studio run MSBuild targets from .csproj and Directory.Build files. That is the project's own code, running before you have chosen to run anything — even with .vscode and .idea removed.": {},
+    "Opening a Rust project in VS Code runs its build.rs and code-generating macros (the Rust extension checks the project by itself), and opening a Gradle project in IntelliJ or Android Studio runs its build scripts. VS Code's Ruby LSP runs bundle install (the Gemfile is Ruby code), ElixirLS compiles mix.exs, and C# Dev Kit, Rider and Visual Studio run MSBuild targets from .csproj and Directory.Build files. That is the project's own code, running before you have chosen to run anything — even with .vscode and .idea removed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn du ein Rust-Projekt in VS Code öffnest, laufen seine build.rs und seine codeerzeugenden Makros (die Rust-Erweiterung prüft das Projekt von selbst), und wenn du ein Gradle-Projekt in IntelliJ oder Android Studio öffnest, laufen seine Build-Skripte. Ruby LSP in VS Code führt bundle install aus (das Gemfile ist Ruby-Code), ElixirLS kompiliert mix.exs, und C# Dev Kit, Rider und Visual Studio führen MSBuild-Targets aus .csproj- und Directory.Build-Dateien aus. Das ist der eigene Code des Projekts, der läuft, bevor du dich entschieden hast, irgendetwas auszuführen – selbst wenn .vscode und .idea entfernt wurden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al abrir un proyecto de Rust en VS Code se ejecutan su build.rs y sus macros generadoras de código (la extensión de Rust comprueba el proyecto por sí sola), y al abrir un proyecto de Gradle en IntelliJ o Android Studio se ejecutan sus scripts de compilación. Ruby LSP de VS Code ejecuta bundle install (el Gemfile es código Ruby), ElixirLS compila mix.exs, y C# Dev Kit, Rider y Visual Studio ejecutan targets de MSBuild de los archivos .csproj y Directory.Build. Es código del propio proyecto, que se ejecuta antes de que hayas decidido ejecutar nada, incluso después de quitar .vscode y .idea."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir un projet Rust dans VS Code exécute son build.rs et ses macros génératrices de code (l’extension Rust vérifie le projet d’elle-même), et ouvrir un projet Gradle dans IntelliJ ou Android Studio exécute ses scripts de build. La Ruby LSP de VS Code exécute bundle install (le Gemfile est du code Ruby), ElixirLS compile mix.exs, et C# Dev Kit, Rider et Visual Studio exécutent les cibles MSBuild des fichiers .csproj et Directory.Build. C’est le code même du projet, qui s’exécute avant que vous n’ayez choisi d’exécuter quoi que ce soit — même après suppression de .vscode et .idea."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VS Code में Rust प्रोजेक्ट खोलने पर उसका build.rs और कोड बनाने वाले macros चलते हैं (Rust एक्सटेंशन अपने-आप प्रोजेक्ट की जाँच करता है), और IntelliJ या Android Studio में Gradle प्रोजेक्ट खोलने पर उसकी build scripts चलती हैं। VS Code का Ruby LSP bundle install चलाता है (Gemfile Ruby कोड है), ElixirLS mix.exs को compile करता है, और C# Dev Kit, Rider और Visual Studio .csproj तथा Directory.Build फ़ाइलों के MSBuild targets चलाते हैं। यह प्रोजेक्ट का अपना कोड है, जो आपके कुछ भी चलाने का फ़ैसला करने से पहले ही चल जाता है — .vscode और .idea हटा देने के बाद भी।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VS Code で Rust プロジェクトを開くと、build.rs とコード生成マクロが実行されます（Rust 拡張機能が自動的にプロジェクトをチェックします）。IntelliJ や Android Studio で Gradle プロジェクトを開くと、ビルドスクリプトが実行されます。VS Code の Ruby LSP は bundle install を実行し（Gemfile は Ruby コードです）、ElixirLS は mix.exs をコンパイルし、C# Dev Kit、Rider、Visual Studio は .csproj や Directory.Build ファイルの MSBuild ターゲットを実行します。これはプロジェクト自身のコードであり、あなたが何かを実行すると決める前に動きます。.vscode と .idea を削除していても同じです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VS Code에서 Rust 프로젝트를 열면 build.rs와 코드 생성 매크로가 실행되고(Rust 확장 프로그램이 스스로 프로젝트를 검사함), IntelliJ나 Android Studio에서 Gradle 프로젝트를 열면 빌드 스크립트가 실행됩니다. VS Code의 Ruby LSP는 bundle install을 실행하고(Gemfile은 Ruby 코드임), ElixirLS는 mix.exs를 컴파일하며, C# Dev Kit, Rider 및 Visual Studio는 .csproj와 Directory.Build 파일의 MSBuild 대상을 실행합니다. 이는 프로젝트 자체의 코드이며, 사용자가 무엇이든 실행하기로 선택하기 전에 실행됩니다. .vscode와 .idea를 제거해도 마찬가지입니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir um projeto Rust no VS Code executa o build.rs e as macros geradoras de código dele (a extensão de Rust verifica o projeto sozinha), e abrir um projeto Gradle no IntelliJ ou no Android Studio executa os scripts de build dele. O Ruby LSP do VS Code executa bundle install (o Gemfile é código Ruby), o ElixirLS compila o mix.exs, e C# Dev Kit, Rider e Visual Studio executam targets do MSBuild dos arquivos .csproj e Directory.Build. É o código do próprio projeto, sendo executado antes de você decidir executar qualquer coisa — mesmo com .vscode e .idea removidos."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкриття проєкту Rust у VS Code запускає його build.rs і макроси, що генерують код (розширення Rust саме перевіряє проєкт), а відкриття проєкту Gradle в IntelliJ чи Android Studio запускає його скрипти збирання. Ruby LSP для VS Code запускає bundle install (Gemfile — це код Ruby), ElixirLS компілює mix.exs, а C# Dev Kit, Rider і Visual Studio запускають цілі MSBuild із файлів .csproj і Directory.Build. Це власний код проєкту, і він виконується ще до того, як ви вирішили щось запустити, — навіть якщо .vscode та .idea видалено."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 VS Code 中打开 Rust 项目会运行其 build.rs 和代码生成宏（Rust 扩展会自行检查项目），在 IntelliJ 或 Android Studio 中打开 Gradle 项目会运行其构建脚本。VS Code 的 Ruby LSP 会运行 bundle install（Gemfile 就是 Ruby 代码），ElixirLS 会编译 mix.exs，C# Dev Kit、Rider 和 Visual Studio 会运行 .csproj 和 Directory.Build 文件中的 MSBuild 目标。这些都是项目自身的代码，在你选择运行任何内容之前就已运行——即使移除了 .vscode 和 .idea 也是如此。"
+          }
+        }
+      }
+    },
     "Opening this folder in VS Code or Cursor (and trusting it) starts a task automatically. Check what it runs.": {
       "localizations": {
         "de": {
@@ -53097,7 +54009,64 @@
         }
       }
     },
-    "Package manager that Corepack downloads and runs on the first yarn or pnpm command:": {},
+    "Package manager that Corepack downloads and runs on the first yarn or pnpm command:": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paketmanager, den Corepack beim ersten yarn- oder pnpm-Befehl herunterlädt und ausführt:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestor de paquetes que Corepack descarga y ejecuta con el primer comando yarn o pnpm:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestionnaire de paquets que Corepack télécharge et exécute à la première commande yarn ou pnpm :"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "वह package manager जिसे Corepack पहले yarn या pnpm कमांड पर डाउनलोड करके चलाता है:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最初の yarn または pnpm コマンドで Corepack がダウンロードして実行するパッケージマネージャー："
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "첫 yarn 또는 pnpm 명령에서 Corepack이 다운로드해 실행하는 패키지 관리자:"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerenciador de pacotes que o Corepack baixa e executa no primeiro comando yarn ou pnpm:"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Менеджер пакетів, який Corepack завантажує й запускає з першою командою yarn або pnpm:"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corepack 在首次执行 yarn 或 pnpm 命令时下载并运行的软件包管理器："
+          }
+        }
+      }
+    },
     "Page %lld of %lld": {
       "localizations": {
         "de": {
@@ -54612,7 +55581,64 @@
         }
       }
     },
-    "Python can run this compiled file instead of the .py source next to it, so the code you read may not be the code that runs. A project never needs to ship it; Python recreates it.": {},
+    "Python can run this compiled file instead of the .py source next to it, so the code you read may not be the code that runs. A project never needs to ship it; Python recreates it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Python kann diese kompilierte Datei anstelle der danebenliegenden .py-Quelldatei ausführen, sodass der Code, den du liest, womöglich nicht der Code ist, der läuft. Ein Projekt muss sie nie mitliefern; Python erzeugt sie neu."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Python puede ejecutar este archivo compilado en lugar del código fuente .py que tiene al lado, así que el código que lees puede no ser el que se ejecuta. Un proyecto nunca necesita incluirlo; Python lo vuelve a crear."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Python peut exécuter ce fichier compilé à la place du source .py situé à côté, de sorte que le code que vous lisez n’est peut-être pas celui qui s’exécute. Un projet n’a jamais besoin de le livrer ; Python le recrée."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Python पास रखे .py source की जगह इस compiled फ़ाइल को चला सकता है, इसलिए जो कोड आप पढ़ते हैं, हो सकता है वह चलने वाला कोड न हो। किसी प्रोजेक्ट को इसे साथ देने की कभी ज़रूरत नहीं होती; Python इसे दोबारा बना लेता है।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Python は隣にある .py ソースの代わりにこのコンパイル済みファイルを実行することがあるため、読んでいるコードが実際に実行されるコードとは限りません。プロジェクトがこれを同梱する必要はありません。Python が作り直します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Python은 옆에 있는 .py 소스 대신 이 컴파일된 파일을 실행할 수 있으므로, 읽고 있는 코드가 실제로 실행되는 코드가 아닐 수 있습니다. 프로젝트가 이 파일을 함께 배포할 필요는 전혀 없으며, Python이 다시 만듭니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Python pode executar este arquivo compilado no lugar do código-fonte .py ao lado dele, então o código que você lê pode não ser o código que é executado. Um projeto nunca precisa incluí-lo; o Python o recria."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Python може запустити цей скомпільований файл замість вихідного .py поруч із ним, тож код, який ви читаєте, може бути не тим, що виконується. Проєкту ніколи не потрібно постачати його; Python створить його знову."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Python 可能会运行这个已编译文件，而不是旁边的 .py 源代码，因此你阅读的代码可能并不是实际运行的代码。项目从来不需要附带它；Python 会重新生成它。"
+          }
+        }
+      }
+    },
     "Quit GitStrip": {
       "localizations": {
         "de": {
@@ -61435,7 +62461,64 @@
         }
       }
     },
-    "Settings that change how pnpm runs scripts or where code comes from": {},
+    "Settings that change how pnpm runs scripts or where code comes from": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen, die ändern, wie pnpm Skripte ausführt oder woher Code kommt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes que cambian cómo ejecuta pnpm los scripts o de dónde viene el código"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages qui changent la façon dont pnpm exécute les scripts ou la provenance du code"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऐसी सेटिंग्ज़ जो बदलती हैं कि pnpm scripts कैसे चलाता है या कोड कहाँ से आता है"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pnpm がスクリプトを実行する方法や、コードの取得元を変える設定"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pnpm이 스크립트를 실행하는 방식이나 코드를 가져오는 곳을 바꾸는 설정"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurações que mudam como o pnpm executa scripts ou de onde o código vem"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Налаштування, що змінюють, як pnpm запускає скрипти або звідки береться код"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改变 pnpm 运行脚本方式或代码来源的设置"
+          }
+        }
+      }
+    },
     "Settings that replace the git, shell, interpreter or package-manager binary an editor or tool runs, or load JavaScript on every package-manager command.": {
       "localizations": {
         "de": {
@@ -67286,8 +68369,122 @@
         }
       }
     },
-    "There is no install script, so npm runs node-gyp rebuild by itself — and the <!(…) commands in binding.gyp run in a shell while it does.": {},
-    "There is no install script, so npm runs node-gyp rebuild by itself, which builds this native code.": {},
+    "There is no install script, so npm runs node-gyp rebuild by itself — and the <!(…) commands in binding.gyp run in a shell while it does.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es gibt kein Installationsskript, daher führt npm von selbst node-gyp rebuild aus – und dabei laufen die <!(…)-Befehle in binding.gyp in einer Shell."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay script de instalación, así que npm ejecuta node-gyp rebuild por sí solo, y mientras lo hace los comandos <!(…) de binding.gyp se ejecutan en una shell."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il n’y a pas de script d’installation : npm exécute donc node-gyp rebuild de lui-même — et les commandes <!(…) de binding.gyp s’exécutent dans un shell pendant ce temps."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कोई install script नहीं है, इसलिए npm अपने-आप node-gyp rebuild चलाता है — और उस दौरान binding.gyp के <!(…) कमांड shell में चलते हैं।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インストールスクリプトがないため、npm は自動的に node-gyp rebuild を実行します。その間に、binding.gyp 内の <!(…) コマンドがシェルで実行されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설치 스크립트가 없으므로 npm이 스스로 node-gyp rebuild를 실행하며, 그동안 binding.gyp의 <!(…) 명령이 셸에서 실행됩니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não há script de instalação, então o npm executa node-gyp rebuild sozinho — e os comandos <!(…) do binding.gyp são executados em um shell enquanto isso."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скрипта встановлення немає, тож npm сам запускає node-gyp rebuild — і під час цього команди <!(…) у binding.gyp виконуються в оболонці."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有安装脚本，因此 npm 会自行运行 node-gyp rebuild——在此过程中，binding.gyp 中的 <!(…) 命令会在 shell 中运行。"
+          }
+        }
+      }
+    },
+    "There is no install script, so npm runs node-gyp rebuild by itself, which builds this native code.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es gibt kein Installationsskript, daher führt npm von selbst node-gyp rebuild aus, das diesen nativen Code baut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay script de instalación, así que npm ejecuta node-gyp rebuild por sí solo, lo que compila este código nativo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il n’y a pas de script d’installation : npm exécute donc node-gyp rebuild de lui-même, ce qui compile ce code natif."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कोई install script नहीं है, इसलिए npm अपने-आप node-gyp rebuild चलाता है, जो इस native कोड को build करता है।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インストールスクリプトがないため、npm は自動的に node-gyp rebuild を実行し、このネイティブコードをビルドします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설치 스크립트가 없으므로 npm이 스스로 node-gyp rebuild를 실행하여 이 네이티브 코드를 빌드합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não há script de instalação, então o npm executa node-gyp rebuild sozinho, o que compila este código nativo."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скрипта встановлення немає, тож npm сам запускає node-gyp rebuild, який збирає цей нативний код."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有安装脚本，因此 npm 会自行运行 node-gyp rebuild 来构建这段原生代码。"
+          }
+        }
+      }
+    },
     "There was a video or voice call": {
       "localizations": {
         "de": {
@@ -67694,7 +68891,64 @@
         }
       }
     },
-    "This Maven wrapper downloads Maven itself from somewhere other than Maven Central. IntelliJ and ./mvnw fetch and run whatever is there. Stripping deletes the file, so the IDE uses a Maven it trusts.": {},
+    "This Maven wrapper downloads Maven itself from somewhere other than Maven Central. IntelliJ and ./mvnw fetch and run whatever is there. Stripping deletes the file, so the IDE uses a Maven it trusts.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Maven-Wrapper lädt Maven selbst von einer anderen Quelle als Maven Central herunter. IntelliJ und ./mvnw holen und führen aus, was dort liegt. Beim Entfernen wird die Datei gelöscht, sodass die IDE ein Maven verwendet, dem sie vertraut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este wrapper de Maven descarga el propio Maven desde un sitio distinto de Maven Central. IntelliJ y ./mvnw descargan y ejecutan lo que haya allí. Al limpiar se elimina el archivo, para que el IDE use un Maven en el que confía."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce wrapper Maven télécharge Maven lui-même ailleurs que depuis Maven Central. IntelliJ et ./mvnw récupèrent et exécutent ce qui s’y trouve, quel qu’il soit. Le nettoyage supprime le fichier : l’IDE utilise alors un Maven de confiance."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह Maven wrapper ख़ुद Maven को Maven Central के अलावा कहीं और से डाउनलोड करता है। IntelliJ और ./mvnw वहाँ जो भी है उसे लाकर चलाते हैं। हटाने पर फ़ाइल डिलीट हो जाती है, इसलिए IDE उस Maven का इस्तेमाल करता है जिस पर उसे भरोसा है।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この Maven ラッパーは、Maven 本体を Maven Central 以外の場所からダウンロードします。IntelliJ と ./mvnw は、そこにあるものを何でも取得して実行します。除去するとこのファイルは削除され、IDE は信頼している Maven を使います。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Maven 래퍼는 Maven Central이 아닌 곳에서 Maven 자체를 다운로드합니다. IntelliJ와 ./mvnw는 그곳에 있는 것을 무엇이든 가져와 실행합니다. 제거하면 이 파일이 삭제되어 IDE가 신뢰하는 Maven을 사용합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este wrapper do Maven baixa o próprio Maven de um lugar que não é o Maven Central. O IntelliJ e o ./mvnw buscam e executam o que estiver lá. A remoção apaga o arquivo, para que a IDE use um Maven em que confia."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ця обгортка Maven завантажує сам Maven не з Maven Central. IntelliJ і ./mvnw завантажують і запускають усе, що там лежить. Очищення видаляє файл, тож IDE використовує Maven, якому довіряє."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 Maven 包装器从 Maven Central 以外的地方下载 Maven 本身。IntelliJ 和 ./mvnw 会获取并运行那里的任何内容。移除时会删除该文件，让 IDE 使用它信任的 Maven。"
+          }
+        }
+      }
+    },
     "This archive has entries whose names are the same, or differ only in upper/lower case or Unicode form. On a Mac they overwrite each other, and which one survives depends on the tool. The cleaned copy only contains what GitStrip extracted and checked — never extract the original with another tool.": {
       "localizations": {
         "de": {
@@ -67927,7 +69181,64 @@
         }
       }
     },
-    "This file adds Java agents or other code to every Maven run, including IntelliJ importing the project. Stripping deletes it.": {},
+    "This file adds Java agents or other code to every Maven run, including IntelliJ importing the project. Stripping deletes it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Datei fügt jedem Maven-Lauf Java-Agents oder anderen Code hinzu, auch wenn IntelliJ das Projekt importiert. Beim Entfernen wird sie gelöscht."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este archivo añade agentes Java u otro código a cada ejecución de Maven, incluido cuando IntelliJ importa el proyecto. Al limpiar se elimina."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier ajoute des agents Java ou d’autre code à chaque exécution de Maven, y compris l’importation du projet par IntelliJ. Le nettoyage le supprime."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह फ़ाइल हर Maven run में Java agents या दूसरा कोड जोड़ती है, जिसमें IntelliJ का प्रोजेक्ट import करना भी शामिल है। हटाने पर यह डिलीट हो जाती है।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このファイルは、IntelliJ によるプロジェクトのインポートを含め、すべての Maven 実行に Java エージェントなどのコードを追加します。除去すると削除されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 파일은 IntelliJ의 프로젝트 가져오기를 포함해 모든 Maven 실행에 Java 에이전트나 다른 코드를 추가합니다. 제거하면 삭제됩니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este arquivo acrescenta agentes Java ou outro código a toda execução do Maven, inclusive quando o IntelliJ importa o projeto. A remoção o apaga."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей файл додає Java-агенти або інший код до кожного запуску Maven, зокрема під час імпорту проєкту в IntelliJ. Очищення видаляє його."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此文件会向每次 Maven 运行添加 Java agent 或其他代码，包括 IntelliJ 导入项目时。移除时会将其删除。"
+          }
+        }
+      }
+    },
     "This file holds Office macros, which run code when enabled.": {
       "localizations": {
         "de": {
@@ -68630,7 +69941,64 @@
         }
       }
     },
-    "This pnpm-workspace.yaml has settings that run code or change where packages come from on every pnpm command. Stripping deletes it; put back the workspace list yourself once you have read it.": {},
+    "This pnpm-workspace.yaml has settings that run code or change where packages come from on every pnpm command. Stripping deletes it; put back the workspace list yourself once you have read it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese pnpm-workspace.yaml enthält Einstellungen, die bei jedem pnpm-Befehl Code ausführen oder ändern, woher Pakete kommen. Beim Entfernen wird sie gelöscht; trage die Workspace-Liste selbst wieder ein, nachdem du sie gelesen hast."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este pnpm-workspace.yaml tiene ajustes que ejecutan código o cambian de dónde vienen los paquetes en cada comando de pnpm. Al limpiar se elimina; vuelve a añadir tú la lista del workspace una vez que la hayas leído."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce pnpm-workspace.yaml contient des réglages qui exécutent du code ou changent la provenance des paquets à chaque commande pnpm. Le nettoyage le supprime ; rétablissez vous-même la liste des espaces de travail après l’avoir lue."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस pnpm-workspace.yaml में ऐसी सेटिंग्ज़ हैं जो हर pnpm कमांड पर कोड चलाती हैं या बदल देती हैं कि packages कहाँ से आते हैं। हटाने पर यह डिलीट हो जाती है; इसे पढ़ लेने के बाद workspace सूची ख़ुद वापस डालें।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この pnpm-workspace.yaml には、すべての pnpm コマンドでコードを実行したり、パッケージの取得元を変えたりする設定があります。除去すると削除されます。内容を確認したうえで、ワークスペースの一覧はご自身で戻してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 pnpm-workspace.yaml에는 모든 pnpm 명령에서 코드를 실행하거나 패키지를 가져오는 곳을 바꾸는 설정이 있습니다. 제거하면 삭제됩니다. 내용을 읽어 본 뒤 작업 공간 목록은 직접 다시 넣으세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este pnpm-workspace.yaml tem configurações que executam código ou mudam de onde os pacotes vêm em todo comando pnpm. A remoção o apaga; recoloque você mesmo a lista do workspace depois de lê-la."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У цьому pnpm-workspace.yaml є налаштування, які з кожною командою pnpm запускають код або змінюють, звідки беруться пакети. Очищення видаляє файл; список робочих просторів поверніть самі, коли прочитаєте його."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 pnpm-workspace.yaml 包含的设置会在每条 pnpm 命令上运行代码或改变软件包来源。移除时会将其删除；阅读之后请自行把工作区列表放回去。"
+          }
+        }
+      }
+    },
     "This project's .git is a link to %@, outside the archive. Git would use that folder's hooks and config. Stripping deletes the link.": {
       "localizations": {
         "de": {
@@ -69185,10 +70553,64 @@
     },
     "Tools follow the link, so the contents of %@ are used as %@ while looking like an ordinary file or folder. Projects have no reason to do this. Stripping deletes the link.": {
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Werkzeuge folgen dem Link, sodass der Inhalt von %@ als %@ verwendet wird, während es wie eine gewöhnliche Datei oder ein gewöhnlicher Ordner aussieht. Ein Projekt hat keinen Grund, das zu tun. Beim Entfernen wird der Link gelöscht."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "new",
             "value": "Tools follow the link, so the contents of %1$@ are used as %2$@ while looking like an ordinary file or folder. Projects have no reason to do this. Stripping deletes the link."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las herramientas siguen el enlace, así que el contenido de %@ se usa como %@ mientras parece un archivo o una carpeta normal. Los proyectos no tienen motivo para hacer esto. Al limpiar se elimina el enlace."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les outils suivent le lien : le contenu de %@ est donc utilisé comme %@ tout en ayant l’air d’un fichier ou d’un dossier ordinaire. Un projet n’a aucune raison de faire cela. Le nettoyage supprime le lien."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टूल्स लिंक का पीछा करते हैं, इसलिए %@ की सामग्री %@ के रूप में इस्तेमाल होती है, जबकि वह एक साधारण फ़ाइल या फ़ोल्डर जैसी दिखती है। प्रोजेक्ट्स के पास ऐसा करने की कोई वजह नहीं होती। हटाने पर लिंक डिलीट हो जाता है।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ツールはリンクをたどるため、普通のファイルやフォルダに見えても、%1$@ の内容が %2$@ として使われます。プロジェクトがこうする理由はありません。除去するとリンクは削除されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "도구는 링크를 따라가므로, 평범한 파일이나 폴더처럼 보이지만 %1$@의 내용이 %2$@(으)로 사용됩니다. 프로젝트가 이렇게 할 이유는 없습니다. 제거하면 링크가 삭제됩니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As ferramentas seguem o link, então o conteúdo de %@ é usado como %@ enquanto parece um arquivo ou pasta comum. Projetos não têm motivo para fazer isso. A remoção apaga o link."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Інструменти переходять за посиланням, тож вміст %@ використовується як %@, а виглядає це як звичайний файл чи папка. У проєктів немає причин так робити. Очищення видаляє посилання."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "工具会跟随链接，因此 %1$@ 的内容会被当作 %2$@ 使用，而它看起来只是一个普通的文件或文件夹。项目没有理由这样做。移除时会删除该链接。"
           }
         }
       }
@@ -71571,9 +72993,180 @@
         }
       }
     },
-    "VS Code's CMake Tools configures the project when the folder opens (it may ask first), and execute_process in CMakeLists.txt runs commands while it does": {},
-    "VS Code's ElixirLS compiles the project when the folder opens, running mix.exs and the project's macros": {},
-    "VS Code's Ruby LSP runs bundle install when the folder opens, and Bundler runs the Gemfile as Ruby code": {},
+    "VS Code's CMake Tools configures the project when the folder opens (it may ask first), and execute_process in CMakeLists.txt runs commands while it does": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CMake Tools in VS Code konfiguriert das Projekt beim Öffnen des Ordners (eventuell mit vorheriger Nachfrage), und dabei führt execute_process in CMakeLists.txt Befehle aus"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CMake Tools de VS Code configura el proyecto al abrir la carpeta (puede que pregunte antes), y mientras lo hace execute_process en CMakeLists.txt ejecuta comandos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CMake Tools de VS Code configure le projet à l’ouverture du dossier (il peut demander d’abord), et les execute_process de CMakeLists.txt exécutent alors des commandes"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VS Code का CMake Tools फ़ोल्डर खुलने पर प्रोजेक्ट को configure करता है (वह पहले पूछ सकता है), और इस दौरान CMakeLists.txt का execute_process कमांड चलाता है"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VS Code の CMake Tools はフォルダを開くとプロジェクトを構成し（先に確認する場合があります）、その際に CMakeLists.txt の execute_process がコマンドを実行します"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VS Code의 CMake Tools는 폴더가 열리면 프로젝트를 구성하며(먼저 물어볼 수 있음), 그동안 CMakeLists.txt의 execute_process가 명령을 실행합니다"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O CMake Tools do VS Code configura o projeto quando a pasta é aberta (ele pode perguntar antes), e o execute_process no CMakeLists.txt executa comandos enquanto isso"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CMake Tools для VS Code конфігурує проєкт, коли відкривається папка (може спершу запитати), і під час цього execute_process у CMakeLists.txt запускає команди"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VS Code 的 CMake Tools 会在文件夹打开时配置项目（可能会先询问），在此过程中 CMakeLists.txt 中的 execute_process 会运行命令"
+          }
+        }
+      }
+    },
+    "VS Code's ElixirLS compiles the project when the folder opens, running mix.exs and the project's macros": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ElixirLS in VS Code kompiliert das Projekt beim Öffnen des Ordners und führt dabei mix.exs und die Makros des Projekts aus"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ElixirLS de VS Code compila el proyecto al abrir la carpeta, ejecutando mix.exs y las macros del proyecto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ElixirLS de VS Code compile le projet à l’ouverture du dossier, ce qui exécute mix.exs et les macros du projet"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VS Code का ElixirLS फ़ोल्डर खुलने पर प्रोजेक्ट को compile करता है, जिससे mix.exs और प्रोजेक्ट के macros चलते हैं"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VS Code の ElixirLS はフォルダを開くとプロジェクトをコンパイルし、mix.exs とプロジェクトのマクロを実行します"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VS Code의 ElixirLS는 폴더가 열리면 프로젝트를 컴파일하여 mix.exs와 프로젝트의 매크로를 실행합니다"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O ElixirLS do VS Code compila o projeto quando a pasta é aberta, executando o mix.exs e as macros do projeto"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ElixirLS для VS Code компілює проєкт, коли відкривається папка, запускаючи mix.exs і макроси проєкту"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VS Code 的 ElixirLS 会在文件夹打开时编译项目，运行 mix.exs 和项目的宏"
+          }
+        }
+      }
+    },
+    "VS Code's Ruby LSP runs bundle install when the folder opens, and Bundler runs the Gemfile as Ruby code": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruby LSP in VS Code führt beim Öffnen des Ordners bundle install aus, und Bundler führt das Gemfile als Ruby-Code aus"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruby LSP de VS Code ejecuta bundle install al abrir la carpeta, y Bundler ejecuta el Gemfile como código Ruby"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La Ruby LSP de VS Code exécute bundle install à l’ouverture du dossier, et Bundler exécute le Gemfile comme du code Ruby"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VS Code का Ruby LSP फ़ोल्डर खुलने पर bundle install चलाता है, और Bundler Gemfile को Ruby कोड की तरह चलाता है"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VS Code の Ruby LSP はフォルダを開くと bundle install を実行し、Bundler は Gemfile を Ruby コードとして実行します"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VS Code의 Ruby LSP는 폴더가 열리면 bundle install을 실행하고, Bundler는 Gemfile을 Ruby 코드로 실행합니다"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Ruby LSP do VS Code executa bundle install quando a pasta é aberta, e o Bundler executa o Gemfile como código Ruby"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruby LSP для VS Code запускає bundle install, коли відкривається папка, а Bundler виконує Gemfile як код Ruby"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VS Code 的 Ruby LSP 会在文件夹打开时运行 bundle install，而 Bundler 会将 Gemfile 作为 Ruby 代码运行"
+          }
+        }
+      }
+    },
     "Verification": {
       "localizations": {
         "de": {
@@ -75519,7 +77112,64 @@
         }
       }
     },
-    "With Corepack, the first yarn or pnpm command downloads and runs the program at this address instead of the official release.": {},
+    "With Corepack, the first yarn or pnpm command downloads and runs the program at this address instead of the official release.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Corepack lädt der erste yarn- oder pnpm-Befehl das Programm von dieser Adresse herunter und führt es anstelle der offiziellen Version aus."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con Corepack, el primer comando yarn o pnpm descarga y ejecuta el programa de esta dirección en lugar de la versión oficial."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec Corepack, la première commande yarn ou pnpm télécharge et exécute le programme situé à cette adresse au lieu de la version officielle."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corepack के साथ, पहला yarn या pnpm कमांड आधिकारिक release की जगह इस पते वाला प्रोग्राम डाउनलोड करके चलाता है।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corepack を使うと、最初の yarn または pnpm コマンドで、公式リリースではなくこのアドレスのプログラムがダウンロードされ実行されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corepack을 사용하면 첫 yarn 또는 pnpm 명령에서 공식 릴리스 대신 이 주소의 프로그램을 다운로드해 실행합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Com o Corepack, o primeiro comando yarn ou pnpm baixa e executa o programa deste endereço em vez da versão oficial."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "З Corepack перша команда yarn або pnpm завантажує й запускає програму за цією адресою замість офіційного випуску."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启用 Corepack 时，首次执行 yarn 或 pnpm 命令会下载并运行此地址上的程序，而不是官方发行版。"
+          }
+        }
+      }
+    },
     "With automatic checks on, GitStrip also checks new folders in Downloads that look like projects and moves malicious ones to the holding area. Turning the Safari setting off is still safer.": {
       "localizations": {
         "de": {
@@ -77826,7 +79476,70 @@
         }
       }
     },
-    "a link to %@ named ": {},
+    "a link to %@ that tools will use as %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ein Link auf %1$@, den Werkzeuge verwenden als: %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "a link to %1$@ that tools will use as %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "un enlace a %1$@ que las herramientas usarán como %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "un lien vers %1$@ que les outils utiliseront comme %2$@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ का लिंक, जिसे टूल इस रूप में इस्तेमाल करेंगे: %2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ へのリンク。ツールはこれを次のものとして使います: %2$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@에 대한 링크이며, 도구가 다음으로 사용합니다: %2$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "um link para %1$@ que as ferramentas usarão como %2$@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "посилання на %1$@, яке інструменти використають як %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指向 %1$@ 的链接，工具会把它当作：%2$@"
+          }
+        }
+      }
+    },
     "a link to %@, outside the project": {
       "localizations": {
         "de": {
@@ -80440,7 +82153,64 @@
         }
       }
     },
-    "direnv and mise run shell code when you cd into the folder (once allowed). mise reads mise.toml, mise.<environment>.toml, .config/mise.toml and mise/config.toml.": {},
+    "direnv and mise run shell code when you cd into the folder (once allowed). mise reads mise.toml, mise.<environment>.toml, .config/mise.toml and mise/config.toml.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "direnv und mise führen Shell-Code aus, wenn du mit cd in den Ordner wechselst (sobald erlaubt). mise liest mise.toml, mise.<environment>.toml, .config/mise.toml und mise/config.toml."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "direnv y mise ejecutan código de shell al entrar en la carpeta con cd (una vez permitido). mise lee mise.toml, mise.<environment>.toml, .config/mise.toml y mise/config.toml."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "direnv et mise exécutent du code shell quand vous faites cd dans le dossier (une fois autorisés). mise lit mise.toml, mise.<environment>.toml, .config/mise.toml et mise/config.toml."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फ़ोल्डर में cd करने पर direnv और mise shell कोड चलाते हैं (एक बार अनुमति देने के बाद)। mise mise.toml, mise.<environment>.toml, .config/mise.toml और mise/config.toml पढ़ता है।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "direnv と mise は、フォルダに cd すると（一度許可した後は）シェルコードを実行します。mise は mise.toml、mise.<environment>.toml、.config/mise.toml、mise/config.toml を読み込みます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "direnv와 mise는 폴더로 cd하면(한번 허용한 뒤) 셸 코드를 실행합니다. mise는 mise.toml, mise.<environment>.toml, .config/mise.toml 및 mise/config.toml을 읽습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O direnv e o mise executam código de shell quando você entra na pasta com cd (depois de permitido). O mise lê mise.toml, mise.<environment>.toml, .config/mise.toml e mise/config.toml."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "direnv і mise запускають код оболонки, коли ви робите cd у папку (після дозволу). mise читає mise.toml, mise.<environment>.toml, .config/mise.toml і mise/config.toml."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当你 cd 进入文件夹时（一旦获得允许），direnv 和 mise 会运行 shell 代码。mise 会读取 mise.toml、mise.<environment>.toml、.config/mise.toml 和 mise/config.toml。"
+          }
+        }
+      }
+    },
     "double-clicking it": {
       "localizations": {
         "de": {
@@ -82819,7 +84589,64 @@
         }
       }
     },
-    "importing the project in IntelliJ, or any mvn or ./mvnw command": {},
+    "importing the project in IntelliJ, or any mvn or ./mvnw command": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import des Projekts in IntelliJ oder jeder mvn- oder ./mvnw-Befehl"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "importar el proyecto en IntelliJ, o cualquier comando mvn o ./mvnw"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "l’importation du projet dans IntelliJ, ou toute commande mvn ou ./mvnw"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IntelliJ में प्रोजेक्ट import करना, या कोई भी mvn या ./mvnw कमांड"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IntelliJ でのプロジェクトのインポート、または任意の mvn や ./mvnw コマンド"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IntelliJ에서 프로젝트를 가져오거나, 모든 mvn 또는 ./mvnw 명령"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "importar o projeto no IntelliJ, ou qualquer comando mvn ou ./mvnw"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "імпорт проєкту в IntelliJ або будь-яка команда mvn чи ./mvnw"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 IntelliJ 中导入项目，或执行任何 mvn 或 ./mvnw 命令"
+          }
+        }
+      }
+    },
     "include.path and includeIf load more settings from another file, which can contain any of the commands above.": {
       "localizations": {
         "de": {
@@ -83806,7 +85633,64 @@
         }
       }
     },
-    "not in package.json: npm adds it because binding.gyp is there": {},
+    "not in package.json: npm adds it because binding.gyp is there": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nicht in package.json: npm fügt es hinzu, weil binding.gyp vorhanden ist"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no está en package.json: npm lo añade porque existe binding.gyp"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "absent de package.json : npm l’ajoute parce que binding.gyp est présent"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package.json में नहीं है: binding.gyp मौजूद होने के कारण npm इसे जोड़ता है"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package.json には記述なし：binding.gyp があるため npm が追加します"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package.json에는 없음: binding.gyp가 있어서 npm이 추가함"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não está no package.json: o npm o acrescenta porque o binding.gyp existe"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "немає в package.json: npm додає це, бо є binding.gyp"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package.json 中没有：因为存在 binding.gyp，npm 自动添加了它"
+          }
+        }
+      }
+    },
     "not in the list": {
       "localizations": {
         "de": {
@@ -84039,7 +85923,64 @@
         }
       }
     },
-    "npm builds binding.gyp on install": {},
+    "npm builds binding.gyp on install": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "npm baut binding.gyp bei der Installation"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "npm compila binding.gyp al instalar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "npm compile binding.gyp à l’installation"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "npm install पर binding.gyp को build करता है"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "npm はインストール時に binding.gyp をビルドします"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "npm은 설치 시 binding.gyp를 빌드함"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o npm compila o binding.gyp na instalação"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "npm збирає binding.gyp під час установлення"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "npm 在安装时构建 binding.gyp"
+          }
+        }
+      }
+    },
     "npm install can fetch typosquatted or compromised packages named in package.json.": {
       "localizations": {
         "de": {
@@ -84156,7 +86097,64 @@
         }
       }
     },
-    "npm install, then git commit or push": {},
+    "npm install, then git commit or push": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "npm install, dann git commit oder push"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "npm install y después git commit o push"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "npm install, puis git commit ou push"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "npm install, फिर git commit या push"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "npm install の後の git commit または push"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "npm install 후 git commit 또는 push"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "npm install e depois git commit ou push"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "npm install, потім git commit або push"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "npm install，然后 git commit 或 push"
+          }
+        }
+      }
+    },
     "npm install, yarn or pnpm install": {
       "localizations": {
         "de": {
@@ -84621,7 +86619,64 @@
         }
       }
     },
-    "opening the folder in Neovim, Vim or Emacs (once trusted, or with exrc on)": {},
+    "opening the folder in Neovim, Vim or Emacs (once trusted, or with exrc on)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnen des Ordners in Neovim, Vim oder Emacs (sobald du ihm vertraust oder wenn exrc aktiviert ist)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "abrir la carpeta en Neovim, Vim o Emacs (una vez que confíes en ella, o con exrc activado)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "l’ouverture du dossier dans Neovim, Vim ou Emacs (une fois la confiance accordée, ou avec exrc activé)"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neovim, Vim या Emacs में फ़ोल्डर खोलना (भरोसा कर लेने पर, या exrc चालू होने पर)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neovim、Vim、Emacs でフォルダを開いたとき（信頼した後、または exrc が有効な場合）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neovim, Vim 또는 Emacs에서 폴더 열기(한번 신뢰했거나 exrc가 켜져 있을 때)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "abrir a pasta no Neovim, Vim ou Emacs (depois que você confiar nela, ou com exrc ativado)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "відкриття папки в Neovim, Vim чи Emacs (коли ви їй довірилися або ввімкнено exrc)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Neovim、Vim 或 Emacs 中打开文件夹（一旦信任，或启用了 exrc）"
+          }
+        }
+      }
+    },
     "opening the folder in VS Code (Rust) or IntelliJ / Android Studio (Gradle), once you trust it": {
       "extractionState": "stale",
       "localizations": {
@@ -84681,7 +86736,64 @@
         }
       }
     },
-    "opening the folder in VS Code (Rust, Ruby, Elixir, C#), IntelliJ / Android Studio (Gradle) or Rider, once you trust it": {},
+    "opening the folder in VS Code (Rust, Ruby, Elixir, C#), IntelliJ / Android Studio (Gradle) or Rider, once you trust it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnen des Ordners in VS Code (Rust, Ruby, Elixir, C#), IntelliJ / Android Studio (Gradle) oder Rider, sobald du ihm vertraust"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "abrir la carpeta en VS Code (Rust, Ruby, Elixir, C#), IntelliJ / Android Studio (Gradle) o Rider, una vez que confíes en ella"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "l’ouverture du dossier dans VS Code (Rust, Ruby, Elixir, C#), IntelliJ / Android Studio (Gradle) ou Rider, une fois que vous lui faites confiance"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VS Code (Rust, Ruby, Elixir, C#), IntelliJ / Android Studio (Gradle) या Rider में फ़ोल्डर खोलना, जब आप उस पर भरोसा कर दें"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VS Code（Rust、Ruby、Elixir、C#）、IntelliJ／Android Studio（Gradle）、Rider でフォルダを開いて信頼したとき"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VS Code(Rust, Ruby, Elixir, C#), IntelliJ / Android Studio(Gradle) 또는 Rider에서 폴더를 열고 신뢰할 때"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "abrir a pasta no VS Code (Rust, Ruby, Elixir, C#), no IntelliJ / Android Studio (Gradle) ou no Rider, depois que você confiar nela"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "відкриття папки у VS Code (Rust, Ruby, Elixir, C#), IntelliJ / Android Studio (Gradle) або Rider, щойно ви їй довіритеся"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 VS Code（Rust、Ruby、Elixir、C#）、IntelliJ / Android Studio（Gradle）或 Rider 中打开文件夹，一旦你信任它"
+          }
+        }
+      }
+    },
     "opening the folder in VS Code (tasks, settings and MCP servers)": {
       "localizations": {
         "de": {
@@ -85146,7 +87258,64 @@
         }
       }
     },
-    "pnpm install and every pnpm command": {},
+    "pnpm install and every pnpm command": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pnpm install und jeder pnpm-Befehl"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pnpm install y cualquier comando de pnpm"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pnpm install et chaque commande pnpm"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pnpm install और हर pnpm कमांड"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pnpm install とすべての pnpm コマンド"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pnpm install 및 모든 pnpm 명령"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pnpm install e todo comando pnpm"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pnpm install і кожна команда pnpm"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pnpm install 和每条 pnpm 命令"
+          }
+        }
+      }
+    },
     "postCreateCommand and similar run commands, and can mount your files, when an editor offers to reopen the project in a container.": {
       "localizations": {
         "de": {
@@ -85727,7 +87896,64 @@
         }
       }
     },
-    "scriptShell and nodeOptions change every script pnpm runs; pnpmfile and configDependencies run JavaScript on install; dangerouslyAllowAllBuilds lets every dependency's install script run; a registry setting changes where packages come from.": {},
+    "scriptShell and nodeOptions change every script pnpm runs; pnpmfile and configDependencies run JavaScript on install; dangerouslyAllowAllBuilds lets every dependency's install script run; a registry setting changes where packages come from.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "scriptShell und nodeOptions verändern jedes Skript, das pnpm ausführt; pnpmfile und configDependencies führen bei der Installation JavaScript aus; dangerouslyAllowAllBuilds lässt das Installationsskript jeder Abhängigkeit laufen; eine Registry-Einstellung ändert, woher Pakete kommen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "scriptShell y nodeOptions cambian todos los scripts que ejecuta pnpm; pnpmfile y configDependencies ejecutan JavaScript al instalar; dangerouslyAllowAllBuilds permite que se ejecute el script de instalación de cada dependencia; un ajuste de registry cambia de dónde vienen los paquetes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "scriptShell et nodeOptions changent chaque script exécuté par pnpm ; pnpmfile et configDependencies exécutent du JavaScript à l’installation ; dangerouslyAllowAllBuilds laisse s’exécuter le script d’installation de chaque dépendance ; un réglage de registre change la provenance des paquets."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "scriptShell और nodeOptions pnpm की चलाई हर script को बदलते हैं; pnpmfile और configDependencies install पर JavaScript चलाते हैं; dangerouslyAllowAllBuilds हर dependency की install script को चलने देता है; registry सेटिंग बदल देती है कि packages कहाँ से आते हैं।"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "scriptShell と nodeOptions は pnpm が実行するすべてのスクリプトを変えます。pnpmfile と configDependencies はインストール時に JavaScript を実行します。dangerouslyAllowAllBuilds はすべての依存関係のインストールスクリプトの実行を許可します。registry の設定はパッケージの取得元を変えます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "scriptShell과 nodeOptions는 pnpm이 실행하는 모든 스크립트를 바꿉니다. pnpmfile과 configDependencies는 설치 시 JavaScript를 실행합니다. dangerouslyAllowAllBuilds는 모든 종속성의 설치 스크립트 실행을 허용합니다. registry 설정은 패키지를 가져오는 곳을 바꿉니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "scriptShell e nodeOptions alteram todo script que o pnpm executa; pnpmfile e configDependencies executam JavaScript na instalação; dangerouslyAllowAllBuilds permite que o script de instalação de toda dependência seja executado; uma configuração de registry muda de onde os pacotes vêm."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "scriptShell і nodeOptions змінюють кожен скрипт, який запускає pnpm; pnpmfile і configDependencies запускають JavaScript під час установлення; dangerouslyAllowAllBuilds дозволяє запускати скрипт установлення кожної залежності; налаштування реєстру змінює, звідки беруться пакети."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "scriptShell 和 nodeOptions 会改变 pnpm 运行的每个脚本；pnpmfile 和 configDependencies 会在安装时运行 JavaScript；dangerouslyAllowAllBuilds 允许每个依赖项的安装脚本运行；registry 设置会改变软件包来源。"
+          }
+        }
+      }
+    },
     "server side: after someone pushes to this repository": {
       "localizations": {
         "de": {

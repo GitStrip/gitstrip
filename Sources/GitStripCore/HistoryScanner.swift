@@ -533,7 +533,7 @@ public enum HistoryScanner {
                 let target = String(decoding: object.data, as: UTF8.self)
                 // A link named like a tool folder (.vscode -> docs/cfg) makes what it points at live.
                 if let (reason, severity) = Session.folderRule(name) {
-                    return Item(path: name, reason: loc("a link to \(target) named ") + reason, severity: max(severity, .high))
+                    return Item(path: name, reason: loc("a link to \(target) that tools will use as \(reason)"), severity: max(severity, .high))
                 }
                 if Session.linkEscapes(target, depth: depth) {
                     let secret = Heuristics.analyse(target).contains { $0.ruleID == "credentials" }
