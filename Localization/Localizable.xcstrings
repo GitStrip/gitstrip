@@ -7642,6 +7642,7 @@
         }
       }
     },
+    "(read by node-gyp on install)": {},
     "(the folder is empty today — anything put there later would run)": {
       "localizations": {
         "de": {
@@ -8752,6 +8753,7 @@
         }
       }
     },
+    ".mvn/wrapper/maven-wrapper.properties says where to download Maven itself, and .mvn/jvm.config and maven.config add options to every Maven run — including Java agents, which run any code. IntelliJ reads them when it imports the project, and so does ./mvnw.": {},
     "/JavaScript, /OpenAction, /AA, /Launch, /EmbeddedFile, /RichMedia and /XFA let a PDF run script, open programs or carry hidden files.": {
       "localizations": {
         "de": {
@@ -9854,6 +9856,7 @@
         }
       }
     },
+    "A hook manager installs these as git hooks when the dependencies are installed; git then runs them on commit or push.": {},
     "A hooked repository can be hidden in a zip inside a tar inside a 7z, or in a file renamed to look like data.": {
       "localizations": {
         "de": {
@@ -10846,6 +10849,7 @@
         }
       }
     },
+    "A wrapper that downloads Maven from anywhere but https://repo.maven.apache.org/maven2/, and a jvm.config or maven.config that adds Java agents, extension class paths or settings files, are deleted from the cleaned copy.": {},
     "A wrapper whose distributionUrl is not https://services.gradle.org/distributions/ is deleted from the cleaned copy; the IDE then uses a Gradle it trusts.": {
       "localizations": {
         "de": {
@@ -16084,6 +16088,7 @@
         }
       }
     },
+    "C# Dev Kit, Rider and Visual Studio run MSBuild targets from these project files when they load the project": {},
     "Calls": {
       "localizations": {
         "de": {
@@ -20266,6 +20271,7 @@
         }
       }
     },
+    "Compiled Python (.%@)": {},
     "Compiled program (%@)": {
       "localizations": {
         "de": {
@@ -25268,6 +25274,7 @@
         }
       }
     },
+    "Downloads the package manager from %@": {},
     "Drag over part of the screen, or press Space and click a window": {
       "localizations": {
         "de": {
@@ -30050,6 +30057,7 @@
       }
     },
     "Fleet, Zed, Nova and Sublime project files can define tasks and tool paths.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -30107,6 +30115,7 @@
         }
       }
     },
+    "Fleet, Zed, Nova, Helix and Sublime project files can define tasks and tool paths, and Neovim (.nvim.lua, .exrc, .lazy.lua) and Emacs (.dir-locals.el) run project files as code once trusted.": {},
     "FlexibleFerret (2025–26) installer script": {
       "localizations": {
         "de": {
@@ -33019,6 +33028,8 @@
         }
       }
     },
+    "Git hooks defined in package.json": {},
+    "Git hooks defined in package.json (%@) — installed by the hook manager when the dependencies are installed, then run by git:": {},
     "Git is not installed on this Mac, so GitStrip could not read this repository's other branches, tags and stashes.": {
       "localizations": {
         "de": {
@@ -36861,6 +36872,7 @@
         }
       }
     },
+    "Hidden behind a link to %@": {},
     "Hidden data begins at byte %lld (SHA-256 %@).\nReadable strings in it:\n%@": {
       "localizations": {
         "de": {
@@ -41450,6 +41462,7 @@
         }
       }
     },
+    "Java agents, extension class paths and settings files given here run or change every Maven command, including IntelliJ importing the project.": {},
     "Java class": {
       "localizations": {
         "de": {
@@ -43789,6 +43802,7 @@
         }
       }
     },
+    "Loads extra code or settings into every Maven run": {},
     "Local headers no central entry points at (seen only by streaming tools):": {
       "localizations": {
         "de": {
@@ -45355,6 +45369,8 @@
         }
       }
     },
+    "Maven downloaded from %@": {},
+    "Maven settings that load code (.mvn)": {},
     "Mentions crypto wallets": {
       "localizations": {
         "de": {
@@ -51688,6 +51704,7 @@
       }
     },
     "Opening a Rust project in VS Code runs its build.rs and code-generating macros (the Rust extension checks the project by itself), and opening a Gradle project in IntelliJ or Android Studio runs its build scripts. That is the project's own code, running before you have chosen to run anything — even with .vscode and .idea removed.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -51745,6 +51762,7 @@
         }
       }
     },
+    "Opening a Rust project in VS Code runs its build.rs and code-generating macros (the Rust extension checks the project by itself), and opening a Gradle project in IntelliJ or Android Studio runs its build scripts. VS Code's Ruby LSP runs bundle install (the Gemfile is Ruby code), ElixirLS compiles mix.exs, and C# Dev Kit, Rider and Visual Studio run MSBuild targets from .csproj and Directory.Build files. That is the project's own code, running before you have chosen to run anything — even with .vscode and .idea removed.": {},
     "Opening this folder in VS Code or Cursor (and trusting it) starts a task automatically. Check what it runs.": {
       "localizations": {
         "de": {
@@ -53079,6 +53097,7 @@
         }
       }
     },
+    "Package manager that Corepack downloads and runs on the first yarn or pnpm command:": {},
     "Page %lld of %lld": {
       "localizations": {
         "de": {
@@ -54593,6 +54612,7 @@
         }
       }
     },
+    "Python can run this compiled file instead of the .py source next to it, so the code you read may not be the code that runs. A project never needs to ship it; Python recreates it.": {},
     "Quit GitStrip": {
       "localizations": {
         "de": {
@@ -61415,6 +61435,7 @@
         }
       }
     },
+    "Settings that change how pnpm runs scripts or where code comes from": {},
     "Settings that replace the git, shell, interpreter or package-manager binary an editor or tool runs, or load JavaScript on every package-manager command.": {
       "localizations": {
         "de": {
@@ -67265,6 +67286,8 @@
         }
       }
     },
+    "There is no install script, so npm runs node-gyp rebuild by itself — and the <!(…) commands in binding.gyp run in a shell while it does.": {},
+    "There is no install script, so npm runs node-gyp rebuild by itself, which builds this native code.": {},
     "There was a video or voice call": {
       "localizations": {
         "de": {
@@ -67671,6 +67694,7 @@
         }
       }
     },
+    "This Maven wrapper downloads Maven itself from somewhere other than Maven Central. IntelliJ and ./mvnw fetch and run whatever is there. Stripping deletes the file, so the IDE uses a Maven it trusts.": {},
     "This archive has entries whose names are the same, or differ only in upper/lower case or Unicode form. On a Mac they overwrite each other, and which one survives depends on the tool. The cleaned copy only contains what GitStrip extracted and checked — never extract the original with another tool.": {
       "localizations": {
         "de": {
@@ -67903,6 +67927,7 @@
         }
       }
     },
+    "This file adds Java agents or other code to every Maven run, including IntelliJ importing the project. Stripping deletes it.": {},
     "This file holds Office macros, which run code when enabled.": {
       "localizations": {
         "de": {
@@ -68605,6 +68630,7 @@
         }
       }
     },
+    "This pnpm-workspace.yaml has settings that run code or change where packages come from on every pnpm command. Stripping deletes it; put back the workspace list yourself once you have read it.": {},
     "This project's .git is a link to %@, outside the archive. Git would use that folder's hooks and config. Stripping deletes the link.": {
       "localizations": {
         "de": {
@@ -69153,6 +69179,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "此 zip 列出的文件取决于工具读取的是它的哪一部分。"
+          }
+        }
+      }
+    },
+    "Tools follow the link, so the contents of %@ are used as %@ while looking like an ordinary file or folder. Projects have no reason to do this. Stripping deletes the link.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Tools follow the link, so the contents of %1$@ are used as %2$@ while looking like an ordinary file or folder. Projects have no reason to do this. Stripping deletes the link."
           }
         }
       }
@@ -71535,6 +71571,9 @@
         }
       }
     },
+    "VS Code's CMake Tools configures the project when the folder opens (it may ask first), and execute_process in CMakeLists.txt runs commands while it does": {},
+    "VS Code's ElixirLS compiles the project when the folder opens, running mix.exs and the project's macros": {},
+    "VS Code's Ruby LSP runs bundle install when the folder opens, and Bundler runs the Gemfile as Ruby code": {},
     "Verification": {
       "localizations": {
         "de": {
@@ -75480,6 +75519,7 @@
         }
       }
     },
+    "With Corepack, the first yarn or pnpm command downloads and runs the program at this address instead of the official release.": {},
     "With automatic checks on, GitStrip also checks new folders in Downloads that look like projects and moves malicious ones to the holding area. Turning the Safari setting off is still safer.": {
       "localizations": {
         "de": {
@@ -77786,6 +77826,7 @@
         }
       }
     },
+    "a link to %@ named ": {},
     "a link to %@, outside the project": {
       "localizations": {
         "de": {
@@ -80341,6 +80382,7 @@
       }
     },
     "direnv and mise run shell code when you cd into the folder (once allowed).": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -80398,6 +80440,7 @@
         }
       }
     },
+    "direnv and mise run shell code when you cd into the folder (once allowed). mise reads mise.toml, mise.<environment>.toml, .config/mise.toml and mise/config.toml.": {},
     "double-clicking it": {
       "localizations": {
         "de": {
@@ -82776,6 +82819,7 @@
         }
       }
     },
+    "importing the project in IntelliJ, or any mvn or ./mvnw command": {},
     "include.path and includeIf load more settings from another file, which can contain any of the commands above.": {
       "localizations": {
         "de": {
@@ -83762,6 +83806,7 @@
         }
       }
     },
+    "not in package.json: npm adds it because binding.gyp is there": {},
     "not in the list": {
       "localizations": {
         "de": {
@@ -83994,6 +84039,7 @@
         }
       }
     },
+    "npm builds binding.gyp on install": {},
     "npm install can fetch typosquatted or compromised packages named in package.json.": {
       "localizations": {
         "de": {
@@ -84110,6 +84156,7 @@
         }
       }
     },
+    "npm install, then git commit or push": {},
     "npm install, yarn or pnpm install": {
       "localizations": {
         "de": {
@@ -84574,7 +84621,9 @@
         }
       }
     },
+    "opening the folder in Neovim, Vim or Emacs (once trusted, or with exrc on)": {},
     "opening the folder in VS Code (Rust) or IntelliJ / Android Studio (Gradle), once you trust it": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -84632,6 +84681,7 @@
         }
       }
     },
+    "opening the folder in VS Code (Rust, Ruby, Elixir, C#), IntelliJ / Android Studio (Gradle) or Rider, once you trust it": {},
     "opening the folder in VS Code (tasks, settings and MCP servers)": {
       "localizations": {
         "de": {
@@ -85096,6 +85146,7 @@
         }
       }
     },
+    "pnpm install and every pnpm command": {},
     "postCreateCommand and similar run commands, and can mount your files, when an editor offers to reopen the project in a container.": {
       "localizations": {
         "de": {
@@ -85676,6 +85727,7 @@
         }
       }
     },
+    "scriptShell and nodeOptions change every script pnpm runs; pnpmfile and configDependencies run JavaScript on install; dangerouslyAllowAllBuilds lets every dependency's install script run; a registry setting changes where packages come from.": {},
     "server side: after someone pushes to this repository": {
       "localizations": {
         "de": {
