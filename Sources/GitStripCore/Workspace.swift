@@ -91,6 +91,19 @@ public final class Workspace: @unchecked Sendable {
 
     deinit { cleanUp() }
 
+    /// The single folder that holds everything at the top of the scan, as most archives (and a
+    /// downloaded repository) have, ignoring `__MACOSX` and `.DS_Store`; nil when there is none, as in
+    /// a repository checkout. Allow entries and skipped paths may leave out this folder, and only it.
+    public var topFolder: String? {
+        guard let root = layers.first?.root,
+              let names = try? fm.contentsOfDirectory(atPath: root.path) else { return nil }
+        let kept = names.filter { $0 != "__MACOSX" && $0 != ".DS_Store" }
+        guard kept.count == 1, let only = kept.first,
+              let values = try? root.appendingPathComponent(only).resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey]),
+              values.isDirectory == true, values.isSymbolicLink != true else { return nil }
+        return only
+    }
+
     /// Whether an archive refused for its size looks made to be refused, so that the person opens it
     /// another way: over the limits that apply even to files opened by hand, or expanding more than
     /// 100 times its size, which filler (zeros, repeated text) does and real projects do not.

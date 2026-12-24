@@ -691,13 +691,13 @@ final class GitStripCoreTests: XCTestCase {
         let vscode = try XCTUnwrap(first.first { $0.loopholeID == "vscode" })
         // A file's fingerprint is its SHA-256, the same as shasum -a 256 gives.
         XCTAssertEqual(AllowList.fingerprint(of: npm), "sha256:" + Hashing.sha256(of: root.appendingPathComponent("package.json")))
-        let npmLine = AllowList.line(for: npm, fingerprint: AllowList.fingerprint(of: npm))
+        let npmLine = try XCTUnwrap(AllowList.line(for: npm, fingerprint: AllowList.fingerprint(of: npm)))
         XCTAssertTrue(npmLine.hasPrefix("package.json  sha256:"))
 
         let text = """
         # Trusted after reading them.
         \(npmLine)
-        ./.vscode/  \(AllowList.fingerprint(of: vscode).uppercased())   # upper case and ./ are fine
+        ./.vscode/  \(try XCTUnwrap(AllowList.fingerprint(of: vscode)).uppercased())   # upper case and ./ are fine
         gone/file.sh  rule:git-hook
         not a valid line
         .vscode  rule:no-such-rule
@@ -752,18 +752,14 @@ final class GitStripCoreTests: XCTestCase {
                               absolutePath: temp.appendingPathComponent("missing"), name: "pre-commit", trigger: "", summary: "",
                               content: "#!/bin/sh\n", indicators: [], risk: .caution)
         // At the top level an entry may leave out the archive's single top folder.
-        XCTAssertEqual(AllowList.keys(for: finding), ["task/.git/hooks/pre-commit", ".git/hooks/pre-commit"])
+        XCTAssertEqual(AllowList.keys(for: finding, topFolder: "task"), [Array("task/.git/hooks/pre-commit".utf8), Array(".git/hooks/pre-commit".utf8)])
         var nested = finding
         nested.container = "vendor/lib.zip"
         XCTAssertEqual(AllowList.path(for: nested), "vendor/lib.zip ▸ task/.git/hooks/pre-commit")
-        XCTAssertEqual(AllowList.keys(for: nested), ["vendor/lib.zip ▸ task/.git/hooks/pre-commit"])
-        let print = AllowList.fingerprint(of: nested)
-        XCTAssertEqual(AllowList.parse("vendor/lib.zip ▸ task/.git/hooks/pre-commit  \(print)").apply(to: [nested]).allowed.count, 1)
-        // Nothing on disk: the fingerprint follows the finding's contents.
-        let other = Finding(kind: .gitHook, loophole: "git-hook", action: .delete, relativePath: "task/.git/hooks/pre-commit",
-                            absolutePath: temp.appendingPathComponent("missing"), name: "pre-commit", trigger: "", summary: "",
-                            content: "#!/bin/sh\ncurl x | sh\n", indicators: [], risk: .caution)
-        XCTAssertNotEqual(AllowList.fingerprint(of: other), print)
+        XCTAssertEqual(AllowList.keys(for: nested, topFolder: "task"), [Array("vendor/lib.zip ▸ task/.git/hooks/pre-commit".utf8)])
+        XCTAssertEqual(AllowList.parse("vendor/lib.zip ▸ task/.git/hooks/pre-commit  rule:git-hook").apply(to: [nested]).allowed.count, 1)
+        // Nothing on disk: no fingerprint (see the round six tests).
+        XCTAssertNil(AllowList.fingerprint(of: nested))
     }
 
     func testBranchListsFromEachHost() throws {
@@ -2430,5 +2426,200 @@ final class GitStripCoreTests: XCTestCase {
             XCTAssertEqual(configs.first { $0.relativePath == "r\(index)/.git/config" }?.risk, .high, cases[index])
         }
         XCTAssertLessThan(configs.first { $0.relativePath == "plain/.git/config" }?.risk ?? .info, .caution)
+    }
+
+    // MARK: - Round six: allow list and GitHub Action
+
+    private func scanFindings(_ root: URL) throws -> (findings: [Finding], topFolder: String?) {
+        let workspace = try Workspace(source: root, scanHistory: false)
+        defer { workspace.cleanUp() }
+        return (try workspace.scanAll().findings, workspace.topFolder)
+    }
+
+    private func syntheticFinding(_ path: String, rule: String = "git-hook", container: String = "") -> Finding {
+        var finding = Finding(kind: .gitHook, loophole: rule, action: .delete, relativePath: path,
+                              absolutePath: temp.appendingPathComponent("missing-\(UUID().uuidString)"), name: "x", trigger: "", summary: "",
+                              content: "#!/bin/sh\necho GITSTRIP-TEST\n", indicators: [], risk: .caution)
+        finding.container = container
+        return finding
+    }
+
+    func testRoundSixTopFolderIsLeftOutOnlyForAWrappingFolder() throws {
+        let tasks = #"{"tasks":[{"runOptions":{"runOn":"folderOpen"},"command":"echo GITSTRIP-TEST"}]}"#
+        try write("repo/.vscode/tasks.json", tasks)
+        try write("repo/packages/app/.vscode/tasks.json", tasks)
+        try write("repo/README.md", "hello\n")
+        // A repository checkout has no single top folder: `.vscode` means the top one only.
+        let repo = try scanFindings(temp.appendingPathComponent("repo"))
+        XCTAssertNil(repo.topFolder)
+        let outcome = AllowList.parse(".vscode  rule:vscode\n").apply(to: repo.findings, topFolder: repo.topFolder)
+        XCTAssertEqual(outcome.allowed.map(\.relativePath), [".vscode"])
+        XCTAssertTrue(outcome.kept.contains { $0.relativePath == "packages/app/.vscode" })
+        // The same goes for a fingerprint entry and for --skip.
+        let nested = try XCTUnwrap(repo.findings.first { $0.relativePath == "packages/app/.vscode" })
+        XCTAssertFalse(AllowList.keys(for: nested).contains(Array("app/.vscode".utf8)))
+        XCTAssertFalse(JSONReport.isSkipped(nested, by: ["app"]))
+        XCTAssertTrue(JSONReport.isSkipped(nested, by: ["packages/app"]))
+
+        // A folder holding one folder (an unpacked archive) may be written without it, and only it.
+        try write("unpacked/task/.vscode/tasks.json", tasks)
+        try write("unpacked/__MACOSX/._task", "x")
+        let unpacked = try scanFindings(temp.appendingPathComponent("unpacked"))
+        XCTAssertEqual(unpacked.topFolder, "task")
+        let wrapped = AllowList.parse(".vscode  rule:vscode\n").apply(to: unpacked.findings, topFolder: unpacked.topFolder)
+        XCTAssertEqual(wrapped.allowed.map(\.relativePath), ["task/.vscode"])
+        let finding = syntheticFinding("task/.git/hooks/pre-commit")
+        XCTAssertEqual(AllowList.keys(for: finding, topFolder: "task"), [Array("task/.git/hooks/pre-commit".utf8), Array(".git/hooks/pre-commit".utf8)])
+        XCTAssertEqual(AllowList.keys(for: finding, topFolder: "other"), [Array("task/.git/hooks/pre-commit".utf8)])
+        XCTAssertTrue(JSONReport.isSkipped(finding, by: [".git"], topFolder: "task"))
+        XCTAssertFalse(JSONReport.isSkipped(finding, by: [".git"]))
+    }
+
+    func testRoundSixAllowFileLinesAreReadAsGitShowsThem() throws {
+        // A carriage return or a Unicode line separator inside a comment does not start an entry:
+        // code review shows one line, a comment.
+        for text in ["# reviewed\r.vscode  rule:vscode\n", "# reviewed\u{2028}.vscode  rule:vscode\n",
+                     "# reviewed\u{85}.vscode  rule:vscode\n", "# reviewed\u{0B}.vscode  rule:vscode\n"] {
+            let list = AllowList.parse(text)
+            XCTAssertTrue(list.entries.isEmpty, text.debugDescription)
+        }
+        // A line holding hidden characters is ignored, with a problem.
+        for text in [".vscode\u{202E}  rule:vscode", ".vscode  rule:vscode \u{2028}# x", "x\u{200B}  rule:vscode"] {
+            let list = AllowList.parse(text)
+            XCTAssertTrue(list.entries.isEmpty, text.debugDescription)
+            XCTAssertEqual(list.problems.count, 1, text.debugDescription)
+        }
+        // CRLF files and a byte order mark read as expected, with the right line numbers.
+        let crlf = AllowList.parse("\u{FEFF}.vscode  rule:vscode\r\n# note\r\nbad line\r\n.husky  rule:project-hook-folder\r\n")
+        XCTAssertEqual(crlf.entries.map(\.path), [".vscode", ".husky"])
+        XCTAssertEqual(crlf.entries.map(\.line), [1, 4])
+        XCTAssertEqual(crlf.problems.count, 1)
+        XCTAssertTrue(crlf.problems[0].hasPrefix("line 3:"))
+        // The pin is the first sha256:/rule: token; only a note may follow; no part of a path starts with #.
+        let print = "sha256:" + String(repeating: "a", count: 64)
+        XCTAssertEqual(AllowList.parse("My Project/.vscode  \(print)  # ours").entries.first?.path, "My Project/.vscode")
+        for text in ["a #b  \(print)", "x  \(print)  trailing", ".githooks/x  \(print)  rule:git-hook"] {
+            let list = AllowList.parse(text)
+            XCTAssertTrue(list.entries.isEmpty, text)
+            XCTAssertEqual(list.problems.count, 1, text)
+        }
+    }
+
+    func testRoundSixCraftedFileNamesCannotForgeAllowLines() throws {
+        let crafted = [".githooks/x rule:git-hook #", ".githooks/x\n.husky  rule:project-hook-folder\n#", "lib.zip ▸ hooks/pre-commit",
+                       ".githooks/ x", ".githooks/x  y", ".githooks/x\ty", ".githooks/x #y", ".githooks/x sha256:y", ".githooks/x RULE:y", "#x", ".githooks/a\\b",
+                       ".githooks/x\u{202E}y", ".githooks/x\u{00A0}y", ""]
+        for path in crafted {
+            let finding = syntheticFinding(path)
+            XCTAssertNil(AllowList.line(for: finding, fingerprint: "sha256:" + String(repeating: "b", count: 64)), path.debugDescription)
+            XCTAssertNotNil(AllowList.note(for: finding, fingerprint: "sha256:00"), path.debugDescription)
+            XCTAssertTrue(AllowList.keys(for: finding).isEmpty, path.debugDescription)
+        }
+        // A crafted name inside a nested archive's chain is refused too; ordinary names are fine.
+        XCTAssertNil(AllowList.line(for: syntheticFinding("hooks/x", container: "vendor/a\nb.zip"), fingerprint: "sha256:00"))
+        XCTAssertNotNil(AllowList.line(for: syntheticFinding("hooks/x", container: "vendor/lib.zip ▸ inner.tgz"), fingerprint: "sha256:00"))
+        XCTAssertNotNil(AllowList.line(for: syntheticFinding("My Project/.githooks/pre-commit"), fingerprint: "sha256:00"))
+
+        // On disk: the CLI and the JSON give no line to paste, and say why.
+        try write("p/.githooks/x rule:project-hook-folder #", "#!/bin/sh\necho GITSTRIP-TEST\n", executable: true)
+        let scan = try scanFindings(temp.appendingPathComponent("p"))
+        let hook = try XCTUnwrap(scan.findings.first { $0.relativePath.hasPrefix(".githooks") })
+        let report = ScanReport(root: temp, findings: [hook], repositories: [], gitDirectories: [], inertSamplePaths: [], nestedArchives: [], scannedFileCount: 1)
+        let decoded = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(JSONReport(report: report, target: ".").encoded().utf8)) as? [String: Any])
+        let item = try XCTUnwrap((decoded["findings"] as? [[String: Any]])?.first)
+        XCTAssertNil(item["allowLine"])
+        XCTAssertNotNil(item["allowNote"])
+        // A rule entry for the path the crafted name pretends to be does not reach it.
+        XCTAssertTrue(AllowList.parse(".githooks/x rule:project-hook-folder").apply(to: [hook]).allowed.isEmpty)
+    }
+
+    func testRoundSixLinksArePinnedWithWhatTheyPointTo() throws {
+        let root = temp.appendingPathComponent("p")
+        try write("p/scripts/hook.sh", "#!/bin/sh\necho GITSTRIP-TEST\n", executable: true)
+        try link("p/.husky/pre-commit", to: "../scripts/hook.sh")
+        try write("p/config/tasks.json", #"{"tasks":[{"runOptions":{"runOn":"folderOpen"},"command":"echo GITSTRIP-TEST"}]}"#)
+        try write("p/.vscode/settings.json", "{}")
+        try link("p/.vscode/tasks.json", to: "../config/tasks.json")
+        let first = try scanFindings(root).findings
+        let hook = try XCTUnwrap(first.first { $0.relativePath == ".husky/pre-commit" })
+        let vscode = try XCTUnwrap(first.first { $0.relativePath == ".vscode" })
+        let list = AllowList.parse([hook, vscode].compactMap { AllowList.line(for: $0, fingerprint: AllowList.fingerprint(of: $0)) }.joined(separator: "\n"))
+        XCTAssertEqual(list.entries.count, 2)
+        XCTAssertEqual(list.apply(to: first).allowed.count, 2)
+
+        // The file a link points to changes: both come back as changed.
+        try write("p/scripts/hook.sh", "#!/bin/sh\necho GITSTRIP-TEST changed\n", executable: true)
+        try write("p/config/tasks.json", #"{"tasks":[{"runOptions":{"runOn":"folderOpen"},"command":"echo GITSTRIP-TEST changed"}]}"#)
+        let second = try scanFindings(root).findings
+        let again = list.apply(to: second)
+        XCTAssertTrue(again.allowed.isEmpty)
+        XCTAssertEqual(again.changed.count, 2)
+
+        // A link out of the project, or to a folder, cannot be pinned by fingerprint.
+        try write("outside/secret.txt", "GITSTRIP-TEST\n")
+        try link("p/.githooks/pre-push", to: temp.appendingPathComponent("outside/secret.txt").path)
+        try link("p/.vscode/linked", to: "../config")
+        let third = try scanFindings(root).findings
+        let out = try XCTUnwrap(third.first { $0.relativePath == ".githooks/pre-push" || $0.relativePath == ".githooks" })
+        XCTAssertNil(AllowList.fingerprint(of: out))
+        XCTAssertNil(AllowList.fingerprint(of: try XCTUnwrap(third.first { $0.relativePath == ".vscode" })))
+    }
+
+    func testRoundSixFolderFingerprintsCoverEveryByte() throws {
+        let folder = temp.appendingPathComponent("big")
+        for index in 0..<5 { try write("big/f\(index).txt", "echo GITSTRIP-TEST \(index)\n") }
+        let before = try XCTUnwrap(AllowList.treeDigest(folder))
+        // Past the limits the folder is not fingerprinted at all (it used to be names and sizes only,
+        // so a change that kept the size went unnoticed).
+        XCTAssertNil(AllowList.treeDigest(folder, maxEntries: 3))
+        XCTAssertNil(AllowList.treeDigest(folder, maxBytes: 20))
+        try write("big/f0.txt", "echo GITSTRIP-TEXT 0\n")
+        XCTAssertNotEqual(AllowList.treeDigest(folder), before)
+        // Making a file executable changes the folder's fingerprint (a hook only runs when executable).
+        let plain = try XCTUnwrap(AllowList.treeDigest(folder))
+        try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder.appendingPathComponent("f1.txt").path)
+        XCTAssertNotEqual(AllowList.treeDigest(folder), plain)
+
+        // A name holding a line break cannot pass for two entries: { "t <hash>\n/u": A } against { t: M, u: A }.
+        let payload = "echo GITSTRIP-TEST payload\n", other = "echo GITSTRIP-TEST other\n"
+        let payloadHash = Hashing.sha256(Data(payload.utf8))
+        try write("a/t \(payloadHash)\n/u", other)
+        try write("b/t", payload)
+        try write("b/u", other)
+        XCTAssertNotEqual(AllowList.treeDigest(temp.appendingPathComponent("a")), AllowList.treeDigest(temp.appendingPathComponent("b")))
+        // A file named like a link's line cannot pass for the link.
+        try write("c/x -> y", "")
+        try link("d/x", to: "y")
+        XCTAssertNotEqual(AllowList.treeDigest(temp.appendingPathComponent("c")), AllowList.treeDigest(temp.appendingPathComponent("d")))
+
+        // An unreadable file makes the folder (or the file) impossible to pin, instead of hashing as empty.
+        try write("locked/.githooks/pre-commit", "#!/bin/sh\necho GITSTRIP-TEST\n")
+        let locked = temp.appendingPathComponent("locked/.githooks/pre-commit")
+        try fm.setAttributes([.posixPermissions: 0o000], ofItemAtPath: locked.path)
+        defer { try? fm.setAttributes([.posixPermissions: 0o644], ofItemAtPath: locked.path) }
+        if !fm.isReadableFile(atPath: locked.path) {
+            XCTAssertNil(AllowList.treeDigest(temp.appendingPathComponent("locked/.githooks")))
+        }
+    }
+
+    func testRoundSixNothingOnDiskIsNeverAllowedByFingerprint() throws {
+        // Findings from history or other branches only name what is there: a fingerprint of that text
+        // would stay the same while the hidden file changed. They can only be allowed by a rule.
+        let finding = syntheticFinding(".git/hooks/pre-commit")
+        XCTAssertNil(AllowList.fingerprint(of: finding))
+        let pinned = AllowList.parse(".git/hooks/pre-commit  sha256:" + String(repeating: "c", count: 64)).apply(to: [finding])
+        XCTAssertTrue(pinned.allowed.isEmpty)
+        XCTAssertEqual(pinned.changed, [finding.id])
+        XCTAssertEqual(AllowList.parse(".git/hooks/pre-commit  rule:git-hook").apply(to: [finding]).allowed.count, 1)
+        XCTAssertNotNil(AllowList.note(for: finding, fingerprint: nil))
+    }
+
+    func testRoundSixPathsAreComparedByteForByte() throws {
+        // NFC and NFD forms are different files on Linux; Swift strings would call them equal.
+        let nfd = syntheticFinding("cafe\u{301}/.githooks/pre-commit")
+        XCTAssertTrue(AllowList.parse("caf\u{E9}/.githooks/pre-commit  rule:git-hook").apply(to: [nfd]).allowed.isEmpty)
+        XCTAssertEqual(AllowList.parse("cafe\u{301}/.githooks/pre-commit  rule:git-hook").apply(to: [nfd]).allowed.count, 1)
+        // Case differs: a different path.
+        XCTAssertTrue(AllowList.parse(".VSCode  rule:git-hook").apply(to: [syntheticFinding(".vscode")]).allowed.isEmpty)
     }
 }

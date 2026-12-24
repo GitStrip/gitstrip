@@ -149,7 +149,12 @@ func printReport(_ report: ScanReport) {
             }
         }
         if allowLines || allowOutcome != nil {
-            print("      allow: \(AllowList.line(for: f, fingerprint: allowOutcome?.fingerprints[f.id] ?? AllowList.fingerprint(of: f)))")
+            let print_ = allowOutcome?.fingerprints[f.id] ?? AllowList.fingerprint(of: f)
+            if let line = AllowList.line(for: f, fingerprint: print_) {
+                print("      allow: \(line)")
+            } else if let note = AllowList.note(for: f, fingerprint: print_) {
+                print("      allow: (none) \(note)")
+            }
         }
     }
 }
@@ -168,6 +173,8 @@ do {
     let workspace = try Workspace(source: source)
     defer { workspace.cleanUp() }
     var report = try workspace.scanAll()
+    // Allow entries and skips may leave out an archive's single top folder, and only that folder.
+    let topFolder = workspace.topFolder
     if let target, target.host != .direct {
         // The scam often hinges on another branch ("now git checkout docs"), so check them all.
         print("Checking the repository's other branches…")
@@ -177,7 +184,7 @@ do {
         }))
     }
     if !skips.isEmpty {
-        let kept = report.findings.filter { !JSONReport.isSkipped($0, by: skips) }
+        let kept = report.findings.filter { !JSONReport.isSkipped($0, by: skips, topFolder: topFolder) }
         if kept.count != report.findings.count { print("Skipped \(report.findings.count - kept.count) finding(s) under: \(skips.joined(separator: ", "))") }
         report = ScanReport(root: report.root, findings: kept, repositories: report.repositories, gitDirectories: report.gitDirectories,
                             inertSamplePaths: report.inertSamplePaths, nestedArchives: report.nestedArchives, scannedFileCount: report.scannedFileCount)
@@ -190,7 +197,7 @@ do {
             exit(2)
         }
         for problem in list.problems { FileHandle.standardError.write(Data("warning: \(allowFile) \(problem)\n".utf8)) }
-        let outcome = list.apply(to: report.findings)
+        let outcome = list.apply(to: report.findings, topFolder: topFolder)
         print("Allowed \(outcome.allowed.count) finding(s) by \(allowFile).")
         for f in outcome.allowed { print("  allowed: \(f.loopholeID): \(f.location)") }
         for entry in outcome.unused { print("  unused: line \(entry.line): \(entry.path) matched nothing") }

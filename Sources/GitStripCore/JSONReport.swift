@@ -22,8 +22,10 @@ public struct JSONReport: Codable, Sendable {
         public let excerpt: String?
         /// What an allow list pins: the file's SHA-256, or a digest of a folder or link (see AllowList).
         public var fingerprint: String?
-        /// The line to add to an allow list to trust this finding as it is now.
+        /// The line to add to an allow list to trust this finding as it is now. Missing when it cannot
+        /// be allowed by fingerprint; `allowNote` then says why.
         public var allowLine: String?
+        public var allowNote: String?
         /// True when an allow list had this path with a fingerprint that no longer matches.
         public var changedSinceAllowed: Bool?
     }
@@ -97,6 +99,7 @@ public struct JSONReport: Codable, Sendable {
             let print = allow?.fingerprints[f.id] ?? AllowList.fingerprint(of: f)
             item.fingerprint = print
             item.allowLine = AllowList.line(for: f, fingerprint: print)
+            item.allowNote = AllowList.note(for: f, fingerprint: print)
             if allow?.changed.contains(f.id) == true { item.changedSinceAllowed = true }
             return item
         }
@@ -118,16 +121,19 @@ public struct JSONReport: Codable, Sendable {
     }
 
     /// Whether a finding is under one of the skipped paths. A skipped path matches whole path
-    /// components, at the top of the scan or just below its single top folder.
-    public static func isSkipped(_ finding: Finding, by skips: [String]) -> Bool {
+    /// components, at the top of the scan or just below its single top folder (`topFolder`, an
+    /// archive's wrapping folder; a folder scan of a repository has none, so `fixtures` does not also
+    /// skip `packages/app/fixtures`).
+    public static func isSkipped(_ finding: Finding, by skips: [String], topFolder: String? = nil) -> Bool {
         guard !skips.isEmpty else { return false }
         let path = finding.relativePath
-        let parts = path.split(separator: "/", omittingEmptySubsequences: true)
-        let withoutTop = parts.dropFirst().joined(separator: "/")
+        var paths = [path]
+        if let topFolder, !topFolder.isEmpty, path.hasPrefix(topFolder + "/") { paths.append(String(path.dropFirst(topFolder.count + 1))) }
         return skips.contains { raw in
-            let skip = raw.trimmingCharacters(in: CharacterSet(charactersIn: "/")).replacingOccurrences(of: "./", with: "")
+            var skip = raw.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+            while skip.hasPrefix("./") { skip.removeFirst(2) }
             guard !skip.isEmpty else { return false }
-            return [path, withoutTop].contains { $0 == skip || $0.hasPrefix(skip + "/") }
+            return paths.contains { $0 == skip || $0.hasPrefix(skip + "/") }
         }
     }
 }
