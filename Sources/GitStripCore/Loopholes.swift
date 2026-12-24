@@ -200,7 +200,7 @@ public enum LoopholeCatalogue {
                  handling: .removed, handlingDetail: loc("Deleted from the cleaned copy."),
                  severity: .caution),
         Loophole(id: "ai-assistant", group: .tooling, title: loc("AI coding assistant configuration"),
-                 risk: loc("Claude Code, Cursor, Windsurf, Continue, Gemini and Codex settings can define hooks and MCP servers that run commands, OpenHands runs .openhands/setup.sh whenever it starts work on the project, and instruction files can carry prompt injection."),
+                 risk: loc("Claude Code, Cursor, Windsurf, Continue, Gemini, Codex and GitHub Copilot settings can define hooks and MCP servers that run commands (Copilot's are in .github/hooks), OpenHands runs .openhands/setup.sh whenever it starts work on the project, and instruction files and skills (.github/instructions, .github/skills, .agents) can carry prompt injection."),
                  handling: .removed, handlingDetail: loc("Deleted from the cleaned copy."),
                  severity: .high),
         Loophole(id: "shell-env", group: .tooling, title: loc("Directory environment tools (.envrc, mise)"),

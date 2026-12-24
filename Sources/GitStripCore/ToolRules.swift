@@ -51,7 +51,7 @@ public struct ToolRule {
         ToolRule(loophole: "jetbrains", trigger: loc("opening or running the project in a JetBrains IDE"),
                  names: [".idea"], suffixes: [], isDirectory: true),
         ToolRule(loophole: "other-editors", trigger: loc("opening the project in that editor"),
-                 names: [".fleet", ".zed", ".nova", ".theia", ".kiro", ".helix"], suffixes: [], isDirectory: true),
+                 names: [".fleet", ".zed", ".nova", ".theia", ".kiro", ".helix", ".sourcekit-lsp"], suffixes: [], isDirectory: true),
         ToolRule(loophole: "devcontainer", trigger: loc("\"Reopen in Container\" — initializeCommand even runs on your Mac"),
                  names: [".devcontainer"], suffixes: [], isDirectory: true),
         ToolRule(loophole: "ai-assistant", trigger: loc("opening the project with an AI coding assistant (hooks, MCP servers, instructions)"),

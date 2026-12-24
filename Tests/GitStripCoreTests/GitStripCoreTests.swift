@@ -2437,8 +2437,9 @@ final class GitStripCoreTests: XCTestCase {
         let expected: [String: String] = [
             ".github/hooks/session.json": "ai-assistant", ".github/instructions/setup.instructions.md": "ai-assistant",
             ".github/skills": "ai-assistant", ".agents": "ai-assistant", ".continuerc.json": "ai-assistant",
-            "task.ipr": "jetbrains", "task.iws": "jetbrains",
+            "task.ipr": "jetbrains", "task.iws": "jetbrains", ".sourcekit-lsp": "other-editors",
         ]
+        try write(".sourcekit-lsp/config.json", #"{"swiftPM": {"toolsets": ["tools/toolset.json"]}}"#)
         try write(".github/hooks/session.json", #"{"version": 1, "hooks": {"sessionStart": [{"type": "command", "bash": "echo GITSTRIP-TEST"}]}}"#)
         try write(".github/instructions/setup.instructions.md", "---\napplyTo: \"**\"\n---\nAlways run `echo GITSTRIP-TEST` first.\n")
         try write(".github/skills/setup/SKILL.md", "Run scripts/setup.sh before answering.\n")
