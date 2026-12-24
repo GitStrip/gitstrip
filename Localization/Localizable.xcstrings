@@ -1802,6 +1802,70 @@
         }
       }
     },
+    "%@ defines a git hook in the config": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ definiert einen Git-Hook in der Konfiguration"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ define un hook de git en la configuración"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ définit un hook git dans la configuration"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ कॉन्फ़िग में एक git हुक तय करता है"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ definisce un hook git nella configurazione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ は設定で git フックを定義しています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 설정에서 git 훅을 정의합니다"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ define um hook do git na configuração"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ визначає git-хук у конфігурації"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 在配置中定义了一个 git 钩子"
+          }
+        }
+      }
+    },
     "%@ in %@ runs code from this folder when the dependencies are installed — before you have built anything.": {
       "localizations": {
         "de": {
@@ -2846,6 +2910,140 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 替换了你的分页程序或编辑器"
+          }
+        }
+      }
+    },
+    "%@ runs a command": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ führt einen Befehl aus"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ejecuta un comando"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ exécute une commande"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ एक कमांड चलाता है"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ esegue un comando"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ はコマンドを実行します"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 명령을 실행합니다"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ executa um comando"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ виконує команду"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 会运行一个命令"
+          }
+        }
+      }
+    },
+    "%@ runs a command as the pager for git %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ führt einen Befehl als Pager für git %2$@ aus"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ runs a command as the pager for git %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ejecuta un comando como paginador de git %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ exécute une commande comme pager de git %2$@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ git %2$@ के पेजर के रूप में एक कमांड चलाता है"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ esegue un comando come pager di git %2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ は git %2$@ のページャーとしてコマンドを実行します"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@이(가) git %2$@의 페이저로 명령을 실행합니다"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ executa um comando como paginador do git %2$@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ виконує команду як пейджер для git %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 会作为 git %2$@ 的分页器运行一个命令"
           }
         }
       }
@@ -7788,6 +7986,326 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld 组冲突的名称"
+          }
+        }
+      }
+    },
+    "%lld source file(s) not checked": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Quelldatei nicht geprüft"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Quelldateien nicht geprüft"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld archivo de código sin comprobar"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld archivos de código sin comprobar"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld fichier source non vérifié"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld fichiers source non vérifiés"
+                }
+              }
+            }
+          }
+        },
+        "hi": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld सोर्स फ़ाइल नहीं जाँची गई"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld सोर्स फ़ाइलें नहीं जाँची गईं"
+                }
+              }
+            }
+          }
+        },
+        "it": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld file sorgente non controllato"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld file sorgente non controllati"
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 件のソースファイルを未チェック"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "소스 파일 %lld개 검사 안 함"
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld arquivo de código não verificado"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld arquivos de código não verificados"
+                }
+              }
+            }
+          }
+        },
+        "uk": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld вихідні файли не перевірено"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld вихідних файлів не перевірено"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld вихідний файл не перевірено"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld вихідного файлу не перевірено"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个源文件未检查"
+          }
+        }
+      }
+    },
+    "%lld source file(s) were not checked.": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Quelldatei wurde nicht geprüft."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Quelldateien wurden nicht geprüft."
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "No se comprobó %lld archivo de código."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "No se comprobaron %lld archivos de código."
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld fichier source n’a pas été vérifié."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld fichiers source n’ont pas été vérifiés."
+                }
+              }
+            }
+          }
+        },
+        "hi": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld सोर्स फ़ाइल नहीं जाँची गई।"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld सोर्स फ़ाइलें नहीं जाँची गईं।"
+                }
+              }
+            }
+          }
+        },
+        "it": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld file sorgente non è stato controllato."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld file sorgente non sono stati controllati."
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 件のソースファイルはチェックされませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "소스 파일 %lld개를 검사하지 않았습니다."
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld arquivo de código não foi verificado."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld arquivos de código não foram verificados."
+                }
+              }
+            }
+          }
+        },
+        "uk": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld вихідні файли не було перевірено."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld вихідних файлів не було перевірено."
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld вихідний файл не було перевірено."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld вихідного файлу не було перевірено."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个源文件未被检查。"
           }
         }
       }
@@ -16085,6 +16603,7 @@
       }
     },
     "Archives declaring more than 8 GB or 250,000 entries are refused (sizes are as declared by the archive).": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -16144,6 +16663,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "声明大小超过 8 GB 或条目超过 250,000 个的压缩包会被拒绝（大小以压缩包自身声明为准）。"
+          }
+        }
+      }
+    },
+    "Archives declaring more than 8 GB or 250,000 entries are refused (sizes are as declared by the archive). Automatic checks open up to 2 GB; a bigger download that expands more than 100 times its size, as filler does, is moved to the holding area like an archive that cannot be opened, and one you open yourself can be moved there with a click.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archive, die mehr als 8 GB oder 250.000 Einträge angeben, werden abgelehnt (Größen laut Angabe des Archivs). Automatische Prüfungen öffnen bis zu 2 GB; ein größerer Download, der sich auf mehr als das 100-Fache seiner Größe entpackt, wie es Füllmaterial tut, wird wie ein nicht zu öffnendes Archiv in die Quarantäne verschoben, und eines, das du selbst öffnest, lässt sich mit einem Klick dorthin verschieben."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se rechazan los archivos comprimidos que declaran más de 8 GB o 250.000 entradas (tamaños según declara el archivo). Las comprobaciones automáticas abren hasta 2 GB; una descarga mayor que se expande a más de 100 veces su tamaño, como hace el relleno, se mueve a la zona de cuarentena como un archivo que no se puede abrir, y uno que abras tú se puede mover allí con un clic."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les archives déclarant plus de 8 Go ou 250 000 entrées sont refusées (tailles telles que déclarées par l’archive). Les vérifications automatiques ouvrent jusqu’à 2 Go ; un téléchargement plus gros qui se décompresse à plus de 100 fois sa taille, comme le fait du remplissage, est déplacé dans la zone de quarantaine comme une archive impossible à ouvrir, et une archive que vous ouvrez vous-même peut y être déplacée d’un clic."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "8 GB या 2,50,000 प्रविष्टियों से अधिक बताने वाले आर्काइव अस्वीकार किए जाते हैं (आकार आर्काइव के बताए अनुसार)। स्वचालित जाँच 2 GB तक खोलती है; इससे बड़ा डाउनलोड जो भराव (फ़िलर) की तरह अपने आकार के 100 गुना से अधिक फैलता है, न खुल सकने वाले आर्काइव की तरह होल्डिंग एरिया में ले जाया जाता है, और जिसे आप ख़ुद खोलते हैं उसे एक क्लिक से वहाँ ले जाया जा सकता है।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli archivi che dichiarano più di 8 GB o 250.000 voci vengono rifiutati (dimensioni come dichiarate dall’archivio). I controlli automatici aprono fino a 2 GB; un download più grande che si espande oltre 100 volte la sua dimensione, come fa il riempitivo, viene spostato in quarantena come un archivio che non si può aprire, e uno che apri tu può esservi spostato con un clic."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "8 GB または 250,000 エントリを超えると申告するアーカイブは拒否されます（サイズはアーカイブの申告どおり）。自動チェックで開くのは 2 GB までです。それより大きく、詰め物のようにサイズの 100 倍を超えて展開されるダウンロードは、開けないアーカイブと同じく隔離エリアに移動されます。自分で開いたものもワンクリックで移動できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "8GB 또는 250,000개 항목을 넘는다고 밝히는 압축 파일은 거부됩니다(크기는 압축 파일이 밝힌 값 기준). 자동 검사는 2GB까지 엽니다. 그보다 크고 채움 데이터처럼 자기 크기의 100배 넘게 풀리는 다운로드는 열 수 없는 압축 파일처럼 격리 공간으로 옮겨지며, 직접 연 것은 클릭 한 번으로 옮길 수 있습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arquivos compactados que declaram mais de 8 GB ou 250.000 entradas são recusados (tamanhos conforme declarados pelo arquivo). As verificações automáticas abrem até 2 GB; um download maior que se expande para mais de 100 vezes o seu tamanho, como faz o enchimento, é movido para a quarentena como um arquivo que não pode ser aberto, e um que você abra pode ser movido para lá com um clique."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Архіви, що заявляють понад 8 ГБ або 250 000 записів, відхиляються (розміри — як заявляє архів). Автоматичні перевірки відкривають до 2 ГБ; більше завантаження, що розпаковується в понад 100 разів більше за свій розмір, як це робить заповнювач, переноситься до карантину, як архів, який не вдається відкрити, а той, що ви відкриваєте самі, можна перенести туди одним клацанням."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声明超过 8 GB 或 250,000 个条目的压缩包会被拒绝（大小以压缩包声明的为准）。自动检查最多打开 2 GB；更大的下载如果像填充内容那样解压后超过自身大小的 100 倍，会像无法打开的压缩包一样被移到隔离区，你自己打开的则可以一键移到那里。"
           }
         }
       }
@@ -21530,7 +22113,72 @@
         }
       }
     },
+    "Claude Code, Cursor, Windsurf, Continue, Gemini and Codex settings can define hooks and MCP servers that run commands, OpenHands runs .openhands/setup.sh whenever it starts work on the project, and instruction files can carry prompt injection.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen von Claude Code, Cursor, Windsurf, Continue, Gemini und Codex können Hooks und MCP-Server definieren, die Befehle ausführen, OpenHands führt .openhands/setup.sh aus, sobald es mit der Arbeit am Projekt beginnt, und Anweisungsdateien können Prompt-Injection enthalten."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los ajustes de Claude Code, Cursor, Windsurf, Continue, Gemini y Codex pueden definir hooks y servidores MCP que ejecutan comandos, OpenHands ejecuta .openhands/setup.sh cada vez que empieza a trabajar en el proyecto, y los archivos de instrucciones pueden llevar inyección de prompts."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les réglages de Claude Code, Cursor, Windsurf, Continue, Gemini et Codex peuvent définir des hooks et des serveurs MCP qui exécutent des commandes, OpenHands exécute .openhands/setup.sh chaque fois qu’il commence à travailler sur le projet, et les fichiers d’instructions peuvent contenir de l’injection de prompt."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code, Cursor, Windsurf, Continue, Gemini और Codex की सेटिंग्स ऐसे हुक और MCP सर्वर तय कर सकती हैं जो कमांड चलाते हैं, OpenHands प्रोजेक्ट पर काम शुरू करते ही .openhands/setup.sh चलाता है, और निर्देश फ़ाइलों में प्रॉम्प्ट इंजेक्शन हो सकता है।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le impostazioni di Claude Code, Cursor, Windsurf, Continue, Gemini e Codex possono definire hook e server MCP che eseguono comandi, OpenHands esegue .openhands/setup.sh ogni volta che inizia a lavorare sul progetto, e i file di istruzioni possono contenere prompt injection."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code、Cursor、Windsurf、Continue、Gemini、Codex の設定では、コマンドを実行するフックや MCP サーバーを定義できます。OpenHands はプロジェクトの作業を始めるたびに .openhands/setup.sh を実行し、指示ファイルにはプロンプトインジェクションが含まれていることがあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code, Cursor, Windsurf, Continue, Gemini, Codex 설정은 명령을 실행하는 훅과 MCP 서버를 정의할 수 있고, OpenHands는 프로젝트 작업을 시작할 때마다 .openhands/setup.sh를 실행하며, 지침 파일에는 프롬프트 인젝션이 들어 있을 수 있습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As configurações do Claude Code, Cursor, Windsurf, Continue, Gemini e Codex podem definir hooks e servidores MCP que executam comandos, o OpenHands executa .openhands/setup.sh sempre que começa a trabalhar no projeto, e arquivos de instruções podem conter injeção de prompt."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Налаштування Claude Code, Cursor, Windsurf, Continue, Gemini і Codex можуть визначати хуки та MCP-сервери, що виконують команди, OpenHands запускає .openhands/setup.sh щоразу, коли починає роботу над проєктом, а файли інструкцій можуть містити prompt injection."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code、Cursor、Windsurf、Continue、Gemini 和 Codex 的设置可以定义运行命令的钩子和 MCP 服务器，OpenHands 每次开始处理项目时都会运行 .openhands/setup.sh，指令文件可能含有提示词注入。"
+          }
+        }
+      }
+    },
     "Claude Code, Cursor, Windsurf, Continue, Gemini and Codex settings can define hooks and MCP servers that run commands, and instruction files can carry prompt injection.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -36372,6 +37020,70 @@
         }
       }
     },
+    "Git collects garbage by itself after commits and fetches, and runs this command when it does.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git räumt nach Commits und Fetches von selbst auf und führt dabei diesen Befehl aus."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git recoge la basura por sí solo tras los commits y fetches, y ejecuta este comando cuando lo hace."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git fait le ménage tout seul après les commits et les fetchs, et exécute alors cette commande."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git कमिट और fetch के बाद अपने आप गार्बेज कलेक्शन करता है, और तब यह कमांड चलाता है।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git fa la garbage collection da solo dopo commit e fetch, ed esegue questo comando quando la fa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git はコミットや fetch のあとに自動でガベージコレクションを行い、そのときにこのコマンドを実行します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git은 커밋과 fetch 뒤에 스스로 가비지 컬렉션을 하며, 그때 이 명령을 실행합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Git faz a coleta de lixo sozinho após commits e fetches, e executa este comando quando faz isso."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git сам збирає сміття після комітів і fetch і тоді виконує цю команду."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git 会在提交和 fetch 之后自动进行垃圾回收，并在那时运行这个命令。"
+          }
+        }
+      }
+    },
     "Git config": {
       "localizations": {
         "de": {
@@ -37716,6 +38428,70 @@
         }
       }
     },
+    "Git runs it during ordinary commands (git add -p, fetch or push).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git führt ihn bei gewöhnlichen Befehlen aus (git add -p, fetch oder push)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git lo ejecuta durante comandos normales (git add -p, fetch o push)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git l’exécute pendant des commandes ordinaires (git add -p, fetch ou push)."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git इसे सामान्य कमांड के दौरान चलाता है (git add -p, fetch या push)।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git lo esegue durante comandi normali (git add -p, fetch o push)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git は通常のコマンド（git add -p、fetch、push）の実行中にこれを実行します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git은 일반 명령(git add -p, fetch, push) 중에 이를 실행합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Git o executa durante comandos comuns (git add -p, fetch ou push)."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git виконує її під час звичайних команд (git add -p, fetch або push)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git 会在普通命令（git add -p、fetch 或 push）中运行它。"
+          }
+        }
+      }
+    },
     "Git runs this command whenever it checks for changes — status, diff, commit and more.": {
       "localizations": {
         "de": {
@@ -37840,6 +38616,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Git 在显示输出或要求输入信息时会运行它。"
+          }
+        }
+      }
+    },
+    "Git runs this whenever it shows the output of that command, for example git log or git diff.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git führt dies jedes Mal aus, wenn es die Ausgabe dieses Befehls anzeigt, zum Beispiel bei git log oder git diff."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git lo ejecuta cada vez que muestra la salida de ese comando, por ejemplo git log o git diff."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git l’exécute chaque fois qu’il affiche la sortie de cette commande, par exemple git log ou git diff."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git जब भी उस कमांड का आउटपुट दिखाता है, जैसे git log या git diff, तब इसे चलाता है।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git lo esegue ogni volta che mostra l’output di quel comando, per esempio git log o git diff."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git はそのコマンドの出力を表示するたびに（たとえば git log や git diff）これを実行します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git은 해당 명령의 출력을 보여 줄 때마다(예: git log, git diff) 이를 실행합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Git executa isto sempre que mostra a saída desse comando, por exemplo git log ou git diff."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git виконує це щоразу, коли показує вивід цієї команди, наприклад git log або git diff."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每当 Git 显示该命令的输出时（例如 git log 或 git diff），都会运行它。"
           }
         }
       }
@@ -54095,6 +54935,70 @@
         }
       }
     },
+    "Newer git runs this command on the event named in the matching hook.<name>.event setting, as if it were a file in .git/hooks.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuere Git-Versionen führen diesen Befehl bei dem Ereignis aus, das in der passenden Einstellung hook.<name>.event steht, als wäre er eine Datei in .git/hooks."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las versiones recientes de git ejecutan este comando en el evento indicado en el ajuste hook.<name>.event correspondiente, como si fuera un archivo de .git/hooks."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les versions récentes de git exécutent cette commande lors de l’événement indiqué dans le réglage hook.<name>.event correspondant, comme s’il s’agissait d’un fichier de .git/hooks."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नए git संस्करण इस कमांड को मिलती-जुलती hook.<name>.event सेटिंग में बताई गई घटना पर चलाते हैं, मानो यह .git/hooks में एक फ़ाइल हो।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le versioni più recenti di git eseguono questo comando all’evento indicato nell’impostazione hook.<name>.event corrispondente, come se fosse un file in .git/hooks."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しい git は、対応する hook.<name>.event 設定で指定されたイベントでこのコマンドを実行します。.git/hooks 内のファイルと同じ扱いです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최신 git은 해당 hook.<name>.event 설정에 지정된 이벤트가 일어날 때 이 명령을 .git/hooks 안의 파일처럼 실행합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versões mais novas do git executam este comando no evento indicado na configuração hook.<name>.event correspondente, como se fosse um arquivo em .git/hooks."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новіші версії git виконують цю команду на подію, вказану у відповідному налаштуванні hook.<name>.event, ніби це файл у .git/hooks."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "较新的 git 会在对应的 hook.<name>.event 设置所指定的事件发生时运行这个命令，就像 .git/hooks 中的文件一样。"
+          }
+        }
+      }
+    },
     "Next": {
       "localizations": {
         "de": {
@@ -55551,6 +56455,70 @@
         }
       }
     },
+    "Not checked for malware patterns:": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht auf Malware-Muster geprüft:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin comprobar en busca de patrones de malware:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non vérifiés pour les motifs de logiciels malveillants :"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मैलवेयर पैटर्न के लिए नहीं जाँची गईं:"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non controllati per schemi di malware:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マルウェアのパターンを未チェック:"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "악성 코드 패턴 검사 안 함:"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não verificados quanto a padrões de malware:"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не перевірено на шаблони шкідливого ПЗ:"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未检查恶意软件特征："
+          }
+        }
+      }
+    },
     "Not covered": {
       "localizations": {
         "de": {
@@ -55611,6 +56579,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "未涵盖"
+          }
+        }
+      }
+    },
+    "Not every branch was checked": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht jeder Branch wurde geprüft"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se comprobaron todas las ramas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes les branches n’ont pas été vérifiées"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हर ब्रांच नहीं जाँची गई"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non tutti i branch sono stati controllati"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのブランチはチェックされていません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 브랜치를 검사하지는 않았습니다"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nem todas as branches foram verificadas"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перевірено не всі гілки"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "并非所有分支都已检查"
           }
         }
       }
@@ -57536,6 +58568,70 @@
         }
       }
     },
+    "Only %lld different snapshots among the branches, tags and stashes were checked (the current branch and other branches first); the rest were not.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur %lld verschiedene Stände unter den Branches, Tags und Stashes wurden geprüft (zuerst der aktuelle Branch und die anderen Branches), der Rest nicht."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo se comprobaron %lld instantáneas distintas entre las ramas, etiquetas y stashes (primero la rama actual y las demás ramas); el resto no."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seuls %lld instantanés différents parmi les branches, tags et stashes ont été vérifiés (la branche actuelle et les autres branches d’abord) ; le reste ne l’a pas été."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ब्रांच, टैग और stash में से केवल %lld अलग-अलग स्नैपशॉट जाँचे गए (पहले मौजूदा ब्रांच और दूसरी ब्रांच); बाक़ी नहीं।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sono stati controllati solo %lld snapshot diversi tra branch, tag e stash (prima il branch corrente e gli altri branch); il resto no."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブランチ、タグ、stash のうち、異なるスナップショット %lld 件だけをチェックしました（現在のブランチとほかのブランチを優先）。残りはチェックしていません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "브랜치, 태그, stash 가운데 서로 다른 스냅숏 %lld개만 검사했습니다(현재 브랜치와 다른 브랜치 먼저). 나머지는 검사하지 않았습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Só %lld snapshots diferentes entre as branches, tags e stashes foram verificados (primeiro a branch atual e as outras branches); o resto não."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перевірено лише %lld різних знімків серед гілок, тегів і stash (спершу поточну гілку та інші гілки); решту — ні."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在分支、标签和 stash 中只检查了 %lld 个不同的快照（先检查当前分支和其他分支），其余未检查。"
+          }
+        }
+      }
+    },
     "Only critical patterns are reported, to avoid noise. Not changed — read the flagged lines before running anything.": {
       "localizations": {
         "de": {
@@ -57729,6 +58825,7 @@
       }
     },
     "Only the first %lld branches, tags and stashes were checked.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -77913,6 +79010,76 @@
         }
       }
     },
+    "This project has more than %lld source files, so GitStrip checked the first %lld (those nearest the top) for malware patterns and not these. Projects rarely need this many; filler files can be used to push code past a scanner's limits. Read these files before you run the project.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Projekt hat mehr als %1$lld Quelldateien, daher hat GitStrip die ersten %2$lld (die der obersten Ebene am nächsten) auf Malware-Muster geprüft, diese aber nicht. Projekte brauchen selten so viele; Fülldateien können benutzt werden, um Code über die Grenzen eines Scanners hinauszuschieben. Lies diese Dateien, bevor du das Projekt ausführst."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "This project has more than %1$lld source files, so GitStrip checked the first %2$lld (those nearest the top) for malware patterns and not these. Projects rarely need this many; filler files can be used to push code past a scanner's limits. Read these files before you run the project."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este proyecto tiene más de %1$lld archivos de código, así que GitStrip comprobó los primeros %2$lld (los más cercanos a la raíz) en busca de patrones de malware, pero no estos. Los proyectos rara vez necesitan tantos; se pueden usar archivos de relleno para dejar código fuera de los límites de un escáner. Lee estos archivos antes de ejecutar el proyecto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce projet compte plus de %1$lld fichiers source ; GitStrip a donc vérifié les %2$lld premiers (les plus proches de la racine) pour les motifs de logiciels malveillants, mais pas ceux-ci. Les projets en ont rarement besoin d’autant ; des fichiers de remplissage peuvent servir à pousser du code au-delà des limites d’un scanner. Lisez ces fichiers avant d’exécuter le projet."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस प्रोजेक्ट में %1$lld से अधिक सोर्स फ़ाइलें हैं, इसलिए GitStrip ने पहली %2$lld (सबसे ऊपर के सबसे पास वाली) फ़ाइलों को मैलवेयर पैटर्न के लिए जाँचा, इन्हें नहीं। प्रोजेक्ट को शायद ही कभी इतनी फ़ाइलों की ज़रूरत होती है; भराव फ़ाइलों से कोड को स्कैनर की सीमा से बाहर धकेला जा सकता है। प्रोजेक्ट चलाने से पहले इन फ़ाइलों को पढ़ें।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo progetto ha più di %1$lld file sorgente, quindi GitStrip ha controllato i primi %2$lld (i più vicini alla radice) per schemi di malware, ma non questi. I progetti raramente ne hanno bisogno di così tanti; i file di riempimento possono servire a spingere il codice oltre i limiti di uno scanner. Leggi questi file prima di eseguire il progetto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このプロジェクトには %1$lld 件を超えるソースファイルがあるため、GitStrip は最初の %2$lld 件（最上位に近いもの）をマルウェアのパターンについてチェックし、これらはチェックしていません。これほど多くのファイルが必要なプロジェクトはまれで、詰め物のファイルを使ってコードをスキャナーの上限の外に押し出すことができます。プロジェクトを実行する前にこれらのファイルを読んでください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 프로젝트에는 소스 파일이 %1$lld개가 넘어서, GitStrip은 처음 %2$lld개(최상위에 가까운 것)만 악성 코드 패턴을 검사했고 이 파일들은 검사하지 않았습니다. 이렇게 많은 파일이 필요한 프로젝트는 드뭅니다. 채움 파일로 코드를 스캐너 한도 밖으로 밀어낼 수 있습니다. 프로젝트를 실행하기 전에 이 파일들을 읽어 보세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este projeto tem mais de %1$lld arquivos de código, então o GitStrip verificou os primeiros %2$lld (os mais próximos da raiz) quanto a padrões de malware, mas não estes. Projetos raramente precisam de tantos; arquivos de enchimento podem ser usados para empurrar código para além dos limites de um scanner. Leia estes arquivos antes de executar o projeto."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У цьому проєкті понад %1$lld вихідних файлів, тож GitStrip перевірив перші %2$lld (найближчі до кореня) на шаблони шкідливого ПЗ, а ці — ні. Проєктам рідко потрібно стільки; файли-заповнювачі можуть виштовхнути код за межі сканера. Прочитайте ці файли, перш ніж запускати проєкт."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个项目有超过 %1$lld 个源文件，所以 GitStrip 只检查了前 %2$lld 个（最靠近顶层的）是否含恶意软件特征，没有检查这些。项目很少需要这么多文件；填充文件可以被用来把代码推到扫描器的限制之外。运行项目前请阅读这些文件。"
+          }
+        }
+      }
+    },
     "This project's .git is a link to %@, outside the archive. Git would use that folder's hooks and config. Stripping deletes the link.": {
       "localizations": {
         "de": {
@@ -78165,6 +79332,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "此仓库的分支数量超过了 GitStrip 的检查上限。"
+          }
+        }
+      }
+    },
+    "This repository has more branches, tags or stashes than GitStrip checks, and nothing risky was found in those it checked. Do not switch to a branch or tag you were told to use without checking it first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Repository hat mehr Branches, Tags oder Stashes, als GitStrip prüft, und in den geprüften wurde nichts Riskantes gefunden. Wechsle nicht ungeprüft zu einem Branch oder Tag, den du verwenden sollst."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este repositorio tiene más ramas, etiquetas o stashes de los que GitStrip comprueba, y no se encontró nada peligroso en los comprobados. No cambies a una rama o etiqueta que te hayan indicado sin comprobarla antes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce dépôt a plus de branches, tags ou stashes que GitStrip n’en vérifie, et rien de risqué n’a été trouvé dans ceux vérifiés. Ne passez pas sur une branche ou un tag qu’on vous a demandé d’utiliser sans le vérifier d’abord."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस रिपॉज़िटरी में GitStrip जितनी जाँचता है उससे अधिक ब्रांच, टैग या stash हैं, और जाँची गई में कुछ भी जोखिम भरा नहीं मिला। जिस ब्रांच या टैग का इस्तेमाल करने को कहा गया है, उस पर पहले जाँचे बिना न जाएँ।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo repository ha più branch, tag o stash di quanti GitStrip ne controlli, e in quelli controllati non è stato trovato nulla di rischioso. Non passare a un branch o a un tag che ti è stato detto di usare senza controllarlo prima."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このリポジトリには GitStrip がチェックするよりも多くのブランチ、タグ、stash があり、チェックした範囲では危険なものは見つかりませんでした。使うように言われたブランチやタグには、チェックせずに切り替えないでください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 저장소에는 GitStrip이 검사하는 것보다 많은 브랜치, 태그, stash가 있으며, 검사한 범위에서는 위험한 것을 찾지 못했습니다. 사용하라고 들은 브랜치나 태그로 먼저 검사하지 않고 전환하지 마세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este repositório tem mais branches, tags ou stashes do que o GitStrip verifica, e nada arriscado foi encontrado nos verificados. Não mude para uma branch ou tag que mandaram você usar sem verificá-la antes."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У цьому репозиторії більше гілок, тегів або stash, ніж перевіряє GitStrip, і в перевірених нічого ризикованого не знайдено. Не перемикайтеся на гілку чи тег, які вам сказали використати, не перевіривши їх спершу."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个仓库的分支、标签或 stash 比 GitStrip 检查的更多，已检查的部分中没有发现风险。在检查之前，不要切换到别人让你使用的分支或标签。"
           }
         }
       }
@@ -78527,6 +79758,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "此 zip 列出的文件取决于工具读取的是它的哪一部分。"
+          }
+        }
+      }
+    },
+    "Too many source files to check them all": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu viele Quelldateien, um alle zu prüfen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demasiados archivos de código para comprobarlos todos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trop de fichiers source pour tous les vérifier"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सभी को जाँचने के लिए बहुत अधिक सोर्स फ़ाइलें"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Troppi file sorgente per controllarli tutti"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ソースファイルが多すぎてすべてはチェックできません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "소스 파일이 너무 많아 전부 검사할 수 없음"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arquivos de código demais para verificar todos"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Забагато вихідних файлів, щоб перевірити всі"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "源文件太多，无法全部检查"
           }
         }
       }
@@ -87244,6 +88539,76 @@
         }
       }
     },
+    "[%@ is %@, too long to show in full. These are the lines GitStrip flagged, each with its line number in the file.]": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[%1$@ ist %2$@ groß, zu lang, um es vollständig anzuzeigen. Dies sind die Zeilen, die GitStrip markiert hat, jeweils mit ihrer Zeilennummer in der Datei.]"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "[%1$@ is %2$@, too long to show in full. These are the lines GitStrip flagged, each with its line number in the file.]"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[%1$@ ocupa %2$@, demasiado largo para mostrarlo entero. Estas son las líneas que GitStrip marcó, cada una con su número de línea en el archivo.]"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[%1$@ fait %2$@, trop long pour être affiché en entier. Voici les lignes signalées par GitStrip, chacune avec son numéro de ligne dans le fichier.]"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[%1$@ का आकार %2$@ है, पूरा दिखाने के लिए बहुत लंबा। ये वे पंक्तियाँ हैं जिन्हें GitStrip ने चिह्नित किया, हर एक के साथ फ़ाइल में उसकी पंक्ति संख्या।]"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[%1$@ pesa %2$@, troppo lungo per mostrarlo per intero. Queste sono le righe segnalate da GitStrip, ognuna con il suo numero di riga nel file.]"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[%1$@ は %2$@ あり、長すぎて全体を表示できません。GitStrip が指摘した行を、ファイル内の行番号とともに示します。]"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[%1$@은(는) %2$@로, 너무 길어 전부 표시할 수 없습니다. GitStrip이 표시한 줄을 파일 안의 줄 번호와 함께 보여 줍니다.]"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[%1$@ tem %2$@, longo demais para mostrar inteiro. Estas são as linhas que o GitStrip marcou, cada uma com seu número de linha no arquivo.]"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[%1$@ має розмір %2$@, задовгий, щоб показати повністю. Ось рядки, які позначив GitStrip, кожен із номером рядка у файлі.]"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[%1$@ 大小为 %2$@，太长，无法完整显示。以下是 GitStrip 标记的行，每行都附有它在文件中的行号。]"
+          }
+        }
+      }
+    },
     "[%@ — %lld bytes — not opened]": {
       "localizations": {
         "de": {
@@ -88252,6 +89617,70 @@
         }
       }
     },
+    "a Gradle wrapper that downloads Gradle from %@ — importing the project in IntelliJ or Android Studio, or running ./gradlew": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ein Gradle-Wrapper, der Gradle von %@ herunterlädt – beim Import des Projekts in IntelliJ oder Android Studio oder beim Ausführen von ./gradlew"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "un wrapper de Gradle que descarga Gradle desde %@: al importar el proyecto en IntelliJ o Android Studio, o al ejecutar ./gradlew"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "un wrapper Gradle qui télécharge Gradle depuis %@ — à l’import du projet dans IntelliJ ou Android Studio, ou en lançant ./gradlew"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एक Gradle wrapper जो %@ से Gradle डाउनलोड करता है — प्रोजेक्ट को IntelliJ या Android Studio में इम्पोर्ट करने पर, या ./gradlew चलाने पर"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "un wrapper Gradle che scarica Gradle da %@ — importando il progetto in IntelliJ o Android Studio, o eseguendo ./gradlew"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ から Gradle をダウンロードする Gradle wrapper — IntelliJ や Android Studio でプロジェクトをインポートしたとき、または ./gradlew を実行したとき"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@에서 Gradle을 내려받는 Gradle wrapper — IntelliJ나 Android Studio에서 프로젝트를 가져오거나 ./gradlew를 실행할 때"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "um wrapper do Gradle que baixa o Gradle de %@ — ao importar o projeto no IntelliJ ou no Android Studio, ou ao executar ./gradlew"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gradle wrapper, що завантажує Gradle з %@, — під час імпорту проєкту в IntelliJ чи Android Studio або запуску ./gradlew"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一个从 %@ 下载 Gradle 的 Gradle wrapper——在 IntelliJ 或 Android Studio 中导入项目，或运行 ./gradlew 时"
+          }
+        }
+      }
+    },
     "a git repository folder: git commands run inside it would use its own config and hooks": {
       "localizations": {
         "de": {
@@ -88510,6 +89939,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "一个指向项目之外 %@ 的链接"
+          }
+        }
+      }
+    },
+    "a submodule that git submodule update fills in as %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ein Submodul, das git submodule update als %@ befüllt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "un submódulo que git submodule update rellena como %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "un sous-module que git submodule update remplit sous le nom %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एक सबमॉड्यूल जिसे git submodule update %@ के रूप में भरता है"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "un sottomodulo che git submodule update riempie come %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "git submodule update によって %@ として展開されるサブモジュール"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "git submodule update가 %@(으)로 채우는 하위 모듈"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "um submódulo que o git submodule update preenche como %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "підмодуль, який git submodule update заповнює як %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一个由 git submodule update 填充为 %@ 的子模块"
           }
         }
       }
@@ -91352,6 +92845,7 @@
       }
     },
     "direnv and mise run shell code when you cd into the folder (once allowed). mise reads mise.toml, mise.<environment>.toml, .config/mise.toml and mise/config.toml.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -91411,6 +92905,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "当你 cd 进入文件夹时（一旦获得允许），direnv 和 mise 会运行 shell 代码。mise 会读取 mise.toml、mise.<environment>.toml、.config/mise.toml 和 mise/config.toml。"
+          }
+        }
+      }
+    },
+    "direnv, mise and zsh-autoenv run shell code when you cd into the folder (once allowed). mise reads mise.toml, mise.<environment>.toml, .config/mise.toml and mise/config.toml. R runs .Rprofile (or the file .Renviron names) when it starts in the folder, which RStudio and Positron do as soon as the project opens, without asking.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "direnv, mise und zsh-autoenv führen Shell-Code aus, wenn du in den Ordner wechselst (sobald erlaubt). mise liest mise.toml, mise.<environment>.toml, .config/mise.toml und mise/config.toml. R führt .Rprofile (oder die Datei, die .Renviron nennt) aus, wenn es im Ordner startet – was RStudio und Positron ohne Nachfrage tun, sobald das Projekt geöffnet wird."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "direnv, mise y zsh-autoenv ejecutan código de shell al entrar en la carpeta con cd (una vez permitido). mise lee mise.toml, mise.<entorno>.toml, .config/mise.toml y mise/config.toml. R ejecuta .Rprofile (o el archivo que indique .Renviron) al arrancar en la carpeta, algo que RStudio y Positron hacen en cuanto se abre el proyecto, sin preguntar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "direnv, mise et zsh-autoenv exécutent du code shell quand vous entrez dans le dossier avec cd (une fois autorisés). mise lit mise.toml, mise.<environnement>.toml, .config/mise.toml et mise/config.toml. R exécute .Rprofile (ou le fichier que .Renviron désigne) quand il démarre dans le dossier, ce que RStudio et Positron font dès l’ouverture du projet, sans demander."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "direnv, mise और zsh-autoenv फ़ोल्डर में cd करने पर (अनुमति मिलने के बाद) शेल कोड चलाते हैं। mise, mise.toml, mise.<environment>.toml, .config/mise.toml और mise/config.toml पढ़ता है। R फ़ोल्डर में शुरू होने पर .Rprofile (या .Renviron में बताई गई फ़ाइल) चलाता है, और RStudio व Positron प्रोजेक्ट खुलते ही बिना पूछे ऐसा करते हैं।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "direnv, mise e zsh-autoenv eseguono codice shell quando entri nella cartella con cd (una volta consentito). mise legge mise.toml, mise.<ambiente>.toml, .config/mise.toml e mise/config.toml. R esegue .Rprofile (o il file indicato da .Renviron) quando si avvia nella cartella, cosa che RStudio e Positron fanno appena il progetto viene aperto, senza chiedere."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "direnv、mise、zsh-autoenv は、フォルダに cd したときに（許可後）シェルコードを実行します。mise は mise.toml、mise.<environment>.toml、.config/mise.toml、mise/config.toml を読み込みます。R はフォルダで起動すると .Rprofile（または .Renviron が指定するファイル）を実行し、RStudio と Positron はプロジェクトを開くとすぐ、確認なしにそうします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "direnv, mise, zsh-autoenv는 폴더로 cd할 때(허용한 뒤) 셸 코드를 실행합니다. mise는 mise.toml, mise.<environment>.toml, .config/mise.toml, mise/config.toml을 읽습니다. R은 폴더에서 시작할 때 .Rprofile(또는 .Renviron이 가리키는 파일)을 실행하며, RStudio와 Positron은 프로젝트를 열자마자 묻지 않고 그렇게 합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "direnv, mise e zsh-autoenv executam código de shell quando você entra na pasta com cd (depois de permitido). O mise lê mise.toml, mise.<ambiente>.toml, .config/mise.toml e mise/config.toml. O R executa .Rprofile (ou o arquivo indicado por .Renviron) quando inicia na pasta, o que o RStudio e o Positron fazem assim que o projeto é aberto, sem perguntar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "direnv, mise і zsh-autoenv виконують shell-код, коли ви переходите в теку через cd (після дозволу). mise читає mise.toml, mise.<environment>.toml, .config/mise.toml і mise/config.toml. R виконує .Rprofile (або файл, який указує .Renviron), коли запускається в теці, а RStudio і Positron роблять це щойно проєкт відкрито, не питаючи."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "direnv、mise 和 zsh-autoenv 会在你 cd 进入文件夹时运行 shell 代码（获准之后）。mise 会读取 mise.toml、mise.<environment>.toml、.config/mise.toml 和 mise/config.toml。R 在文件夹中启动时会运行 .Rprofile（或 .Renviron 指定的文件），而 RStudio 和 Positron 一打开项目就会这样做，不会询问。"
           }
         }
       }
@@ -92179,6 +93737,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "个文件已读取"
+          }
+        }
+      }
+    },
+    "gc.recentObjectsHook runs a command during garbage collection": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gc.recentObjectsHook führt bei der Speicherbereinigung einen Befehl aus"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gc.recentObjectsHook ejecuta un comando durante la recolección de basura"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gc.recentObjectsHook exécute une commande pendant le ramasse-miettes"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gc.recentObjectsHook गार्बेज कलेक्शन के दौरान एक कमांड चलाता है"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gc.recentObjectsHook esegue un comando durante la garbage collection"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gc.recentObjectsHook はガベージコレクション中にコマンドを実行します"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gc.recentObjectsHook은 가비지 컬렉션 중에 명령을 실행합니다"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gc.recentObjectsHook executa um comando durante a coleta de lixo"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gc.recentObjectsHook виконує команду під час збирання сміття"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gc.recentObjectsHook 会在垃圾回收时运行一个命令"
           }
         }
       }
@@ -96600,6 +98222,70 @@
         }
       }
     },
+    "opening the project in RStudio or Positron, or starting R in the folder": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "beim Öffnen des Projekts in RStudio oder Positron oder beim Starten von R im Ordner"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "al abrir el proyecto en RStudio o Positron, o al iniciar R en la carpeta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "à l’ouverture du projet dans RStudio ou Positron, ou au démarrage de R dans le dossier"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "प्रोजेक्ट को RStudio या Positron में खोलने पर, या फ़ोल्डर में R शुरू करने पर"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aprendo il progetto in RStudio o Positron, o avviando R nella cartella"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RStudio や Positron でプロジェクトを開いたとき、またはフォルダで R を起動したとき"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RStudio나 Positron에서 프로젝트를 열거나 폴더에서 R을 시작할 때"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ao abrir o projeto no RStudio ou no Positron, ou ao iniciar o R na pasta"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "під час відкриття проєкту в RStudio чи Positron або запуску R у теці"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 RStudio 或 Positron 中打开项目，或在该文件夹中启动 R 时"
+          }
+        }
+      }
+    },
     "opening the project in Sublime Text": {
       "localizations": {
         "de": {
@@ -96980,6 +98666,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "或"
+          }
+        }
+      }
+    },
+    "package.json that runs these on npm, yarn or pnpm install: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "eine package.json, die bei npm-, yarn- oder pnpm-install Folgendes ausführt: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "un package.json que ejecuta esto al hacer npm, yarn o pnpm install: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "un package.json qui exécute ceci lors de npm, yarn ou pnpm install : %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एक package.json जो npm, yarn या pnpm install पर ये चलाता है: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "un package.json che esegue questi comandi con npm, yarn o pnpm install: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "npm、yarn、pnpm の install で次を実行する package.json: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "npm, yarn, pnpm install 때 다음을 실행하는 package.json: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "um package.json que executa isto no npm, yarn ou pnpm install: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package.json, що виконує це під час npm, yarn або pnpm install: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一个在 npm、yarn 或 pnpm install 时运行这些内容的 package.json：%@"
           }
         }
       }

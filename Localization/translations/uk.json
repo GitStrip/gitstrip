@@ -1626,6 +1626,40 @@
     "GitStrip does not warn about these again while they stay exactly as they are. If one changes, or a new file arrives with its name, it is checked like any other.": "GitStrip більше не попереджає про ці файли, доки вони лишаються точно такими самими. Якщо котрийсь зміниться або з'явиться новий файл із такою самою назвою, його перевірять як будь-який інший.",
     "In %@ · %@ · moved back %@": "У %@ · %@ · повернено %@",
     "Moved back by you": "Повернені вами",
-    "Stop treating it as allowed, and check it now as if it had just arrived": "Більше не вважати дозволеним і перевірити зараз, ніби він щойно з'явився"
+    "Stop treating it as allowed, and check it now as if it had just arrived": "Більше не вважати дозволеним і перевірити зараз, ніби він щойно з'явився",
+    "[%@ is %@, too long to show in full. These are the lines GitStrip flagged, each with its line number in the file.]": "[%1$@ має розмір %2$@, задовгий, щоб показати повністю. Ось рядки, які позначив GitStrip, кожен із номером рядка у файлі.]",
+    "%@ defines a git hook in the config": "%@ визначає git-хук у конфігурації",
+    "%@ runs a command": "%@ виконує команду",
+    "%@ runs a command as the pager for git %@": "%1$@ виконує команду як пейджер для git %2$@",
+    "%lld source file(s) not checked": {
+      "one": "%lld вихідний файл не перевірено",
+      "few": "%lld вихідні файли не перевірено",
+      "many": "%lld вихідних файлів не перевірено",
+      "other": "%lld вихідного файлу не перевірено"
+    },
+    "%lld source file(s) were not checked.": {
+      "one": "%lld вихідний файл не було перевірено.",
+      "few": "%lld вихідні файли не було перевірено.",
+      "many": "%lld вихідних файлів не було перевірено.",
+      "other": "%lld вихідного файлу не було перевірено."
+    },
+    "a Gradle wrapper that downloads Gradle from %@ — importing the project in IntelliJ or Android Studio, or running ./gradlew": "Gradle wrapper, що завантажує Gradle з %@, — під час імпорту проєкту в IntelliJ чи Android Studio або запуску ./gradlew",
+    "a submodule that git submodule update fills in as %@": "підмодуль, який git submodule update заповнює як %@",
+    "Archives declaring more than 8 GB or 250,000 entries are refused (sizes are as declared by the archive). Automatic checks open up to 2 GB; a bigger download that expands more than 100 times its size, as filler does, is moved to the holding area like an archive that cannot be opened, and one you open yourself can be moved there with a click.": "Архіви, що заявляють понад 8 ГБ або 250 000 записів, відхиляються (розміри — як заявляє архів). Автоматичні перевірки відкривають до 2 ГБ; більше завантаження, що розпаковується в понад 100 разів більше за свій розмір, як це робить заповнювач, переноситься до карантину, як архів, який не вдається відкрити, а той, що ви відкриваєте самі, можна перенести туди одним клацанням.",
+    "Claude Code, Cursor, Windsurf, Continue, Gemini and Codex settings can define hooks and MCP servers that run commands, OpenHands runs .openhands/setup.sh whenever it starts work on the project, and instruction files can carry prompt injection.": "Налаштування Claude Code, Cursor, Windsurf, Continue, Gemini і Codex можуть визначати хуки та MCP-сервери, що виконують команди, OpenHands запускає .openhands/setup.sh щоразу, коли починає роботу над проєктом, а файли інструкцій можуть містити prompt injection.",
+    "direnv, mise and zsh-autoenv run shell code when you cd into the folder (once allowed). mise reads mise.toml, mise.<environment>.toml, .config/mise.toml and mise/config.toml. R runs .Rprofile (or the file .Renviron names) when it starts in the folder, which RStudio and Positron do as soon as the project opens, without asking.": "direnv, mise і zsh-autoenv виконують shell-код, коли ви переходите в теку через cd (після дозволу). mise читає mise.toml, mise.<environment>.toml, .config/mise.toml і mise/config.toml. R виконує .Rprofile (або файл, який указує .Renviron), коли запускається в теці, а RStudio і Positron роблять це щойно проєкт відкрито, не питаючи.",
+    "gc.recentObjectsHook runs a command during garbage collection": "gc.recentObjectsHook виконує команду під час збирання сміття",
+    "Git collects garbage by itself after commits and fetches, and runs this command when it does.": "Git сам збирає сміття після комітів і fetch і тоді виконує цю команду.",
+    "Git runs it during ordinary commands (git add -p, fetch or push).": "Git виконує її під час звичайних команд (git add -p, fetch або push).",
+    "Git runs this whenever it shows the output of that command, for example git log or git diff.": "Git виконує це щоразу, коли показує вивід цієї команди, наприклад git log або git diff.",
+    "Newer git runs this command on the event named in the matching hook.<name>.event setting, as if it were a file in .git/hooks.": "Новіші версії git виконують цю команду на подію, вказану у відповідному налаштуванні hook.<name>.event, ніби це файл у .git/hooks.",
+    "Not checked for malware patterns:": "Не перевірено на шаблони шкідливого ПЗ:",
+    "Not every branch was checked": "Перевірено не всі гілки",
+    "Only %lld different snapshots among the branches, tags and stashes were checked (the current branch and other branches first); the rest were not.": "Перевірено лише %lld різних знімків серед гілок, тегів і stash (спершу поточну гілку та інші гілки); решту — ні.",
+    "opening the project in RStudio or Positron, or starting R in the folder": "під час відкриття проєкту в RStudio чи Positron або запуску R у теці",
+    "package.json that runs these on npm, yarn or pnpm install: %@": "package.json, що виконує це під час npm, yarn або pnpm install: %@",
+    "This project has more than %lld source files, so GitStrip checked the first %lld (those nearest the top) for malware patterns and not these. Projects rarely need this many; filler files can be used to push code past a scanner's limits. Read these files before you run the project.": "У цьому проєкті понад %1$lld вихідних файлів, тож GitStrip перевірив перші %2$lld (найближчі до кореня) на шаблони шкідливого ПЗ, а ці — ні. Проєктам рідко потрібно стільки; файли-заповнювачі можуть виштовхнути код за межі сканера. Прочитайте ці файли, перш ніж запускати проєкт.",
+    "This repository has more branches, tags or stashes than GitStrip checks, and nothing risky was found in those it checked. Do not switch to a branch or tag you were told to use without checking it first.": "У цьому репозиторії більше гілок, тегів або stash, ніж перевіряє GitStrip, і в перевірених нічого ризикованого не знайдено. Не перемикайтеся на гілку чи тег, які вам сказали використати, не перевіривши їх спершу.",
+    "Too many source files to check them all": "Забагато вихідних файлів, щоб перевірити всі"
   }
 }

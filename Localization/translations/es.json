@@ -1555,7 +1555,37 @@
     "GitStrip does not warn about these again while they stay exactly as they are. If one changes, or a new file arrives with its name, it is checked like any other.": "GitStrip no vuelve a avisar de estos archivos mientras sigan exactamente igual. Si uno cambia, o llega un archivo nuevo con su nombre, se comprueba como cualquier otro.",
     "In %@ · %@ · moved back %@": "En %@ · %@ · devuelto %@",
     "Moved back by you": "Devueltos por ti",
-    "Stop treating it as allowed, and check it now as if it had just arrived": "Dejar de tratarlo como permitido y comprobarlo ahora como si acabara de llegar"
+    "Stop treating it as allowed, and check it now as if it had just arrived": "Dejar de tratarlo como permitido y comprobarlo ahora como si acabara de llegar",
+    "[%@ is %@, too long to show in full. These are the lines GitStrip flagged, each with its line number in the file.]": "[%1$@ ocupa %2$@, demasiado largo para mostrarlo entero. Estas son las líneas que GitStrip marcó, cada una con su número de línea en el archivo.]",
+    "%@ defines a git hook in the config": "%@ define un hook de git en la configuración",
+    "%@ runs a command": "%@ ejecuta un comando",
+    "%@ runs a command as the pager for git %@": "%1$@ ejecuta un comando como paginador de git %2$@",
+    "%lld source file(s) not checked": {
+      "one": "%lld archivo de código sin comprobar",
+      "other": "%lld archivos de código sin comprobar"
+    },
+    "%lld source file(s) were not checked.": {
+      "one": "No se comprobó %lld archivo de código.",
+      "other": "No se comprobaron %lld archivos de código."
+    },
+    "a Gradle wrapper that downloads Gradle from %@ — importing the project in IntelliJ or Android Studio, or running ./gradlew": "un wrapper de Gradle que descarga Gradle desde %@: al importar el proyecto en IntelliJ o Android Studio, o al ejecutar ./gradlew",
+    "a submodule that git submodule update fills in as %@": "un submódulo que git submodule update rellena como %@",
+    "Archives declaring more than 8 GB or 250,000 entries are refused (sizes are as declared by the archive). Automatic checks open up to 2 GB; a bigger download that expands more than 100 times its size, as filler does, is moved to the holding area like an archive that cannot be opened, and one you open yourself can be moved there with a click.": "Se rechazan los archivos comprimidos que declaran más de 8 GB o 250.000 entradas (tamaños según declara el archivo). Las comprobaciones automáticas abren hasta 2 GB; una descarga mayor que se expande a más de 100 veces su tamaño, como hace el relleno, se mueve a la zona de cuarentena como un archivo que no se puede abrir, y uno que abras tú se puede mover allí con un clic.",
+    "Claude Code, Cursor, Windsurf, Continue, Gemini and Codex settings can define hooks and MCP servers that run commands, OpenHands runs .openhands/setup.sh whenever it starts work on the project, and instruction files can carry prompt injection.": "Los ajustes de Claude Code, Cursor, Windsurf, Continue, Gemini y Codex pueden definir hooks y servidores MCP que ejecutan comandos, OpenHands ejecuta .openhands/setup.sh cada vez que empieza a trabajar en el proyecto, y los archivos de instrucciones pueden llevar inyección de prompts.",
+    "direnv, mise and zsh-autoenv run shell code when you cd into the folder (once allowed). mise reads mise.toml, mise.<environment>.toml, .config/mise.toml and mise/config.toml. R runs .Rprofile (or the file .Renviron names) when it starts in the folder, which RStudio and Positron do as soon as the project opens, without asking.": "direnv, mise y zsh-autoenv ejecutan código de shell al entrar en la carpeta con cd (una vez permitido). mise lee mise.toml, mise.<entorno>.toml, .config/mise.toml y mise/config.toml. R ejecuta .Rprofile (o el archivo que indique .Renviron) al arrancar en la carpeta, algo que RStudio y Positron hacen en cuanto se abre el proyecto, sin preguntar.",
+    "gc.recentObjectsHook runs a command during garbage collection": "gc.recentObjectsHook ejecuta un comando durante la recolección de basura",
+    "Git collects garbage by itself after commits and fetches, and runs this command when it does.": "Git recoge la basura por sí solo tras los commits y fetches, y ejecuta este comando cuando lo hace.",
+    "Git runs it during ordinary commands (git add -p, fetch or push).": "Git lo ejecuta durante comandos normales (git add -p, fetch o push).",
+    "Git runs this whenever it shows the output of that command, for example git log or git diff.": "Git lo ejecuta cada vez que muestra la salida de ese comando, por ejemplo git log o git diff.",
+    "Newer git runs this command on the event named in the matching hook.<name>.event setting, as if it were a file in .git/hooks.": "Las versiones recientes de git ejecutan este comando en el evento indicado en el ajuste hook.<name>.event correspondiente, como si fuera un archivo de .git/hooks.",
+    "Not checked for malware patterns:": "Sin comprobar en busca de patrones de malware:",
+    "Not every branch was checked": "No se comprobaron todas las ramas",
+    "Only %lld different snapshots among the branches, tags and stashes were checked (the current branch and other branches first); the rest were not.": "Solo se comprobaron %lld instantáneas distintas entre las ramas, etiquetas y stashes (primero la rama actual y las demás ramas); el resto no.",
+    "opening the project in RStudio or Positron, or starting R in the folder": "al abrir el proyecto en RStudio o Positron, o al iniciar R en la carpeta",
+    "package.json that runs these on npm, yarn or pnpm install: %@": "un package.json que ejecuta esto al hacer npm, yarn o pnpm install: %@",
+    "This project has more than %lld source files, so GitStrip checked the first %lld (those nearest the top) for malware patterns and not these. Projects rarely need this many; filler files can be used to push code past a scanner's limits. Read these files before you run the project.": "Este proyecto tiene más de %1$lld archivos de código, así que GitStrip comprobó los primeros %2$lld (los más cercanos a la raíz) en busca de patrones de malware, pero no estos. Los proyectos rara vez necesitan tantos; se pueden usar archivos de relleno para dejar código fuera de los límites de un escáner. Lee estos archivos antes de ejecutar el proyecto.",
+    "This repository has more branches, tags or stashes than GitStrip checks, and nothing risky was found in those it checked. Do not switch to a branch or tag you were told to use without checking it first.": "Este repositorio tiene más ramas, etiquetas o stashes de los que GitStrip comprueba, y no se encontró nada peligroso en los comprobados. No cambies a una rama o etiqueta que te hayan indicado sin comprobarla antes.",
+    "Too many source files to check them all": "Demasiados archivos de código para comprobarlos todos"
   },
   "InfoPlist": {
     "NSDesktopFolderUsageDescription": "GitStrip comprueba los archivos comprimidos guardados en el Escritorio (si activas esa opción) y busca proyectos que ejecutan código al abrirse.",

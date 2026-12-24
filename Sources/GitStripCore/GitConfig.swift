@@ -308,7 +308,7 @@ public enum GitConfig {
             return ("\(e.fullKey) = \(e.value)", loc("A ! value runs a shell command on git submodule update."), .high)
         case ("hook", "command"):
             return (loc("\(e.fullKey) defines a git hook in the config"),
-                    loc("Newer git runs this command on the event named in the matching hook.…event setting, like a file in .git/hooks."), .high)
+                    loc("Newer git runs this command on the event named in the matching hook.<name>.event setting, as if it were a file in .git/hooks."), .high)
         case ("gc", "recentobjectshook"):
             return (loc("gc.recentObjectsHook runs a command during garbage collection"),
                     loc("Git collects garbage by itself after commits and fetches, and runs this command when it does."), .high)
