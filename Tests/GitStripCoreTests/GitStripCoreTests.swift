@@ -1524,6 +1524,7 @@ final class GitStripCoreTests: XCTestCase {
 
         for tool in installed {
             let label = tool.runtime.name
+            let failuresBefore = testRun?.failureCount ?? 0
             XCTAssertTrue(Sandbox.readyService(tool), "\(label) could not be started")
             XCTAssertTrue(tool.hardened, "\(label) should take the hardening flags")
 
@@ -1584,7 +1585,8 @@ final class GitStripCoreTests: XCTestCase {
                 let (_, o3) = try run(listing, tool)
                 XCTAssertFalse(output(o3).contains(name), "\(label) left a container behind")
             }
-            print("live sandbox: \(label) at \(tool.executable.path) passed")
+            let failed = (testRun?.failureCount ?? 0) - failuresBefore
+            print("live sandbox: \(label) at \(tool.executable.path) " + (failed == 0 ? "passed" : "FAILED (\(failed) checks)"))
         }
     }
 
