@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.1
+
+- Released alongside GitStrip 2.5.1, which fixes a GitHub Action report problem when a job has more than one GitStrip step.
+
 ## 2.5.0
 
 - Released alongside GitStrip 2.5.0, whose GitHub Action and command line can allow findings a project trusts, pinned to the file's contents.
