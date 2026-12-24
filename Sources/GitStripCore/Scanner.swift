@@ -70,6 +70,22 @@ public final class Scanner {
             if values?.isSymbolicLink == true {
                 fileCount += 1
                 if lower == ".git" { addGitFolderSymlink(url) } else if !insideGit { checkProjectSymlink(url) }
+                // A link inside the project with a name tools look for (.vscode -> docs/cfg, .envrc -> notes.txt,
+                // .husky -> assets/h, package.json -> x.json). Editors, direnv, git and npm follow links, so
+                // what it points at is live under that name, while the target looks like an ordinary file.
+                if !insideGit && !inNodeModules, let target = linkTargetInside(url) {
+                    let targetIsDir = isDirectory(target)
+                    if let rule = ToolRule.match(name: name, isDirectory: targetIsDir) {
+                        toolItems.append((url, rule))
+                        ScanProgress.caught(relative(url))
+                    } else if targetIsDir && Scanner.projectHookFolders.contains(lower) {
+                        projectHookDirs.append(target)
+                    } else if !targetIsDir {
+                        if name == "package.json" { packageFiles.append(target) }
+                        if Scanner.isEditorBuildFile(lower) { buildFiles.append(target) }
+                        if lower == "gradle-wrapper.properties" { gradleWrappers.append(target) }
+                    }
+                }
                 continue
             }
 
@@ -665,8 +681,16 @@ public final class Scanner {
         var text: String
         var size = 0
         var extra: [Indicator] = []
-        if isDirectory(url) {
-            let all = files(in: url)
+        // A link to somewhere inside the project: read what it points at, and say so.
+        let linkTarget = isSymlink(url) ? linkTargetInside(url) : nil
+        let source = linkTarget ?? url
+        if let linkTarget {
+            extra.append(Indicator(ruleID: "linked-tool-config", title: loc("Hidden behind a link to \(relative(linkTarget))"),
+                                   detail: loc("Tools follow the link, so the contents of \(relative(linkTarget)) are used as \(url.lastPathComponent) while looking like an ordinary file or folder. Projects have no reason to do this. Stripping deletes the link."),
+                                   severity: .high, lines: []))
+        }
+        if isDirectory(source) {
+            let all = files(in: source)
             size = all.reduce(0) { $0 + fileSize($1) }
             if rule.loophole == "python-venv" {
                 // What runs on start-up: .pth files (lines starting with "import" are executed) and customize modules.
@@ -702,9 +726,10 @@ public final class Scanner {
                 }
             }
         } else {
-            size = fileSize(url)
-            text = TextSanitiser.decode(readPrefix(url)).text
+            size = fileSize(source)
+            text = TextSanitiser.decode(readPrefix(source)).text
         }
+        if let linkTarget { text = "\(relative(url)) → \(relative(linkTarget))\n\n" + text }
         let decoded = TextSanitiser.decode(Data(text.utf8))
         // node_modules is shown as a list of package names, which is not code: checking it for code
         // patterns only matches names ("axios" as network access, "husky" as a hook manager).
@@ -713,7 +738,8 @@ public final class Scanner {
         let indicators = extra + analysed
         findings.append(Finding(
             kind: .toolConfig, loophole: rule.loophole, action: .delete,
-            relativePath: relative(url), absolutePath: url, name: url.lastPathComponent + (isDirectory(url) ? "/" : ""),
+            relativePath: relative(url), absolutePath: url,
+            name: linkTarget != nil ? loc("\(url.lastPathComponent) (link)") : url.lastPathComponent + (isDirectory(url) ? "/" : ""),
             trigger: rule.trigger,
             summary: loc("\(loophole.risk) Not needed to review the code. Stripping deletes it from the cleaned copy."),
             content: decoded.text, byteSize: size, indicators: indicators,
@@ -832,6 +858,15 @@ public final class Scanner {
             isExecutable: isExecutable(url), indicators: indicators,
             risk: Heuristics.risk(baseline: primary.severity, indicators: indicators, isBinary: false),
             sha256: Hashing.sha256(of: url)))
+    }
+
+    /// Where a link inside the project points, if that is inside the project too (links out are
+    /// handled by `checkProjectSymlink`). Never read through a link that leaves the project.
+    private func linkTargetInside(_ link: URL) -> URL? {
+        guard isSymlink(link) else { return nil }
+        let (target, resolved, inside) = describeLinkTarget(link)
+        guard inside, !target.hasPrefix("~"), !target.contains("$"), exists(resolved), !isSymlink(resolved) else { return nil }
+        return resolved
     }
 
     private func checkProjectSymlink(_ link: URL) {

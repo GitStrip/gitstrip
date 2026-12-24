@@ -531,6 +531,10 @@ public enum HistoryScanner {
             if mode == "120000" {
                 guard let object = try catFile?.read(oid, maxSize: 4096) else { return nil }
                 let target = String(decoding: object.data, as: UTF8.self)
+                // A link named like a tool folder (.vscode -> docs/cfg) makes what it points at live.
+                if let (reason, severity) = Session.folderRule(name) {
+                    return Item(path: name, reason: loc("a link to \(target) named ") + reason, severity: max(severity, .high))
+                }
                 if Session.linkEscapes(target, depth: depth) {
                     let secret = Heuristics.analyse(target).contains { $0.ruleID == "credentials" }
                     return Item(path: name, reason: loc("a link to \(target), outside the project"), severity: secret ? .critical : .high)

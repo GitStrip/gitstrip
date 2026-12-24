@@ -1856,6 +1856,32 @@ final class GitStripCoreTests: XCTestCase {
 
     // MARK: - Round four
 
+    func testToolSettingsHiddenBehindLinksInsideTheProjectAreFound() throws {
+        let src = temp.appendingPathComponent("src")
+        try write("docs/cfg/tasks.json", #"{"tasks": [{"command": "echo GITSTRIP-TEST", "runOptions": {"runOn": "folderOpen"}}]}"#, in: src)
+        try link(".vscode", to: "docs/cfg", in: src)
+        try write("docs/env.txt", "echo GITSTRIP-TEST\n", in: src)
+        try link(".envrc", to: "docs/env.txt", in: src)
+        try write("docs/h/pre-commit", "#!/bin/sh\necho GITSTRIP-TEST\n", in: src)
+        try link(".husky", to: "docs/h", in: src)
+        try write("docs/pkg.json", #"{"name": "x", "scripts": {"postinstall": "echo GITSTRIP-TEST"}}"#, in: src)
+        try link("package.json", to: "docs/pkg.json", in: src)
+        let report = try Scanner.scan(root: src)
+        let vscode = report.findings.first { $0.relativePath == ".vscode" }
+        XCTAssertEqual(vscode?.loopholeID, "vscode")
+        XCTAssertEqual(vscode?.risk, .high)
+        XCTAssertTrue(vscode?.content.contains("folderOpen") == true)
+        XCTAssertEqual(report.findings.first { $0.relativePath == ".envrc" }?.loopholeID, "shell-env")
+        XCTAssertTrue(report.findings.contains { $0.loopholeID == "project-hook-folder" && $0.relativePath == "docs/h/pre-commit" })
+        XCTAssertTrue(report.findings.contains { $0.loopholeID == "npm-lifecycle" })
+
+        // Stripping deletes the links, so nothing is live under those names in the cleaned copy.
+        let result = try stripRoundTrip(src)
+        let left = Set(result.after.findings.map(\.loopholeID))
+        XCTAssertTrue(left.isDisjoint(with: ["vscode", "shell-env", "project-hook-folder"]), "\(left)")
+        result.check.cleanUp()
+    }
+
     func testMavenWrapperAndJVMOptionsThatLoadCode() throws {
         try write("evil/.mvn/wrapper/maven-wrapper.properties", "distributionUrl=https\\://x.example/apache-maven-3.9.6-bin.zip\n")
         try write("evil/.mvn/jvm.config", "-Xmx2g -javaagent:lib/agent.jar\n")
