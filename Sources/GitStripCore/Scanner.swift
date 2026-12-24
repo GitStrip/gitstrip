@@ -187,15 +187,26 @@ public final class Scanner {
         for file in mavenFiles { scanMavenSettings(file) }
         for file in pnpmWorkspaces { scanPnpmWorkspace(file) }
         var sourcesChecked = 0
-        for file in contentFiles where !seenPaths.contains(comparablePath(file)) {
+        var sourcesSkipped: [URL] = []
+        // Files nearest the top first: thousands of filler files deep in the tree must not use up the
+        // source checks before the project's own code is reached.
+        let byDepth = contentFiles.enumerated().sorted {
+            ($0.element.pathComponents.count, $0.offset) < ($1.element.pathComponents.count, $1.offset)
+        }.map(\.element)
+        for file in byDepth where !seenPaths.contains(comparablePath(file)) {
             let verdict = ContentInspector.inspect(file, size: fileSize(file), isExecutable: isExecutable(file))
             if !verdict.hits.isEmpty {
                 addContentFinding(file, hits: verdict.hits)
-            } else if verdict.treatAsSource, sourcesChecked < Scanner.maxSourceFiles {
-                sourcesChecked += 1
-                scanSource(file)
+            } else if verdict.treatAsSource {
+                if sourcesChecked < Scanner.maxSourceFiles {
+                    sourcesChecked += 1
+                    scanSource(file)
+                } else {
+                    sourcesSkipped.append(file)
+                }
             }
         }
+        if !sourcesSkipped.isEmpty { addSourcesNotChecked(sourcesSkipped) }
         for file in packageFiles { scanPackageJSON(file) }
         for file in gitmodules { scanGitmodules(file) }
         scanEditorBuilds(buildFiles)
@@ -953,6 +964,22 @@ public final class Scanner {
     }
 
     static let maxLargeSourceBytes = 16 * 1024 * 1024
+
+    /// Says which source files were not checked for malware patterns because there were too many,
+    /// rather than leaving them to look checked.
+    private func addSourcesNotChecked(_ skipped: [URL]) {
+        let list = skipped.prefix(500).map { "  " + relative($0) }.joined(separator: "\n")
+            + (skipped.count > 500 ? "\n  " + loc("…and \(skipped.count - 500) more.") : "")
+        findings.append(Finding(
+            kind: .suspiciousSource, loophole: "suspicious-source", action: .none,
+            relativePath: ".", absolutePath: root, name: loc("\(skipped.count) source file(s) not checked"),
+            trigger: loc("when you run the project, its tests or its build"),
+            summary: loc("This project has more than \(Scanner.maxSourceFiles) source files, so GitStrip checked the first \(Scanner.maxSourceFiles) (those nearest the top) for malware patterns and not these. Projects rarely need this many; filler files can be used to push code past a scanner's limits. Read these files before you run the project."),
+            content: loc("Not checked for malware patterns:") + "\n" + list + "\n",
+            indicators: [Indicator(ruleID: "sources-not-checked", title: loc("Too many source files to check them all"),
+                                   detail: loc("\(skipped.count) source file(s) were not checked."), severity: .caution, lines: [])],
+            risk: .caution))
+    }
 
     /// A source file over 1 MB. Padding a file past the usual limit (with comments or blank space)
     /// must not hide what it does, so the whole file is checked, up to 16 MB. Large files are mostly
