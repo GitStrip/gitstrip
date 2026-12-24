@@ -186,8 +186,11 @@ struct MenuBarLabel: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        Image(systemName: model.pending.isEmpty ? (model.watcher.isRunning ? "scissors" : "scissors.badge.ellipsis") : "exclamationmark.shield.fill")
-            .accessibilityLabel(model.pending.isEmpty ? "GitStrip" : loc("GitStrip: \(model.pending.count) malicious download(s) to review"))
+        Image(systemName: !model.pending.isEmpty ? "exclamationmark.shield.fill"
+              : model.backgroundChecking != nil ? "hourglass"
+              : (model.watcher.isRunning ? "scissors" : "scissors.badge.ellipsis"))
+            .accessibilityLabel(!model.pending.isEmpty ? loc("GitStrip: \(model.pending.count) malicious download(s) to review")
+                                : model.backgroundChecking.map { loc("GitStrip: checking \($0.lastPathComponent)") } ?? "GitStrip")
             .onAppear { model.openMainWindow = { openWindow(id: "main") } }
     }
 }
@@ -196,7 +199,17 @@ struct MenuBarContent: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        Text(model.watcher.isRunning ? loc("Checking new files in Downloads") : loc("Automatic checks are off"))
+        if model.watcher.isRunning {
+            let others = model.watcher.otherFolderNames
+            Text(others.isEmpty ? loc("Checking new files in Downloads")
+                                : loc("Checking new files in Downloads, \(others.joined(separator: ", "))"))
+        } else {
+            Text("Automatic checks are off")
+        }
+        if let checking = model.backgroundChecking {
+            Text("Checking \(checking.lastPathComponent)…")
+            if !model.backgroundQueue.isEmpty { Text("\(model.backgroundQueue.count) more waiting") }
+        }
         if model.watcher.isRunning && !model.watcher.unreadable.isEmpty {
             Button("GitStrip Cannot See Downloads — Allow…") { NSWorkspace.shared.open(DownloadsWatcher.filesAndFoldersSettings) }
         }

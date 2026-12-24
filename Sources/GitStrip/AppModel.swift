@@ -264,7 +264,10 @@ final class AppModel {
     /// Shown with results that came from a repository link.
     var linkNote: String?
 
-    private var backgroundQueue: [URL] = []
+    /// Items waiting for an automatic check, and the one being checked now: shown at the foot of the
+    /// sidebar and in the menu bar, so a download is never checked out of sight.
+    private(set) var backgroundQueue: [URL] = []
+    private(set) var backgroundChecking: URL?
     private var backgroundRunning = false
     /// Automatic checks extract less than files you open yourself.
     static let backgroundByteLimit: Int64 = 2 * 1024 * 1024 * 1024
@@ -284,8 +287,10 @@ final class AppModel {
         guard !backgroundRunning, !backgroundQueue.isEmpty else { return }
         backgroundRunning = true
         let url = backgroundQueue.removeFirst()
+        backgroundChecking = url
         Task {
             await backgroundScan(url)
+            backgroundChecking = nil
             backgroundRunning = false
             runBackgroundQueue()
         }

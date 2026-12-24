@@ -162,14 +162,23 @@ struct WatchStatus: View {
         let watcher = model.watcher
         let on = watcher.isRunning
         let blocked = !watcher.unreadable.isEmpty
-        HStack(alignment: .top, spacing: 9) {
+        if let checking = model.backgroundChecking {
+            BackgroundCheckStatus(url: checking, waiting: model.backgroundQueue.count)
+        } else {
+            idle(on: on, blocked: blocked)
+        }
+    }
+
+    private func idle(on: Bool, blocked: Bool) -> some View {
+        let watcher = model.watcher
+        return HStack(alignment: .top, spacing: 9) {
             PulsingDot(colour: blocked ? Theme.hook : (on ? Theme.safe : .secondary), pulsing: on && !blocked)
                 .padding(.top, 4)
             VStack(alignment: .leading, spacing: 2) {
                 Text(on ? (blocked ? "Cannot see Downloads" : "Watching Downloads") : "Automatic checks are off")
                     .font(.callout.weight(.semibold))
-                if on && !watcher.projectFolders.isEmpty {
-                    Text(verbatim: watcher.projectFolders.map { $0.lastPathComponent }.joined(separator: ", "))
+                if on && !watcher.otherFolderNames.isEmpty {
+                    Text(verbatim: watcher.otherFolderNames.joined(separator: ", "))
                         .font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.tail)
                 }
                 if blocked {
@@ -183,6 +192,34 @@ struct WatchStatus: View {
         }
         .padding(10)
         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(.quaternary.opacity(0.5)))
+    }
+}
+
+/// Shown in place of the watching status while a new download is being checked by itself.
+struct BackgroundCheckStatus: View {
+    let url: URL
+    let waiting: Int
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 9) {
+            ProgressView().controlSize(.small).padding(.top, 1)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Checking \(url.lastPathComponent)…")
+                    .font(.callout.weight(.semibold))
+                    .lineLimit(2).truncationMode(.middle)
+                Text("New in \(url.deletingLastPathComponent().lastPathComponent)")
+                    .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                if waiting > 0 {
+                    Text("\(waiting) more waiting")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.tileCheck.opacity(0.14)))
+        .help(url.path.tildePath)
+        .accessibilityElement(children: .combine)
     }
 }
 

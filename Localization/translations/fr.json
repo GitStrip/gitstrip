@@ -1514,6 +1514,11 @@
     "default branch": "branche par défaut",
     "Nothing in its files runs on its own yet, but GitStrip found something serious that git could still put on disk. Read the warnings below before you run git in it, switch branches or open it.": "Rien dans ses fichiers ne s’exécute encore tout seul, mais GitStrip a trouvé quelque chose de grave que git pourrait encore mettre sur le disque. Lisez les avertissements ci-dessous avant d’y lancer git, de changer de branche ou de l’ouvrir.",
     "Read the warnings before you use this": "Lisez les avertissements avant de l’utiliser",
-    "Moved to GitStrip's holding area. Deleting it permanently is recommended.": "Déplacé dans la zone de quarantaine de GitStrip. Il est recommandé de le supprimer définitivement."
+    "Moved to GitStrip's holding area. Deleting it permanently is recommended.": "Déplacé dans la zone de quarantaine de GitStrip. Il est recommandé de le supprimer définitivement.",
+    "%lld more waiting": "%lld autres en attente",
+    "Checking %@…": "Vérification de %@…",
+    "Checking new files in Downloads, %@": "Vérification des nouveaux fichiers dans Téléchargements, %@",
+    "GitStrip: checking %@": "GitStrip : vérification de %@",
+    "New in %@": "Nouveau dans %@"
   }
 }

@@ -1508,6 +1508,11 @@
     "default branch": "branch padrão",
     "Nothing in its files runs on its own yet, but GitStrip found something serious that git could still put on disk. Read the warnings below before you run git in it, switch branches or open it.": "Nada nos arquivos roda sozinho ainda, mas o GitStrip encontrou algo grave que o git ainda pode colocar no disco. Leia os avisos abaixo antes de rodar git nele, trocar de branch ou abri-lo.",
     "Read the warnings before you use this": "Leia os avisos antes de usar isto",
-    "Moved to GitStrip's holding area. Deleting it permanently is recommended.": "Movido para a área de retenção do GitStrip. Recomenda-se apagá-lo permanentemente."
+    "Moved to GitStrip's holding area. Deleting it permanently is recommended.": "Movido para a área de retenção do GitStrip. Recomenda-se apagá-lo permanentemente.",
+    "%lld more waiting": "Mais %lld aguardando",
+    "Checking %@…": "Verificando %@…",
+    "Checking new files in Downloads, %@": "Verificando arquivos novos em Downloads, %@",
+    "GitStrip: checking %@": "GitStrip: verificando %@",
+    "New in %@": "Novo em %@"
   }
 }

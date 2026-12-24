@@ -1550,7 +1550,12 @@
     "default branch": "Standard-Branch",
     "Nothing in its files runs on its own yet, but GitStrip found something serious that git could still put on disk. Read the warnings below before you run git in it, switch branches or open it.": "In den Dateien läuft noch nichts von selbst, aber GitStrip hat etwas Ernstes gefunden, das Git noch auf die Festplatte bringen könnte. Lies die Warnungen unten, bevor du Git darin ausführst, den Branch wechselst oder es öffnest.",
     "Read the warnings before you use this": "Lies die Warnungen, bevor du das verwendest",
-    "Moved to GitStrip's holding area. Deleting it permanently is recommended.": "In die Quarantäne von GitStrip verschoben. Endgültiges Löschen wird empfohlen."
+    "Moved to GitStrip's holding area. Deleting it permanently is recommended.": "In die Quarantäne von GitStrip verschoben. Endgültiges Löschen wird empfohlen.",
+    "%lld more waiting": "%lld weitere warten",
+    "Checking %@…": "%@ wird geprüft …",
+    "Checking new files in Downloads, %@": "Neue Dateien in Downloads, %@ werden geprüft",
+    "GitStrip: checking %@": "GitStrip: %@ wird geprüft",
+    "New in %@": "Neu in %@"
   },
   "InfoPlist": {
     "NSDesktopFolderUsageDescription": "GitStrip prüft auf dem Schreibtisch gesicherte Archive (wenn du das einschaltest) und sucht nach Projekten, die beim Öffnen Code ausführen.",

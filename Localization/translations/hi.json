@@ -1490,6 +1490,11 @@
     "default branch": "डिफ़ॉल्ट ब्रांच",
     "Nothing in its files runs on its own yet, but GitStrip found something serious that git could still put on disk. Read the warnings below before you run git in it, switch branches or open it.": "इसकी फ़ाइलों में अभी कुछ भी अपने-आप नहीं चलता, लेकिन GitStrip को कुछ गंभीर मिला है जिसे git अब भी डिस्क पर ला सकता है। इसमें git चलाने, ब्रांच बदलने या इसे खोलने से पहले नीचे की चेतावनियाँ पढ़ें।",
     "Read the warnings before you use this": "इसे इस्तेमाल करने से पहले चेतावनियाँ पढ़ें",
-    "Moved to GitStrip's holding area. Deleting it permanently is recommended.": "GitStrip के होल्डिंग एरिया में ले जाया गया। इसे हमेशा के लिए डिलीट करने की सलाह दी जाती है।"
+    "Moved to GitStrip's holding area. Deleting it permanently is recommended.": "GitStrip के होल्डिंग एरिया में ले जाया गया। इसे हमेशा के लिए डिलीट करने की सलाह दी जाती है।",
+    "%lld more waiting": "%lld और प्रतीक्षा में",
+    "Checking %@…": "%@ जाँचा जा रहा है…",
+    "Checking new files in Downloads, %@": "डाउनलोड, %@ में नई फ़ाइलें जाँची जा रही हैं",
+    "GitStrip: checking %@": "GitStrip: %@ जाँचा जा रहा है",
+    "New in %@": "%@ में नया"
   }
 }

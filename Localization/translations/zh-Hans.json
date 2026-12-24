@@ -1454,7 +1454,12 @@
     "default branch": "默认分支",
     "Nothing in its files runs on its own yet, but GitStrip found something serious that git could still put on disk. Read the warnings below before you run git in it, switch branches or open it.": "它的文件中暂时没有会自行运行的内容，但 GitStrip 发现了 git 仍可能写入磁盘的严重问题。在其中运行 git、切换分支或打开它之前，请先阅读下面的警告。",
     "Read the warnings before you use this": "使用前请先阅读警告",
-    "Moved to GitStrip's holding area. Deleting it permanently is recommended.": "已移到 GitStrip 的隔离区。建议将其永久删除。"
+    "Moved to GitStrip's holding area. Deleting it permanently is recommended.": "已移到 GitStrip 的隔离区。建议将其永久删除。",
+    "%lld more waiting": "还有 %lld 个在等待",
+    "Checking %@…": "正在检查 %@…",
+    "Checking new files in Downloads, %@": "正在检查“下载”、%@ 中的新文件",
+    "GitStrip: checking %@": "GitStrip：正在检查 %@",
+    "New in %@": "%@ 中的新项目"
   },
   "InfoPlist": {
     "NSDesktopFolderUsageDescription": "GitStrip 会检查存储到桌面的压缩包（如果你打开了此功能），并查找打开时会运行代码的项目。",

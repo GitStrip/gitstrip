@@ -1499,7 +1499,12 @@
     "default branch": "rama predeterminada",
     "Nothing in its files runs on its own yet, but GitStrip found something serious that git could still put on disk. Read the warnings below before you run git in it, switch branches or open it.": "Nada en sus archivos se ejecuta solo todavía, pero GitStrip encontró algo grave que git aún podría poner en el disco. Lee las advertencias de abajo antes de ejecutar git en él, cambiar de rama o abrirlo.",
     "Read the warnings before you use this": "Lee las advertencias antes de usarlo",
-    "Moved to GitStrip's holding area. Deleting it permanently is recommended.": "Movido a la zona de retención de GitStrip. Se recomienda eliminarlo de forma permanente."
+    "Moved to GitStrip's holding area. Deleting it permanently is recommended.": "Movido a la zona de retención de GitStrip. Se recomienda eliminarlo de forma permanente.",
+    "%lld more waiting": "%lld más en espera",
+    "Checking %@…": "Comprobando %@…",
+    "Checking new files in Downloads, %@": "Comprobando archivos nuevos en Descargas, %@",
+    "GitStrip: checking %@": "GitStrip: comprobando %@",
+    "New in %@": "Nuevo en %@"
   },
   "InfoPlist": {
     "NSDesktopFolderUsageDescription": "GitStrip comprueba los archivos comprimidos guardados en el Escritorio (si activas esa opción) y busca proyectos que ejecutan código al abrirse.",

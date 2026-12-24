@@ -88,6 +88,13 @@ final class DownloadsWatcher {
         return result.map(canonicalURL)
     }
 
+    /// The names of every watched folder besides Downloads: the Desktop when it is on, then the
+    /// project folders.
+    var otherFolderNames: [String] {
+        (watchDesktop ? [FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first?.lastPathComponent ?? "Desktop"] : [])
+            + projectFolders.map(\.lastPathComponent)
+    }
+
     func ignore(_ url: URL) { ignored.insert(comparablePath(url)) }
 
     func restart() {
