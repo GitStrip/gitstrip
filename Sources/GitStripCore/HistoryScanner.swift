@@ -650,6 +650,13 @@ public enum HistoryScanner {
             // Installed packages (vendor/<vendor>/<package>/composer.json) sit three folders down; their
             // scripts never run. The project's own composer.json is at the top or in a subproject.
             if name == "composer.json" && depth > 2 { return nil }
+            if Scanner.isToolchainFile(lower, parent: parent) {
+                guard let object = try catFile?.read(oid, maxSize: 1024 * 1024), object.type == "blob" else { return nil }
+                let found = Scanner.toolchainIndicators(lower, text: TextSanitiser.decode(object.data).text)
+                guard !found.isEmpty else { return nil }
+                return Item(path: name, reason: LoopholeCatalogue.get("toolchain-source").title + " — " + found.map(\.title).joined(separator: "; "),
+                            severity: found.contains { $0.severity == .critical } ? .critical : .high)
+            }
             let isMaven = lower == "maven-wrapper.properties" || (parent.lowercased() == ".mvn" && ["jvm.config", "maven.config"].contains(lower))
             guard name == "package.json" || name == "composer.json" || lower == "gradle-wrapper.properties" || isMaven,
                   let object = try catFile?.read(oid, maxSize: 64 * 1024 * 1024), object.type == "blob" else { return nil }

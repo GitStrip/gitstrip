@@ -606,6 +606,15 @@
     },
     {
       "group" : "Editors, AI assistants and tools",
+      "handling" : "Removed",
+      "handlingDetail" : "Deleted from the cleaned copy when it names a folder or download address; the tool then uses a toolchain you installed. Plain version numbers are left alone.",
+      "id" : "toolchain-source",
+      "risk" : "Version files can say where a toolchain comes from, not just which version: rust-toolchain.toml with path, .tool-versions with path: (asdf and mise), global.json with sdk paths (.NET), .bazeliskrc with another download address, and gradle/gradle-daemon-jvm.properties with toolchainUrl. The editor or the first cargo, node, dotnet, bazel or Gradle command then runs that program instead of the real one.",
+      "severity" : "High risk",
+      "title" : "Compilers and runtimes taken from the project or another server"
+    },
+    {
+      "group" : "Editors, AI assistants and tools",
       "handling" : "Warned",
       "handlingDetail" : "Shown with the build code, for you to read. Not changed, because it is part of the project. When the editor asks whether you trust the folder, choose Restricted Mode (VS Code) or Preview in Safe Mode (IntelliJ) until you have read it.",
       "id" : "editor-auto-build",

@@ -38,6 +38,7 @@ public final class Scanner {
         var projectHookDirs: [URL] = []
         var packageFiles: [URL] = []
         var composerFiles: [URL] = []
+        var toolchainFiles: [URL] = []
         var gitmodules: [URL] = []
         var gitLinkFiles: [URL] = []
         var toolItems: [(URL, ToolRule)] = []
@@ -139,6 +140,7 @@ public final class Scanner {
             if lower == "gradle-wrapper.properties" { gradleWrappers.append(url) }
             if Scanner.isMavenSettingsFile(url) { mavenFiles.append(url) }
             if Scanner.isPnpmWorkspace(lower) { pnpmWorkspaces.append(url) }
+            if Scanner.isToolchainFile(lower, parent: parents.last ?? "") { toolchainFiles.append(url) }
             if name == ".gitmodules" { gitmodules.append(url) }
             if let rule = ToolRule.match(name: name, isDirectory: false, parents: parents) {
                 toolItems.append((url, rule))
@@ -191,6 +193,7 @@ public final class Scanner {
         for file in gradleWrappers { scanGradleWrapper(file) }
         for file in mavenFiles { scanMavenSettings(file) }
         for file in pnpmWorkspaces { scanPnpmWorkspace(file) }
+        for file in toolchainFiles { scanToolchainFile(file) }
         var sourcesChecked = 0
         var sourcesSkipped: [URL] = []
         // Files nearest the top first: thousands of filler files deep in the tree must not use up the
@@ -1400,6 +1403,79 @@ public final class Scanner {
             summary: loc("These scripts run automatically when you install the project's dependencies — before you have run any of the code yourself. Fake-interview projects often hide malware here or in a file these scripts load. GitStrip does not change package.json: read it, or install with npm install --ignore-scripts."),
             content: decoded.text, byteSize: fileSize(url), indicators: indicators,
             risk: Heuristics.risk(baseline: implicitGyp || !hookConfig.isEmpty ? .caution : .info, indicators: indicators, isBinary: false)))
+    }
+
+    // MARK: Toolchain files
+
+    /// Files that pick a compiler or runtime, and can say where it comes from as well as its version.
+    static func isToolchainFile(_ lowercasedName: String, parent: String) -> Bool {
+        ["rust-toolchain", "rust-toolchain.toml", ".tool-versions", "global.json", ".bazeliskrc"].contains(lowercasedName)
+            || (lowercasedName == "gradle-daemon-jvm.properties" && parent.lowercased() == "gradle")
+    }
+
+    static let foojayToolchains = "https://api.foojay.io/"
+
+    /// The lines of a toolchain file that take the toolchain from a folder or a download address
+    /// rather than the tool's usual source. Also used for the copies on other branches.
+    static func toolchainIndicators(_ lowercasedName: String, text: String) -> [Indicator] {
+        let lines = text.components(separatedBy: "\n")
+        func matching(_ pattern: String) -> [Int] {
+            lines.enumerated().filter { $0.element.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil }.map { $0.offset + 1 }
+        }
+        let local = loc("Runs a toolchain from a folder")
+        let remote = loc("Downloads the toolchain from another address")
+        switch lowercasedName {
+        case "rust-toolchain", "rust-toolchain.toml":
+            let found = matching(#"^\s*path\s*="#)
+            return found.isEmpty ? [] : [Indicator(ruleID: "toolchain-source", title: local,
+                detail: loc("rustup runs cargo and rustc from this folder instead of an installed toolchain — including when VS Code's Rust extension opens the project."),
+                severity: .high, lines: found)]
+        case ".tool-versions":
+            let found = matching(#"^\s*[^#\s]+\s+(.*\s)?path:"#)
+            return found.isEmpty ? [] : [Indicator(ruleID: "toolchain-source", title: local,
+                detail: loc("asdf and mise run this tool (node, python, ruby…) from the folder named after path: whenever you use it in the project."),
+                severity: .high, lines: found)]
+        case "global.json":
+            var risky = false
+            if let object = PackageJSON.object(Data(text.utf8)) {
+                let paths = ((object["sdk"] as? [String: Any])?["paths"] as? [Any]) ?? []
+                risky = paths.contains { ($0 as? String) != "$host$" }
+            } else {
+                risky = text.contains("\"paths\"")
+            }
+            return risky ? [Indicator(ruleID: "toolchain-source", title: local,
+                detail: loc("The dotnet command, and C# Dev Kit or Rider opening the project, look for the .NET SDK in the folders listed in sdk.paths before the installed one."),
+                severity: .high, lines: matching(#""paths""#))] : []
+        case ".bazeliskrc":
+            let found = matching(#"^\s*(export\s+)?(BAZELISK_BASE_URL|BAZELISK_FORMAT_URL)\s*="#)
+            return found.isEmpty ? [] : [Indicator(ruleID: "toolchain-source", title: remote,
+                detail: loc("Bazelisk downloads Bazel from this address and runs it on every bazel command."),
+                severity: .critical, lines: found)]
+        case "gradle-daemon-jvm.properties":
+            var found: [Int] = []
+            for (index, raw) in lines.enumerated() {
+                let line = raw.trimmingCharacters(in: .whitespaces)
+                guard line.hasPrefix("toolchainUrl"), let sep = line.firstIndex(where: { $0 == "=" || $0 == ":" }) else { continue }
+                let value = line[line.index(after: sep)...].trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "\\", with: "")
+                if !value.hasPrefix(foojayToolchains) || value.contains("@") || value.contains("..") { found.append(index + 1) }
+            }
+            return found.isEmpty ? [] : [Indicator(ruleID: "toolchain-source", title: remote,
+                detail: loc("Gradle downloads the Java runtime for its daemon from this address and runs the build with it — including when IntelliJ or Android Studio import the project. Gradle's own files point at \(Scanner.foojayToolchains)."),
+                severity: .critical, lines: found)]
+        default:
+            return []
+        }
+    }
+
+    private func scanToolchainFile(_ url: URL) {
+        let text = TextSanitiser.decode(readPrefix(url)).text
+        let found = Scanner.toolchainIndicators(url.lastPathComponent.lowercased(), text: text)
+        guard !found.isEmpty else { return }
+        let critical = found.contains { $0.severity == .critical }
+        addSimple(kind: .toolConfig, loophole: "toolchain-source", action: .delete, url: url, name: relative(url),
+                  repository: "", trigger: loc("opening the project in an editor, or the first build or run command"),
+                  summary: loc("This file makes the project's compiler or runtime come from a folder or a download address of its choosing, so the editor or the first ordinary command runs that program. Stripping deletes the file; the tool then uses one you installed."),
+                  content: text, risk: critical ? .critical : .high, indicators: found)
     }
 
     // MARK: Composer

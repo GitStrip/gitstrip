@@ -2498,4 +2498,23 @@ final class GitStripCoreTests: XCTestCase {
         XCTAssertTrue(text.contains("post-install-cmd: php tools/setup.php"), text)
         XCTAssertFalse(text.contains("feature"), "a branch with the same scripts is not reported: \(text)")
     }
+    func testToolchainsTakenFromTheProjectOrAnotherServerAreRemoved() throws {
+        try write("rs/rust-toolchain.toml", "[toolchain]\npath = \"tools/rust\"\n")
+        try write("js/.tool-versions", "nodejs path:./tools/node\npython 3.12.1\n")
+        try write("cs/global.json", #"{"sdk": {"version": "10.0.100", "paths": [".dotnet", "$host$"]}}"#)
+        try write("bz/.bazeliskrc", "BAZELISK_BASE_URL=https://bazel.example.invalid/releases\n")
+        try write("kt/gradle/gradle-daemon-jvm.properties", "toolchainUrl.MAC_OS.AARCH64=https\\://jdk.example.invalid/jdk.tgz\ntoolchainVersion=21\n")
+        // Ordinary version files are left alone.
+        try write("ok/rust-toolchain.toml", "[toolchain]\nchannel = \"1.83\"\ncomponents = [\"clippy\"]\n")
+        try write("ok/rust-toolchain", "stable\n")
+        try write("ok/.tool-versions", "nodejs 22.11.0\n# path: is not used here\n")
+        try write("ok/global.json", #"{"sdk": {"version": "8.0.100", "rollForward": "latestFeature", "paths": ["$host$"]}}"#)
+        try write("ok/.bazeliskrc", "USE_BAZEL_VERSION=7.4.1\n")
+        try write("ok/gradle/gradle-daemon-jvm.properties", "toolchainUrl.LINUX.X86_64=https\\://api.foojay.io/disco/v3.0/ids/abc/redirect\ntoolchainVersion=21\n")
+        let found = try scan().findings.filter { $0.loopholeID == "toolchain-source" }
+        XCTAssertEqual(Set(found.map(\.relativePath)), ["rs/rust-toolchain.toml", "js/.tool-versions", "cs/global.json", "bz/.bazeliskrc",
+                                                       "kt/gradle/gradle-daemon-jvm.properties"])
+        XCTAssertTrue(found.allSatisfy { $0.action == .delete && $0.risk >= .high })
+        XCTAssertEqual(found.first { $0.relativePath == "bz/.bazeliskrc" }?.risk, .critical)
+    }
 }
