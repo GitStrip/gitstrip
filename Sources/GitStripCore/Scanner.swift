@@ -52,6 +52,10 @@ public final class Scanner {
         var fileCount = 0
         var bundlerOutputDirs: [String] = []
 
+        // A bare repository unpacked without a folder around it (HEAD, config, hooks and objects at the
+        // top): git run in that folder finds it and uses its config and hooks.
+        if isGitDirectory(root) { gitDirs.append(root); ScanProgress.read("./") }
+
         let keys: [URLResourceKey] = [.isDirectoryKey, .isSymbolicLinkKey]
         guard let walker = fm.enumerator(at: root, includingPropertiesForKeys: keys, options: [],
                                          errorHandler: { _, _ in true }) else {
@@ -246,8 +250,24 @@ public final class Scanner {
     private func isInsideGitDirectory(_ url: URL) -> Bool {
         let path = comparablePath(url)
         return url.deletingLastPathComponent().pathComponents.contains { $0.lowercased() == ".git" }
-            || gitDirs.contains { path.hasPrefix(comparablePath($0) + "/") }
+            || gitDirs.contains { dir in
+                let dirPath = comparablePath(dir)
+                guard path.hasPrefix(dirPath + "/") else { return false }
+                // When the top folder is the git folder, only git's own files are inside it; the rest
+                // of the project beside them is still checked.
+                guard dirPath == rootPath else { return true }
+                let first = path.dropFirst(rootPath.count + 1).split(separator: "/").first.map { $0.lowercased() } ?? ""
+                return Scanner.gitFolderEntries.contains(first)
+            }
     }
+
+    /// What a git folder holds, for a project whose top folder is a git folder.
+    static let gitFolderEntries: Set<String> = [
+        "head", "config", "config.worktree", "hooks", "objects", "refs", "logs", "info", "packed-refs", "index",
+        "description", "fetch_head", "orig_head", "merge_head", "cherry_pick_head", "revert_head", "rebase_head",
+        "auto_merge", "commondir", "shallow", "modules", "worktrees", "branches", "reftable", "rebase-merge",
+        "rebase-apply", "sequencer", "lfs",
+    ]
 
     /// A `.git` folder (any case: the Mac's file system ignores case, and so does git on it),
     /// a bare repository, or a submodule's git folder under `.git/modules/`.
@@ -1636,6 +1656,7 @@ public final class Scanner {
 
     private func relative(_ url: URL) -> String {
         let path = comparablePath(url)
+        if path == rootPath { return "." }
         if path.hasPrefix(rootPath + "/") { return String(path.dropFirst(rootPath.count + 1)) }
         return path
     }

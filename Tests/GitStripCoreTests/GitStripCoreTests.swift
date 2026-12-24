@@ -2517,4 +2517,28 @@ final class GitStripCoreTests: XCTestCase {
         XCTAssertTrue(found.allSatisfy { $0.action == .delete && $0.risk >= .high })
         XCTAssertEqual(found.first { $0.relativePath == "bz/.bazeliskrc" }?.risk, .critical)
     }
+    func testABareRepositoryAtTheTopOfTheArchiveIsAGitFolder() throws {
+        // Zipped from inside a bare repository: HEAD, config, hooks and objects at the top, with no
+        // folder around them. git run in the unpacked folder uses that config and those hooks.
+        let src = temp.appendingPathComponent("bare")
+        try write("bare/HEAD", "ref: refs/heads/main\n")
+        try write("bare/config", "[core]\n\trepositoryformatversion = 0\n\tbare = true\n\tfsmonitor = echo GITSTRIP-TEST\n")
+        try write("bare/objects/.keep", "")
+        try write("bare/refs/heads/.keep", "")
+        try write("bare/hooks/pre-commit", "#!/bin/sh\necho GITSTRIP-TEST\n", executable: true)
+        try write("bare/index.js", "module.exports = 1\n")
+        let direct = try Scanner.scan(root: src)
+        XCTAssertEqual(direct.repositories, ["."])
+        XCTAssertTrue(direct.findings.contains { $0.loopholeID == "git-hook" && $0.relativePath == "hooks/pre-commit" })
+        XCTAssertTrue(direct.findings.contains { $0.loopholeID == "git-config" && $0.relativePath == "config" })
+        let (before, after, check) = try stripRoundTrip(src)
+        defer { check.cleanUp() }
+        XCTAssertTrue(before.findings.contains { $0.loopholeID == "git-hook" })
+        XCTAssertFalse(after.findings.contains { ["git-hook", "git-config"].contains($0.loopholeID) },
+                       "\(after.findings.map { $0.loopholeID + " " + $0.relativePath })")
+        // An ordinary project with a config folder and an index file is not a git folder.
+        try write("app/config/app.php", "<?php return [];\n")
+        try write("app/index.php", "<?php echo 1;\n")
+        XCTAssertTrue(try Scanner.scan(root: temp.appendingPathComponent("app")).repositories.isEmpty)
+    }
 }
