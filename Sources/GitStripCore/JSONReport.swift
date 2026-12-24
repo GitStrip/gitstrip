@@ -120,13 +120,16 @@ public struct JSONReport: Codable, Sendable {
         return String(decoding: (try? encoder.encode(self)) ?? Data("{}".utf8), as: UTF8.self)
     }
 
-    /// Whether a finding is under one of the skipped paths. A skipped path matches whole path
-    /// components, at the top of the scan or just below its single top folder (`topFolder`, an
+    /// Whether a finding is under one of the skipped paths (for a finding in a nested archive, whether
+    /// that archive is). A skipped path matches whole path components, at the top of the scan or just below its single top folder (`topFolder`, an
     /// archive's wrapping folder; a folder scan of a repository has none, so `fixtures` does not also
     /// skip `packages/app/fixtures`).
     public static func isSkipped(_ finding: Finding, by skips: [String], topFolder: String? = nil) -> Bool {
         guard !skips.isEmpty else { return false }
-        let path = finding.relativePath
+        // Inside a nested archive, where the outermost archive sits is what counts: a skipped
+        // "samples" must not also hide "samples/…" inside an archive anywhere else in the project.
+        let path = finding.container.isEmpty ? finding.relativePath
+            : String(finding.container.components(separatedBy: " ▸ ").first ?? finding.container)
         var paths = [path]
         if let topFolder, !topFolder.isEmpty, path.hasPrefix(topFolder + "/") { paths.append(String(path.dropFirst(topFolder.count + 1))) }
         return skips.contains { raw in

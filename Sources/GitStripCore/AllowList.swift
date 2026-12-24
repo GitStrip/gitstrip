@@ -263,7 +263,8 @@ public struct AllowList: Sendable {
         let url = finding.absolutePath
         let root = scanRoot(of: finding)
         if let target = finding.symlinkTarget {
-            guard let pointee = linkedContents(link: url, target: target, root: root) else { return nil }
+            var budget = maxTreeBytes
+            guard let pointee = linkedContents(link: url, target: target, root: root, budget: &budget) else { return nil }
             return "sha256:" + Hashing.sha256(Data("link\n\(target)\n\(pointee)".utf8))
         }
         guard let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .isDirectoryKey, .isSymbolicLinkKey]) else { return nil }
@@ -291,7 +292,7 @@ public struct AllowList: Sendable {
     /// What a link points to, for its fingerprint: "file <sha256>" or "missing". Nil when it points to
     /// a folder, something that is not a file, or outside the scanned project (its contents could
     /// change without the project changing, and GitStrip does not hash files outside the project).
-    static func linkedContents(link: URL, target: String, root: URL?) -> String? {
+    static func linkedContents(link: URL, target: String, root: URL?, budget: inout Int) -> String? {
         let base = link.deletingLastPathComponent()
         let joined = target.hasPrefix("/") ? URL(fileURLWithPath: target) : base.appendingPathComponent(target)
         let fm = FileManager.default
@@ -306,6 +307,8 @@ public struct AllowList: Sendable {
               let attributes = try? fm.attributesOfItem(atPath: resolved.path),
               attributes[.type] as? FileAttributeType == .typeRegular,
               let size = (attributes[.size] as? NSNumber)?.intValue, size <= maxTreeBytes else { return nil }
+        budget -= size
+        guard budget >= 0 else { return nil }
         let hash = Hashing.sha256(of: resolved)
         return hash.isEmpty ? nil : "file \(hash)"
     }
@@ -342,6 +345,7 @@ public struct AllowList: Sendable {
         if failure.failed { return nil }
         items.sort { $0.0.utf8.lexicographicallyPrecedes($1.0.utf8) }
         let fm = FileManager.default
+        var budget = maxBytes - bytes   // files reached through links count too
         var digest = SHA256()
         digest.update(data: Data("tree2\n".utf8))
         func field(_ text: String) -> String { "\(text.utf8.count):\(text)" }
@@ -349,7 +353,7 @@ public struct AllowList: Sendable {
             var line: String
             if values.isSymbolicLink == true {
                 guard let target = try? fm.destinationOfSymbolicLink(atPath: url.path),
-                      let pointee = linkedContents(link: url, target: target, root: scanRoot ?? canonicalURL(root)) else { return nil }
+                      let pointee = linkedContents(link: url, target: target, root: scanRoot ?? canonicalURL(root), budget: &budget) else { return nil }
                 line = "l \(field(rel)) \(field(target)) \(pointee)"
             } else if values.isDirectory == true {
                 line = "d \(field(rel))"

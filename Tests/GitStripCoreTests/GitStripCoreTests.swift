@@ -2473,6 +2473,12 @@ final class GitStripCoreTests: XCTestCase {
         XCTAssertEqual(AllowList.keys(for: finding, topFolder: "other"), [Array("task/.git/hooks/pre-commit".utf8)])
         XCTAssertTrue(JSONReport.isSkipped(finding, by: [".git"], topFolder: "task"))
         XCTAssertFalse(JSONReport.isSkipped(finding, by: [".git"]))
+        // Inside a nested archive, the archive's own place decides: "samples" does not reach into
+        // src/data.zip just because the archive holds a samples folder.
+        let inArchive = syntheticFinding("samples/.git/hooks/post-checkout", container: "src/data.zip")
+        XCTAssertFalse(JSONReport.isSkipped(inArchive, by: ["samples"]))
+        XCTAssertTrue(JSONReport.isSkipped(inArchive, by: ["src"]))
+        XCTAssertTrue(JSONReport.isSkipped(syntheticFinding("hooks/x", container: "samples/a.zip ▸ b.zip"), by: ["samples"]))
     }
 
     func testRoundSixAllowFileLinesAreReadAsGitShowsThem() throws {
