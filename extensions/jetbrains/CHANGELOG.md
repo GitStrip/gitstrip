@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.5
+
+- Released alongside GitStrip 2.4.5, which fixes 17 ways around its checks found in a fifth round of bypass testing.
+
 ## 2.4.4
 
 - Released alongside GitStrip 2.4.4, which checks mise and pnpm settings on other branches and lists files you moved back from the holding area.
