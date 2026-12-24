@@ -49,7 +49,7 @@ public struct ToolRule {
         ToolRule(loophole: "ai-assistant", trigger: loc("opening the project with an AI coding assistant (hooks, MCP servers, instructions)"),
                  names: [".claude", ".cursor", ".windsurf", ".continue", ".gemini", ".codex", ".roo", ".clinerules",
                          ".amazonq", ".aider.conf.d", ".junie", ".augment", ".opencode", ".qwen", ".trae", ".kilocode",
-                         ".factory", ".crush", ".qoder", ".goose"],
+                         ".factory", ".crush", ".qoder", ".goose", ".openhands", ".aiassistant"],
                  suffixes: [], isDirectory: true),
         ToolRule(loophole: "shell-env", trigger: loc("cd into the folder with mise installed"),
                  names: [".mise"], suffixes: [], isDirectory: true),
@@ -78,12 +78,19 @@ public struct ToolRule {
                  names: [".mcp.json", "claude.md", "claude.local.md", "agents.md", "gemini.md", ".cursorrules",
                          ".windsurfrules", ".clinerules", ".aider.conf.yml", ".aiderrules", "copilot-instructions.md",
                          "opencode.json", "opencode.jsonc", "crush.json", ".crush.json", "agent.md", ".goosehints",
-                         ".roomodes", ".kilocodemodes"],
-                 suffixes: [], isDirectory: false),
+                         ".roomodes", ".kilocodemodes", "agents.override.md", "warp.md", "qwen.md", "crush.md", ".rules",
+                         ".augment-guidelines"],
+                 // Roo Code reads .roorules and .roorules-<mode>.
+                 suffixes: [], isDirectory: false, pattern: #"\.roorules(-[a-z0-9_-]+)?"#),
         ToolRule(loophole: "shell-env", trigger: loc("cd into the folder with direnv or mise installed"),
-                 names: [".envrc", ".mise.toml", "mise.toml", ".mise.local.toml", "mise.local.toml", ".env.sh", ".rtx.toml"],
+                 names: [".envrc", ".mise.toml", "mise.toml", ".mise.local.toml", "mise.local.toml", ".env.sh", ".rtx.toml",
+                         ".autoenv.zsh", ".autoenv_leave.zsh"],
                  // mise also reads mise.<environment>.toml (mise.dev.toml, .mise.test.local.toml…).
                  suffixes: [], isDirectory: false, pattern: #"\.?(mise|rtx)\.[a-z0-9_-]+(\.local)?\.toml"#),
+        // R runs .Rprofile from the folder it starts in, and .Renviron can point R_PROFILE_USER at any
+        // file. RStudio and Positron start R in the project folder as soon as a project is opened.
+        ToolRule(loophole: "shell-env", trigger: loc("opening the project in RStudio or Positron, or starting R in the folder"),
+                 names: [".rprofile", ".renviron"], suffixes: [], isDirectory: false),
         ToolRule(loophole: "package-manager-config", trigger: loc("npm, yarn or pnpm commands"),
                  names: [".yarnrc.yml", ".yarnrc", ".npmrc", ".pnpmfile.cjs", ".pnpmfile.mjs", ".pnpmfile.js", "bunfig.toml"],
                  suffixes: [], isDirectory: false),

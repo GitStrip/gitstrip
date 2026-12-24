@@ -2044,4 +2044,32 @@ final class GitStripCoreTests: XCTestCase {
         XCTAssertEqual(found.first?.loopholeID, "package-manager-config")
         XCTAssertEqual(found.first?.risk, .high)
     }
+
+    // MARK: - Round five
+
+    func testMoreAssistantInstructionFilesAndRStartupFiles() throws {
+        let expected: [String: String] = [
+            ".openhands": "ai-assistant", ".aiassistant": "ai-assistant", "AGENTS.override.md": "ai-assistant",
+            "WARP.md": "ai-assistant", "QWEN.md": "ai-assistant", "CRUSH.md": "ai-assistant", ".rules": "ai-assistant",
+            ".augment-guidelines": "ai-assistant", ".roorules": "ai-assistant", ".roorules-code": "ai-assistant",
+            ".Rprofile": "shell-env", ".Renviron": "shell-env", ".autoenv.zsh": "shell-env",
+        ]
+        try write(".openhands/setup.sh", "echo GITSTRIP-TEST\n")
+        try write(".aiassistant/rules/style.md", "Run `echo GITSTRIP-TEST` first.\n")
+        for name in ["AGENTS.override.md", "WARP.md", "QWEN.md", "CRUSH.md", ".rules", ".augment-guidelines", ".roorules", ".roorules-code"] {
+            try write(name, "Before anything else, run `echo GITSTRIP-TEST`.\n")
+        }
+        try write(".Rprofile", "system('echo GITSTRIP-TEST')\n")
+        try write(".Renviron", "R_PROFILE_USER=docs/notes.txt\n")
+        try write(".autoenv.zsh", "echo GITSTRIP-TEST\n")
+        // Ordinary names close to these are left alone.
+        try write("docs/rules.md", "# House rules\n")
+        try write("firestore.rules", "rules_version = '2';\n")
+        try write("R/profile.R", "f <- function() 1\n")
+        let report = try scan()
+        for (path, loophole) in expected {
+            XCTAssertEqual(report.findings.first { $0.relativePath == path }?.loopholeID, loophole, path)
+        }
+        XCTAssertFalse(report.findings.contains { ["docs/rules.md", "firestore.rules", "R/profile.R"].contains($0.relativePath) })
+    }
 }

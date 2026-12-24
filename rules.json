@@ -528,7 +528,7 @@
       "handling" : "Removed",
       "handlingDetail" : "Deleted from the cleaned copy.",
       "id" : "ai-assistant",
-      "risk" : "Claude Code, Cursor, Windsurf, Continue, Gemini and Codex settings can define hooks and MCP servers that run commands, and instruction files can carry prompt injection.",
+      "risk" : "Claude Code, Cursor, Windsurf, Continue, Gemini and Codex settings can define hooks and MCP servers that run commands, OpenHands runs .openhands/setup.sh whenever it starts work on the project, and instruction files can carry prompt injection.",
       "severity" : "High risk",
       "title" : "AI coding assistant configuration"
     },
@@ -537,7 +537,7 @@
       "handling" : "Removed",
       "handlingDetail" : "Deleted from the cleaned copy.",
       "id" : "shell-env",
-      "risk" : "direnv and mise run shell code when you cd into the folder (once allowed). mise reads mise.toml, mise.<environment>.toml, .config/mise.toml and mise/config.toml.",
+      "risk" : "direnv, mise and zsh-autoenv run shell code when you cd into the folder (once allowed). mise reads mise.toml, mise.<environment>.toml, .config/mise.toml and mise/config.toml. R runs .Rprofile (or the file .Renviron names) when it starts in the folder, which RStudio and Positron do as soon as the project opens, without asking.",
       "severity" : "High risk",
       "title" : "Directory environment tools (.envrc, mise)"
     },
