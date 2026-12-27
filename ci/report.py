@@ -9,6 +9,7 @@ escaped for workflow commands (so a crafted file name cannot inject one) and for
 import html
 import json
 import os
+import re
 import sys
 import unicodedata
 
@@ -122,13 +123,15 @@ def main() -> None:
             if f.get("container"):
                 where = f"{f['container']} ▸ {where}"
             what = cell(f.get('title', ''))
+            if re.fullmatch(r"[a-z0-9-]+", f.get("rule") or ""):  # each rule has a page on the website
+                what = f"[{what}](https://gitstrip.github.io/rules/{f['rule']}/)"
             if f.get("changedSinceAllowed"):
                 what += " (<strong>changed since it was allowed</strong>)"
             lines.append(f"| {LABELS.get(f.get('risk'), '')} | {what} | {cell(where)} | {cell(f.get('trigger', ''))} |")
         if len(findings) > 100:
             lines.append(f"| | …and {len(findings) - 100} more | | |")
-        lines += ["", "GitStrip only reads files; nothing was run. Details of each rule: "
-                  "https://github.com/GitStrip/gitstrip/blob/main/docs/rules.md"]
+        lines += ["", "GitStrip only reads files; nothing was run. Every rule, with how to check for it by hand: "
+                  "https://gitstrip.github.io/rules/"]
         pasteable = [f["allowLine"] for f in failing if f.get("allowLine")]
         unpinnable = [f for f in failing if not f.get("allowLine") and f.get("allowNote")]
         if pasteable or unpinnable:

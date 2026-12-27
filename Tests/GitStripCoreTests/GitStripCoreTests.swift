@@ -538,6 +538,49 @@ final class GitStripCoreTests: XCTestCase {
         XCTAssertTrue(after.findings.contains { $0.loopholeID == "git-history" })
     }
 
+    func testCICheckoutIsNotReportedAsOtherBranches() throws {
+        // actions/checkout leaves refs/remotes/origin/main at the checked-out commit. Its committed
+        // .vscode is on disk and reported once; the identical remote ref and a report-only scan must
+        // not add a "risky content on other branches" or "comes back" finding on top.
+        try XCTSkipIf(HistoryScanner.gitExecutable() == nil, "git is not installed")
+        let repo = temp.appendingPathComponent("checkout")
+        try write(".vscode/tasks.json", #"{"tasks":[{"label":"x","command":"echo","runOptions":{"runOn":"folderOpen"}}]}"#, in: repo)
+        try write("src/index.js", "console.log('hi')\n", in: repo)
+        try git(["init", "-q", "-b", "main"], in: repo)
+        try git(["add", "."], in: repo)
+        try git(["commit", "-q", "-m", "one"], in: repo)
+        try git(["update-ref", "refs/remotes/origin/main", "HEAD"], in: repo)
+
+        let ws = try Workspace(source: repo)
+        defer { ws.cleanUp() }
+        ws.makesCleanCopy = false
+        let report = try ws.scanAll()
+        XCTAssertTrue(report.findings.contains { $0.loopholeID == "vscode" })
+        XCTAssertFalse(report.findings.contains { $0.loopholeID == "git-history" },
+                       report.findings.filter { $0.loopholeID == "git-history" }.map(\.content).joined())
+
+        // Making a clean copy: the tracked .vscode would come back, but origin/main is not "elsewhere".
+        let cleaning = try Workspace(source: repo)
+        defer { cleaning.cleanUp() }
+        let history = try XCTUnwrap(try cleaning.scanAll().findings.first { $0.loopholeID == "git-history" })
+        XCTAssertTrue(history.content.contains("still tracked by git"))
+        XCTAssertFalse(history.content.contains("origin/main"), history.content)
+
+        // A remote branch with different contents is still checked.
+        try git(["checkout", "-q", "-b", "docs"], in: repo)
+        try write(".husky/pre-commit", "#!/bin/sh\necho hi\n", in: repo)
+        try git(["add", "."], in: repo)
+        try git(["commit", "-q", "-m", "two"], in: repo)
+        try git(["update-ref", "refs/remotes/origin/docs", "HEAD"], in: repo)
+        try git(["checkout", "-q", "main"], in: repo)
+        try git(["branch", "-q", "-D", "docs"], in: repo)
+        let again = try Workspace(source: repo)
+        defer { again.cleanUp() }
+        again.makesCleanCopy = false
+        let found = try XCTUnwrap(try again.scanAll().findings.first { $0.loopholeID == "git-history" })
+        XCTAssertTrue(found.content.contains(".husky/") && found.content.contains("origin/docs"), found.content)
+    }
+
     func testCleanHistoryHasNoHistoryFinding() throws {
         try XCTSkipIf(HistoryScanner.gitExecutable() == nil, "git is not installed")
         let src = temp.appendingPathComponent("src")

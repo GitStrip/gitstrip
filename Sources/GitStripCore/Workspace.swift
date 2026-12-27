@@ -49,6 +49,9 @@ public final class Workspace: @unchecked Sendable {
     /// Whether each repository's other branches, tags, stashes and staging area are checked too.
     /// Off only for archives found inside git history, which are checked without going deeper.
     public let scanHistory: Bool
+    /// Whether a cleaned copy will be made from this scan. Only then can git "bring back" a stripped
+    /// file; a scan that only reports (CI, `gitstrip-scan` without --strip-to) already lists it on disk.
+    public var makesCleanCopy = true
 
     public init(source: URL, byteLimit: Int64 = Workspace.maxDeclaredBytes, scanHistory: Bool = true) throws {
         self.source = source.standardizedFileURL
@@ -316,7 +319,7 @@ public final class Workspace: @unchecked Sendable {
             findings += Workspace.insideBundledFolder(layer.chain) ? report.findings.filter { $0.risk >= .high } : report.findings
             if scanHistory {
                 // What git could put back on disk later: other branches, tags, stashes, the staging area.
-                let removed = report.findings.filter(\.strippable).map(\.relativePath)
+                let removed = makesCleanCopy ? report.findings.filter(\.strippable).map(\.relativePath) : []
                 for gitDir in report.gitDirectories {
                     findings += HistoryScanner.scan(gitDir: gitDir, layerRoot: layer.root, container: layer.chain, removed: removed)
                 }

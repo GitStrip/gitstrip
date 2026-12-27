@@ -187,6 +187,7 @@ do {
     }
     defer { if target != nil { try? FileManager.default.removeItem(at: source.deletingLastPathComponent()) } }
     let workspace = try Workspace(source: source)
+    workspace.makesCleanCopy = stripTo != nil
     defer { workspace.cleanUp() }
     var report = try workspace.scanAll()
     // Allow entries and skips may leave out an archive's single top folder, and only that folder.

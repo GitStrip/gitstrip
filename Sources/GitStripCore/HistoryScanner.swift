@@ -271,10 +271,12 @@ public enum HistoryScanner {
             // The limit counts distinct snapshots: refs that point at a tree already read cost nothing,
             // so a hundred branches made from the same commit do not use it up.
             var trees = Set<String>()
+            var treeOf: [String: String] = [:]
             for (index, source) in sources.enumerated() {
                 if index >= limits.maxRefs * 20 { truncatedRefs = true; break }
                 guard let tree = try rootTree(of: source.oid) else { continue }
                 if source.label == currentLabel { headTree = tree }
+                treeOf[source.label] = tree
                 if !trees.contains(tree) {
                     guard trees.count < limits.maxRefs else { truncatedRefs = true; continue }
                     trees.insert(tree)
@@ -300,7 +302,10 @@ public enum HistoryScanner {
             // What is on disk already is covered by the working-tree scan (and, if GitStrip removes it,
             // by "comes back"). Report everything else: other branches, tags and stashes, and anything on
             // the current branch or in the staging area that is not on disk — git checkout -- . restores it.
-            let currentSources = Set([currentLabel, Session.detachedLabel, Session.stagingLabel].compactMap { $0 })
+            // A ref holding exactly the checked-out snapshot (origin/main after a clone or a CI checkout)
+            // puts nothing new on disk, so it counts as the current branch.
+            let sameAsHead = headTree.map { head in treeOf.filter { $0.value == head }.map(\.key) } ?? []
+            let currentSources = Set([currentLabel, Session.detachedLabel, Session.stagingLabel].compactMap { $0 } + sameAsHead)
             let worktreeURL = worktreeRoot.isEmpty ? layerRoot : layerRoot.appendingPathComponent(worktreeRoot)
             func onDisk(_ path: String) -> Bool {
                 let trimmed = path.hasSuffix("/") ? String(path.dropLast()) : path
