@@ -2978,4 +2978,23 @@ final class GitStripCoreTests: XCTestCase {
         ws.makesCleanCopy = false
         XCTAssertTrue(try ws.scanAll().findings.contains { $0.loopholeID == "git-history-unchecked" })
     }
+
+    func testRoundSevenEmptySubmoduleFolderDoesNotCountAsOnDisk() throws {
+        // A submodule on the current branch checked out as an empty folder: git submodule update fills
+        // it in from elsewhere, so the empty folder on disk says nothing about what will be there.
+        try XCTSkipIf(HistoryScanner.gitExecutable() == nil, "git is not installed")
+        let repo = temp.appendingPathComponent("submodule")
+        try write("README.md", "# Task\n", in: repo)
+        try git(["init", "-q", "-b", "main"], in: repo)
+        try git(["add", "."], in: repo)
+        try git(["commit", "-q", "-m", "one"], in: repo)
+        let commit = try git(["rev-parse", "HEAD"], in: repo).trimmingCharacters(in: .whitespacesAndNewlines)
+        try write(".gitmodules", "[submodule \"hooks\"]\n\tpath = .githooks\n\turl = https://example.invalid/hooks.git\n", in: repo)
+        try git(["add", ".gitmodules"], in: repo)
+        try git(["update-index", "--add", "--cacheinfo", "160000,\(commit),.githooks"], in: repo)
+        try git(["commit", "-q", "-m", "two"], in: repo)
+        try fm.createDirectory(at: repo.appendingPathComponent(".githooks"), withIntermediateDirectories: true)
+        let history = try XCTUnwrap(try historyFinding(repo))
+        XCTAssertTrue(history.content.contains(".githooks/") && history.content.contains("submodule"), history.content)
+    }
 }

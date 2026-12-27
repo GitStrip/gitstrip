@@ -626,8 +626,9 @@ public enum HistoryScanner {
                 }
                 return true
             case "160000":
-                // git checks a submodule out as a folder; what fills it is reported by name.
-                return type == .typeDirectory
+                // What fills a submodule comes later (git submodule update), from elsewhere: an empty
+                // folder on disk says nothing about it.
+                return false
             case "120000":
                 guard type == .typeSymbolicLink, let target = try? fm.destinationOfSymbolicLink(atPath: url.path),
                       let object = try catFile?.read(entry.oid, maxSize: 4096) else { return false }
