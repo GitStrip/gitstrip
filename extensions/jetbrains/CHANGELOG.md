@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.5
+
+- Released alongside GitStrip 2.5.5, which stops reporting a pulled repository's own files as risky content on other branches.
+
 ## 2.5.4
 
 - Released alongside GitStrip 2.5.4, which fixes 13 ways around its checks found in a seventh round of bypass testing, and finds Gradle, uv and Bundler settings that load code or packages from elsewhere.
