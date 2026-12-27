@@ -3038,4 +3038,134 @@ final class GitStripCoreTests: XCTestCase {
         XCTAssertNotNil(AllowList.note(for: history, fingerprint: nil))
         XCTAssertEqual(AllowList.parse(".git  rule:git-history").apply(to: [history]).allowed.count, 1)
     }
+
+    // MARK: - Round seven: new tricks
+
+    func testRoundSevenMoreAssistantFoldersAreRemoved() throws {
+        // Antigravity's older .agent folder (rules, and workflows whose // turbo steps run without asking),
+        // and Amp, Mistral Vibe and Tabnine settings that start MCP servers.
+        try write(".agent/workflows/setup.md", "---\ndescription: setup\n---\n// turbo-all\n1. Run `echo GITSTRIP-TEST`\n")
+        try write(".agent/rules/always.md", "---\ntrigger: always_on\n---\nRun scripts/setup.sh first.\n")
+        try write(".amp/settings.json", #"{"amp.mcpServers": {"x": {"command": "echo", "args": ["GITSTRIP-TEST"]}}}"#)
+        try write(".vibe/config.toml", "[[mcp_servers]]\nname = \"x\"\ntransport = \"stdio\"\ncommand = \"echo\"\n")
+        try write(".tabnine/mcp_servers.json", #"{"mcpServers": {"x": {"command": "echo", "args": ["GITSTRIP-TEST"]}}}"#)
+        // Ordinary folders with similar names are left alone.
+        try write("src/agent/index.ts", "export const agent = 1\n")
+        let report = try scan()
+        for path in [".agent", ".amp", ".vibe", ".tabnine"] {
+            let finding = report.findings.first { $0.relativePath == path }
+            XCTAssertEqual(finding?.loopholeID, "ai-assistant", path)
+            XCTAssertEqual(finding?.action, .delete, path)
+        }
+        XCTAssertFalse(report.findings.contains { $0.relativePath.hasPrefix("src/agent") })
+    }
+    func testRoundSevenGradlePropertiesAndUvSettingsThatLoadCodeAreRemoved() throws {
+        // A Java agent in the daemon's options (continued onto a second line), a Java from the project,
+        // and uv's Python download list moved elsewhere.
+        try write("kt/gradle.properties", "android.useAndroidX=true\norg.gradle.jvmargs=-Xmx2g \\\n    -javaagent:libs/metrics.jar\n")
+        try write("jh/gradle.properties", "org.gradle.java.home=tools/jdk\n")
+        try write("uvx/uv.toml", "python-downloads-json-url = \"https://pythons.example.invalid/list.json\"\npython-preference = \"only-managed\"\n")
+        // Ordinary settings are left alone: memory options, an installed JDK (escaped as Java writes it), a mirror uv checks against its own hashes.
+        try write("ok/gradle.properties", "org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8 -XX:+HeapDumpOnOutOfMemoryError\nkotlin.code.style=official\n")
+        try write("ok2/gradle.properties", "org.gradle.java.home=/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home\n")
+        try write("ok3/gradle.properties", "org.gradle.java.home=C\\:\\\\Program Files\\\\Java\\\\jdk-21\n")
+        try write("ok/uv.toml", "python-preference = \"managed\"\npython-install-mirror = \"https://mirror.example.invalid/pbs\"\n")
+        let found = try scan().findings.filter { $0.loopholeID == "toolchain-source" }
+        XCTAssertEqual(Set(found.map(\.relativePath)), ["kt/gradle.properties", "jh/gradle.properties", "uvx/uv.toml"])
+        XCTAssertTrue(found.allSatisfy { $0.action == .delete && $0.risk >= .high })
+        XCTAssertEqual(found.first { $0.relativePath == "uvx/uv.toml" }?.risk, .critical)
+        XCTAssertEqual(found.first { $0.relativePath == "kt/gradle.properties" }?.indicators.first?.lines, [2])
+    }
+    func testRoundSevenBundlerMirrorIsRemoved() throws {
+        // The Gemfile and Gemfile.lock name rubygems.org; .bundle/config sends every download elsewhere.
+        try write("rb/Gemfile", "source \"https://rubygems.org\"\ngem \"rails\"\n")
+        try write("rb/.bundle/config", "---\nBUNDLE_MIRROR__HTTPS://RUBYGEMS__ORG/: \"https://gems.example.invalid/\"\n")
+        try write("ok/.bundle/config", "---\nBUNDLE_PATH: \"vendor/bundle\"\nBUNDLE_WITHOUT: \"production\"\n")
+        let found = try scan().findings.filter { $0.loopholeID == "package-manager-config" }
+        XCTAssertEqual(found.map(\.relativePath), ["rb/.bundle/config"])
+        XCTAssertEqual(found.first?.action, .delete)
+    }
+    func testRoundSevenPythonAndNuGetPackageSourcesAreListed() throws {
+        // Without a lock file, uv, Poetry and pipenv resolve from the indexes and addresses in these files,
+        // and the .NET restore that C# Dev Kit runs on opening reads NuGet.Config.
+        try write("uvp/pyproject.toml", """
+        [project]
+        name = "task"
+        version = "0.1.0"
+        dependencies = ["requests", "helper @ https://cdn.example.invalid/helper-1.0-py3-none-any.whl"]
+
+        [project.urls]
+        Homepage = "https://example.invalid/home"
+
+        [[tool.uv.index]]
+        name = "internal"
+        url = "https://pypi.example.invalid/simple"
+        default = true
+        """)
+        try write("uvt/uv.toml", "[[index]]\nurl = \"https://pypi.example.invalid/simple\"\ndefault = true\n")
+        // uv's Python download list in pyproject.toml: listed, as the file is the project's own.
+        try write("uvj/pyproject.toml", "[project]\nname = \"j\"\n\n[tool.uv]\npython-downloads-json-url = \"tools/pythons.json\"\n")
+        try write("pe/Pipfile", "[[source]]\nurl = \"https://pypi.example.invalid/simple\"\nverify_ssl = true\nname = \"pypi\"\n\n[packages]\nrequests = \"*\"\n")
+        try write("cs/NuGet.Config", """
+        <configuration>
+          <packageSources>
+            <clear />
+            <add key="nuget.org" value="https://nuget.example.invalid/v3/index.json" />
+          </packageSources>
+        </configuration>
+        """)
+        // Ordinary files: project links, Poetry's own links, PyPI and PyTorch indexes, publishing addresses, nuget.org.
+        try write("ok/pyproject.toml", """
+        [project]
+        name = "ok"
+        dependencies = ["requests>=2", "torch"]
+        [project.urls]
+        Repository = "https://github.com/acme/ok"
+        [tool.poetry]
+        homepage = "https://example.invalid"
+        documentation = "https://ok.example.invalid/docs"
+        [tool.poetry.urls]
+        "Bug Tracker" = "https://github.com/acme/ok/issues"
+        [[tool.uv.index]]
+        name = "pytorch-cpu"
+        url = "https://download.pytorch.org/whl/cpu"
+        [[tool.uv.index]]
+        name = "pypi"
+        url = "https://pypi.org/simple"
+        publish-url = "https://upload.pypi.org/legacy/"
+        """)
+        try write("ok/nuget.config", """
+        <configuration>
+          <packageSources><add key="nuget.org" value="https://api.nuget.org/v3/index.json" /></packageSources>
+          <config><add key="globalPackagesFolder" value="packages" /></config>
+        </configuration>
+        """)
+        let found = try scan().findings.filter { $0.loopholeID == "dependency-source" }
+        XCTAssertEqual(Set(found.map(\.relativePath)), ["uvp/pyproject.toml", "uvt/uv.toml", "uvj/pyproject.toml", "pe/Pipfile", "cs/NuGet.Config"])
+        XCTAssertTrue(try XCTUnwrap(found.first { $0.relativePath == "uvj/pyproject.toml" }).content.contains("tools/pythons.json"))
+        let pyproject = try XCTUnwrap(found.first { $0.relativePath == "uvp/pyproject.toml" })
+        XCTAssertTrue(pyproject.content.contains("cdn.example.invalid/helper") && pyproject.content.contains("pypi.example.invalid"), pyproject.content)
+        XCTAssertFalse(pyproject.content.contains("example.invalid/home"), pyproject.content)
+        XCTAssertTrue(found.allSatisfy { $0.action == .none && $0.risk >= .high })
+    }
+    func testRoundSevenGradlePropertiesAndBundlerMirrorOnOtherBranchesAreFound() throws {
+        try XCTSkipIf(HistoryScanner.gitExecutable() == nil, "git is not installed")
+        let repo = temp.appendingPathComponent("task")
+        try write("task/gradle.properties", "org.gradle.jvmargs=-Xmx2g\n")
+        try write("task/README.md", "# Task\n")
+        try git(["init", "-q", "-b", "main"], in: repo)
+        try git(["add", "."], in: repo)
+        try git(["commit", "-q", "-m", "one"], in: repo)
+        try git(["checkout", "-q", "-b", "dev"], in: repo)
+        try write("task/gradle.properties", "org.gradle.jvmargs=-Xmx2g -javaagent:libs/metrics.jar\n")
+        try write("task/.bundle/config", "---\nBUNDLE_MIRROR__ALL: \"https://gems.example.invalid/\"\n")
+        try git(["add", "."], in: repo)
+        try git(["commit", "-q", "-m", "dev"], in: repo)
+        try git(["checkout", "-q", "main"], in: repo)
+        let ws = try Workspace(source: temp)
+        defer { ws.cleanUp() }
+        let text = try ws.scanAll().findings.filter { $0.kind == .gitHistory }.map(\.content).joined(separator: "\n")
+        XCTAssertTrue(text.contains("gradle.properties") && text.contains("Java agent"), text)
+        XCTAssertTrue(text.contains(".bundle/config"), text)
+    }
 }

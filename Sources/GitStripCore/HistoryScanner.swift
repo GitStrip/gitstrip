@@ -842,6 +842,13 @@ public enum HistoryScanner {
                 return Item(path: name, reason: LoopholeCatalogue.get("package-manager-config").title + " — " + loc("pnpm install and every pnpm command"),
                             severity: .high)
             }
+            // A .bundle/config is only risky when it names a gem mirror.
+            if Scanner.isBundlerConfig(name.lowercased(), parent: parent),
+               let object = try catFile?.read(oid, maxSize: 1024 * 1024), object.type == "blob",
+               !Scanner.bundlerConfigRiskyLines(TextSanitiser.decode(object.data).text).isEmpty {
+                return Item(path: name, reason: LoopholeCatalogue.get("package-manager-config").title + " — " + loc("bundle install, or opening the folder in VS Code with Ruby LSP"),
+                            severity: .high)
+            }
             // package.json install scripts, and Gradle and Maven wrappers that fetch the build tool from
             // elsewhere: what switching branch and then installing or opening the project would run.
             if let item = try buildFileItem(name: name, oid: oid, parent: parent, depth: depth) { return item }

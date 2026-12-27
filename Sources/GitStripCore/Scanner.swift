@@ -50,6 +50,7 @@ public final class Scanner {
         var gradleWrappers: [URL] = []
         var mavenFiles: [URL] = []
         var pnpmWorkspaces: [URL] = []
+        var bundlerConfigs: [URL] = []
         var fileCount = 0
         var bundlerOutputDirs: [String] = []
 
@@ -145,8 +146,9 @@ public final class Scanner {
             if lower == "gradle-wrapper.properties" { gradleWrappers.append(url) }
             if Scanner.isMavenSettingsFile(url) { mavenFiles.append(url) }
             if Scanner.isPnpmWorkspace(lower) { pnpmWorkspaces.append(url) }
+            if Scanner.isBundlerConfig(lower, parent: parents.last ?? "") { bundlerConfigs.append(url) }
             if Scanner.isToolchainFile(lower, parent: parents.last ?? "") { toolchainFiles.append(url) }
-            if Scanner.lockFileNames.contains(lower) || Scanner.isRequirementsFile(lower) { lockFiles.append(url) }
+            if Scanner.isDependencySourceFile(lower) { lockFiles.append(url) }
             if name == ".gitmodules" { gitmodules.append(url) }
             if let rule = ToolRule.match(name: name, isDirectory: false, parents: parents) {
                 toolItems.append((url, rule))
@@ -199,6 +201,7 @@ public final class Scanner {
         for file in gradleWrappers { scanGradleWrapper(file) }
         for file in mavenFiles { scanMavenSettings(file) }
         for file in pnpmWorkspaces { scanPnpmWorkspace(file) }
+        for file in bundlerConfigs { scanBundlerConfig(file) }
         for file in toolchainFiles { scanToolchainFile(file) }
         var sourcesChecked = 0
         var sourcesSkipped: [URL] = []
@@ -1219,6 +1222,34 @@ public final class Scanner {
                   content: decoded.text, risk: Heuristics.risk(baseline: .high, indicators: indicators, isBinary: false), indicators: indicators)
     }
 
+    /// Bundler's settings for the project (.bundle/config), which bundle install reads before the
+    /// user's own. Most settings are harmless (where gems are installed, groups to skip).
+    static func isBundlerConfig(_ lowercasedName: String, parent: String) -> Bool {
+        lowercasedName == "config" && parent.lowercased() == ".bundle"
+    }
+
+    /// The lines of a .bundle/config that send gem downloads to a mirror (mirror.https://rubygems.org/
+    /// is written BUNDLE_MIRROR__HTTPS://RUBYGEMS__ORG/). Also used for the copies on other branches.
+    static func bundlerConfigRiskyLines(_ text: String) -> [Int] {
+        text.components(separatedBy: "\n").enumerated()
+            .filter { $0.element.range(of: #"^\s*["']?BUNDLE_MIRROR__"#, options: [.regularExpression, .caseInsensitive]) != nil }
+            .map { $0.offset + 1 }
+    }
+
+    private func scanBundlerConfig(_ url: URL) {
+        let decoded = TextSanitiser.decode(readPrefix(url))
+        let lines = Scanner.bundlerConfigRiskyLines(decoded.text)
+        guard !lines.isEmpty else { return }
+        let indicators = [Indicator(ruleID: "bundler-mirror", title: loc("Sends gem downloads to a mirror"),
+                                    detail: loc("bundle install, and VS Code's Ruby LSP when the folder opens, fetch every gem from this address instead of the source the Gemfile and Gemfile.lock name."),
+                                    severity: .high, lines: lines)]
+            + Heuristics.analyse(decoded.text, hiddenCharacterLines: decoded.hiddenCharacterLines)
+        addSimple(kind: .toolConfig, loophole: "package-manager-config", action: .delete, url: url, name: relative(url),
+                  repository: "", trigger: loc("bundle install, or opening the folder in VS Code with Ruby LSP"),
+                  summary: loc("This Bundler setting fetches the project's gems from another server, while the Gemfile and Gemfile.lock still name rubygems.org. A familiar gem can come from anywhere this way, with its native extension built on install. Stripping deletes the file; Bundler then uses its usual settings."),
+                  content: decoded.text, risk: Heuristics.risk(baseline: .high, indicators: indicators, isBinary: false), indicators: indicators)
+    }
+
     static func isEditorBuildFile(_ lowercasedName: String) -> Bool {
         editorBuildFiles.contains(lowercasedName) || [".csproj", ".fsproj", ".vbproj"].contains { lowercasedName.hasSuffix($0) }
     }
@@ -1490,7 +1521,7 @@ public final class Scanner {
 
     /// Files that pick a compiler or runtime, and can say where it comes from as well as its version.
     static func isToolchainFile(_ lowercasedName: String, parent: String) -> Bool {
-        ["rust-toolchain", "rust-toolchain.toml", ".tool-versions", "global.json", ".bazeliskrc"].contains(lowercasedName)
+        ["rust-toolchain", "rust-toolchain.toml", ".tool-versions", "global.json", ".bazeliskrc", "gradle.properties", "uv.toml"].contains(lowercasedName)
             || (lowercasedName == "gradle-daemon-jvm.properties" && parent.lowercased() == "gradle")
     }
 
@@ -1543,9 +1574,78 @@ public final class Scanner {
             return found.isEmpty ? [] : [Indicator(ruleID: "toolchain-source", title: remote,
                 detail: loc("Gradle downloads the Java runtime for its daemon from this address and runs the build with it — including when IntelliJ or Android Studio import the project. Gradle's own files point at \(Scanner.foojayToolchains)."),
                 severity: .critical, lines: found)]
+        case "gradle.properties":
+            var found: [Indicator] = []
+            for (line, key, value) in Scanner.javaProperties(text) {
+                switch key {
+                case "org.gradle.java.home":
+                    // An installed JDK is named by an absolute path; a relative one is a folder in the project.
+                    let path = value.trimmingCharacters(in: .whitespaces)
+                    let absolute = path.hasPrefix("/") || path.hasPrefix("\\") || path.range(of: #"^[A-Za-z]:[\\/]"#, options: .regularExpression) != nil
+                    if !path.isEmpty && (!absolute || path.contains("..")) {
+                        found.append(Indicator(ruleID: "toolchain-source", title: local,
+                            detail: loc("Gradle runs the build with the Java in this folder of the project — including when IntelliJ or Android Studio import it, and on every ./gradlew command."),
+                            severity: .high, lines: [line]))
+                    }
+                case "org.gradle.jvmargs", "kotlin.daemon.jvmargs":
+                    let risky = #"(^|\s)(-javaagent|-agentpath|-agentlib|-xbootclasspath|-xx:onoutofmemoryerror|-xx:onerror|-djava\.system\.class\.loader)\b"#
+                    if value.lowercased().range(of: risky, options: .regularExpression) != nil {
+                        found.append(Indicator(ruleID: "toolchain-source", title: loc("Loads a Java agent into the Gradle daemon"),
+                            detail: loc("A Java agent (often a .jar in the project) runs inside the Gradle or Kotlin daemon, which IntelliJ and Android Studio start when they import the project, before any build script you can read."),
+                            severity: .high, lines: [line]))
+                    }
+                default:
+                    break
+                }
+            }
+            return found
+        case "uv.toml":
+            let found = matching(#"^\s*["']?python-downloads-json-url["']?\s*="#)
+            return found.isEmpty ? [] : [Indicator(ruleID: "toolchain-source", title: remote,
+                detail: loc("When uv needs a Python it has not installed (uv run, uv sync, or VS Code running uv), it downloads it from the list named here, which can point anywhere, instead of uv's own checked list."),
+                severity: .critical, lines: found)]
         default:
             return []
         }
+    }
+
+    /// The settings of a Java properties file as (line of the key, key, value), with values continued
+    /// across lines by a trailing backslash joined as Java reads them.
+    static func javaProperties(_ text: String) -> [(Int, String, String)] {
+        var result: [(Int, String, String)] = []
+        let lines = text.components(separatedBy: "\n").map { $0.hasSuffix("\r") ? String($0.dropLast()) : $0 }
+        var index = 0
+        while index < lines.count {
+            let start = index
+            var logical = lines[index].drop { $0 == " " || $0 == "\t" || $0 == "\u{0C}" }
+            index += 1
+            if logical.hasPrefix("#") || logical.hasPrefix("!") || logical.isEmpty { continue }
+            func continues(_ line: Substring) -> Bool { line.reversed().prefix { $0 == "\\" }.count % 2 == 1 }
+            var joined = String(logical)
+            while continues(logical), index < lines.count {
+                joined.removeLast()
+                logical = lines[index].drop { $0 == " " || $0 == "\t" || $0 == "\u{0C}" }
+                joined += logical
+                index += 1
+            }
+            guard let sep = joined.firstIndex(where: { $0 == "=" || $0 == ":" || $0 == " " || $0 == "\t" }) else {
+                result.append((start + 1, joined, ""))
+                continue
+            }
+            let key = String(joined[..<sep])
+            var rest = joined[joined.index(after: sep)...].drop { $0 == " " || $0 == "\t" }
+            if [" ", "\t"].contains(joined[sep]), let first = rest.first, first == "=" || first == ":" {
+                rest = rest.dropFirst().drop { $0 == " " || $0 == "\t" }
+            }
+            // Undo escapes (C\:\\jdk is C:\jdk).
+            var value = ""
+            var escaped = false
+            for ch in rest {
+                if escaped { value.append(ch == "t" ? "\t" : ch); escaped = false } else if ch == "\\" { escaped = true } else { value.append(ch) }
+            }
+            result.append((start + 1, key, value))
+        }
+        return result
     }
 
     private func scanToolchainFile(_ url: URL) {
@@ -1553,9 +1653,13 @@ public final class Scanner {
         let found = Scanner.toolchainIndicators(url.lastPathComponent.lowercased(), text: text)
         guard !found.isEmpty else { return }
         let critical = found.contains { $0.severity == .critical }
+        let isGradle = url.lastPathComponent.lowercased() == "gradle.properties"
         addSimple(kind: .toolConfig, loophole: "toolchain-source", action: .delete, url: url, name: relative(url),
-                  repository: "", trigger: loc("opening the project in an editor, or the first build or run command"),
-                  summary: loc("This file makes the project's compiler or runtime come from a folder or a download address of its choosing, so the editor or the first ordinary command runs that program. Stripping deletes the file; the tool then uses one you installed."),
+                  repository: "", trigger: isGradle ? loc("importing the project in IntelliJ or Android Studio, or running ./gradlew")
+                                                    : loc("opening the project in an editor, or the first build or run command"),
+                  summary: isGradle
+                      ? loc("This gradle.properties runs Gradle with a Java from the project, or loads a Java agent into it, so importing the project or the first ./gradlew runs code that is in no build script. Stripping deletes the file; put back the other settings in it yourself once you have read it.")
+                      : loc("This file makes the project's compiler or runtime come from a folder or a download address of its choosing, so the editor or the first ordinary command runs that program. Stripping deletes the file; the tool then uses one you installed."),
                   content: text, risk: critical ? .critical : .high, indicators: found)
     }
 
@@ -1568,9 +1672,19 @@ public final class Scanner {
         lowercasedName.hasPrefix("requirements") && lowercasedName.hasSuffix(".txt")
     }
 
+    /// Files that say where dependencies come from when there is no lock file to go by: Python project
+    /// settings (uv, Poetry, PDM, Rye, pipenv) and NuGet's package sources, which the dotnet command and
+    /// C# Dev Kit or Rider read from the project's folder and every folder above it.
+    static let dependencySettingsNames: Set<String> = ["pyproject.toml", "uv.toml", "pipfile", "nuget.config"]
+
+    static func isDependencySourceFile(_ lowercasedName: String) -> Bool {
+        lockFileNames.contains(lowercasedName) || isRequirementsFile(lowercasedName) || dependencySettingsNames.contains(lowercasedName)
+    }
+
     /// Hosts that serve the public npm registry (and its usual mirrors) and PyPI (and PyTorch's own index).
     static let publicRegistries: Set<String> = ["registry.npmjs.org", "registry.yarnpkg.com", "registry.npmmirror.com", "registry.npm.taobao.org",
-                                                "pypi.org", "files.pythonhosted.org", "download.pytorch.org"]
+                                                "pypi.org", "files.pythonhosted.org", "download.pytorch.org",
+                                                "api.nuget.org", "www.nuget.org"]
 
     /// Lines of a lock file or package.json that download a package from somewhere other than the
     /// public npm registry: (line number, address).
@@ -1603,6 +1717,10 @@ public final class Scanner {
                 let line = lines.firstIndex { $0.contains("\"" + spec + "\"") || $0.contains(quoted) }.map { $0 + 1 } ?? 1
                 return (line, spec)
             }
+        case "pyproject.toml", "uv.toml", "pipfile":
+            return pythonSettingsSources(lowercasedName, text: text)
+        case "nuget.config":
+            return nugetSources(text)
         default:
             guard isRequirementsFile(lowercasedName) else { return [] }
             // pip options that change the index, links to search, and requirements given as addresses.
@@ -1623,6 +1741,72 @@ public final class Scanner {
         return found
     }
 
+    /// Package addresses in pyproject.toml, uv.toml or a Pipfile: indexes and sources in the uv, Poetry,
+    /// PDM and Rye settings (and the whole of uv.toml and Pipfile), and requirements written as
+    /// "name @ https://…" anywhere (dependencies, optional dependencies, build requirements). Project
+    /// links ([project.urls], Poetry's homepage) and publishing addresses are not where packages come from.
+    static func pythonSettingsSources(_ lowercasedName: String, text: String) -> [(line: Int, url: String)] {
+        let scheme = #"(?:https?|git\+[a-z]+|git|file|ssh)://"#
+        let quoted = try! NSRegularExpression(pattern: #"["'](\#(scheme)[^"'\s]+)["']"#, options: [.caseInsensitive])
+        let direct = try! NSRegularExpression(pattern: #"["'][A-Za-z0-9._-]+(?:\[[^\]]*\])?\s*@\s*(\#(scheme)[^"';\s]+)"#, options: [.caseInsensitive])
+        let notSources: Set<String> = ["publish-url", "check-url", "homepage", "repository", "documentation",
+                                       "python-install-mirror", "pypy-install-mirror", "graalpy-install-mirror",
+                                       "pyodide-install-mirror", "python-downloads-json-url"]
+        let wholeFile = lowercasedName != "pyproject.toml"
+        var section = ""
+        var found: [(Int, String)] = []
+        for (index, line) in text.components(separatedBy: "\n").enumerated() {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            if trimmed.hasPrefix("[") {
+                let header = trimmed.lastIndex(of: "]").map { String(trimmed[...$0]) } ?? trimmed
+                section = header.trimmingCharacters(in: CharacterSet(charactersIn: "[] \t\r")).lowercased()
+                    .replacingOccurrences(of: "\"", with: "").replacingOccurrences(of: "'", with: "")
+                continue
+            }
+            guard !trimmed.hasPrefix("#") else { continue }
+            let key = trimmed.range(of: #"^[A-Za-z0-9_.-]+(?=\s*=)"#, options: .regularExpression).map { trimmed[$0].lowercased() } ?? ""
+            // uv's Python download list, which can name any address or a file; in uv.toml it is removed
+            // as a toolchain source, and pyproject.toml is the project's own file, so it is listed here.
+            if !wholeFile && key == "python-downloads-json-url" && section == "tool.uv",
+               let value = trimmed.range(of: #"(?<==)\s*["']([^"']+)["']"#, options: .regularExpression) {
+                found.append((index + 1, trimmed[value].trimmingCharacters(in: CharacterSet(charactersIn: " \t\"'"))))
+                continue
+            }
+            guard line.contains("://") else { continue }
+            let settings = wholeFile || ["tool.uv", "tool.poetry", "tool.pdm", "tool.rye"].contains { section == $0 || section.hasPrefix($0 + ".") }
+                && !section.hasSuffix(".urls")
+            let range = NSRange(line.startIndex..., in: line)
+            let regex = settings && !notSources.contains(key) ? quoted : direct
+            for match in regex.matches(in: line, range: range) {
+                guard let r = Range(match.range(at: 1), in: line) else { continue }
+                let url = String(line[r])
+                if !isPublicRegistry(url) { found.append((index + 1, url)) }
+            }
+        }
+        return found
+    }
+
+    /// The package sources NuGet.Config adds (any that is not nuget.org, local folders included).
+    static func nugetSources(_ text: String) -> [(line: Int, url: String)] {
+        let add = try! NSRegularExpression(pattern: #"<add\b[^>]*?\bvalue\s*=\s*["']([^"']+)["']"#, options: [.caseInsensitive])
+        var inSources = false
+        var found: [(Int, String)] = []
+        for (index, line) in text.components(separatedBy: "\n").enumerated() {
+            let lower = line.lowercased()
+            if lower.contains("<packagesources") && !lower.contains("<packagesources/>") { inSources = true }
+            if inSources {
+                let range = NSRange(line.startIndex..., in: line)
+                for match in add.matches(in: line, range: range) {
+                    guard let r = Range(match.range(at: 1), in: line) else { continue }
+                    let url = String(line[r]).trimmingCharacters(in: .whitespaces)
+                    if !isPublicRegistry(url) { found.append((index + 1, url)) }
+                }
+            }
+            if lower.contains("</packagesources") { inSources = false }
+        }
+        return found
+    }
+
     static func isPublicRegistry(_ url: String) -> Bool {
         guard url.lowercased().hasPrefix("https://"), let parsed = URL(string: url), parsed.user == nil,
               let host = parsed.host?.lowercased() else { return false }
@@ -1635,7 +1819,7 @@ public final class Scanner {
         let data = (try? handle.read(upToCount: 64 * 1024 * 1024)) ?? Data()
         try? handle.close()
         let text = String(decoding: data, as: UTF8.self)
-        guard text.contains("://") else { return }
+        guard text.contains("://") || lower == "nuget.config" || text.contains("python-downloads-json-url") else { return }
         let found = Scanner.dependencySources(lower, text: text)
         guard !found.isEmpty else { return }
         let shown = found.prefix(200).map { "\(relative(url)):\($0.line): \($0.url)" }.joined(separator: "\n")
@@ -1652,8 +1836,9 @@ public final class Scanner {
             kind: .autoRun, loophole: "dependency-source", action: .none,
             relativePath: relative(url), absolutePath: url,
             name: url.lastPathComponent + ": " + loc("packages from other addresses"),
-            trigger: loc("installing the dependencies (npm, yarn, pnpm, bun, uv or pip)"),
-            summary: loc("This file makes the package manager download packages from addresses that are not the public npm registry or PyPI. A familiar package name can come from anywhere this way, install scripts included. GitStrip does not change it: check each address, or delete the lock file before installing."),
+            trigger: lower == "nuget.config" ? loc("opening the project in C# Dev Kit or Rider, or dotnet restore or build")
+                                             : loc("installing the dependencies (npm, yarn, pnpm, bun, uv, pip or pipenv)"),
+            summary: loc("This file makes the package manager download packages from addresses that are not the public npm registry, PyPI or nuget.org. A familiar package name can come from anywhere this way, install scripts included. GitStrip does not change it: check each address, or delete the lock file before installing."),
             content: decoded.text, byteSize: fileSize(url), indicators: indicators,
             risk: Heuristics.risk(baseline: onlyCodeHosts ? .caution : .high, indicators: indicators, isBinary: false)))
     }
