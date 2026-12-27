@@ -226,10 +226,96 @@ public enum Heuristics {
              ]),
     ]
 
+    /// Each rule's patterns, compiled again with `^` and `$` matching at line breaks, for searching
+    /// many lines at once.
+    static let blockPatterns: [[NSRegularExpression]] = rules.map { rule in
+        rule.patterns.map { try! NSRegularExpression(pattern: $0.pattern, options: $0.options.union(.anchorsMatchLines)) }
+    }
+
+    /// How much text is searched at once. Bounded so a pattern that backtracks can't cost more on a
+    /// large file than on a few lines of it.
+    static let blockSize = 32 * 1024
+
     /// Runs every rule over the text, line by line.
+    ///
+    /// A rule matches a line exactly as `analyseLineByLine` decides it. To get there quickly, each
+    /// pattern first searches whole blocks of lines in one pass; only lines a block match touches are
+    /// then checked on their own. Any match within a single line is also a match in the block, at the
+    /// same place or covered by an earlier one, so no line that would match is passed over. Running
+    /// every pattern on every line separately made a folder with tens of thousands of flagged files
+    /// take most of half an hour.
     /// - Parameter minimumSeverity: only rules at least this severe are tried (large files are checked
     ///   for critical patterns only).
     public static func analyse(_ text: String, hiddenCharacterLines: [Int] = [], minimumSeverity: RiskLevel? = nil) -> [Indicator] {
+        let lines = text.components(separatedBy: "\n")
+        // Blocks of whole lines, each one NSString, with where each of its lines starts (UTF-16).
+        struct Block { let text: NSString; let firstLine: Int; let starts: [Int] }
+        var blocks: [Block] = []
+        var index = 0
+        while index < lines.count {
+            var starts: [Int] = []
+            var length = 0
+            var end = index
+            while end < lines.count && (end == index || length + lines[end].utf16.count + 1 <= blockSize) {
+                starts.append(length)
+                length += lines[end].utf16.count + 1
+                end += 1
+            }
+            blocks.append(Block(text: NSString(string: lines[index..<end].joined(separator: "\n")), firstLine: index, starts: starts))
+            index = end
+        }
+        var lineStrings: [Int: NSString] = [:]
+        func line(_ i: Int) -> NSString {
+            if let cached = lineStrings[i] { return cached }
+            let made = NSString(string: lines[i])
+            lineStrings[i] = made
+            return made
+        }
+
+        var indicators: [Indicator] = []
+        for (ruleIndex, rule) in rules.enumerated() where minimumSeverity.map({ rule.severity >= $0 }) ?? true {
+            var candidates = Set<Int>()
+            for block in blocks {
+                let full = NSRange(location: 0, length: block.text.length)
+                for pattern in blockPatterns[ruleIndex] {
+                    pattern.enumerateMatches(in: block.text as String, range: full) { match, _, _ in
+                        guard let r = match?.range, r.location != NSNotFound else { return }
+                        // Every line the match touches.
+                        let first = Self.lineIndex(of: r.location, in: block.starts)
+                        let last = Self.lineIndex(of: r.location + max(r.length - 1, 0), in: block.starts)
+                        for i in first...last { candidates.insert(block.firstLine + i) }
+                    }
+                }
+            }
+            var matched: [Int] = []
+            for i in candidates.sorted() where !lines[i].isEmpty {
+                let text = line(i)
+                let range = NSRange(location: 0, length: text.length)
+                if rule.patterns.contains(where: { $0.firstMatch(in: text as String, range: range) != nil }) {
+                    matched.append(i + 1)
+                    if matched.count >= 500 { break }
+                }
+            }
+            if !matched.isEmpty {
+                indicators.append(Indicator(ruleID: rule.id, title: rule.title, detail: rule.detail,
+                                            severity: rule.severity, lines: matched))
+            }
+        }
+        return finish(indicators, hiddenCharacterLines: hiddenCharacterLines)
+    }
+
+    /// The line (index into `starts`) holding a UTF-16 offset.
+    private static func lineIndex(of offset: Int, in starts: [Int]) -> Int {
+        var low = 0, high = starts.count - 1
+        while low < high {
+            let mid = (low + high + 1) / 2
+            if starts[mid] <= offset { low = mid } else { high = mid - 1 }
+        }
+        return low
+    }
+
+    /// The plain version: every pattern on every line. Kept to check `analyse` against.
+    static func analyseLineByLine(_ text: String, hiddenCharacterLines: [Int] = [], minimumSeverity: RiskLevel? = nil) -> [Indicator] {
         let lines = text.components(separatedBy: "\n")
         var indicators: [Indicator] = []
 
@@ -247,7 +333,11 @@ public enum Heuristics {
                                             severity: rule.severity, lines: matched))
             }
         }
+        return finish(indicators, hiddenCharacterLines: hiddenCharacterLines)
+    }
 
+    private static func finish(_ found: [Indicator], hiddenCharacterLines: [Int]) -> [Indicator] {
+        var indicators = found
         if !hiddenCharacterLines.isEmpty {
             indicators.append(Indicator(
                 ruleID: "hidden-characters",

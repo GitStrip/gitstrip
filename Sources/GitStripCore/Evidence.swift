@@ -279,30 +279,39 @@ public enum IndicatorExtractor {
     private static let extensionID = try! NSRegularExpression(pattern: #"\b[a-p]{32}\b"#)
 
     public static func extract(from texts: [String]) -> EvidenceRecord.Indicators {
-        var urls = Set<String>(), domains = Set<String>(), ips = Set<String>(), emails = Set<String>(), ids = Set<String>()
-        // One pool per text: matching makes temporary objects, and a scan can have tens of thousands.
-        for text in texts { Scanner.drainingTemporaries {
+        struct Found { var urls = Set<String>(), domains = Set<String>(), ips = Set<String>(), emails = Set<String>(), ids = Set<String>() }
+        // Each text on its own core (a scan can have tens of thousands), then merged; sets and the
+        // sorting below make the result the same whatever order they finish in.
+        let parts = Scanner.parallelMap(texts.count) { i -> Found in
+            let text = texts[i]
+            var f = Found()
             let range = NSRange(text.startIndex..., in: text)
             for m in url.matches(in: text, range: range) {
                 guard let r = Range(m.range, in: text) else { continue }
                 let value = String(text[r]).trimmingCharacters(in: CharacterSet(charactersIn: ".,;"))
-                urls.insert(value)
-                if let host = URL(string: value)?.host, host.rangeOfCharacter(from: .letters) != nil { domains.insert(host.lowercased()) }
+                f.urls.insert(value)
+                if let host = URL(string: value)?.host, host.rangeOfCharacter(from: .letters) != nil { f.domains.insert(host.lowercased()) }
             }
             for m in ip.matches(in: text, range: range) {
                 if let r = Range(m.range, in: text) {
                     let value = String(text[r])
                     // Skip version-number lookalikes such as 0.0.0.0 and 1.2.3.4 in package versions.
-                    if !value.hasPrefix("0.") { ips.insert(value) }
+                    if !value.hasPrefix("0.") { f.ips.insert(value) }
                 }
             }
             for m in email.matches(in: text, range: range) {
-                if let r = Range(m.range, in: text) { emails.insert(String(text[r])) }
+                if let r = Range(m.range, in: text) { f.emails.insert(String(text[r])) }
             }
             for m in extensionID.matches(in: text, range: range) {
-                if let r = Range(m.range, in: text) { ids.insert(String(text[r])) }
+                if let r = Range(m.range, in: text) { f.ids.insert(String(text[r])) }
             }
-        } }
+            return f
+        }
+        var urls = Set<String>(), domains = Set<String>(), ips = Set<String>(), emails = Set<String>(), ids = Set<String>()
+        for f in parts {
+            urls.formUnion(f.urls); domains.formUnion(f.domains); ips.formUnion(f.ips)
+            emails.formUnion(f.emails); ids.formUnion(f.ids)
+        }
         var result = EvidenceRecord.Indicators()
         result.urls = urls.sorted()
         result.domains = domains.sorted()

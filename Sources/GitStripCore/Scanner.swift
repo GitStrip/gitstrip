@@ -219,22 +219,38 @@ public final class Scanner {
         var depths: [Int] = []
         Scanner.drainingTemporaries { depths = contentFiles.map { $0.pathComponents.count } }
         let byDepth = contentFiles.indices.sorted { (depths[$0], $0) < (depths[$1], $1) }.map { contentFiles[$0] }
-        for file in byDepth where !seenPaths.contains(comparablePath(file)) {
-            // Each file's regular-expression work leaves temporary Foundation objects behind; let them go
-            // after every file, or a scan of a large folder holds them all and grows to gigabytes.
-            Scanner.drainingTemporaries {
-                let verdict = ContentInspector.inspect(file, size: fileSize(file), isExecutable: isExecutable(file))
-                if !verdict.hits.isEmpty {
-                    addContentFinding(file, hits: verdict.hits)
-                } else if verdict.treatAsSource {
-                    if sourcesChecked < Scanner.maxSourceFiles {
-                        sourcesChecked += 1
-                        scanSource(file)
-                    } else {
-                        sourcesSkipped.append(file)
-                    }
+        let pending = byDepth.filter { !seenPaths.contains(comparablePath($0)) }
+        // The files are checked on every core at once; findings are then added in the same order as
+        // before, so the report doesn't depend on which file finished first.
+        // First each file's verdict, and the finding for any file whose contents are flagged.
+        let verdicts: [(verdict: ContentInspector.Verdict, finding: Finding?)] = Scanner.parallelMap(pending.count) { i in
+            let file = pending[i]
+            let verdict = ContentInspector.inspect(file, size: fileSize(file), isExecutable: isExecutable(file))
+            return (verdict, verdict.hits.isEmpty ? nil : makeContentFinding(file, hits: verdict.hits))
+        }
+        // Then, in order, which source files get the malware-pattern check (the nearest the top first,
+        // up to the limit).
+        var toCheck: [Int] = []
+        var claimed = seenPaths
+        for (i, file) in pending.enumerated() where !claimed.contains(comparablePath(file)) {
+            if verdicts[i].finding != nil {
+                claimed.insert(comparablePath(file))
+            } else if verdicts[i].verdict.hits.isEmpty && verdicts[i].verdict.treatAsSource {
+                if sourcesChecked < Scanner.maxSourceFiles {
+                    sourcesChecked += 1
+                    toCheck.append(i)
+                } else {
+                    sourcesSkipped.append(file)
                 }
             }
+        }
+        let sourceFindings = Scanner.parallelMap(toCheck.count) { makeSourceFinding(pending[toCheck[$0]]) }
+        var sourceFinding: [Int: Finding] = [:]
+        for (n, i) in toCheck.enumerated() { if let f = sourceFindings[n] { sourceFinding[i] = f } }
+        for (i, file) in pending.enumerated() where !seenPaths.contains(comparablePath(file)) {
+            guard let finding = verdicts[i].finding ?? sourceFinding[i] else { continue }
+            seenPaths.insert(comparablePath(file))
+            findings.append(finding)
         }
         if !sourcesSkipped.isEmpty { addSourcesNotChecked(sourcesSkipped) }
         for file in packageFiles { scanPackageJSON(file) }
@@ -895,10 +911,9 @@ public final class Scanner {
             risk: .high))
     }
 
-    private func addContentFinding(_ url: URL, hits: [ContentInspector.Hit]) {
-        guard let primary = hits.max(by: { $0.severity < $1.severity }) else { return }
+    private func makeContentFinding(_ url: URL, hits: [ContentInspector.Hit]) -> Finding? {
+        guard let primary = hits.max(by: { $0.severity < $1.severity }) else { return nil }
         let size = fileSize(url)
-        seenPaths.insert(comparablePath(url))
         let decoded = TextSanitiser.decode(readPrefix(url))
         var text = hits.map { "• " + $0.title }.joined(separator: "\n") + "\n"
         for hit in hits where !hit.evidence.isEmpty { text += "\n" + hit.evidence + "\n" }
@@ -906,7 +921,7 @@ public final class Scanner {
         let shown = TextSanitiser.decode(Data(text.utf8))
         var indicators = hits.map { Indicator(ruleID: $0.loophole, title: $0.title, detail: $0.detail, severity: $0.severity, lines: []) }
         indicators += Heuristics.analyse(shown.text, hiddenCharacterLines: shown.hiddenCharacterLines).filter { $0.severity >= .high }
-        findings.append(Finding(
+        return Finding(
             kind: .suspiciousFile, loophole: primary.loophole, action: .delete,
             relativePath: relative(url), absolutePath: url, name: url.lastPathComponent,
             trigger: loc("when project code, a viewer or a double-click opens it"),
@@ -914,7 +929,7 @@ public final class Scanner {
             content: shown.text, isBinary: decoded.isBinary, isTruncated: decoded.isTruncated, byteSize: size,
             isExecutable: isExecutable(url), indicators: indicators,
             risk: Heuristics.risk(baseline: primary.severity, indicators: indicators, isBinary: false),
-            sha256: Hashing.sha256(of: url)))
+            sha256: Hashing.sha256(of: url))
     }
 
     /// Where a link inside the project points, if that is inside the project too (links out are
@@ -985,12 +1000,12 @@ public final class Scanner {
             indicators: [], risk: .info))
     }
 
-    private func scanSource(_ url: URL) {
+    private func makeSourceFinding(_ url: URL) -> Finding? {
         let size = fileSize(url)
-        guard size > 0 else { return }
-        if size > Scanner.maxSourceBytes { scanLargeSource(url, size: size); return }
+        guard size > 0 else { return nil }
+        if size > Scanner.maxSourceBytes { return makeLargeSourceFinding(url, size: size) }
         let decoded = TextSanitiser.decode(readPrefix(url))
-        guard !decoded.isBinary else { return }
+        guard !decoded.isBinary else { return nil }
         var indicators = Heuristics.analyse(decoded.text, hiddenCharacterLines: decoded.hiddenCharacterLines)
         let payloads = ContentInspector.encodedPayloads(decoded.text)
         if !payloads.isEmpty {
@@ -998,17 +1013,16 @@ public final class Scanner {
                                         detail: loc("A long base64 or hex string that turns into code or a program when decoded."),
                                         severity: .critical, lines: payloads.map(\.line)), at: 0)
         }
-        guard ContentInspector.sourceRedFlags(indicators) else { return }
+        guard ContentInspector.sourceRedFlags(indicators) else { return nil }
         let shown = indicators.filter { $0.severity >= .high }
-        seenPaths.insert(comparablePath(url))
-        findings.append(Finding(
+        return Finding(
             kind: .suspiciousSource, loophole: "suspicious-source", action: .none,
             relativePath: relative(url), absolutePath: url, name: url.lastPathComponent,
             trigger: loc("when you run the project, its tests or its build"),
             summary: loc("This source file contains patterns that are strongly associated with malware (see the flagged lines). It is part of the project, so GitStrip does not change it — but do not run the project until you understand these lines."),
             content: decoded.text, isTruncated: decoded.isTruncated, byteSize: size, isExecutable: isExecutable(url),
             indicators: shown, risk: Heuristics.risk(baseline: .high, indicators: shown, isBinary: false),
-            sha256: Hashing.sha256(of: url)))
+            sha256: Hashing.sha256(of: url))
     }
 
     static let maxLargeSourceBytes = 16 * 1024 * 1024
@@ -1034,11 +1048,11 @@ public final class Scanner {
     /// bundled libraries, which match several of the broader patterns by nature, so only the critical
     /// ones count here (piping downloads to a shell, decoding and running hidden code, reading keys
     /// and passwords, persistence). Only the flagged lines are shown: the file is too long to read in the app.
-    private func scanLargeSource(_ url: URL, size: Int) {
-        guard !isSymlink(url), let handle = try? FileHandle(forReadingFrom: url) else { return }
+    private func makeLargeSourceFinding(_ url: URL, size: Int) -> Finding? {
+        guard !isSymlink(url), let handle = try? FileHandle(forReadingFrom: url) else { return nil }
         let data = (try? handle.read(upToCount: Scanner.maxLargeSourceBytes)) ?? Data()
         try? handle.close()
-        guard !data.prefix(8192).contains(0) else { return }
+        guard !data.prefix(8192).contains(0) else { return nil }
         let original = String(decoding: data, as: UTF8.self).replacingOccurrences(of: "\r\n", with: "\n")
         // Minified code puts thousands of characters on a line, and short names in it match patterns
         // by chance, so very long lines are skipped, keeping line numbers. Except code pushed out of
@@ -1055,7 +1069,7 @@ public final class Scanner {
                                         detail: loc("A long base64 or hex string that turns into code or a program when decoded."),
                                         severity: .critical, lines: payloads.map(\.line)), at: 0)
         }
-        guard indicators.contains(where: { $0.severity == .critical }) else { return }
+        guard indicators.contains(where: { $0.severity == .critical }) else { return nil }
         // The broader patterns on the same lines help explain what the flagged lines do.
         let lines = text.components(separatedBy: "\n")
         let criticalLines = Set(indicators.flatMap(\.lines))
@@ -1072,15 +1086,14 @@ public final class Scanner {
         let shown = excerptIndicators.isEmpty
             ? indicators.filter { $0.severity >= .high }.map { Indicator(ruleID: $0.ruleID, title: $0.title, detail: $0.detail, severity: $0.severity, lines: []) }
             : excerptIndicators
-        seenPaths.insert(comparablePath(url))
-        findings.append(Finding(
+        return Finding(
             kind: .suspiciousSource, loophole: "suspicious-source", action: .none,
             relativePath: relative(url), absolutePath: url, name: url.lastPathComponent,
             trigger: loc("when you run the project, its tests or its build"),
             summary: loc("This source file contains patterns that are strongly associated with malware (see the flagged lines). It is part of the project, so GitStrip does not change it — but do not run the project until you understand these lines."),
             content: excerpt, isTruncated: true, byteSize: size, isExecutable: isExecutable(url),
             indicators: shown, risk: Heuristics.risk(baseline: .high, indicators: indicators.filter { $0.severity >= .high }, isBinary: false),
-            sha256: Hashing.sha256(of: url)))
+            sha256: Hashing.sha256(of: url))
     }
 
     // MARK: - Python environments, Gradle and editor builds
@@ -2458,5 +2471,18 @@ extension Scanner {
         #else
         try body()
         #endif
+    }
+
+    /// `body` for each index from 0 to `count`, on every core at once, with the results in index order.
+    /// Each call gets its own autorelease pool.
+    static func parallelMap<T>(_ count: Int, _ body: (Int) -> T) -> [T] {
+        guard count > 0 else { return [] }
+        let slots = UnsafeMutablePointer<T?>.allocate(capacity: count)
+        slots.initialize(repeating: nil, count: count)
+        defer { slots.deinitialize(count: count); slots.deallocate() }
+        DispatchQueue.concurrentPerform(iterations: count) { i in
+            slots[i] = drainingTemporaries { body(i) }
+        }
+        return (0..<count).map { slots[$0]! }
     }
 }

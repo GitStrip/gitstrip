@@ -320,8 +320,11 @@ public final class Workspace: @unchecked Sendable {
             if scanHistory {
                 // What git could put back on disk later: other branches, tags, stashes, the staging area.
                 let removed = makesCleanCopy ? report.findings.filter(\.strippable).map(\.relativePath) : []
-                for gitDir in report.gitDirectories {
-                    findings += HistoryScanner.scan(gitDir: gitDir, layerRoot: layer.root, container: layer.chain, removed: removed)
+                // Repositories are independent, and each mostly waits on git, so they are read side by
+                // side; their findings are added in the same order as before.
+                let dirs = report.gitDirectories
+                for found in Scanner.parallelMap(dirs.count, { HistoryScanner.scan(gitDir: dirs[$0], layerRoot: layer.root, container: layer.chain, removed: removed) }) {
+                    findings += found
                 }
             }
             repositories += report.repositories.map { layer.chain.isEmpty ? $0 : layer.chain + " ▸ " + $0 }
