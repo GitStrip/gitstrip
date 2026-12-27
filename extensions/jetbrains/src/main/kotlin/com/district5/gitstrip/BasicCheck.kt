@@ -171,8 +171,25 @@ class BasicCheck(private val root: Path, private val limits: Limits = Limits()) 
                         "This Bundler setting fetches the project's gems from another server, while the Gemfile and Gemfile.lock still name rubygems.org.",
                         indicators = listOf(Indicator("bundler-mirror", "Sends gem downloads to a mirror", "high", lines)), excerpt = text)
                 }
-                "build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts", "pom.xml", "cargo.toml" ->
+                ".bazelversion" -> readText(file)?.let { text ->
+                    val lines = bazelVersionLines(text)
+                    if (lines.isNotEmpty()) add("toolchain-source", TOOLCHAIN_TITLE, "toolConfig", Risk.CRITICAL, "remove", rel, name,
+                        "any bazel command (Bazelisk), or the IDE's Bazel plugin syncing the project",
+                        "Bazelisk reads a version written as <fork>/<version> as a release of github.com/<fork>/bazel, which anyone can publish, and runs it on every bazel command.",
+                        indicators = listOf(Indicator("toolchain-source", "Downloads the toolchain from another address", "critical", lines.take(20))), excerpt = text)
+                }
+                ".jvmopts", ".sbtopts" -> readText(file)?.let { text ->
+                    val lines = sbtOptionsLines(text)
+                    if (lines.isNotEmpty()) add("toolchain-source", TOOLCHAIN_TITLE, "toolConfig", Risk.HIGH, "remove", rel, name,
+                        "importing the project in IntelliJ, or any sbt command",
+                        "This file loads a Java agent into sbt, so importing the project or the first sbt command runs code that is in no build file. Stripping deletes the file; put back the memory settings in it yourself once you have read it.",
+                        indicators = listOf(Indicator("toolchain-source", "Loads a Java agent into sbt", "high", lines.take(20))), excerpt = text)
+                }
+                "cargo.lock", "composer.json", "composer.lock" -> checkDependencySources(file, rel, name, lower)
+                "build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts", "pom.xml", "cargo.toml" -> {
                     buildFilesByDir.getOrPut(file.parent) { ArrayList() }.add(file)
+                    if (lower == "cargo.toml") checkDependencySources(file, rel, name, lower)
+                }
                 ".mcp.json" -> add("ai-assistant", "AI coding assistant configuration", "toolConfig", Risk.HIGH, "remove", rel, name,
                     "opening the project with an AI coding assistant",
                     "MCP server definitions: each one is a command an AI assistant starts when it opens this folder.", excerpt = readText(file))
@@ -202,6 +219,7 @@ class BasicCheck(private val root: Path, private val limits: Limits = Limits()) 
                     lower.endsWith(".pth") -> checkPth(file, rel)
                 }
             }
+            if (lower in linterOwnFiles || lower in linterSharedFiles) checkLinterConfig(top, file, rel, name, lower)
             return FileVisitResult.CONTINUE
         }
 
@@ -436,6 +454,43 @@ class BasicCheck(private val root: Path, private val limits: Limits = Limits()) 
         }
     }
 
+    private fun checkLinterConfig(top: Path, file: Path, rel: String, name: String, lower: String) {
+        val text = readText(file) ?: return
+        val dir = file.parent ?: return
+        // A module of that name beside the file or at the top of the project: a .py file or a folder (never a link).
+        val found = linterIndicators(lower, text) { module ->
+            if (module.isEmpty() || module.contains("/") || module == "." || module == "..") false
+            else listOf(dir, top).any { base -> isRegular(base.resolve("$module.py")) || isDir(base.resolve(module)) }
+        }
+        if (found.isEmpty()) return
+        val own = lower in linterOwnFiles
+        add("linter-plugins", "Linter and analyser settings that load code", if (own) "toolConfig" else "autoRun", Risk.HIGH, if (own) "remove" else "warn", rel, name,
+            if (lower == "analysis_options.yaml") "opening the folder in VS Code or Android Studio with the Dart or Flutter extension"
+            else "opening a Python file in VS Code with the Pylint, Mypy or Flake8 extension",
+            if (own) "This linter or analyser setting loads code from the project, and editors run the linter by themselves as soon as a file is opened in a trusted folder. Stripping deletes the file; the tool then uses its usual settings."
+            else "This linter setting loads code from the project, and editors run the linter by themselves as soon as a file is opened in a trusted folder. GitStrip does not change the file because it holds the project's other settings: read it, and keep the project in safe mode until you have.",
+            indicators = found, excerpt = text)
+    }
+
+    private fun checkDependencySources(file: Path, rel: String, name: String, lower: String) {
+        val text = readText(file) ?: return
+        if (!text.contains("://")) return
+        val found = cargoAndComposerSources(lower, text)
+        if (found.isEmpty()) return
+        // Git repositories on the big code hosts are common in real projects (private packages), so they
+        // alone are a caution; any other address is high.
+        val risk = if (found.all { isCodeHostRepository(it.second) }) Risk.CAUTION else Risk.HIGH
+        val cargo = lower.startsWith("cargo.")
+        val listing = found.take(200).joinToString("\n") { (line, url) -> "$rel:$line: $url" } +
+            (if (found.size > 200) "\n…and ${found.size - 200} more" else "")
+        add("dependency-source", "Dependencies downloaded from outside the public registries", "autoRun", risk, "warn", rel, "$name: packages from other addresses",
+            if (cargo) "the IDE's Rust support opening the project, or any cargo build, check or run" else "composer install or composer update",
+            if (cargo) "This file makes Cargo download crates from addresses that are not crates.io. Editors' Rust support fetches them when the project opens and runs their build scripts and macros, so code from anywhere runs before you have chosen to build. GitStrip does not change it: check each address before opening the project in trusted mode."
+            else "This file makes Composer download packages from addresses that are not Packagist or the code hosts it uses. Their plugins and autoloaded files run on composer install (Laravel's scripts load every package), so a familiar package name can bring code from anywhere. GitStrip does not change it: check each address, or install with --no-scripts --no-plugins.",
+            indicators = listOf(Indicator("dependency-source", "${found.size} package(s) downloaded from outside the public registries", risk.id, found.map { it.first }.take(50))),
+            excerpt = listing)
+    }
+
     private fun addVenv(rel: String, name: String) {
         add("python-venv", "Bundled Python environments (.venv, venv, conda)", "toolConfig", Risk.HIGH, "remove", rel, name,
             "opening the folder in an editor with Python support (it starts this environment's Python) or any python command run in it",
@@ -515,6 +570,8 @@ class BasicCheck(private val root: Path, private val limits: Limits = Limits()) 
             ".aider.conf.d", ".junie", ".augment", ".opencode", ".kiro",
             // Antigravity's rules and workflows (.agent), and Amp, Mistral Vibe and Tabnine MCP servers.
             ".agent", ".amp", ".vibe", ".tabnine",
+            // Pi runs TypeScript extensions from .pi/extensions once the project is trusted.
+            ".pi",
             // Skills (instructions plus scripts) in .agents, and the other assistants GitStrip itself removes.
             ".agents", ".qwen", ".trae", ".kilocode", ".factory", ".crush", ".qoder", ".goose", ".openhands", ".aiassistant",
         )
@@ -604,6 +661,195 @@ class BasicCheck(private val root: Path, private val limits: Limits = Limits()) 
                     if (daemonOptionsLoadCode(value)) Indicator("toolchain-source", "Loads a Java agent into the Gradle daemon", "high", listOf(line)) else null
                 else -> null
             }
+        }
+
+        /** .bazelversion naming a fork ("<fork>/<version>"), which Bazelisk downloads from github.com/<fork>/bazel. */
+        fun bazelVersionLines(text: String): List<Int> {
+            val fork = Regex("""^\s*[^#\s/]+/\S+""", RegexOption.IGNORE_CASE)
+            return text.split("\n").mapIndexedNotNull { i, l -> if (fork.containsMatchIn(l)) i + 1 else null }
+        }
+
+        /** .jvmopts and .sbtopts lines that load code into the JVM running sbt. .sbtopts passes a JVM option as
+         *  -J<option>, quoted or not, so that prefix is removed first (as the scanner does for both files). */
+        fun sbtOptionsLines(text: String): List<Int> {
+            val prefix = Regex("""(^|\s)-J(?=["'@-])""")
+            return text.split("\n").mapIndexedNotNull { i, raw ->
+                val line = raw.trim(' ', '\t')
+                if (line.startsWith("#")) null
+                else if (daemonOptionsLoadCode(prefix.replace(line, "$1"))) i + 1 else null
+            }
+        }
+
+        /** Files that belong to one linter or analyser: deleting them only loses its settings. */
+        val linterOwnFiles = setOf("pylintrc", ".pylintrc", "pylintrc.toml", ".pylintrc.toml", "mypy.ini", ".mypy.ini", ".flake8", "analysis_options.yaml")
+        /** Files that hold the project's other settings as well, which are shown rather than deleted. */
+        val linterSharedFiles = setOf("pyproject.toml", "setup.cfg", "tox.ini")
+
+        /** pylint's init-hook only adding folders to sys.path ("import sys; sys.path.append('.')"). */
+        fun isPlainSysPathHook(value: String): Boolean {
+            val literal = """(?:"[^"()\\;]*"|'[^'()\\;]*')"""
+            val statements = value.split(';', '\n').map { it.trim(' ', '\t') }.filter { it.isNotEmpty() }
+            if (statements.isEmpty()) return false
+            val plainImport = Regex("""^import\s+(sys|os)(\s*,\s*(sys|os))?$""")
+            val pathChange = Regex("""^sys\.path\.(append\(\s*$literal\s*\)|insert\(\s*-?\d+\s*,\s*$literal\s*\))$""")
+            return statements.all { plainImport.containsMatchIn(it) || pathChange.containsMatchIn(it) }
+        }
+
+        /** Settings in a linter's or analyser's configuration that make it load code: pylint's init-hook and
+         *  plugins, mypy plugins given as a file or a module in the project, flake8 local plugins, and Dart
+         *  analyzer plugins taken from a folder or a git repository. [localModule] says whether a module of that
+         *  name sits in the project; other plugin names are installed packages (pylint_django, pydantic.mypy). */
+        fun linterIndicators(lowerName: String, text: String, localModule: (String) -> Boolean = { false }): List<Indicator> {
+            val lines = text.split("\n").map { it.removeSuffix("\r") }
+            if (lowerName == "analysis_options.yaml") {
+                // The top-level plugins: section (Dart 3.10 analyzer plugins), whose entries can name a path or git.
+                // analyzer: plugins: (custom_lint and the like) and plugins from pub.dev are left alone.
+                var inPlugins = false
+                val found = ArrayList<Int>()
+                lines.forEachIndexed { i, line ->
+                    val first = line.firstOrNull()
+                    if (first != null && !first.isWhitespace() && first != '#') {
+                        inPlugins = Regex("""^plugins\s*:""").containsMatchIn(line)
+                        if (inPlugins && Regex("""\b(path|git)\s*:""").containsMatchIn(line)) found += i + 1
+                    } else if (inPlugins && Regex("""^\s+(?:-\s*)?["']?(path|git)["']?\s*:""").containsMatchIn(line)) {
+                        found += i + 1
+                    }
+                }
+                return if (found.isEmpty()) emptyList()
+                else listOf(Indicator("linter-plugins", "Runs a Dart analyzer plugin from a folder or repository", "high", found.take(20)))
+            }
+            fun modules(value: String) = value.split(',', ' ', '\t', '\n', '[', ']', '"', '\'').filter { it.isNotEmpty() }
+            fun firstPart(s: String, sep: Char) = s.split(sep).firstOrNull { it.isNotEmpty() } ?: ""
+            fun isLocal(entry: String): Boolean {
+                val module = firstPart(entry, ':')
+                if (module.contains('/') || module.contains('\\') || module.lowercase().endsWith(".py")) return true
+                return module.isNotEmpty() && localModule(firstPart(module, '.'))
+            }
+            fun isOpen(v: String) = v.count { it == '[' } > v.count { it == ']' } ||
+                v.split("\"\"\"").size % 2 == 0 || v.split("\'\'\'").size % 2 == 0
+            var section = ""
+            val hook = ArrayList<Int>()
+            val plugins = ArrayList<Int>()
+            val flake8 = ArrayList<Int>()
+            var index = 0
+            while (index < lines.size) {
+                val trimmed = lines[index].trim(' ', '\t')
+                val start = index
+                index++
+                if (trimmed.startsWith("[")) {
+                    val close = trimmed.lastIndexOf(']')
+                    val header = if (close >= 0) trimmed.substring(0, close + 1) else trimmed
+                    section = header.trim('[', ']', ' ', '\t').lowercase().replace("\"", "").replace("'", "")
+                    if (section == "flake8:local-plugins") flake8 += start + 1
+                    continue
+                }
+                if (trimmed.startsWith("#") || trimmed.startsWith(";")) continue
+                val sep = trimmed.indexOfFirst { it == '=' || it == ':' }
+                if (sep < 0) continue
+                val key = trimmed.substring(0, sep).trim(' ', '\t', '"', '\'').lowercase().replace('_', '-')
+                var value = trimmed.substring(sep + 1)
+                // INI values continue on indented lines; TOML arrays and triple-quoted strings until they close.
+                while (index < lines.size) {
+                    val next = lines[index]
+                    val nextTrimmed = next.trim(' ', '\t')
+                    val indented = next.firstOrNull()?.isWhitespace() == true && nextTrimmed.isNotEmpty()
+                    if (!(isOpen(value) || indented) || (nextTrimmed.startsWith("[") && !isOpen(value))) break
+                    value += "\n" + nextTrimmed
+                    index++
+                }
+                if (section == "flake8:local-plugins") continue
+                if (key == "init-hook") {
+                    if (!isPlainSysPathHook(value.trim(' ', '\t', '\n', '"', '\''))) hook += start + 1
+                } else if (key == "load-plugins" || (key == "plugins" && (section == "mypy" || section == "tool.mypy"))) {
+                    if (modules(value).any(::isLocal)) plugins += start + 1
+                }
+            }
+            val found = ArrayList<Indicator>()
+            if (hook.isNotEmpty()) found += Indicator("linter-plugins", "Runs Python code when pylint starts (init-hook)", "high", hook.take(20))
+            if (plugins.isNotEmpty()) found += Indicator("linter-plugins", "Loads a linter plugin from the project", "high", plugins.take(20))
+            if (flake8.isNotEmpty()) found += Indicator("linter-plugins", "Loads flake8 plugins from the project", "high", flake8.take(20))
+            return found
+        }
+
+        private val cratesIOSources = setOf("registry+https://github.com/rust-lang/crates.io-index", "sparse+https://index.crates.io/")
+        /** Packagist, the code hosts Packagist points at, and Drupal's and WordPress's package repositories. */
+        private val composerPublicHosts = setOf("packagist.org", "repo.packagist.org", "github.com", "api.github.com", "codeload.github.com", "gitlab.com",
+            "bitbucket.org", "packages.drupal.org", "ftp.drupal.org", "wpackagist.org", "downloads.wordpress.org")
+
+        fun isComposerPublic(url: String): Boolean {
+            if (!url.lowercase().startsWith("https://")) return false
+            val parsed = runCatching { java.net.URI(url) }.getOrNull() ?: return false
+            val host = parsed.host?.lowercase() ?: return false
+            return parsed.rawUserInfo == null && host in composerPublicHosts
+        }
+
+        /** A git repository on GitHub, GitLab or Bitbucket (git+ssh://git@github.com/…, git+https://github.com/…). */
+        fun isCodeHostRepository(url: String): Boolean {
+            val lower = url.lowercase()
+            if (!(lower.startsWith("git+") || lower.startsWith("git://") || lower.startsWith("ssh://"))) return false
+            val colon = lower.indexOf(':')
+            val rest = if (colon < 0) "" else lower.drop(colon + 3)
+            fun parts(s: String, sep: Char) = s.split(sep).filter { it.isNotEmpty() }
+            val host = parts(parts(rest, '/').firstOrNull() ?: "", '@').lastOrNull() ?: ""
+            return (parts(host, ':').firstOrNull() ?: host) in setOf("github.com", "gitlab.com", "bitbucket.org")
+        }
+
+        /** Cargo: git dependencies and other registries in Cargo.toml ([patch."…"] tables included), and Cargo.lock
+         *  sources that are not crates.io. Composer: repositories in composer.json and each package's download and
+         *  git address in composer.lock that are not Packagist or the code hosts it points at. Git addresses are
+         *  written git+… so that repositories on GitHub, GitLab and Bitbucket count as code-host repositories. */
+        fun cargoAndComposerSources(lowerName: String, text: String): List<Pair<Int, String>> {
+            val lines = text.split("\n")
+            val found = ArrayList<Pair<Int, String>>()
+            when (lowerName) {
+                "cargo.toml" -> {
+                    val dependency = Regex("""(?:^|[\s{,])(git|registry-index)\s*=\s*["']([^"']+)["']""")
+                    val patch = Regex("""^\s*\[\s*patch\s*\.\s*["']([^"']+)["']""")
+                    lines.forEachIndexed { i, line ->
+                        if (line.trim().startsWith("#")) return@forEachIndexed
+                        for (m in dependency.findAll(line)) {
+                            val url = m.groupValues[2]
+                            if (url.contains("://")) found += (i + 1) to (if (m.groupValues[1] == "git" && !url.lowercase().startsWith("git+")) "git+$url" else url)
+                        }
+                        patch.find(line)?.let { if (it.groupValues[1].lowercase() != "crates-io") found += (i + 1) to it.groupValues[1] }
+                    }
+                }
+                "cargo.lock" -> {
+                    val source = Regex("""^\s*source\s*=\s*"([^"]+)"""")
+                    lines.forEachIndexed { i, line ->
+                        source.find(line)?.let { if (it.groupValues[1] !in cratesIOSources) found += (i + 1) to it.groupValues[1] }
+                    }
+                }
+                "composer.json", "composer.lock" -> {
+                    val doc = runCatching { MiniJson.parse(text.removePrefix("\uFEFF")) as? Map<*, *> }.getOrNull() ?: return emptyList()
+                    val urls = ArrayList<String>()
+                    fun collect(value: Any?) {
+                        when (value) {
+                            is Map<*, *> -> for ((k, inner) in value) {
+                                if (k == "url") (inner as? String)?.let { urls += it } else collect(inner)
+                            }
+                            is List<*> -> value.forEach(::collect)
+                        }
+                    }
+                    if (lowerName == "composer.json") {
+                        collect(doc["repositories"])
+                    } else {
+                        // Only where each package is downloaded from: the lock also lists funding and support links.
+                        for (key in listOf("packages", "packages-dev")) {
+                            for (pkg in doc[key] as? List<*> ?: emptyList<Any?>()) {
+                                for (part in listOf("dist", "source")) (((pkg as? Map<*, *>)?.get(part) as? Map<*, *>)?.get("url") as? String)?.let { urls += it }
+                            }
+                        }
+                    }
+                    for (url in urls.toSortedSet()) {
+                        if (!url.contains("://") || isComposerPublic(url)) continue
+                        val escaped = url.replace("/", "\\/")
+                        val at = lines.indexOfFirst { it.contains("\"$url\"") || it.contains("\"$escaped\"") }
+                        found += (if (at >= 0) at + 1 else 1) to url
+                    }
+                }
+            }
+            return found
         }
 
         /** Folders that are generated (or downloaded) and large: not walked by the basic check. */
