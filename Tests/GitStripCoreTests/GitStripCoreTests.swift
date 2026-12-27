@@ -618,6 +618,30 @@ final class GitStripCoreTests: XCTestCase {
         XCTAssertTrue(history.content.contains(".vscode/") && history.content.contains("v0"), history.content)
     }
 
+    func testRemovedFileIdenticalOnAnotherTagIsStillReported() throws {
+        // Stripping removes an untracked .vscode; a tag holding the same .vscode would bring it back.
+        try XCTSkipIf(HistoryScanner.gitExecutable() == nil, "git is not installed")
+        let repo = temp.appendingPathComponent("tagged")
+        let tasks = #"{"tasks":[{"label":"x","command":"echo","runOptions":{"runOn":"folderOpen"}}]}"#
+        try write("src/index.js", "console.log(1)\n", in: repo)
+        try git(["init", "-q", "-b", "main"], in: repo)
+        try git(["add", "."], in: repo)
+        try git(["commit", "-q", "-m", "one"], in: repo)
+        try git(["checkout", "-q", "-b", "side"], in: repo)
+        try write(".vscode/tasks.json", tasks, in: repo)
+        try git(["add", "."], in: repo)
+        try git(["commit", "-q", "-m", "tasks"], in: repo)
+        try git(["tag", "v0"], in: repo)
+        try git(["checkout", "-q", "main"], in: repo)
+        try git(["branch", "-q", "-D", "side"], in: repo)
+        try write(".vscode/tasks.json", tasks, in: repo)  // untracked, identical to the tag's
+
+        let workspace = try Workspace(source: repo)
+        defer { workspace.cleanUp() }
+        let history = try XCTUnwrap(try workspace.scanAll().findings.first { $0.loopholeID == "git-history" })
+        XCTAssertTrue(history.content.contains("v0"), history.content)
+    }
+
     func testCleanHistoryHasNoHistoryFinding() throws {
         try XCTSkipIf(HistoryScanner.gitExecutable() == nil, "git is not installed")
         let src = temp.appendingPathComponent("src")

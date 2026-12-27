@@ -374,8 +374,10 @@ public enum HistoryScanner {
             let knownRoot = worktree == nil ? gitDirWorktreeRoot(layerRoot: layerRoot, repoLabel: repoLabel) : worktree?.root
             let worktreeRoot = knownRoot ?? "\u{0}"
             var comesBack: [String] = []
+            var removedInRepo: Set<String> = []
             for path in removed {
                 guard let inRepo = Session.path(path, under: worktreeRoot) else { continue }
+                removedInRepo.insert(inRepo)
                 let inIndex = staged.contains { $0.path == inRepo || $0.path.hasPrefix(inRepo + "/") }
                 let inHead = try headTree.map { try treeHasPath($0, inRepo) } ?? false
                 if inIndex || inHead { comesBack.append(inRepo) }
@@ -425,9 +427,16 @@ public enum HistoryScanner {
             }
             // Reported unless every branch, tag, stash or index entry holding it has exactly what is on
             // disk at that path, which the working-tree scan already covers: an older commit named by
-            // ORIG_HEAD after a pull, or a tag of the same files, puts nothing new on disk.
+            // ORIG_HEAD after a pull, or a tag of the same files, puts nothing new on disk. Something
+            // GitStrip removes is still reported when another branch or tag holds it, since checking
+            // that out brings it back (the current commit and staging area are covered just above).
+            func removedHere(_ item: Item) -> Bool {
+                let trimmed = item.path.hasSuffix("/") ? String(item.path.dropLast()) : item.path
+                return removedInRepo.contains { $0 == trimmed || $0.hasPrefix(trimmed + "/") || trimmed.hasPrefix($0 + "/") }
+            }
             let elsewhere = try order.filter { item in
                 let labels = Set(where_[item] ?? [])
+                if !labels.isSubset(of: currentSources) && removedHere(item) { return true }
                 return try !onDisk(item, labels: labels) && !sameAsOnDisk(item)
             }
             // An index git could not read here (split or damaged) is reported, never taken to be empty.
