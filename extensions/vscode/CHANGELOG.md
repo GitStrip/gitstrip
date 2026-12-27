@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.8
+
+- No changes to the extension. GitStrip for macOS and `gitstrip-scan` 2.5.8 fix scans that never finished or used too much memory, which the extension's full check relies on.
+
 ## 2.5.7
 
 - The basic check knows Python linter plugins, Dart analyser plugins, Bazel forks, sbt Java agents, Pi's `.pi` folder and Rust and Composer packages from elsewhere.
