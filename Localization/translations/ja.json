@@ -1268,6 +1268,7 @@
     "VBScript": "VBScript",
     "Verification": "検証",
     "very large — only the first 2 MB is shown": "非常に大きいため、最初の 2 MB だけを表示しています",
+    "very large — only the start is shown": "非常に大きいため、最初の部分だけを表示しています",
     "Video call, chat messages, their profile, the job advert, emails. Images are re-saved as plain PNGs. Drag images here, paste, or capture part of the screen.": "ビデオ通話、チャットのメッセージ、相手のプロフィール、求人広告、メール。画像はプレーンな PNG として保存し直されます。画像をここにドラッグするか、ペーストするか、画面の一部をキャプチャしてください。",
     "Video or voice calls": "ビデオ通話または音声通話",
     "Viewers ignore these bytes. They can carry a payload that project code extracts and runs.": "ビューアはこれらのバイトを無視します。プロジェクトのコードが取り出して実行するペイロードを含んでいる可能性があります。",

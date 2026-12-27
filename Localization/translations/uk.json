@@ -1458,6 +1458,7 @@
     "too large to inspect fully": "завеликий для повної перевірки",
     "unknown binary format": "невідомий двійковий формат",
     "very large — only the first 2 MB is shown": "дуже великий — показано лише перші 2 МБ",
+    "very large — only the start is shown": "дуже великий — показано лише початок",
     "when called by another hook": "коли його викликає інший хук",
     "when project code, a viewer or a double-click opens it": "коли його відкриває код проєкту, переглядач чи подвійне клацання",
     "when the project, a script or an editor opens this file": "коли проєкт, скрипт чи редактор відкриває цей файл",

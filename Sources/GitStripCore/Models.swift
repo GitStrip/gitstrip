@@ -135,7 +135,14 @@ public struct Finding: Identifiable, Sendable {
     public let summary: String
     /// The contents, made safe for display (hidden characters made visible).
     public let content: String
-    public let lines: [String]
+    /// The content split into lines, for the code view. Worked out when asked for rather than stored,
+    /// so a scan with thousands of findings doesn't hold every file's text twice.
+    public var lines: [String] { content.components(separatedBy: "\n") }
+
+    /// The most text a finding keeps for display (characters). Checks read the whole file before the
+    /// finding is made; only the copy shown in the app, reports and evidence is cut. Without a limit a
+    /// folder with tens of thousands of flagged files held gigabytes of text.
+    public static let maxKeptContent = 256 * 1024
     public let isBinary: Bool
     public let isTruncated: Bool
     public let byteSize: Int
@@ -180,10 +187,11 @@ public struct Finding: Identifiable, Sendable {
         self.repository = repository
         self.trigger = trigger
         self.summary = summary
-        self.content = content
-        self.lines = content.components(separatedBy: "\n")
+        // utf8.count is quick; only a long text needs the slower character count.
+        let tooLong = content.utf8.count > Finding.maxKeptContent && content.count > Finding.maxKeptContent
+        self.content = tooLong ? String(content.prefix(Finding.maxKeptContent)) : content
         self.isBinary = isBinary
-        self.isTruncated = isTruncated
+        self.isTruncated = isTruncated || tooLong
         self.byteSize = byteSize
         self.isExecutable = isExecutable
         self.symlinkTarget = symlinkTarget

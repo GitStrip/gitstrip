@@ -1268,6 +1268,7 @@
     "VBScript": "VBScript",
     "Verification": "검증",
     "very large — only the first 2 MB is shown": "매우 큼 — 처음 2MB만 표시됨",
+    "very large — only the start is shown": "매우 큼 — 앞부분만 표시됨",
     "Video call, chat messages, their profile, the job advert, emails. Images are re-saved as plain PNGs. Drag images here, paste, or capture part of the screen.": "화상 통화, 채팅 메시지, 상대의 프로필, 채용 공고, 이메일. 이미지는 일반 PNG로 다시 저장됩니다. 이미지를 여기로 드래그하거나, 붙여 넣거나, 화면 일부를 캡처하십시오.",
     "Video or voice calls": "화상 또는 음성 통화",
     "Viewers ignore these bytes. They can carry a payload that project code extracts and runs.": "뷰어는 이 바이트를 무시합니다. 프로젝트 코드가 추출하여 실행하는 페이로드를 담을 수 있습니다.",

@@ -1406,6 +1406,7 @@
     "too large to inspect fully": "trop volumineux pour être inspecté entièrement",
     "unknown binary format": "format binaire inconnu",
     "very large — only the first 2 MB is shown": "très volumineux — seuls les 2 premiers Mo sont affichés",
+    "very large — only the start is shown": "très volumineux — seul le début est affiché",
     "when called by another hook": "lorsqu’il est appelé par un autre hook",
     "when project code, a viewer or a double-click opens it": "quand le code du projet, une visionneuse ou un double-clic l’ouvre",
     "when the project, a script or an editor opens this file": "quand le projet, un script ou un éditeur ouvre ce fichier",

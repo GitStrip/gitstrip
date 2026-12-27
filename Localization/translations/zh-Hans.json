@@ -1268,6 +1268,7 @@
     "VBScript": "VBScript",
     "Verification": "验证",
     "very large — only the first 2 MB is shown": "非常大——只显示前 2 MB",
+    "very large — only the start is shown": "非常大——只显示开头部分",
     "Video call, chat messages, their profile, the job advert, emails. Images are re-saved as plain PNGs. Drag images here, paste, or capture part of the screen.": "视频通话、聊天消息、对方的个人资料、招聘广告、电子邮件。图像会被重新存储为普通 PNG。可以把图像拖到这里、粘贴，或截取屏幕的一部分。",
     "Video or voice calls": "视频或语音通话",
     "Viewers ignore these bytes. They can carry a payload that project code extracts and runs.": "查看器会忽略这些字节。它们可以携带由项目代码提取并运行的载荷。",

@@ -347,7 +347,7 @@ struct FindingDetailView: View {
         }
         if let target = finding.symlinkTarget { items.append(String(localized: "link → \(target)")) }
         if finding.isBinary { items.append(String(localized: "compiled program — cannot be read as text")) }
-        if finding.isTruncated { items.append(String(localized: "very large — only the first 2 MB is shown")) }
+        if finding.isTruncated { items.append(String(localized: "very large — only the start is shown")) }
         if !finding.sha256.isEmpty { items.append("SHA-256 \(finding.sha256.prefix(16))…") }
         return Text(verbatim: items.joined(separator: " · "))
             .font(.caption)

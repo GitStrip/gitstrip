@@ -1382,6 +1382,7 @@
     "too large to inspect fully": "पूरी तरह जाँचने के लिए बहुत बड़ा",
     "unknown binary format": "अज्ञात बाइनरी फ़ॉर्मेट",
     "very large — only the first 2 MB is shown": "बहुत बड़ा — सिर्फ़ पहले 2 MB दिखाए गए हैं",
+    "very large — only the start is shown": "बहुत बड़ा — सिर्फ़ शुरुआती हिस्सा दिखाया गया है",
     "when called by another hook": "जब कोई दूसरा hook इसे बुलाए",
     "when project code, a viewer or a double-click opens it": "जब प्रोजेक्ट का कोड, कोई viewer या डबल-क्लिक इसे खोलता है",
     "when the project, a script or an editor opens this file": "जब प्रोजेक्ट, कोई script या एडिटर यह फ़ाइल खोलता है",

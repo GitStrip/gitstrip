@@ -105629,6 +105629,7 @@
       }
     },
     "very large — only the first 2 MB is shown": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -105688,6 +105689,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "非常大——只显示前 2 MB"
+          }
+        }
+      }
+    },
+    "very large — only the start is shown": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sehr groß – nur der Anfang wird angezeigt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "muy grande: solo se muestra el principio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "très volumineux — seul le début est affiché"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बहुत बड़ा — सिर्फ़ शुरुआती हिस्सा दिखाया गया है"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "molto grande: viene mostrato solo l'inizio"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "非常に大きいため、最初の部分だけを表示しています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "매우 큼 — 앞부분만 표시됨"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "muito grande — só o início é mostrado"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "дуже великий — показано лише початок"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "非常大——只显示开头部分"
           }
         }
       }
