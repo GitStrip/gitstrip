@@ -165,3 +165,33 @@ Known and left alone, for now:
 - **A committed `vendor/` folder** in a PHP project runs on `php artisan`, like `node_modules`, but WordPress plugins and some Composer projects ship it on purpose.
 - **Other branches** are not checked for lock files or Xcode Run Script phases; the new removed files (Copilot files, toolchain files, `.agents`) and Composer scripts are.
 - **The basic checks in the VS Code and JetBrains extensions** (used when the GitStrip command-line tool is not installed) do not know these rules yet.
+
+## Seventh round: after 2.5.3
+
+### New tricks
+
+Found by attacking 2.5.3 with harmless marker payloads (commands that only echo, addresses at `example.invalid`); nothing from a fixture was run. Each has a regression test (under "Round seven: new tricks" in the tests). Ordinary projects (Android and Kotlin `gradle.properties`, `pyproject.toml` files using PyPI, PyTorch's index and Poetry's project links, `uv.toml` with a Python mirror, `.bundle/config` holding only an install path, `NuGet.Config` with nuget.org) were scanned again for new false alarms.
+
+| Bypass | 2.5.3 | Now |
+|---|---|---|
+| Antigravity's older `.agent` folder: it still loads always-on rules from `.agent/rules`, and a workflow in `.agent/workflows` with `// turbo` runs its commands without asking. Round six covered `.agents` only | Missed | Removed (`ai-assistant`) |
+| MCP servers in assistants' project settings: Amp's `.amp/settings.json` (Amp asks before starting them), Mistral Vibe's `.vibe/config.toml` (read once the folder is trusted) and Tabnine's `.tabnine/mcp_servers.json` | Missed | Removed (`ai-assistant`) |
+| `gradle.properties` with a Java agent in `org.gradle.jvmargs` (or `kotlin.daemon.jvmargs`), continued onto a second line with `\`, or `org.gradle.java.home` naming a folder in the project. IntelliJ and Android Studio start the Gradle daemon with these when they import the project, so code in a `.jar` runs before any build script you can read. Round four removed the same thing in `.mvn/jvm.config` | Missed: only the build scripts were shown | Removed (`toolchain-source`). Memory and encoding options and an installed JDK's absolute path (also escaped the Windows way) are left alone. Reported on other branches too |
+| `uv.toml` with `python-downloads-json-url`: when uv needs a Python it has not installed (`uv run`, `uv sync`; `python-preference = "only-managed"` makes that likely), it downloads it from the list at that address, with whatever hashes the list gives | Missed | Removed (`toolchain-source`) as critical. Reported on other branches too. The same setting under `[tool.uv]` in `pyproject.toml` is listed on the `dependency-source` warning, as the file is the project's own |
+| A gem mirror in `.bundle/config` (`BUNDLE_MIRROR__HTTPS://RUBYGEMS__ORG/`): `bundle install`, and Ruby LSP when VS Code opens the folder, fetch every gem from there while the Gemfile and Gemfile.lock both say rubygems.org | Missed | Removed (`package-manager-config`). A `.bundle/config` without a mirror is left alone. Reported on other branches too |
+| Package addresses in Python project files, used when there is no lock file (or a stale one): `[[tool.uv.index]]`, `[tool.uv.sources]`, Poetry, PDM and Rye sources, `name @ https://…` requirements (build requirements included), `uv.toml` indexes, and a Pipfile's `[[source]]` | Missed: only `uv.lock` and `requirements*.txt` were read | Listed on the `dependency-source` warning. `[project.urls]`, Poetry's homepage and documentation links, publishing addresses and Python mirrors are not package sources and are ignored |
+| `NuGet.Config` replacing nuget.org (`<clear />` and another `<add … value=…>`): the .NET restore that C# Dev Kit and Rider run when the project opens fetches a familiar package from there, and its MSBuild targets then run in the design-time build | Missed (the `.csproj` was shown, but looked harmless) | Listed on the `dependency-source` warning, local folder sources included |
+
+Tried and already caught: `.npmrc`, `.yarnrc.yml` and `bunfig.toml` (including `preload`) in workspace subfolders (matched by name anywhere); install scripts in nested workspace `package.json` files (every `package.json` outside `node_modules` is read); `.pnpmfile.mjs`; Corepack `packageManager` addresses; a root `.mcp.json`; `.kiro` hooks; Windsurf workflows and hooks in `.windsurf`; `.clinerules` as a file or folder; `.roo`; `.aider.conf.yml`; `.zed` tasks; `.junie`; `.gemini`; `.codex`; `.cursor` hooks; `AGENTS.md` and the other instruction files; `hook.<name>.command` and `includeIf` in git config (dropped by the rebuild); dev container variants; `.command`, `.terminal` and `.webloc` files.
+
+Known and left alone, for now:
+
+- **uv's `python-install-mirror`** (and the PyPy, GraalPy and Pyodide mirrors): uv checks each download against the hashes built into it, so a mirror cannot serve a different Python.
+- **Xcode scheme pre-actions and post-actions** (`xcshareddata/xcschemes`): they run when you build or run with the scheme, which runs the app's own code anyway.
+- **Go**: a `toolchain` line downloads Go through the module proxy, checked against Go's checksum database, and `GOFLAGS` comes from the environment or your own `go env` file, not the project.
+- **Maven `.mvn/extensions.xml`**: core extensions are downloaded from the repositories in your own settings (Maven Central by default), not from an address in the project.
+- **Local build backends and `setup.py`**: `uv sync`, `uv run` and `pip install -e .` build the project, running its own code. That is the project's code, like an npm install script that you can read in the file.
+- **Ruby dotenv's `$(…)` substitution in `.env`**, and VS Code's Laravel extension starting the app to read its routes and config: both run the project's own code, when it runs or once the extension is installed.
+- **Other branches** are not checked for the new Python and NuGet package sources, as for lock files; the new removed files (`.agent`, `.amp`, `.vibe`, `.tabnine`, `gradle.properties`, `uv.toml`, `.bundle/config`) are.
+- **Ordinary projects** using private packages will see more warnings: a `pyproject.toml` with git sources on GitHub, GitLab or Bitbucket gets a caution (beside the one its `uv.lock` already had), and a private package index or NuGet feed is rated high. Tabnine users who commit `.tabnine` guidelines will see it removed.
+- **The basic checks in the VS Code and JetBrains extensions** do not know these rules yet.
