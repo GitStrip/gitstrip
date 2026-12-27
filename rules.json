@@ -607,9 +607,9 @@
     {
       "group" : "Editors, AI assistants and tools",
       "handling" : "Removed",
-      "handlingDetail" : "Deleted from the cleaned copy when it names a folder or download address; the tool then uses a toolchain you installed. Plain version numbers are left alone.",
+      "handlingDetail" : "Deleted from the cleaned copy when it names a folder, a download address or a Java agent; the tool then uses a toolchain you installed. Plain version numbers and memory settings are left alone.",
       "id" : "toolchain-source",
-      "risk" : "Version files can say where a toolchain comes from, not just which version: rust-toolchain.toml with path, .tool-versions with path: (asdf and mise), global.json with sdk paths (.NET), .bazeliskrc with another download address, and gradle/gradle-daemon-jvm.properties with toolchainUrl. The editor or the first cargo, node, dotnet, bazel or Gradle command then runs that program instead of the real one.",
+      "risk" : "Version files can say where a toolchain comes from, not just which version: rust-toolchain.toml with path, .tool-versions with path: (asdf and mise), global.json with sdk paths (.NET), .bazeliskrc with another download address, gradle/gradle-daemon-jvm.properties with toolchainUrl, gradle.properties with org.gradle.java.home in the project or a Java agent in org.gradle.jvmargs, and uv.toml with python-downloads-json-url. The editor or the first cargo, node, dotnet, bazel, Gradle or uv command then runs that program instead of the real one, or loads the agent into it.",
       "severity" : "High risk",
       "title" : "Compilers and runtimes taken from the project or another server"
     },

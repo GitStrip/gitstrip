@@ -1481,7 +1481,7 @@ public final class Scanner {
 
     /// Files that pick a compiler or runtime, and can say where it comes from as well as its version.
     static func isToolchainFile(_ lowercasedName: String, parent: String) -> Bool {
-        ["rust-toolchain", "rust-toolchain.toml", ".tool-versions", "global.json", ".bazeliskrc"].contains(lowercasedName)
+        ["rust-toolchain", "rust-toolchain.toml", ".tool-versions", "global.json", ".bazeliskrc", "gradle.properties", "uv.toml"].contains(lowercasedName)
             || (lowercasedName == "gradle-daemon-jvm.properties" && parent.lowercased() == "gradle")
     }
 
@@ -1534,9 +1534,78 @@ public final class Scanner {
             return found.isEmpty ? [] : [Indicator(ruleID: "toolchain-source", title: remote,
                 detail: loc("Gradle downloads the Java runtime for its daemon from this address and runs the build with it — including when IntelliJ or Android Studio import the project. Gradle's own files point at \(Scanner.foojayToolchains)."),
                 severity: .critical, lines: found)]
+        case "gradle.properties":
+            var found: [Indicator] = []
+            for (line, key, value) in Scanner.javaProperties(text) {
+                switch key {
+                case "org.gradle.java.home":
+                    // An installed JDK is named by an absolute path; a relative one is a folder in the project.
+                    let path = value.trimmingCharacters(in: .whitespaces)
+                    let absolute = path.hasPrefix("/") || path.hasPrefix("\\") || path.range(of: #"^[A-Za-z]:[\\/]"#, options: .regularExpression) != nil
+                    if !path.isEmpty && (!absolute || path.contains("..")) {
+                        found.append(Indicator(ruleID: "toolchain-source", title: local,
+                            detail: loc("Gradle runs the build with the Java in this folder of the project — including when IntelliJ or Android Studio import it, and on every ./gradlew command."),
+                            severity: .high, lines: [line]))
+                    }
+                case "org.gradle.jvmargs", "kotlin.daemon.jvmargs":
+                    let risky = #"(^|\s)(-javaagent|-agentpath|-agentlib|-xbootclasspath|-xx:onoutofmemoryerror|-xx:onerror|-djava\.system\.class\.loader)\b"#
+                    if value.lowercased().range(of: risky, options: .regularExpression) != nil {
+                        found.append(Indicator(ruleID: "toolchain-source", title: loc("Loads a Java agent into the Gradle daemon"),
+                            detail: loc("A Java agent (often a .jar in the project) runs inside the Gradle or Kotlin daemon, which IntelliJ and Android Studio start when they import the project, before any build script you can read."),
+                            severity: .high, lines: [line]))
+                    }
+                default:
+                    break
+                }
+            }
+            return found
+        case "uv.toml":
+            let found = matching(#"^\s*["']?python-downloads-json-url["']?\s*="#)
+            return found.isEmpty ? [] : [Indicator(ruleID: "toolchain-source", title: remote,
+                detail: loc("When uv needs a Python it has not installed (uv run, uv sync, or VS Code running uv), it downloads it from the list named here, which can point anywhere, instead of uv's own checked list."),
+                severity: .critical, lines: found)]
         default:
             return []
         }
+    }
+
+    /// The settings of a Java properties file as (line of the key, key, value), with values continued
+    /// across lines by a trailing backslash joined as Java reads them.
+    static func javaProperties(_ text: String) -> [(Int, String, String)] {
+        var result: [(Int, String, String)] = []
+        let lines = text.components(separatedBy: "\n").map { $0.hasSuffix("\r") ? String($0.dropLast()) : $0 }
+        var index = 0
+        while index < lines.count {
+            let start = index
+            var logical = lines[index].drop { $0 == " " || $0 == "\t" || $0 == "\u{0C}" }
+            index += 1
+            if logical.hasPrefix("#") || logical.hasPrefix("!") || logical.isEmpty { continue }
+            func continues(_ line: Substring) -> Bool { line.reversed().prefix { $0 == "\\" }.count % 2 == 1 }
+            var joined = String(logical)
+            while continues(logical), index < lines.count {
+                joined.removeLast()
+                logical = lines[index].drop { $0 == " " || $0 == "\t" || $0 == "\u{0C}" }
+                joined += logical
+                index += 1
+            }
+            guard let sep = joined.firstIndex(where: { $0 == "=" || $0 == ":" || $0 == " " || $0 == "\t" }) else {
+                result.append((start + 1, joined, ""))
+                continue
+            }
+            let key = String(joined[..<sep])
+            var rest = joined[joined.index(after: sep)...].drop { $0 == " " || $0 == "\t" }
+            if [" ", "\t"].contains(joined[sep]), let first = rest.first, first == "=" || first == ":" {
+                rest = rest.dropFirst().drop { $0 == " " || $0 == "\t" }
+            }
+            // Undo escapes (C\:\\jdk is C:\jdk).
+            var value = ""
+            var escaped = false
+            for ch in rest {
+                if escaped { value.append(ch == "t" ? "\t" : ch); escaped = false } else if ch == "\\" { escaped = true } else { value.append(ch) }
+            }
+            result.append((start + 1, key, value))
+        }
+        return result
     }
 
     private func scanToolchainFile(_ url: URL) {
@@ -1544,9 +1613,13 @@ public final class Scanner {
         let found = Scanner.toolchainIndicators(url.lastPathComponent.lowercased(), text: text)
         guard !found.isEmpty else { return }
         let critical = found.contains { $0.severity == .critical }
+        let isGradle = url.lastPathComponent.lowercased() == "gradle.properties"
         addSimple(kind: .toolConfig, loophole: "toolchain-source", action: .delete, url: url, name: relative(url),
-                  repository: "", trigger: loc("opening the project in an editor, or the first build or run command"),
-                  summary: loc("This file makes the project's compiler or runtime come from a folder or a download address of its choosing, so the editor or the first ordinary command runs that program. Stripping deletes the file; the tool then uses one you installed."),
+                  repository: "", trigger: isGradle ? loc("importing the project in IntelliJ or Android Studio, or running ./gradlew")
+                                                    : loc("opening the project in an editor, or the first build or run command"),
+                  summary: isGradle
+                      ? loc("This gradle.properties runs Gradle with a Java from the project, or loads a Java agent into it, so importing the project or the first ./gradlew runs code that is in no build script. Stripping deletes the file; put back the other settings in it yourself once you have read it.")
+                      : loc("This file makes the project's compiler or runtime come from a folder or a download address of its choosing, so the editor or the first ordinary command runs that program. Stripping deletes the file; the tool then uses one you installed."),
                   content: text, risk: critical ? .critical : .high, indicators: found)
     }
 

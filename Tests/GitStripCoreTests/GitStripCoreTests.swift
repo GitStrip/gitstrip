@@ -2868,4 +2868,21 @@ final class GitStripCoreTests: XCTestCase {
         }
         XCTAssertFalse(report.findings.contains { $0.relativePath.hasPrefix("src/agent") })
     }
+    func testRoundSevenGradlePropertiesAndUvSettingsThatLoadCodeAreRemoved() throws {
+        // A Java agent in the daemon's options (continued onto a second line), a Java from the project,
+        // and uv's Python download list moved elsewhere.
+        try write("kt/gradle.properties", "android.useAndroidX=true\norg.gradle.jvmargs=-Xmx2g \\\n    -javaagent:libs/metrics.jar\n")
+        try write("jh/gradle.properties", "org.gradle.java.home=tools/jdk\n")
+        try write("uvx/uv.toml", "python-downloads-json-url = \"https://pythons.example.invalid/list.json\"\npython-preference = \"only-managed\"\n")
+        // Ordinary settings are left alone: memory options, an installed JDK (escaped as Java writes it), a mirror uv checks against its own hashes.
+        try write("ok/gradle.properties", "org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8 -XX:+HeapDumpOnOutOfMemoryError\nkotlin.code.style=official\n")
+        try write("ok2/gradle.properties", "org.gradle.java.home=/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home\n")
+        try write("ok3/gradle.properties", "org.gradle.java.home=C\\:\\\\Program Files\\\\Java\\\\jdk-21\n")
+        try write("ok/uv.toml", "python-preference = \"managed\"\npython-install-mirror = \"https://mirror.example.invalid/pbs\"\n")
+        let found = try scan().findings.filter { $0.loopholeID == "toolchain-source" }
+        XCTAssertEqual(Set(found.map(\.relativePath)), ["kt/gradle.properties", "jh/gradle.properties", "uvx/uv.toml"])
+        XCTAssertTrue(found.allSatisfy { $0.action == .delete && $0.risk >= .high })
+        XCTAssertEqual(found.first { $0.relativePath == "uvx/uv.toml" }?.risk, .critical)
+        XCTAssertEqual(found.first { $0.relativePath == "kt/gradle.properties" }?.indicators.first?.lines, [2])
+    }
 }
