@@ -460,10 +460,14 @@ enum ContentInspector {
         // PDFs whose active content is inside compressed streams are rated only from what is visible.
         var inflatedTotal = 0
         for stream in flateStreams(bytes) where inflatedTotal < 32 * 1024 * 1024 {
-            // PDF Flate streams carry a 2-byte zlib header; NSData's .zlib expects raw deflate.
-            guard stream.count > 2, let inflated = try? (Data(stream.dropFirst(2)) as NSData).decompressed(using: .zlib) as Data else { continue }
+            // PDF Flate streams carry a 2-byte zlib header; Compression's zlib reads raw deflate.
+            // Each stream is inflated in pieces and cut off at 8 MB, so a stream that would inflate to
+            // gigabytes is never held in memory whole.
+            guard stream.count > 2 else { continue }
+            let inflated = SingleStream.inflatePrefix(Data(stream.dropFirst(2)), max: 8 * 1024 * 1024)
+            guard !inflated.isEmpty else { continue }
             inflatedTotal += inflated.count
-            scan([UInt8](inflated.prefix(8 * 1024 * 1024)))
+            scan([UInt8](inflated))
         }
         #endif
         return found

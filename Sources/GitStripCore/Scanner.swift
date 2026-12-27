@@ -67,97 +67,100 @@ public final class Scanner {
 
         // FileManager's enumerator never follows symbolic links into other folders.
         for case let url as URL in walker {
-            let values = try? url.resourceValues(forKeys: Set(keys))
-            let name = url.lastPathComponent
-            let lower = name.lowercased()
-            let insideGit = isInsideGitDirectory(url)
-            let parents = relative(url).split(separator: "/").dropLast().map(String.init)
-            // node_modules and build output are reported as one item each; their files are not checked one by one.
-            let inNodeModules = url.deletingLastPathComponent().pathComponents.contains {
-                $0 == "node_modules" || ToolRule.buildOutputFolders.contains($0.lowercased())
-            } || bundlerOutputDirs.contains { comparablePath(url).hasPrefix($0 + "/") }
+            // Free each entry's temporary path strings as it goes (see drainingTemporaries).
+            Scanner.drainingTemporaries {
+                let values = try? url.resourceValues(forKeys: Set(keys))
+                let name = url.lastPathComponent
+                let lower = name.lowercased()
+                let insideGit = isInsideGitDirectory(url)
+                let parents = relative(url).split(separator: "/").dropLast().map(String.init)
+                // node_modules and build output are reported as one item each; their files are not checked one by one.
+                let inNodeModules = url.deletingLastPathComponent().pathComponents.contains {
+                    $0 == "node_modules" || ToolRule.buildOutputFolders.contains($0.lowercased())
+                } || bundlerOutputDirs.contains { comparablePath(url).hasPrefix($0 + "/") }
 
-            if values?.isSymbolicLink == true {
-                fileCount += 1
-                if lower == ".git" { addGitFolderSymlink(url) } else if !insideGit { checkProjectSymlink(url) }
-                // A link inside the project with a name tools look for (.vscode -> docs/cfg, .envrc -> notes.txt,
-                // .husky -> assets/h, package.json -> x.json). Editors, direnv, git and npm follow links, so
-                // what it points at is live under that name, while the target looks like an ordinary file.
-                if !insideGit && !inNodeModules, let target = linkTargetInside(url) {
-                    let targetIsDir = isDirectory(target)
-                    if let rule = ToolRule.match(name: name, isDirectory: targetIsDir, parents: parents) {
-                        toolItems.append((url, rule))
-                        ScanProgress.caught(relative(url))
-                    } else if targetIsDir && Scanner.projectHookFolders.contains(lower) {
-                        projectHookDirs.append(target)
-                    } else if !targetIsDir {
-                        if lower == "package.json" { packageFiles.append(target) }
-                        if lower == "composer.json" { composerFiles.append(target) }
-                        if Scanner.isEditorBuildFile(lower) { buildFiles.append(target) }
-                        if lower == "gradle-wrapper.properties" { gradleWrappers.append(target) }
+                if values?.isSymbolicLink == true {
+                    fileCount += 1
+                    if lower == ".git" { addGitFolderSymlink(url) } else if !insideGit { checkProjectSymlink(url) }
+                    // A link inside the project with a name tools look for (.vscode -> docs/cfg, .envrc -> notes.txt,
+                    // .husky -> assets/h, package.json -> x.json). Editors, direnv, git and npm follow links, so
+                    // what it points at is live under that name, while the target looks like an ordinary file.
+                    if !insideGit && !inNodeModules, let target = linkTargetInside(url) {
+                        let targetIsDir = isDirectory(target)
+                        if let rule = ToolRule.match(name: name, isDirectory: targetIsDir, parents: parents) {
+                            toolItems.append((url, rule))
+                            ScanProgress.caught(relative(url))
+                        } else if targetIsDir && Scanner.projectHookFolders.contains(lower) {
+                            projectHookDirs.append(target)
+                        } else if !targetIsDir {
+                            if lower == "package.json" { packageFiles.append(target) }
+                            if lower == "composer.json" { composerFiles.append(target) }
+                            if Scanner.isEditorBuildFile(lower) { buildFiles.append(target) }
+                            if lower == "gradle-wrapper.properties" { gradleWrappers.append(target) }
+                        }
                     }
+                    return
                 }
-                continue
-            }
 
-            if !insideGit, let reason = Scanner.deceptiveName(name) {
-                addDeceptiveName(url, reason: reason)
-                if values?.isDirectory == true { walker.skipDescendants(); skippedDirs.append(url) }
-                continue
-            }
-            if !insideGit && (lower == "__macosx" || (name.hasPrefix("._") && values?.isDirectory != true)) {
-                addMetadata(url)
-                if values?.isDirectory == true { walker.skipDescendants(); skippedDirs.append(url) }
-                continue
-            }
-
-            if values?.isDirectory == true {
-                if isGitDirectory(url) { gitDirs.append(url); ScanProgress.read(relative(url) + "/"); continue }
-                if insideGit || inNodeModules { continue }
-                if Scanner.projectHookFolders.contains(lower) { projectHookDirs.append(url); ScanProgress.caught(relative(url)) }
-                if ["dist", "build", "out"].contains(lower), isBundlerOutput(url) {
-                    bundlerOutputDirs.append(comparablePath(url))
-                    toolItems.append((url, ToolRule.buildOutput))
-                    continue
+                if !insideGit, let reason = Scanner.deceptiveName(name) {
+                    addDeceptiveName(url, reason: reason)
+                    if values?.isDirectory == true { walker.skipDescendants(); skippedDirs.append(url) }
+                    return
                 }
-                if let rule = ToolRule.match(name: name, isDirectory: true, parents: parents) ?? (isPythonEnvironment(url) ? ToolRule.pythonEnvironment : nil)
-                    ?? (isMiseFolder(url) ? ToolRule.miseFolder : nil) {
+                if !insideGit && (lower == "__macosx" || (name.hasPrefix("._") && values?.isDirectory != true)) {
+                    addMetadata(url)
+                    if values?.isDirectory == true { walker.skipDescendants(); skippedDirs.append(url) }
+                    return
+                }
+
+                if values?.isDirectory == true {
+                    if isGitDirectory(url) { gitDirs.append(url); ScanProgress.read(relative(url) + "/"); return }
+                    if insideGit || inNodeModules { return }
+                    if Scanner.projectHookFolders.contains(lower) { projectHookDirs.append(url); ScanProgress.caught(relative(url)) }
+                    if ["dist", "build", "out"].contains(lower), isBundlerOutput(url) {
+                        bundlerOutputDirs.append(comparablePath(url))
+                        toolItems.append((url, ToolRule.buildOutput))
+                        return
+                    }
+                    if let rule = ToolRule.match(name: name, isDirectory: true, parents: parents) ?? (isPythonEnvironment(url) ? ToolRule.pythonEnvironment : nil)
+                        ?? (isMiseFolder(url) ? ToolRule.miseFolder : nil) {
+                        toolItems.append((url, rule))
+                        let walkedThrough = rule.loophole == "node-modules" || rule.loophole == "build-output"
+                        if !walkedThrough { ScanProgress.caught(relative(url)) }
+                        if !walkedThrough { walker.skipDescendants(); skippedDirs.append(url) }
+                    } else if ["app", "scptd", "workflow", "mpkg", "pkg"].contains(url.pathExtension.lowercased()) {
+                        bundles.append(url)
+                        walker.skipDescendants()
+                        skippedDirs.append(url)
+                    }
+                    return
+                }
+
+                fileCount += 1
+                ScanProgress.read(relative(url))
+                if lower == ".git" || (lower == "commondir" && isGitDirectory(url.deletingLastPathComponent())) {
+                    gitLinkFiles.append(url)
+                }
+                if insideGit || inNodeModules { return }
+                // Any letter case: on a Mac or Windows, npm and Composer open Package.json as package.json.
+                if lower == "package.json" { packageFiles.append(url) }
+                // Composer runs only the scripts of the composer.json it is run beside, never those of installed packages.
+                if lower == "composer.json" && !parents.contains(where: { $0.lowercased() == "vendor" }) { composerFiles.append(url) }
+                if Scanner.isEditorBuildFile(lower) { buildFiles.append(url) }
+                if lower == "gradle-wrapper.properties" { gradleWrappers.append(url) }
+                if Scanner.isMavenSettingsFile(url) { mavenFiles.append(url) }
+                if Scanner.isPnpmWorkspace(lower) { pnpmWorkspaces.append(url) }
+                if Scanner.isBundlerConfig(lower, parent: parents.last ?? "") { bundlerConfigs.append(url) }
+                if Scanner.isToolchainFile(lower, parent: parents.last ?? "") { toolchainFiles.append(url) }
+                if Scanner.isDependencySourceFile(lower) { lockFiles.append(url) }
+                if Scanner.isLinterConfig(lower) { linterFiles.append(url) }
+                if name == ".gitmodules" { gitmodules.append(url) }
+                if let rule = ToolRule.match(name: name, isDirectory: false, parents: parents) {
                     toolItems.append((url, rule))
-                    let walkedThrough = rule.loophole == "node-modules" || rule.loophole == "build-output"
-                    if !walkedThrough { ScanProgress.caught(relative(url)) }
-                    if !walkedThrough { walker.skipDescendants(); skippedDirs.append(url) }
-                } else if ["app", "scptd", "workflow", "mpkg", "pkg"].contains(url.pathExtension.lowercased()) {
-                    bundles.append(url)
-                    walker.skipDescendants()
-                    skippedDirs.append(url)
+                    ScanProgress.caught(relative(url))
+                } else {
+                    contentFiles.append(url)
                 }
-                continue
-            }
-
-            fileCount += 1
-            ScanProgress.read(relative(url))
-            if lower == ".git" || (lower == "commondir" && isGitDirectory(url.deletingLastPathComponent())) {
-                gitLinkFiles.append(url)
-            }
-            if insideGit || inNodeModules { continue }
-            // Any letter case: on a Mac or Windows, npm and Composer open Package.json as package.json.
-            if lower == "package.json" { packageFiles.append(url) }
-            // Composer runs only the scripts of the composer.json it is run beside, never those of installed packages.
-            if lower == "composer.json" && !parents.contains(where: { $0.lowercased() == "vendor" }) { composerFiles.append(url) }
-            if Scanner.isEditorBuildFile(lower) { buildFiles.append(url) }
-            if lower == "gradle-wrapper.properties" { gradleWrappers.append(url) }
-            if Scanner.isMavenSettingsFile(url) { mavenFiles.append(url) }
-            if Scanner.isPnpmWorkspace(lower) { pnpmWorkspaces.append(url) }
-            if Scanner.isBundlerConfig(lower, parent: parents.last ?? "") { bundlerConfigs.append(url) }
-            if Scanner.isToolchainFile(lower, parent: parents.last ?? "") { toolchainFiles.append(url) }
-            if Scanner.isDependencySourceFile(lower) { lockFiles.append(url) }
-            if Scanner.isLinterConfig(lower) { linterFiles.append(url) }
-            if name == ".gitmodules" { gitmodules.append(url) }
-            if let rule = ToolRule.match(name: name, isDirectory: false, parents: parents) {
-                toolItems.append((url, rule))
-                ScanProgress.caught(relative(url))
-            } else {
-                contentFiles.append(url)
             }
         }
 
@@ -211,19 +214,25 @@ public final class Scanner {
         var sourcesSkipped: [URL] = []
         // Files nearest the top first: thousands of filler files deep in the tree must not use up the
         // source checks before the project's own code is reached.
-        let byDepth = contentFiles.enumerated().sorted {
-            ($0.element.pathComponents.count, $0.offset) < ($1.element.pathComponents.count, $1.offset)
-        }.map(\.element)
+        // Each depth is worked out once: counting path parts inside the comparison made millions of
+        // temporary arrays on a large folder.
+        var depths: [Int] = []
+        Scanner.drainingTemporaries { depths = contentFiles.map { $0.pathComponents.count } }
+        let byDepth = contentFiles.indices.sorted { (depths[$0], $0) < (depths[$1], $1) }.map { contentFiles[$0] }
         for file in byDepth where !seenPaths.contains(comparablePath(file)) {
-            let verdict = ContentInspector.inspect(file, size: fileSize(file), isExecutable: isExecutable(file))
-            if !verdict.hits.isEmpty {
-                addContentFinding(file, hits: verdict.hits)
-            } else if verdict.treatAsSource {
-                if sourcesChecked < Scanner.maxSourceFiles {
-                    sourcesChecked += 1
-                    scanSource(file)
-                } else {
-                    sourcesSkipped.append(file)
+            // Each file's regular-expression work leaves temporary Foundation objects behind; let them go
+            // after every file, or a scan of a large folder holds them all and grows to gigabytes.
+            Scanner.drainingTemporaries {
+                let verdict = ContentInspector.inspect(file, size: fileSize(file), isExecutable: isExecutable(file))
+                if !verdict.hits.isEmpty {
+                    addContentFinding(file, hits: verdict.hits)
+                } else if verdict.treatAsSource {
+                    if sourcesChecked < Scanner.maxSourceFiles {
+                        sourcesChecked += 1
+                        scanSource(file)
+                    } else {
+                        sourcesSkipped.append(file)
+                    }
                 }
             }
         }
@@ -2438,5 +2447,16 @@ public enum GitStripError: LocalizedError {
         case .unsupported(let name): return loc("\(name) is not a supported archive. Drop a .zip, .tar, .tar.gz, .tgz, .tar.bz2, .tar.xz, .7z or .rar file, or a folder.")
         case .archiveTool(let message), .overLimits(let message): return message
         }
+    }
+}
+
+extension Scanner {
+    /// Runs `body` in its own autorelease pool on macOS, so temporary objects are freed when it returns.
+    static func drainingTemporaries(_ body: () -> Void) {
+        #if canImport(ObjectiveC)
+        autoreleasepool(invoking: body)
+        #else
+        body()
+        #endif
     }
 }

@@ -147,8 +147,16 @@ enum SingleStream {
     private final class DataBox: @unchecked Sendable { var data = Data() }
 
     #if canImport(Compression)
+    private enum StreamFailure: Error { case damaged, overLimit, trailingData }
+
     /// xz through Apple's Compression framework (macOS ships no xz tool). Its LZMA mode reads and
     /// writes the .xz container.
+    ///
+    /// This drives `compression_stream` directly rather than through `OutputFilter`, which spins for ever
+    /// once the stream has ended if more input follows it: a single `.xz` file with a few bytes added
+    /// after the compressed part would otherwise stop the scan from ever finishing. Each step must
+    /// consume input or produce output; data after the end of the stream is reported as damaged, as
+    /// gzip reports it.
     private static func transform(_ file: URL, to output: URL, operation: FilterOperation, limit: Int64) throws {
         let what = file.lastPathComponent
         guard let source = try? FileHandle(forReadingFrom: file),
@@ -157,25 +165,86 @@ enum SingleStream {
             throw GitStripError.archiveTool(loc("Could not process \(what): the decompressed file could not be written."))
         }
         defer { try? source.close(); try? sink.close() }
-        var written: Int64 = 0
         do {
-            let filter = try OutputFilter(operation, using: .lzma) { data in
-                guard let data else { return }
-                written += Int64(data.count)
-                if written > limit { throw GitStripError.overLimits("") }
-                sink.write(data)
-            }
-            while true {
-                let chunk = try source.read(upToCount: 1 << 20) ?? Data()
-                if chunk.isEmpty { break }
-                try filter.write(chunk)
-            }
-            try filter.finalize()
-        } catch GitStripError.overLimits {
+            try runStream(operation == .decompress ? COMPRESSION_STREAM_DECODE : COMPRESSION_STREAM_ENCODE,
+                          read: { try source.read(upToCount: 1 << 20) ?? Data() },
+                          write: { sink.write($0) }, limit: limit)
+        } catch StreamFailure.overLimit {
             throw GitStripError.overLimits(loc("\(what) decompresses to more than \(ByteCountFormatter.string(fromByteCount: limit, countStyle: .file)) — over GitStrip's limits. It may be a decompression bomb; it was not checked."))
         } catch {
             throw GitStripError.archiveTool(loc("Could not process \(what): the compressed data is damaged"))
         }
+    }
+
+    /// The stream loop itself, separate from files so tests can feed it anything.
+    static func runStream(_ op: compression_stream_operation, algorithm: compression_algorithm = COMPRESSION_LZMA,
+                          read: () throws -> Data, write: (Data) -> Void, limit: Int64) throws {
+        let bufferSize = 1 << 16
+        let dst = UnsafeMutablePointer<UInt8>.allocate(capacity: bufferSize)
+        defer { dst.deallocate() }
+        var stream = compression_stream(dst_ptr: dst, dst_size: 0, src_ptr: UnsafePointer(dst), src_size: 0, state: nil)
+        guard compression_stream_init(&stream, op, algorithm) == COMPRESSION_STATUS_OK else { throw StreamFailure.damaged }
+        defer { compression_stream_destroy(&stream) }
+
+        var written: Int64 = 0
+        var finished = false
+        var inputDone = false
+        while !finished {
+            let chunk = try read()
+            if chunk.isEmpty { inputDone = true }
+            try chunk.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+                let base = raw.bindMemory(to: UInt8.self).baseAddress
+                stream.src_ptr = base ?? UnsafePointer(dst)
+                stream.src_size = chunk.count
+                // Run until this chunk is used up, or until the end once there is no more input.
+                while stream.src_size > 0 || inputDone {
+                    stream.dst_ptr = dst
+                    stream.dst_size = bufferSize
+                    let before = stream.src_size
+                    let status = compression_stream_process(&stream, inputDone ? Int32(COMPRESSION_STREAM_FINALIZE.rawValue) : 0)
+                    let produced = bufferSize - stream.dst_size
+                    if produced > 0 {
+                        // Past the limit, hand over only what fits, then stop.
+                        let room = limit - written
+                        written += Int64(produced)
+                        if written > limit {
+                            if room > 0 { write(Data(bytes: dst, count: Int(room))) }
+                            throw StreamFailure.overLimit
+                        }
+                        write(Data(bytes: dst, count: produced))
+                    }
+                    switch status {
+                    case COMPRESSION_STATUS_END:
+                        // Anything left in this chunk, or still to come, follows the end of the stream.
+                        if stream.src_size > 0 { throw StreamFailure.trailingData }
+                        finished = true
+                        return
+                    case COMPRESSION_STATUS_OK:
+                        // No input used and no output made: the decoder is stuck, so stop rather than spin.
+                        if produced == 0 && stream.src_size == before {
+                            if inputDone || stream.src_size > 0 { throw StreamFailure.damaged }
+                        }
+                    default:
+                        throw StreamFailure.damaged
+                    }
+                }
+            }
+            if inputDone && !finished { throw StreamFailure.damaged }
+        }
+        // The stream has ended: any more bytes in the file are hidden after it.
+        if !inputDone, !(try read()).isEmpty { throw StreamFailure.trailingData }
+    }
+
+    /// Inflates raw deflate data (a PDF stream without its 2-byte zlib header), keeping at most `max`
+    /// bytes. A stream that inflates to more is cut off there rather than held in memory whole, so a
+    /// small PDF can't make the scan use gigabytes; damaged data gives whatever came out before it.
+    static func inflatePrefix(_ data: Data, max: Int) -> Data {
+        var out = Data()
+        var fed = false
+        try? runStream(COMPRESSION_STREAM_DECODE, algorithm: COMPRESSION_ZLIB,
+                       read: { defer { fed = true }; return fed ? Data() : data },
+                       write: { out.append($0) }, limit: Int64(max))
+        return out
     }
     #endif
 }

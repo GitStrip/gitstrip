@@ -1,6 +1,9 @@
 import AppKit
 import PDFKit
 import XCTest
+#if canImport(Compression)
+import Compression
+#endif
 @testable import GitStripCore
 
 final class GitStripCoreTests: XCTestCase {
@@ -1109,6 +1112,30 @@ final class GitStripCoreTests: XCTestCase {
         XCTAssertEqual(flagged, ["p/plain.pdf", "p/escaped.pdf", "p/compressed.pdf"])
     }
 
+    #if canImport(Compression)
+    func testPDFStreamThatInflatesHugelyIsCutOffNotHeldWhole() throws {
+        // 512 MB of spaces after the JavaScript action, deflated to well under 1 MB.
+        let head = Data("<< /S /JavaScript /JS (x) >>".utf8)
+        var compressed = Data()
+        var sent = 0
+        let block = Data(repeating: 0x20, count: 1 << 20)
+        try SingleStream.runStream(COMPRESSION_STREAM_ENCODE, algorithm: COMPRESSION_ZLIB, read: {
+            defer { sent += 1 }
+            return sent == 0 ? head : sent <= 512 ? block : Data()
+        }, write: { compressed.append($0) }, limit: .max)
+        XCTAssertLessThan(compressed.count, 1 << 20)
+        XCTAssertEqual(SingleStream.inflatePrefix(compressed, max: 4096).count, 4096)
+        var pdf = Data("%PDF-1.7\n1 0 obj << /Filter /FlateDecode /Length \(compressed.count + 2) >>\nstream\n".utf8)
+        pdf.append(contentsOf: [0x78, 0x9C]); pdf.append(compressed)
+        pdf.append(Data("\nendstream endobj\n%%EOF\n".utf8))
+        try writeData("p/big.pdf", pdf)
+        let started = Date()
+        let flagged = try scan().findings.filter { $0.loopholeID == "pdf-active-content" }.map(\.relativePath)
+        XCTAssertEqual(flagged, ["p/big.pdf"])
+        XCTAssertLessThan(Date().timeIntervalSince(started), 20)
+    }
+    #endif
+
     func testSVGScript() throws {
         try write("i/a.svg", "<svg onload=\"x()\"></svg>")
         try write("i/ok.svg", "<svg><rect/></svg>")
@@ -1937,6 +1964,28 @@ final class GitStripCoreTests: XCTestCase {
         let unreadable = Dictionary(uniqueKeysWithValues: report.findings.filter { $0.kind == .unreadableArchive }.map { ($0.relativePath, $0.risk) })
         XCTAssertEqual(unreadable["a/broken.md.gz"], .caution)
         XCTAssertEqual(unreadable["a/letters.txt.gz"], .high, "a decompression bomb is hostile")
+    }
+
+    func testXzWithBytesAfterTheStreamOrCutShortIsReportedWithoutHanging() throws {
+        let plain = temp.appendingPathComponent("plain.txt")
+        try Data(String(repeating: "hello world\n", count: 200).utf8).write(to: plain)
+        let xz = temp.appendingPathComponent("plain.txt.xz")
+        try SingleStream.compress(plain, format: .xz, to: xz)
+        let good = try Data(contentsOf: xz)
+        let src = temp.appendingPathComponent("src")
+        try writeData("a/trailing.txt.xz", good + Data("trailing junk".utf8), in: src)
+        try writeData("a/trailing-later.txt.xz", good + Data(repeating: 0x41, count: 3 << 20), in: src)
+        try writeData("a/short.txt.xz", good.prefix(good.count / 2), in: src)
+        try writeData("a/header-only.txt.xz", good.prefix(6) + Data(repeating: 0, count: 64), in: src)
+        try writeData("a/fine.txt.xz", good, in: src)
+        let started = Date()
+        let ws = try Workspace(source: src)
+        defer { ws.cleanUp() }
+        let report = try ws.scanAll()
+        XCTAssertLessThan(Date().timeIntervalSince(started), 30)
+        let unreadable = Set(report.findings.filter { $0.kind == .unreadableArchive }.map(\.relativePath))
+        XCTAssertEqual(unreadable, ["a/trailing.txt.xz", "a/trailing-later.txt.xz", "a/short.txt.xz", "a/header-only.txt.xz"])
+        XCTAssertTrue(report.nestedArchives.contains("a/fine.txt.xz"))
     }
 
     func testDecompressedFileNameComesFromTheOuterName() {

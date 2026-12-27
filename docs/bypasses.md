@@ -271,3 +271,14 @@ Known and left alone, for now:
 - **Packages swapped on GitHub.** A `composer.lock` or `composer.json` that takes a package from another GitHub repository is not reported, because Packagist itself points at GitHub repositories whose names often differ from the package's (`monolog/monolog` comes from `Seldaek/monolog`). The same goes for GitLab and Bitbucket.
 - **Linter plugins on other branches** are only recognised when given as a path: the branch's own modules are not looked up.
 - **Other branches** are not checked for the new Cargo and Composer package sources, as for the other lock files.
+
+## After 2.5.7: scans that never finish
+
+Found when a scan of a large working folder, with Sparkle's test disk images in `.build`, never finished. A scan that never finishes protects nobody: the person waiting is likely to give up and open the project anyway.
+
+| Bypass | 2.5.7 | Now |
+|---|---|---|
+| A single `.xz` file with a few bytes after the compressed part. On a Mac, Apple's decompressor loops for ever once the stream has ended if more data follows | The scan never finished, in the app and in `gitstrip-scan` (the Linux scanner uses the `xz` tool and was not affected) | Reported at once as a compressed file that could not be read, as gzip files with data after them already were. A file cut short, or holding only a header, is reported the same way |
+| A PDF with a compressed stream that inflates to gigabytes: 4 MB of PDF became 4 GB in memory | Each stream was inflated whole before the 8 MB that is read was taken, so a slightly bigger PDF could use up the Mac's memory | Each stream is inflated in pieces and cut off at 8 MB |
+
+A scan of a very large folder (over 100,000 files, with build output) also used far more memory than it needed: sorting files by depth recomputed every path on each comparison, and the temporary strings were never freed during the scan. Both are fixed.
