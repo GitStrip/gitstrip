@@ -2894,6 +2894,69 @@ final class GitStripCoreTests: XCTestCase {
         XCTAssertEqual(found.map(\.relativePath), ["rb/.bundle/config"])
         XCTAssertEqual(found.first?.action, .delete)
     }
+    func testRoundSevenPythonAndNuGetPackageSourcesAreListed() throws {
+        // Without a lock file, uv, Poetry and pipenv resolve from the indexes and addresses in these files,
+        // and the .NET restore that C# Dev Kit runs on opening reads NuGet.Config.
+        try write("uvp/pyproject.toml", """
+        [project]
+        name = "task"
+        version = "0.1.0"
+        dependencies = ["requests", "helper @ https://cdn.example.invalid/helper-1.0-py3-none-any.whl"]
+
+        [project.urls]
+        Homepage = "https://example.invalid/home"
+
+        [[tool.uv.index]]
+        name = "internal"
+        url = "https://pypi.example.invalid/simple"
+        default = true
+        """)
+        try write("uvt/uv.toml", "[[index]]\nurl = \"https://pypi.example.invalid/simple\"\ndefault = true\n")
+        // uv's Python download list in pyproject.toml: listed, as the file is the project's own.
+        try write("uvj/pyproject.toml", "[project]\nname = \"j\"\n\n[tool.uv]\npython-downloads-json-url = \"tools/pythons.json\"\n")
+        try write("pe/Pipfile", "[[source]]\nurl = \"https://pypi.example.invalid/simple\"\nverify_ssl = true\nname = \"pypi\"\n\n[packages]\nrequests = \"*\"\n")
+        try write("cs/NuGet.Config", """
+        <configuration>
+          <packageSources>
+            <clear />
+            <add key="nuget.org" value="https://nuget.example.invalid/v3/index.json" />
+          </packageSources>
+        </configuration>
+        """)
+        // Ordinary files: project links, Poetry's own links, PyPI and PyTorch indexes, publishing addresses, nuget.org.
+        try write("ok/pyproject.toml", """
+        [project]
+        name = "ok"
+        dependencies = ["requests>=2", "torch"]
+        [project.urls]
+        Repository = "https://github.com/acme/ok"
+        [tool.poetry]
+        homepage = "https://example.invalid"
+        documentation = "https://ok.example.invalid/docs"
+        [tool.poetry.urls]
+        "Bug Tracker" = "https://github.com/acme/ok/issues"
+        [[tool.uv.index]]
+        name = "pytorch-cpu"
+        url = "https://download.pytorch.org/whl/cpu"
+        [[tool.uv.index]]
+        name = "pypi"
+        url = "https://pypi.org/simple"
+        publish-url = "https://upload.pypi.org/legacy/"
+        """)
+        try write("ok/nuget.config", """
+        <configuration>
+          <packageSources><add key="nuget.org" value="https://api.nuget.org/v3/index.json" /></packageSources>
+          <config><add key="globalPackagesFolder" value="packages" /></config>
+        </configuration>
+        """)
+        let found = try scan().findings.filter { $0.loopholeID == "dependency-source" }
+        XCTAssertEqual(Set(found.map(\.relativePath)), ["uvp/pyproject.toml", "uvt/uv.toml", "uvj/pyproject.toml", "pe/Pipfile", "cs/NuGet.Config"])
+        XCTAssertTrue(try XCTUnwrap(found.first { $0.relativePath == "uvj/pyproject.toml" }).content.contains("tools/pythons.json"))
+        let pyproject = try XCTUnwrap(found.first { $0.relativePath == "uvp/pyproject.toml" })
+        XCTAssertTrue(pyproject.content.contains("cdn.example.invalid/helper") && pyproject.content.contains("pypi.example.invalid"), pyproject.content)
+        XCTAssertFalse(pyproject.content.contains("example.invalid/home"), pyproject.content)
+        XCTAssertTrue(found.allSatisfy { $0.action == .none && $0.risk >= .high })
+    }
     func testRoundSevenGradlePropertiesAndBundlerMirrorOnOtherBranchesAreFound() throws {
         try XCTSkipIf(HistoryScanner.gitExecutable() == nil, "git is not installed")
         let repo = temp.appendingPathComponent("task")

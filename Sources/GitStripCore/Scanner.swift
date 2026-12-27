@@ -148,7 +148,7 @@ public final class Scanner {
             if Scanner.isPnpmWorkspace(lower) { pnpmWorkspaces.append(url) }
             if Scanner.isBundlerConfig(lower, parent: parents.last ?? "") { bundlerConfigs.append(url) }
             if Scanner.isToolchainFile(lower, parent: parents.last ?? "") { toolchainFiles.append(url) }
-            if Scanner.lockFileNames.contains(lower) || Scanner.isRequirementsFile(lower) { lockFiles.append(url) }
+            if Scanner.isDependencySourceFile(lower) { lockFiles.append(url) }
             if name == ".gitmodules" { gitmodules.append(url) }
             if let rule = ToolRule.match(name: name, isDirectory: false, parents: parents) {
                 toolItems.append((url, rule))
@@ -1663,9 +1663,19 @@ public final class Scanner {
         lowercasedName.hasPrefix("requirements") && lowercasedName.hasSuffix(".txt")
     }
 
+    /// Files that say where dependencies come from when there is no lock file to go by: Python project
+    /// settings (uv, Poetry, PDM, Rye, pipenv) and NuGet's package sources, which the dotnet command and
+    /// C# Dev Kit or Rider read from the project's folder and every folder above it.
+    static let dependencySettingsNames: Set<String> = ["pyproject.toml", "uv.toml", "pipfile", "nuget.config"]
+
+    static func isDependencySourceFile(_ lowercasedName: String) -> Bool {
+        lockFileNames.contains(lowercasedName) || isRequirementsFile(lowercasedName) || dependencySettingsNames.contains(lowercasedName)
+    }
+
     /// Hosts that serve the public npm registry (and its usual mirrors) and PyPI (and PyTorch's own index).
     static let publicRegistries: Set<String> = ["registry.npmjs.org", "registry.yarnpkg.com", "registry.npmmirror.com", "registry.npm.taobao.org",
-                                                "pypi.org", "files.pythonhosted.org", "download.pytorch.org"]
+                                                "pypi.org", "files.pythonhosted.org", "download.pytorch.org",
+                                                "api.nuget.org", "www.nuget.org"]
 
     /// Lines of a lock file or package.json that download a package from somewhere other than the
     /// public npm registry: (line number, address).
@@ -1698,6 +1708,10 @@ public final class Scanner {
                 let line = lines.firstIndex { $0.contains("\"" + spec + "\"") || $0.contains(quoted) }.map { $0 + 1 } ?? 1
                 return (line, spec)
             }
+        case "pyproject.toml", "uv.toml", "pipfile":
+            return pythonSettingsSources(lowercasedName, text: text)
+        case "nuget.config":
+            return nugetSources(text)
         default:
             guard isRequirementsFile(lowercasedName) else { return [] }
             // pip options that change the index, links to search, and requirements given as addresses.
@@ -1718,6 +1732,72 @@ public final class Scanner {
         return found
     }
 
+    /// Package addresses in pyproject.toml, uv.toml or a Pipfile: indexes and sources in the uv, Poetry,
+    /// PDM and Rye settings (and the whole of uv.toml and Pipfile), and requirements written as
+    /// "name @ https://…" anywhere (dependencies, optional dependencies, build requirements). Project
+    /// links ([project.urls], Poetry's homepage) and publishing addresses are not where packages come from.
+    static func pythonSettingsSources(_ lowercasedName: String, text: String) -> [(line: Int, url: String)] {
+        let scheme = #"(?:https?|git\+[a-z]+|git|file|ssh)://"#
+        let quoted = try! NSRegularExpression(pattern: #"["'](\#(scheme)[^"'\s]+)["']"#, options: [.caseInsensitive])
+        let direct = try! NSRegularExpression(pattern: #"["'][A-Za-z0-9._-]+(?:\[[^\]]*\])?\s*@\s*(\#(scheme)[^"';\s]+)"#, options: [.caseInsensitive])
+        let notSources: Set<String> = ["publish-url", "check-url", "homepage", "repository", "documentation",
+                                       "python-install-mirror", "pypy-install-mirror", "graalpy-install-mirror",
+                                       "pyodide-install-mirror", "python-downloads-json-url"]
+        let wholeFile = lowercasedName != "pyproject.toml"
+        var section = ""
+        var found: [(Int, String)] = []
+        for (index, line) in text.components(separatedBy: "\n").enumerated() {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            if trimmed.hasPrefix("[") {
+                let header = trimmed.lastIndex(of: "]").map { String(trimmed[...$0]) } ?? trimmed
+                section = header.trimmingCharacters(in: CharacterSet(charactersIn: "[] \t\r")).lowercased()
+                    .replacingOccurrences(of: "\"", with: "").replacingOccurrences(of: "'", with: "")
+                continue
+            }
+            guard !trimmed.hasPrefix("#") else { continue }
+            let key = trimmed.range(of: #"^[A-Za-z0-9_.-]+(?=\s*=)"#, options: .regularExpression).map { trimmed[$0].lowercased() } ?? ""
+            // uv's Python download list, which can name any address or a file; in uv.toml it is removed
+            // as a toolchain source, and pyproject.toml is the project's own file, so it is listed here.
+            if !wholeFile && key == "python-downloads-json-url" && section == "tool.uv",
+               let value = trimmed.range(of: #"(?<==)\s*["']([^"']+)["']"#, options: .regularExpression) {
+                found.append((index + 1, trimmed[value].trimmingCharacters(in: CharacterSet(charactersIn: " \t\"'"))))
+                continue
+            }
+            guard line.contains("://") else { continue }
+            let settings = wholeFile || ["tool.uv", "tool.poetry", "tool.pdm", "tool.rye"].contains { section == $0 || section.hasPrefix($0 + ".") }
+                && !section.hasSuffix(".urls")
+            let range = NSRange(line.startIndex..., in: line)
+            let regex = settings && !notSources.contains(key) ? quoted : direct
+            for match in regex.matches(in: line, range: range) {
+                guard let r = Range(match.range(at: 1), in: line) else { continue }
+                let url = String(line[r])
+                if !isPublicRegistry(url) { found.append((index + 1, url)) }
+            }
+        }
+        return found
+    }
+
+    /// The package sources NuGet.Config adds (any that is not nuget.org, local folders included).
+    static func nugetSources(_ text: String) -> [(line: Int, url: String)] {
+        let add = try! NSRegularExpression(pattern: #"<add\b[^>]*?\bvalue\s*=\s*["']([^"']+)["']"#, options: [.caseInsensitive])
+        var inSources = false
+        var found: [(Int, String)] = []
+        for (index, line) in text.components(separatedBy: "\n").enumerated() {
+            let lower = line.lowercased()
+            if lower.contains("<packagesources") && !lower.contains("<packagesources/>") { inSources = true }
+            if inSources {
+                let range = NSRange(line.startIndex..., in: line)
+                for match in add.matches(in: line, range: range) {
+                    guard let r = Range(match.range(at: 1), in: line) else { continue }
+                    let url = String(line[r]).trimmingCharacters(in: .whitespaces)
+                    if !isPublicRegistry(url) { found.append((index + 1, url)) }
+                }
+            }
+            if lower.contains("</packagesources") { inSources = false }
+        }
+        return found
+    }
+
     static func isPublicRegistry(_ url: String) -> Bool {
         guard url.lowercased().hasPrefix("https://"), let parsed = URL(string: url), parsed.user == nil,
               let host = parsed.host?.lowercased() else { return false }
@@ -1730,7 +1810,7 @@ public final class Scanner {
         let data = (try? handle.read(upToCount: 64 * 1024 * 1024)) ?? Data()
         try? handle.close()
         let text = String(decoding: data, as: UTF8.self)
-        guard text.contains("://") else { return }
+        guard text.contains("://") || lower == "nuget.config" || text.contains("python-downloads-json-url") else { return }
         let found = Scanner.dependencySources(lower, text: text)
         guard !found.isEmpty else { return }
         let shown = found.prefix(200).map { "\(relative(url)):\($0.line): \($0.url)" }.joined(separator: "\n")
@@ -1747,8 +1827,9 @@ public final class Scanner {
             kind: .autoRun, loophole: "dependency-source", action: .none,
             relativePath: relative(url), absolutePath: url,
             name: url.lastPathComponent + ": " + loc("packages from other addresses"),
-            trigger: loc("installing the dependencies (npm, yarn, pnpm, bun, uv or pip)"),
-            summary: loc("This file makes the package manager download packages from addresses that are not the public npm registry or PyPI. A familiar package name can come from anywhere this way, install scripts included. GitStrip does not change it: check each address, or delete the lock file before installing."),
+            trigger: lower == "nuget.config" ? loc("opening the project in C# Dev Kit or Rider, or dotnet restore or build")
+                                             : loc("installing the dependencies (npm, yarn, pnpm, bun, uv, pip or pipenv)"),
+            summary: loc("This file makes the package manager download packages from addresses that are not the public npm registry, PyPI or nuget.org. A familiar package name can come from anywhere this way, install scripts included. GitStrip does not change it: check each address, or delete the lock file before installing."),
             content: decoded.text, byteSize: fileSize(url), indicators: indicators,
             risk: Heuristics.risk(baseline: onlyCodeHosts ? .caution : .high, indicators: indicators, isBinary: false)))
     }
