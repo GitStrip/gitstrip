@@ -500,28 +500,73 @@ function checkPackageManagerConfig(ctx: Context, full: string, name: string): vo
     });
 }
 
-/** The settings of a Java properties file as [line of the key, key, value], with values continued across
- * lines by a trailing backslash joined as Java reads them. */
+/** The settings of a Java properties file as [line of the key, key, value], read as java.util.Properties
+ * reads them: lines end at \n, \r or both; spaces, tabs and form feeds before a line are skipped; an odd
+ * number of backslashes at its end continues it; the key ends at the first unescaped "=", ":" or space;
+ * and escapes (\uXXXX, \t, "\:") are undone in the key and the value. */
 export function javaProperties(text: string): Array<[number, string, string]> {
     const out: Array<[number, string, string]> = [];
-    const lines = text.split(/\r?\n/);
+    const lines = text.split(/\r\n|\r|\n/);
+    const blank = /^[ \t\f]+/;
+    const controls: Record<string, string> = { t: '\t', n: '\n', r: '\r', f: '\f' };
+    const unescape = (v: string) => v.replace(/\\(u[0-9A-Fa-f]{4}|[\s\S])/g, (_, e: string) =>
+        e.length === 5 ? String.fromCharCode(parseInt(e.slice(1), 16)) : controls[e] ?? e);
     for (let i = 0; i < lines.length; i++) {
         const start = i;
-        let line = lines[i].replace(/^\s+/, '');
+        let line = lines[i].replace(blank, '');
         if (line === '' || line.startsWith('#') || line.startsWith('!')) {
             continue;
         }
-        while (/(^|[^\\])(\\\\)*\\$/.test(line) && i + 1 < lines.length) {
-            line = line.slice(0, -1) + lines[++i].replace(/^\s+/, '');
+        while (/(^|[^\\])(\\\\)*\\$/.test(line)) {
+            line = line.slice(0, -1);
+            if (i + 1 >= lines.length) {
+                break;
+            }
+            line += lines[++i].replace(blank, '');
         }
-        const m = /^((?:\\.|[^\s=:\\])*)\s*[=:\s]\s*(.*)$/.exec(line);
-        const key = (m ? m[1] : line).replace(/\\(.)/g, '$1');
-        out.push([start + 1, key, m ? m[2].replace(/\\(.)/g, '$1') : '']);
+        const m = /^((?:\\[\s\S]|[^ \t\f=:\\])*)[ \t\f]*[=:]?[ \t\f]*([\s\S]*)$/.exec(line);
+        out.push([start + 1, unescape(m ? m[1] : line), m ? unescape(m[2]) : '']);
     }
     return out;
 }
 
-const JAVA_AGENT = /(^|\s)(-javaagent|-agentpath|-agentlib|-xbootclasspath|-xx:onoutofmemoryerror|-xx:onerror|-djava\.system\.class\.loader)\b/;
+/** Whether Gradle or Kotlin daemon options load code into the daemon: a Java agent, a class loader, extra
+ * boot classes or patched JDK modules, a command run on a crash, or an options file (@file or
+ * -XX:VMOptionsFile). Gradle splits the options at spaces and drops quotes, as a shell does. */
+export function daemonOptionsLoadCode(value: string): boolean {
+    const args: string[] = [];
+    let current = '';
+    let quote = '';
+    let inArg = false;
+    for (const c of value) {
+        if (quote) {
+            if (c === quote) {
+                quote = '';
+            } else {
+                current += c;
+            }
+        } else if (c === '"' || c === "'") {
+            quote = c;
+            inArg = true;
+        } else if (/\s/.test(c)) {
+            if (inArg) {
+                args.push(current);
+            }
+            current = '';
+            inArg = false;
+        } else {
+            current += c;
+            inArg = true;
+        }
+    }
+    if (inArg) {
+        args.push(current);
+    }
+    const risky = ['-javaagent', '-agentpath', '-agentlib', '-xbootclasspath', '-xx:onoutofmemoryerror', '-xx:onerror',
+        '-djava.system.class.loader', '-xx:vmoptionsfile', '-xx:flags=', '--patch-module', '@'];
+    return args.some((a) => risky.some((r) => a.toLowerCase().startsWith(r)));
+}
+
 const FOOJAY = 'https://api.foojay.io/disco/';
 
 function toolchainSource(ctx: Context, full: string, name: string, indicators: Indicator[], risk: Risk, trigger: string, summary: string, text: string): void {
@@ -544,7 +589,7 @@ export function gradlePropertiesIndicators(text: string): Indicator[] {
             if (p !== '' && (!absolute || p.includes('..'))) {
                 found.push({ rule: 'toolchain-source', title: 'Uses a Java from inside the project', risk: 'high', lines: [line] });
             }
-        } else if ((key === 'org.gradle.jvmargs' || key === 'kotlin.daemon.jvmargs') && JAVA_AGENT.test(value.toLowerCase())) {
+        } else if ((key === 'org.gradle.jvmargs' || key === 'kotlin.daemon.jvmargs') && daemonOptionsLoadCode(value)) {
             found.push({ rule: 'toolchain-source', title: 'Loads a Java agent into the Gradle daemon', risk: 'high', lines: [line] });
         }
     }
@@ -729,7 +774,7 @@ function checkDir(ctx: Context, dir: string, depth: number): string[] {
                 'importing the Gradle project, or ./gradlew', `Gradle downloads the Java runtime for its daemon from this address and runs the build with it. Gradle's own files point at ${FOOJAY}.`, text);
         } else if (name === 'gradle-wrapper.properties') {
             const text = ctx.read(full) ?? '';
-            const url = javaProperties(text).find(([, k]) => k === 'distributionUrl');
+            const url = javaProperties(text).filter(([, k]) => k === 'distributionUrl').pop(); // the last one counts, as in Java
             if (url && !url[2].trim().startsWith('https://services.gradle.org/distributions/')) {
                 ctx.add({
                     rule: 'gradle-wrapper-url', title: 'Gradle wrapper downloading Gradle from elsewhere', kind: 'toolConfig', risk: 'critical', action: 'remove',

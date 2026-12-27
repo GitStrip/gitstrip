@@ -510,30 +510,77 @@ class BasicCheck(private val root: Path, private val limits: Limits = Limits()) 
             ".agent", ".amp", ".vibe", ".tabnine",
         )
 
-        private val javaAgent = Regex("""(^|\s)(-javaagent|-agentpath|-agentlib|-xbootclasspath|-xx:onoutofmemoryerror|-xx:onerror|-djava\.system\.class\.loader)\b""")
         private const val FOOJAY = "https://api.foojay.io/disco/"
         private const val TOOLCHAIN_TITLE = "Compilers and runtimes taken from the project or another server"
 
-        /** The settings of a Java properties file as (line of the key, key, value), with values continued
-         *  across lines by a trailing backslash joined as Java reads them. */
+        /** The settings of a Java properties file as (line of the key, key, value), read as java.util.Properties
+         *  reads them: lines end at \n, \r or both; spaces, tabs and form feeds before a line are skipped; an odd
+         *  number of backslashes at its end continues it; the key ends at the first unescaped "=", ":" or space;
+         *  and escapes (\uXXXX, \t, "\:") are undone in the key and the value. */
         fun javaProperties(text: String): List<Triple<Int, String, String>> {
             val out = ArrayList<Triple<Int, String, String>>()
-            val lines = text.lines()
+            val lines = text.split(Regex("\r\n|\r|\n"))
+            val blank = Regex("^[ \t\u000C]+")
+            val continues = Regex("""(^|[^\\])(\\\\)*\\$""")
+            val entry = Regex("""^((?:\\[\s\S]|[^ \t\u000C=:\\])*)[ \t\u000C]*[=:]?[ \t\u000C]*([\s\S]*)$""")
+            val unescape = { v: String ->
+                Regex("""\\(u[0-9A-Fa-f]{4}|[\s\S])""").replace(v) { m ->
+                    val e = m.groupValues[1]
+                    when {
+                        e.length == 5 -> e.substring(1).toInt(16).toChar().toString()
+                        e == "t" -> "\t"
+                        e == "n" -> "\n"
+                        e == "r" -> "\r"
+                        e == "f" -> "\u000C"
+                        else -> e
+                    }
+                }
+            }
             var i = 0
             while (i < lines.size) {
                 val start = i
-                var line = lines[i].trimStart()
+                var line = lines[i].replace(blank, "")
                 i++
                 if (line.isEmpty() || line.startsWith("#") || line.startsWith("!")) continue
-                while (Regex("""(^|[^\\])(\\\\)*\\$""").containsMatchIn(line) && i < lines.size) {
-                    line = line.dropLast(1) + lines[i].trimStart()
+                while (continues.containsMatchIn(line)) {
+                    line = line.dropLast(1)
+                    if (i >= lines.size) break
+                    line += lines[i].replace(blank, "")
                     i++
                 }
-                val m = Regex("""^((?:\\.|[^\s=:\\])*)\s*[=:\s]\s*(.*)$""").find(line)
-                val unescape = { v: String -> v.replace(Regex("""\\(.)"""), "$1") }
+                val m = entry.find(line)
                 out += Triple(start + 1, unescape(m?.groupValues?.get(1) ?: line), m?.groupValues?.get(2)?.let(unescape) ?: "")
             }
             return out
+        }
+
+        /** Whether Gradle or Kotlin daemon options load code into the daemon: a Java agent, a class loader, extra
+         *  boot classes or patched JDK modules, a command run on a crash, or an options file (@file or
+         *  -XX:VMOptionsFile). Gradle splits the options at spaces and drops quotes, as a shell does. */
+        fun daemonOptionsLoadCode(value: String): Boolean {
+            val args = ArrayList<String>()
+            val current = StringBuilder()
+            var quote: Char? = null
+            var inArg = false
+            for (c in value) {
+                if (quote != null) {
+                    if (c == quote) quote = null else current.append(c)
+                } else if (c == '"' || c == '\'') {
+                    quote = c
+                    inArg = true
+                } else if (c.isWhitespace()) {
+                    if (inArg) args += current.toString()
+                    current.clear()
+                    inArg = false
+                } else {
+                    current.append(c)
+                    inArg = true
+                }
+            }
+            if (inArg) args += current.toString()
+            val risky = listOf("-javaagent", "-agentpath", "-agentlib", "-xbootclasspath", "-xx:onoutofmemoryerror", "-xx:onerror",
+                "-djava.system.class.loader", "-xx:vmoptionsfile", "-xx:flags=", "--patch-module", "@")
+            return args.any { a -> risky.any { a.lowercase().startsWith(it) } }
         }
 
         /** gradle.properties: a Java agent loaded into the Gradle or Kotlin daemon, or a Java from inside the project. */
@@ -545,7 +592,7 @@ class BasicCheck(private val root: Path, private val limits: Limits = Limits()) 
                     if (p.isNotEmpty() && (!absolute || p.contains(".."))) Indicator("toolchain-source", "Uses a Java from inside the project", "high", listOf(line)) else null
                 }
                 "org.gradle.jvmargs", "kotlin.daemon.jvmargs" ->
-                    if (javaAgent.containsMatchIn(value.lowercase())) Indicator("toolchain-source", "Loads a Java agent into the Gradle daemon", "high", listOf(line)) else null
+                    if (daemonOptionsLoadCode(value)) Indicator("toolchain-source", "Loads a Java agent into the Gradle daemon", "high", listOf(line)) else null
                 else -> null
             }
         }

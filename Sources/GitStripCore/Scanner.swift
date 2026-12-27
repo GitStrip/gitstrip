@@ -1089,18 +1089,9 @@ public final class Scanner {
     /// The line and address of a gradle-wrapper.properties distributionUrl that is not Gradle's own
     /// site, or nil. Also used for the copies on other branches.
     static func unofficialGradleDistribution(_ text: String) -> (line: Int, value: String)? {
-        var distribution: (line: Int, value: String)?
-        for (index, raw) in text.components(separatedBy: .newlines).enumerated() {
-            let line = raw.trimmingCharacters(in: .whitespaces)
-            guard !line.hasPrefix("#"), !line.hasPrefix("!"),
-                  let sep = line.firstIndex(where: { $0 == "=" || $0 == ":" }) else { continue }
-            let key = line[..<sep].trimmingCharacters(in: .whitespaces)
-            guard key == "distributionUrl" else { continue }
-            // Java properties escape ":" as "\:"; undo that before comparing.
-            let value = line[line.index(after: sep)...].trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "\\", with: "")
-            distribution = (index + 1, value)
-        }
-        guard let distribution, !isOfficialGradle(distribution.value) else { return nil }
+        // Read as the wrapper reads it (java.util.Properties: the last distributionUrl counts).
+        guard let distribution = javaProperties(text).last(where: { $0.1 == "distributionUrl" }).map({ (line: $0.0, value: $0.2.trimmingCharacters(in: .whitespaces)) }),
+              !isOfficialGradle(distribution.value) else { return nil }
         return distribution
     }
 
@@ -1167,6 +1158,14 @@ public final class Scanner {
                 guard !Scanner.isOfficialMaven(value) else { continue }
                 found.append(Indicator(ruleID: "maven-wrapper-url", title: loc("Maven downloaded from \(value)"),
                                        detail: loc("The official address is \(Scanner.officialMavenRepository)"), severity: .critical, lines: [index + 1]))
+            }
+            // The wrapper's jar and IntelliJ read the file as Java properties (escapes, continued lines,
+            // "key value"); the mvnw script reads it line by line, as above.
+            for (line, key, raw) in javaProperties(text) where key == "distributionUrl" || key == "wrapperUrl" {
+                let value = raw.trimmingCharacters(in: .whitespaces)
+                guard !Scanner.isOfficialMaven(value), !found.contains(where: { $0.lines == [line] }) else { continue }
+                found.append(Indicator(ruleID: "maven-wrapper-url", title: loc("Maven downloaded from \(value)"),
+                                       detail: loc("The official address is \(Scanner.officialMavenRepository)"), severity: .critical, lines: [line]))
             }
         } else {
             let risky = #"(^|\s)(-javaagent|-agentpath|-agentlib|-xbootclasspath|-s|--settings|-gs|--global-settings|-xx:onoutofmemoryerror|-xx:onerror|-djava\.system\.class\.loader|-djdk\.module|--add-opens|-dmaven\.ext\.class\.path)\b"#
@@ -1564,13 +1563,10 @@ public final class Scanner {
                 detail: loc("Bazelisk downloads Bazel from this address and runs it on every bazel command."),
                 severity: .critical, lines: found)]
         case "gradle-daemon-jvm.properties":
-            var found: [Int] = []
-            for (index, raw) in lines.enumerated() {
-                let line = raw.trimmingCharacters(in: .whitespaces)
-                guard line.hasPrefix("toolchainUrl"), let sep = line.firstIndex(where: { $0 == "=" || $0 == ":" }) else { continue }
-                let value = line[line.index(after: sep)...].trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "\\", with: "")
-                if !value.hasPrefix(foojayToolchains) || value.contains("@") || value.contains("..") { found.append(index + 1) }
-            }
+            let found = Scanner.javaProperties(text).filter { _, key, value in
+                let value = value.trimmingCharacters(in: .whitespaces)
+                return key.hasPrefix("toolchainUrl") && (!value.hasPrefix(foojayToolchains) || value.contains("@") || value.contains(".."))
+            }.map(\.0)
             return found.isEmpty ? [] : [Indicator(ruleID: "toolchain-source", title: remote,
                 detail: loc("Gradle downloads the Java runtime for its daemon from this address and runs the build with it — including when IntelliJ or Android Studio import the project. Gradle's own files point at \(Scanner.foojayToolchains)."),
                 severity: .critical, lines: found)]
@@ -1588,8 +1584,7 @@ public final class Scanner {
                             severity: .high, lines: [line]))
                     }
                 case "org.gradle.jvmargs", "kotlin.daemon.jvmargs":
-                    let risky = #"(^|\s)(-javaagent|-agentpath|-agentlib|-xbootclasspath|-xx:onoutofmemoryerror|-xx:onerror|-djava\.system\.class\.loader)\b"#
-                    if value.lowercased().range(of: risky, options: .regularExpression) != nil {
+                    if Scanner.daemonOptionsLoadCode(value) {
                         found.append(Indicator(ruleID: "toolchain-source", title: loc("Loads a Java agent into the Gradle daemon"),
                             detail: loc("A Java agent (often a .jar in the project) runs inside the Gradle or Kotlin daemon, which IntelliJ and Android Studio start when they import the project, before any build script you can read."),
                             severity: .high, lines: [line]))
@@ -1609,43 +1604,111 @@ public final class Scanner {
         }
     }
 
-    /// The settings of a Java properties file as (line of the key, key, value), with values continued
-    /// across lines by a trailing backslash joined as Java reads them.
+    /// The settings of a Java properties file as (line of the key, key, value), read the way
+    /// java.util.Properties reads them (Gradle and the Gradle and Maven wrappers do): a line ends at
+    /// "\n", "\r" or both; spaces, tabs and form feeds before it are skipped; an odd number of
+    /// backslashes at its end continues it; the key ends at the first "=", ":" or space that is not
+    /// escaped; and escapes (\uXXXX, \t, "\:", "\ ") are undone in the key and the value, so
+    /// org.gradle.jvm\u0061rgs is org.gradle.jvmargs. The text is as shown, where a lone carriage return
+    /// or a form feed is a marker; line numbers are those of the text as shown.
     static func javaProperties(_ text: String) -> [(Int, String, String)] {
+        let blank: Set<Unicode.Scalar> = [" ", "\t", "\u{0C}"]
+        var physical: [(Int, [Unicode.Scalar])] = []
+        let raw = text.replacingOccurrences(of: "⟦0x0D⟧", with: "\r").replacingOccurrences(of: "⟦0x0C⟧", with: "\u{0C}")
+        for (index, line) in raw.components(separatedBy: "\n").enumerated() {
+            let trimmed = line.hasSuffix("\r") ? String(line.dropLast()) : line
+            for part in trimmed.components(separatedBy: "\r") { physical.append((index + 1, Array(part.unicodeScalars))) }
+        }
+        func continues(_ line: [Unicode.Scalar]) -> Bool { line.reversed().prefix { $0 == "\\" }.count % 2 == 1 }
+        func unescaped(_ chars: ArraySlice<Unicode.Scalar>) -> String {
+            var out = String.UnicodeScalarView()
+            var i = chars.startIndex
+            while i < chars.endIndex {
+                let c = chars[i]
+                i += 1
+                guard c == "\\", i < chars.endIndex else { out.append(c); continue }
+                let next = chars[i]
+                i += 1
+                switch next {
+                case "u":
+                    let hex = String(String.UnicodeScalarView(chars[i..<min(i + 4, chars.endIndex)]))
+                    if hex.count == 4, let value = UInt32(hex, radix: 16), let scalar = Unicode.Scalar(value) {
+                        out.append(scalar)
+                        i += 4
+                    } else {
+                        out.append(next)
+                    }
+                case "t": out.append("\t")
+                case "n": out.append("\n")
+                case "r": out.append("\r")
+                case "f": out.append("\u{0C}")
+                default: out.append(next)
+                }
+            }
+            return String(out)
+        }
         var result: [(Int, String, String)] = []
-        let lines = text.components(separatedBy: "\n").map { $0.hasSuffix("\r") ? String($0.dropLast()) : $0 }
         var index = 0
-        while index < lines.count {
-            let start = index
-            var logical = lines[index].drop { $0 == " " || $0 == "\t" || $0 == "\u{0C}" }
+        while index < physical.count {
+            let start = physical[index].0
+            var line = Array(physical[index].1.drop { blank.contains($0) })
             index += 1
-            if logical.hasPrefix("#") || logical.hasPrefix("!") || logical.isEmpty { continue }
-            func continues(_ line: Substring) -> Bool { line.reversed().prefix { $0 == "\\" }.count % 2 == 1 }
-            var joined = String(logical)
-            while continues(logical), index < lines.count {
-                joined.removeLast()
-                logical = lines[index].drop { $0 == " " || $0 == "\t" || $0 == "\u{0C}" }
-                joined += logical
+            if line.isEmpty || line[0] == "#" || line[0] == "!" { continue }
+            while continues(line) {
+                line.removeLast()
+                guard index < physical.count else { break }
+                line += physical[index].1.drop { blank.contains($0) }
                 index += 1
             }
-            guard let sep = joined.firstIndex(where: { $0 == "=" || $0 == ":" || $0 == " " || $0 == "\t" }) else {
-                result.append((start + 1, joined, ""))
-                continue
-            }
-            let key = String(joined[..<sep])
-            var rest = joined[joined.index(after: sep)...].drop { $0 == " " || $0 == "\t" }
-            if [" ", "\t"].contains(joined[sep]), let first = rest.first, first == "=" || first == ":" {
-                rest = rest.dropFirst().drop { $0 == " " || $0 == "\t" }
-            }
-            // Undo escapes (C\:\\jdk is C:\jdk).
-            var value = ""
+            var keyEnd = 0
+            var valueStart = line.count
+            var separated = false
             var escaped = false
-            for ch in rest {
-                if escaped { value.append(ch == "t" ? "\t" : ch); escaped = false } else if ch == "\\" { escaped = true } else { value.append(ch) }
+            while keyEnd < line.count {
+                let c = line[keyEnd]
+                if !escaped && (c == "=" || c == ":") { valueStart = keyEnd + 1; separated = true; break }
+                if !escaped && blank.contains(c) { valueStart = keyEnd + 1; break }
+                escaped = c == "\\" ? !escaped : false
+                keyEnd += 1
             }
-            result.append((start + 1, key, value))
+            while valueStart < line.count, blank.contains(line[valueStart]) { valueStart += 1 }
+            if !separated, valueStart < line.count, line[valueStart] == "=" || line[valueStart] == ":" {
+                valueStart += 1
+                while valueStart < line.count, blank.contains(line[valueStart]) { valueStart += 1 }
+            }
+            result.append((start, unescaped(line[0..<keyEnd]), unescaped(line[min(valueStart, line.count)...])))
         }
         return result
+    }
+
+    /// Whether Gradle or Kotlin daemon options load code into the daemon: a Java agent, a class loader,
+    /// extra boot classes or patched JDK modules, a command run on a crash, or an options file (@file or
+    /// -XX:VMOptionsFile) that can hold any of these. Gradle splits the options at spaces and drops
+    /// quotes, as a shell does ("-javaagent:x.jar" is -javaagent:x.jar).
+    static func daemonOptionsLoadCode(_ value: String) -> Bool {
+        var arguments: [String] = []
+        var current = ""
+        var quote: Character?
+        var inArgument = false
+        for c in value {
+            if let q = quote {
+                if c == q { quote = nil } else { current.append(c) }
+            } else if c == "\"" || c == "'" {
+                quote = c
+                inArgument = true
+            } else if c.isWhitespace {
+                if inArgument { arguments.append(current) }
+                current = ""
+                inArgument = false
+            } else {
+                current.append(c)
+                inArgument = true
+            }
+        }
+        if inArgument { arguments.append(current) }
+        let risky = ["-javaagent", "-agentpath", "-agentlib", "-xbootclasspath", "-xx:onoutofmemoryerror", "-xx:onerror",
+                     "-djava.system.class.loader", "-xx:vmoptionsfile", "-xx:flags=", "--patch-module", "@"]
+        return arguments.contains { argument in risky.contains { argument.lowercased().hasPrefix($0) } }
     }
 
     private func scanToolchainFile(_ url: URL) {
