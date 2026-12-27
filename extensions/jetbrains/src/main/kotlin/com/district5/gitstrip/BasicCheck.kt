@@ -623,7 +623,7 @@ class BasicCheck(private val root: Path, private val limits: Limits = Limits()) 
         /** Whether Gradle or Kotlin daemon options load code into the daemon: a Java agent, a class loader, extra
          *  boot classes or patched JDK modules, a command run on a crash, or an options file (@file or
          *  -XX:VMOptionsFile). Gradle splits the options at spaces and drops quotes, as a shell does. */
-        fun daemonOptionsLoadCode(value: String): Boolean {
+        fun daemonOptionsLoadCode(value: String, jvmPrefix: Boolean = false): Boolean {
             val args = ArrayList<String>()
             val current = StringBuilder()
             var quote: Char? = null
@@ -644,6 +644,8 @@ class BasicCheck(private val root: Path, private val limits: Limits = Limits()) 
                 }
             }
             if (inArg) args += current.toString()
+            // sbt's -J prefix, removed after the quotes are ("-J-javaagent:x.jar" quoted as a whole too).
+            if (jvmPrefix) args.replaceAll { a -> if (Regex("^-J[-@]").containsMatchIn(a)) a.substring(2) else a }
             val risky = listOf("-javaagent", "-agentpath", "-agentlib", "-xbootclasspath", "-xx:onoutofmemoryerror", "-xx:onerror",
                 "-djava.system.class.loader", "-xx:vmoptionsfile", "-xx:flags=", "--patch-module", "@")
             return args.any { a -> risky.any { a.lowercase().startsWith(it) } }
@@ -672,11 +674,10 @@ class BasicCheck(private val root: Path, private val limits: Limits = Limits()) 
         /** .jvmopts and .sbtopts lines that load code into the JVM running sbt. .sbtopts passes a JVM option as
          *  -J<option>, quoted or not, so that prefix is removed first (as the scanner does for both files). */
         fun sbtOptionsLines(text: String): List<Int> {
-            val prefix = Regex("""(^|\s)-J(?=["'@-])""")
             return text.split("\n").mapIndexedNotNull { i, raw ->
                 val line = raw.trim(' ', '\t')
                 if (line.startsWith("#")) null
-                else if (daemonOptionsLoadCode(prefix.replace(line, "$1"))) i + 1 else null
+                else if (daemonOptionsLoadCode(line, jvmPrefix = true)) i + 1 else null
             }
         }
 

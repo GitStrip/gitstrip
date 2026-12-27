@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { test } from 'node:test';
-import { basicCheck, riskySettingKeys, stripJsonc, tasksRunOnOpen } from '../basicCheck';
+import { basicCheck, riskySettingKeys, sbtOptionsLines, stripJsonc, tasksRunOnOpen } from '../basicCheck';
 import { decide, fingerprint } from '../model';
 import { extractFixture, scratch } from './helpers';
 
@@ -346,4 +346,8 @@ test('Bazel forks, sbt agents and the Pi folder', () => {
     fs.mkdirSync(path.join(plain, 'src', 'pi'), { recursive: true });
     fs.writeFileSync(path.join(plain, 'src', 'pi', 'digits.ts'), 'export const pi = 3.14159;\n');
     assert.deepEqual(basicCheck(plain).findings, []);
+});
+
+test('sbt options: the -J prefix is removed after the quotes', () => {
+    assert.deepEqual(sbtOptionsLines('"-J-agentpath:lib/a.so"\n-J"-javaagent:a.jar"\n-J-Xmx2G\n-jvm-debug 5005\n'), [1, 2]);
 });

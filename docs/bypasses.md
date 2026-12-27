@@ -256,6 +256,7 @@ Found by attacking 2.5.6 with harmless marker payloads (commands that only echo,
 | `.bazelversion` naming a fork (`someone/7.4.1`): Bazelisk downloads that release from `github.com/someone/bazel`, which anyone can publish, and runs it on every bazel command | Missed (round six covered `.bazeliskrc` only) | Removed (`toolchain-source`) as critical. A plain version is left alone. Reported on other branches too |
 | `.jvmopts` or `.sbtopts` loading a Java agent (`-javaagent:`, `-J-javaagent:`): the sbt launcher, and IntelliJ when it imports an sbt project, add them to the JVM that runs the build, before any build file you can read. Round seven removed the same thing in `gradle.properties` | Missed | Removed (`toolchain-source`). Memory and encoding options are left alone. Reported on other branches too |
 | Pi's `.pi` folder: once the project is trusted, Pi loads TypeScript extensions from `.pi/extensions` (they run with your permissions), as well as skills, prompts and settings | Missed | Removed (`ai-assistant`) |
+| `.sbtopts` line quoted as a whole (`"-J-agentpath:lib/a.so"`): the sbt launcher drops the quotes and passes the option on | Missed (found while adding the new rules to the extensions) | Removed, high, in the scanner and both extensions |
 
 Tried and left alone:
 

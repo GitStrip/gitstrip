@@ -364,4 +364,9 @@ class BasicCheckTest {
         put(root, "src/pi/digits.ts", "export const pi = 3.14159;\n")
         assertEquals(emptyList<String>(), check(root).findings.map { "${it.rule} ${it.path}" })
     }
+
+    @Test
+    fun `sbt options - the -J prefix is removed after the quotes`() {
+        assertEquals(listOf(1, 2), BasicCheck.sbtOptionsLines("\"-J-agentpath:lib/a.so\"\n-J\"-javaagent:a.jar\"\n-J-Xmx2G\n-jvm-debug 5005\n"))
+    }
 }

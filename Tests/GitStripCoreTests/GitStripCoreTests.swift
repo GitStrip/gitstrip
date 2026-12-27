@@ -3359,9 +3359,10 @@ final class GitStripCoreTests: XCTestCase {
         try write("a/.jvmopts", "@project/jvm.args\n")
         try write("j/.sbtopts", "-J\"-javaagent:lib/metrics.jar\"\n")
         try write("f/.sbtopts", "-J-XX:VMOptionsFile=project/vm.opts\n")
+        try write("w/.sbtopts", "\"-J-agentpath:lib/a.so\"\n")
         try write("ok/.sbtopts", "-J-Xmx2G\n-jvm-debug 5005\n-Dsbt.server.forcestart=true\n")
         let found = try scan().findings.filter { $0.loopholeID == "toolchain-source" }
-        XCTAssertEqual(Set(found.map(\.relativePath)), ["q/.jvmopts", "a/.jvmopts", "j/.sbtopts", "f/.sbtopts"])
+        XCTAssertEqual(Set(found.map(\.relativePath)), ["q/.jvmopts", "a/.jvmopts", "j/.sbtopts", "f/.sbtopts", "w/.sbtopts"])
     }
     func testRoundEightPiFolderIsRemoved() throws {
         // Pi runs TypeScript extensions from .pi/extensions once the project is trusted.

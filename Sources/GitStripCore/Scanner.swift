@@ -1582,8 +1582,7 @@ public final class Scanner {
                 guard !line.hasPrefix("#") else { return false }
                 // .sbtopts passes a JVM option as -J<option>, quoted or not; the JVM reads the rest as the
                 // java command does, including quoted options and @files.
-                let unwrapped = line.replacingOccurrences(of: #"(^|\s)-J(?=["'@-])"#, with: "$1", options: .regularExpression)
-                return Scanner.daemonOptionsLoadCode(unwrapped)
+                return Scanner.daemonOptionsLoadCode(line, jvmPrefix: true)
             }.map { $0.offset + 1 }
             return found.isEmpty ? [] : [Indicator(ruleID: "toolchain-source", title: loc("Loads a Java agent into sbt"),
                 detail: loc("A Java agent (often a .jar in the project) runs inside sbt, which IntelliJ starts when it imports the project and every sbt command starts, before any build file you can read."),
@@ -1766,7 +1765,9 @@ public final class Scanner {
     /// extra boot classes or patched JDK modules, a command run on a crash, or an options file (@file or
     /// -XX:VMOptionsFile) that can hold any of these. Gradle splits the options at spaces and drops
     /// quotes, as a shell does ("-javaagent:x.jar" is -javaagent:x.jar).
-    static func daemonOptionsLoadCode(_ value: String) -> Bool {
+    /// With `jvmPrefix`, an argument may carry sbt's -J prefix (-J-javaagent:x.jar, or "-J-javaagent:x.jar"
+    /// quoted as a whole), which is removed after the quotes are.
+    static func daemonOptionsLoadCode(_ value: String, jvmPrefix: Bool = false) -> Bool {
         var arguments: [String] = []
         var current = ""
         var quote: Character?
@@ -1787,6 +1788,11 @@ public final class Scanner {
             }
         }
         if inArgument { arguments.append(current) }
+        if jvmPrefix {
+            arguments = arguments.map { a in
+                a.count > 2 && a.hasPrefix("-J") && "-@".contains(a[a.index(a.startIndex, offsetBy: 2)]) ? String(a.dropFirst(2)) : a
+            }
+        }
         let risky = ["-javaagent", "-agentpath", "-agentlib", "-xbootclasspath", "-xx:onoutofmemoryerror", "-xx:onerror",
                      "-djava.system.class.loader", "-xx:vmoptionsfile", "-xx:flags=", "--patch-module", "@"]
         return arguments.contains { argument in risky.contains { argument.lowercased().hasPrefix($0) } }

@@ -540,7 +540,7 @@ export function javaProperties(text: string): Array<[number, string, string]> {
 /** Whether Gradle or Kotlin daemon options load code into the daemon: a Java agent, a class loader, extra
  * boot classes or patched JDK modules, a command run on a crash, or an options file (@file or
  * -XX:VMOptionsFile). Gradle splits the options at spaces and drops quotes, as a shell does. */
-export function daemonOptionsLoadCode(value: string): boolean {
+export function daemonOptionsLoadCode(value: string, jvmPrefix = false): boolean {
     const args: string[] = [];
     let current = '';
     let quote = '';
@@ -568,6 +568,14 @@ export function daemonOptionsLoadCode(value: string): boolean {
     }
     if (inArg) {
         args.push(current);
+    }
+    if (jvmPrefix) {
+        // sbt's -J prefix, removed after the quotes are ("-J-javaagent:x.jar" quoted as a whole too).
+        for (let i = 0; i < args.length; i++) {
+            if (/^-J[-@]/.test(args[i])) {
+                args[i] = args[i].slice(2);
+            }
+        }
     }
     const risky = ['-javaagent', '-agentpath', '-agentlib', '-xbootclasspath', '-xx:onoutofmemoryerror', '-xx:onerror',
         '-djava.system.class.loader', '-xx:vmoptionsfile', '-xx:flags=', '--patch-module', '@'];
@@ -616,8 +624,7 @@ export function sbtOptionsLines(text: string): number[] {
         if (line.startsWith('#')) {
             return [];
         }
-        const unwrapped = line.replace(/(^|\s)-J(?=["'@-])/g, '$1');
-        return daemonOptionsLoadCode(unwrapped) ? [i + 1] : [];
+        return daemonOptionsLoadCode(line, true) ? [i + 1] : [];
     });
 }
 
