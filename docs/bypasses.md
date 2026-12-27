@@ -219,6 +219,31 @@ Known and left alone, for now:
 - **Ordinary projects** using private packages will see more warnings: a `pyproject.toml` with git sources on GitHub, GitLab or Bitbucket gets a caution (beside the one its `uv.lock` already had), and a private package index or NuGet feed is rated high. Tabnine users who commit `.tabnine` guidelines will see it removed.
 - **The basic checks in the VS Code and JetBrains extensions** do not know these rules yet.
 
+## Eighth round: after 2.5.6
+
+Found by attacking what changed in 2.5.5 and 2.5.6: identical copies on other branches no longer reported, the annotations on the file inside a flagged folder, the exit status without `--fail-on`, and the extensions' basic checks for Gradle, uv, Bundler and assistant folders. Harmless marker payloads and `attacker.example` addresses only; git's and npm's behaviour was checked on a Mac. Each has a regression test (under "Round eight" in the tests, and in the extensions' tests).
+
+| Bypass | 2.5.6 | Now |
+|---|---|---|
+| A crafted tree naming `package.json` twice: first the copy on disk, then one with an install script. Git checks out the later entry; GitStrip compared the first with the disk, found it identical and skipped the branch | Not reported | A path a tree names more than once never counts as on disk |
+| A long install script on another branch that differs from the one on disk only after its first 160 characters (where the description is cut) | Not reported: counted as the same script | Counted as the same only if the files are identical |
+| `gradle.properties`, `gradle-wrapper.properties` and `gradle-daemon-jvm.properties` written with what `java.util.Properties` accepts: `\uXXXX` and other escapes in keys and values (`org.gradle.jvm\u0061rgs`), a lone carriage return ending a comment line, a form feed before the key, and `distributionUrl https://…` with a space instead of `=` | Missed (the Maven wrapper's `key value` form too) | Read as Java reads them, in the scanner and both extensions |
+| Daemon options Gradle unquotes or reads from elsewhere: `org.gradle.jvmargs="-javaagent:x.jar"`, `@gradle/daemon.args` (the `java` command reads more options from the file), `-XX:VMOptionsFile=…`, `-XX:Flags=…`, `--patch-module` | Missed | Removed (`toolchain-source`) |
+| A gem mirror in `.bundle/config` written with dots (`BUNDLE_MIRROR.ALL`), which Bundler turns into `BUNDLE_MIRROR__ALL` when it reads the file | Missed | Removed, in the scanner and both extensions |
+| uv's `python-downloads-json-url` under a quoted key with escapes (`"python-downloads-json\u002Durl"` in `uv.toml`), or as a dotted key at the top of `pyproject.toml` (`tool.uv.python-downloads-json-url = …`) | Missed | Removed from `uv.toml`; listed on the `dependency-source` warning for `pyproject.toml` |
+| `Package.json` (or `PACKAGE.JSON` on another branch) with an install script: on a Mac, npm opens it as `package.json` and runs it | Missed, on disk and on other branches | Read in any letter case (`composer.json` too) |
+| A removed folder in another letter case: `.VSCode` on disk, `.vscode` in a tag or the current commit. Checking out the tag, or `git checkout -- .`, brings `.vscode` back | Not reported: the names did not match, and the contents did | Removed paths are compared in any letter case |
+| **VS Code extension:** names in other letter cases (`.VSCode`, `Gradle.properties`, `.Bundle/config`, `CLAUDE.MD`), which a Mac or Windows opens as the usual ones | Missed by the basic check | Compared in lower case, as the JetBrains plugin already did |
+| **Both extensions:** `.agents` skills (round six) and the assistant folders and notes the scanner removes (`.qwen`, `.trae`, `.kilocode`, `.goose`, `AGENTS.override.md`…) | Missed by the basic check | Reported |
+
+Tried and already handled: symbolic links against files and folders on disk (compared by type); a folder on disk holding more than git's copy (the extra files are the working-tree scan's); submodules (never counted as on disk); `eol`, `working-tree-encoding` and CRLF (at worst reported once more); NFC and NFD names (APFS treats them as the same name, and the contents are compared); `::`, `,`, `%` and line breaks in file names and titles of the workflow commands (escaped); a `───── ../x ─────` header in a file's contents (the annotation must stay inside the flagged folder, be a real file and not a link, and is checked against the workspace); exit status after `--strip-to` with something stripping cannot remove (1).
+
+Known and left alone, for now:
+
+- **A fake `───── path ─────` line inside a flagged file** (in a JSONC block comment, say) can move that finding's annotation to another file in the same flagged folder. The finding, its level and the job's result are unchanged.
+- **Repositories GitStrip's git cannot read** are reported as not checked, at caution, so `gitstrip-scan` exits 0 for them without `--fail-on`. GitStrip uses the git you use (Homebrew's first), so a repository it cannot read is one your git cannot use either.
+- **Git LFS pointers**: with Git LFS set up in your own git settings, `git lfs pull` replaces a pointer file with content from the server `.lfsconfig` names. Only the pointer is in the project to check.
+
 ## Eighth round: new tricks
 
 Found by attacking 2.5.6 with harmless marker payloads (commands that only echo, addresses at `attacker.example`); nothing from a fixture was run. Each behaviour was checked against the tool's own documentation, and each has a regression test (under "Round eight: new tricks" in the tests). Ordinary projects (a `.pylintrc` whose `init-hook` only extends `sys.path`, `pylint_django` and `pydantic.mypy` plugins, plain flake8 settings, Flutter's `analysis_options.yaml` with `custom_lint` and pub.dev plugins, crates.io `Cargo.toml` and `Cargo.lock` files, a Laravel-style `composer.lock` downloading from GitHub with funding links, `.jvmopts` with memory settings, a plain `.bazelversion`) were scanned again for new false alarms.

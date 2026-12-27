@@ -152,14 +152,20 @@ class BasicCheck(private val root: Path, private val limits: Limits = Limits()) 
                         indicators = listOf(Indicator("toolchain-source", "Downloads the Java runtime from another address", "critical", lines)), excerpt = text)
                 }
                 "uv.toml" -> readText(file)?.let { text ->
-                    val lines = text.lineSequence().mapIndexedNotNull { i, l -> if (Regex("""^\s*["']?python-downloads-json-url["']?\s*=""").containsMatchIn(l)) i + 1 else null }.toList()
+                    // TOML undoes \uXXXX escapes in a quoted key ("python-downloads-json\u002Durl"); the key's
+                    // characters are printable ASCII, so only those are decoded.
+                    val unescaped = Regex("""\\u([0-9A-Fa-f]{4})|\\U([0-9A-Fa-f]{8})""").replace(text) { m ->
+                        val cp = m.groupValues[1].ifEmpty { m.groupValues[2] }.toLong(16)
+                        if (cp in 0x21..0x7e) cp.toInt().toChar().toString() else m.value
+                    }
+                    val lines = unescaped.lineSequence().mapIndexedNotNull { i, l -> if (Regex("""^\s*["']?python-downloads-json-url["']?\s*=""").containsMatchIn(l)) i + 1 else null }.toList()
                     if (lines.isNotEmpty()) add("toolchain-source", TOOLCHAIN_TITLE, "toolConfig", Risk.CRITICAL, "remove", rel, name,
                         "uv run or uv sync, or the IDE running uv",
                         "When uv needs a Python it has not installed, it downloads it from the list named here, which can point anywhere, instead of uv's own checked list.",
                         indicators = listOf(Indicator("toolchain-source", "Downloads Python from another address", "critical", lines)), excerpt = text)
                 }
-                "config" -> if (file.parent?.fileName?.toString() == ".bundle") readText(file)?.let { text ->
-                    val lines = text.lineSequence().mapIndexedNotNull { i, l -> if (Regex("""^\s*["']?BUNDLE_MIRROR__""", RegexOption.IGNORE_CASE).containsMatchIn(l)) i + 1 else null }.toList()
+                "config" -> if (file.parent?.fileName?.toString()?.lowercase() == ".bundle") readText(file)?.let { text ->
+                    val lines = text.lineSequence().mapIndexedNotNull { i, l -> if (Regex("""^\s*["']?BUNDLE_MIRROR(__|\.)""", RegexOption.IGNORE_CASE).containsMatchIn(l)) i + 1 else null }.toList()
                     if (lines.isNotEmpty()) add("package-manager-config", "Package manager settings (.yarnrc.yml, .npmrc, .pnpmfile.cjs, .bundle/config)", "toolConfig", Risk.HIGH, "remove", rel, ".bundle/config",
                         "bundle install, or the IDE's Ruby support installing gems",
                         "This Bundler setting fetches the project's gems from another server, while the Gemfile and Gemfile.lock still name rubygems.org.",
@@ -170,7 +176,8 @@ class BasicCheck(private val root: Path, private val limits: Limits = Limits()) 
                 ".mcp.json" -> add("ai-assistant", "AI coding assistant configuration", "toolConfig", Risk.HIGH, "remove", rel, name,
                     "opening the project with an AI coding assistant",
                     "MCP server definitions: each one is a command an AI assistant starts when it opens this folder.", excerpt = readText(file))
-                "claude.md", "claude.local.md", "agents.md", "gemini.md", ".cursorrules", ".windsurfrules", ".clinerules", "copilot-instructions.md" ->
+                "claude.md", "claude.local.md", "agents.md", "gemini.md", ".cursorrules", ".windsurfrules", ".clinerules", "copilot-instructions.md",
+                "agents.override.md", "agent.md", "qwen.md", "crush.md", "warp.md", ".goosehints", ".roomodes", ".kilocodemodes" ->
                     add("ai-assistant", "AI coding assistant configuration", "toolConfig", Risk.CAUTION, "remove", rel, name,
                         "opening the project with an AI coding assistant",
                         "Instructions for AI assistants. They can tell an assistant to run setup commands for you.", excerpt = readText(file))
@@ -508,32 +515,81 @@ class BasicCheck(private val root: Path, private val limits: Limits = Limits()) 
             ".aider.conf.d", ".junie", ".augment", ".opencode", ".kiro",
             // Antigravity's rules and workflows (.agent), and Amp, Mistral Vibe and Tabnine MCP servers.
             ".agent", ".amp", ".vibe", ".tabnine",
+            // Skills (instructions plus scripts) in .agents, and the other assistants GitStrip itself removes.
+            ".agents", ".qwen", ".trae", ".kilocode", ".factory", ".crush", ".qoder", ".goose", ".openhands", ".aiassistant",
         )
 
-        private val javaAgent = Regex("""(^|\s)(-javaagent|-agentpath|-agentlib|-xbootclasspath|-xx:onoutofmemoryerror|-xx:onerror|-djava\.system\.class\.loader)\b""")
         private const val FOOJAY = "https://api.foojay.io/disco/"
         private const val TOOLCHAIN_TITLE = "Compilers and runtimes taken from the project or another server"
 
-        /** The settings of a Java properties file as (line of the key, key, value), with values continued
-         *  across lines by a trailing backslash joined as Java reads them. */
+        /** The settings of a Java properties file as (line of the key, key, value), read as java.util.Properties
+         *  reads them: lines end at \n, \r or both; spaces, tabs and form feeds before a line are skipped; an odd
+         *  number of backslashes at its end continues it; the key ends at the first unescaped "=", ":" or space;
+         *  and escapes (\uXXXX, \t, "\:") are undone in the key and the value. */
         fun javaProperties(text: String): List<Triple<Int, String, String>> {
             val out = ArrayList<Triple<Int, String, String>>()
-            val lines = text.lines()
+            val lines = text.split(Regex("\r\n|\r|\n"))
+            val blank = Regex("^[ \t\u000C]+")
+            val continues = Regex("""(^|[^\\])(\\\\)*\\$""")
+            val entry = Regex("""^((?:\\[\s\S]|[^ \t\u000C=:\\])*)[ \t\u000C]*[=:]?[ \t\u000C]*([\s\S]*)$""")
+            val unescape = { v: String ->
+                Regex("""\\(u[0-9A-Fa-f]{4}|[\s\S])""").replace(v) { m ->
+                    val e = m.groupValues[1]
+                    when {
+                        e.length == 5 -> e.substring(1).toInt(16).toChar().toString()
+                        e == "t" -> "\t"
+                        e == "n" -> "\n"
+                        e == "r" -> "\r"
+                        e == "f" -> "\u000C"
+                        else -> e
+                    }
+                }
+            }
             var i = 0
             while (i < lines.size) {
                 val start = i
-                var line = lines[i].trimStart()
+                var line = lines[i].replace(blank, "")
                 i++
                 if (line.isEmpty() || line.startsWith("#") || line.startsWith("!")) continue
-                while (Regex("""(^|[^\\])(\\\\)*\\$""").containsMatchIn(line) && i < lines.size) {
-                    line = line.dropLast(1) + lines[i].trimStart()
+                while (continues.containsMatchIn(line)) {
+                    line = line.dropLast(1)
+                    if (i >= lines.size) break
+                    line += lines[i].replace(blank, "")
                     i++
                 }
-                val m = Regex("""^((?:\\.|[^\s=:\\])*)\s*[=:\s]\s*(.*)$""").find(line)
-                val unescape = { v: String -> v.replace(Regex("""\\(.)"""), "$1") }
+                val m = entry.find(line)
                 out += Triple(start + 1, unescape(m?.groupValues?.get(1) ?: line), m?.groupValues?.get(2)?.let(unescape) ?: "")
             }
             return out
+        }
+
+        /** Whether Gradle or Kotlin daemon options load code into the daemon: a Java agent, a class loader, extra
+         *  boot classes or patched JDK modules, a command run on a crash, or an options file (@file or
+         *  -XX:VMOptionsFile). Gradle splits the options at spaces and drops quotes, as a shell does. */
+        fun daemonOptionsLoadCode(value: String): Boolean {
+            val args = ArrayList<String>()
+            val current = StringBuilder()
+            var quote: Char? = null
+            var inArg = false
+            for (c in value) {
+                if (quote != null) {
+                    if (c == quote) quote = null else current.append(c)
+                } else if (c == '"' || c == '\'') {
+                    quote = c
+                    inArg = true
+                } else if (c.isWhitespace()) {
+                    if (inArg) args += current.toString()
+                    current.clear()
+                    inArg = false
+                } else {
+                    current.append(c)
+                    inArg = true
+                }
+            }
+            if (inArg) args += current.toString()
+            val risky = listOf("-javaagent", "-agentpath", "-agentlib", "-xbootclasspath", "-xx:onoutofmemoryerror", "-xx:onerror",
+                "-djava.system.class.loader", "-xx:vmoptionsfile", "-xx:flags=", "--patch-module", "@")
+            return args.any { a -> risky.any { a.lowercase().startsWith(it) } }
         }
 
         /** gradle.properties: a Java agent loaded into the Gradle or Kotlin daemon, or a Java from inside the project. */
@@ -545,7 +601,7 @@ class BasicCheck(private val root: Path, private val limits: Limits = Limits()) 
                     if (p.isNotEmpty() && (!absolute || p.contains(".."))) Indicator("toolchain-source", "Uses a Java from inside the project", "high", listOf(line)) else null
                 }
                 "org.gradle.jvmargs", "kotlin.daemon.jvmargs" ->
-                    if (javaAgent.containsMatchIn(value.lowercase())) Indicator("toolchain-source", "Loads a Java agent into the Gradle daemon", "high", listOf(line)) else null
+                    if (daemonOptionsLoadCode(value)) Indicator("toolchain-source", "Loads a Java agent into the Gradle daemon", "high", listOf(line)) else null
                 else -> null
             }
         }

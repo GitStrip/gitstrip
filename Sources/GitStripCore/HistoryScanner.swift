@@ -375,10 +375,12 @@ public enum HistoryScanner {
             let worktreeRoot = knownRoot ?? "\u{0}"
             var comesBack: [String] = []
             var removedInRepo: Set<String> = []
+            // Compared in any letter case: on a Mac, .VSCode on disk is the .vscode git writes back.
             for path in removed {
                 guard let inRepo = Session.path(path, under: worktreeRoot) else { continue }
-                removedInRepo.insert(inRepo)
-                let inIndex = staged.contains { $0.path == inRepo || $0.path.hasPrefix(inRepo + "/") }
+                let lower = inRepo.lowercased()
+                removedInRepo.insert(lower)
+                let inIndex = staged.contains { $0.path.lowercased() == lower || $0.path.lowercased().hasPrefix(lower + "/") }
                 let inHead = try headTree.map { try treeHasPath($0, inRepo) } ?? false
                 if inIndex || inHead { comesBack.append(inRepo) }
             }
@@ -419,10 +421,14 @@ public enum HistoryScanner {
             }
             // A package.json whose install triggers are the same as the one on disk at that path is
             // already shown by the working-tree scan; only branches that add or change them matter.
+            // The description cuts long commands short, so two that differ only after the cut are not
+            // the same: those count only if the files are identical (onDisk).
             func sameAsOnDisk(_ item: Item) -> Bool {
                 let isComposer = item.path == "composer.json" || item.path.hasSuffix("/composer.json")
                 guard rootKnown, item.path == "package.json" || item.path.hasSuffix("/package.json") || isComposer,
                       let data = try? Data(contentsOf: worktreeURL.appendingPathComponent(item.path)) else { return false }
+                let triggers = isComposer ? Scanner.composerInstallTriggers(data) : Scanner.packageInstallTriggers(data)
+                guard triggers.allSatisfy({ $0.count <= 160 }) else { return false }
                 return (isComposer ? Session.composerReason(data) : Session.packageReason(data)) == item.reason
             }
             // Reported unless every branch, tag, stash or index entry holding it has exactly what is on
@@ -431,7 +437,7 @@ public enum HistoryScanner {
             // GitStrip removes is still reported when another branch or tag holds it, since checking
             // that out brings it back (the current commit and staging area are covered just above).
             func removedHere(_ item: Item) -> Bool {
-                let trimmed = item.path.hasSuffix("/") ? String(item.path.dropLast()) : item.path
+                let trimmed = (item.path.hasSuffix("/") ? String(item.path.dropLast()) : item.path).lowercased()
                 return removedInRepo.contains { $0 == trimmed || $0.hasPrefix(trimmed + "/") || trimmed.hasPrefix($0 + "/") }
             }
             let elsewhere = try order.filter { item in
@@ -598,12 +604,16 @@ public enum HistoryScanner {
             }
         }
 
-        /// The entry at a path inside a tree ("" is the tree itself), or nil.
+        /// The entry at a path inside a tree ("" is the tree itself), or nil. A crafted tree can name the
+        /// same path twice, and git checks out the later copy: such a path has no single entry (nil), so
+        /// it is never taken to be the copy on disk.
         func entry(in tree: String, at path: String) throws -> TreeEntry? {
             var found = TreeEntry(mode: "40000", name: "", oid: tree)
             for part in path.split(separator: "/").map(String.init) {
-                guard found.mode == "40000", let next = try entries(of: found.oid).first(where: { $0.name == part }) else { return nil }
-                found = next
+                guard found.mode == "40000" else { return nil }
+                let matches = try entries(of: found.oid).filter { $0.name == part }
+                guard matches.count == 1 else { return nil }
+                found = matches[0]
             }
             return found
         }
@@ -677,11 +687,12 @@ public enum HistoryScanner {
             return hasher.finalize().map { String(format: "%02x", $0) }.joined()
         }
 
+        /// Whether a tree holds a path, in any letter case (on a Mac, git writes .vscode where .VSCode was).
         func treeHasPath(_ tree: String, _ path: String) throws -> Bool {
             var current = tree
-            let parts = path.split(separator: "/").map(String.init)
+            let parts = path.split(separator: "/").map { $0.lowercased() }
             for (index, part) in parts.enumerated() {
-                guard let entry = try entries(of: current).first(where: { $0.name == part }) else { return false }
+                guard let entry = try entries(of: current).first(where: { $0.name.lowercased() == part }) else { return false }
                 if index == parts.count - 1 { return true }
                 guard entry.mode == "40000" else { return false }
                 current = entry.oid
@@ -874,7 +885,7 @@ public enum HistoryScanner {
             let lower = name.lowercased()
             // Installed packages (vendor/<vendor>/<package>/composer.json) sit three folders down; their
             // scripts never run. The project's own composer.json is at the top or in a subproject.
-            if name == "composer.json" && depth > 2 { return nil }
+            if lower == "composer.json" && depth > 2 { return nil }
             if Scanner.isToolchainFile(lower, parent: parent) {
                 guard let object = try catFile?.read(oid, maxSize: 1024 * 1024), object.type == "blob" else { return nil }
                 let found = Scanner.toolchainIndicators(lower, text: TextSanitiser.decode(object.data).text)
@@ -892,12 +903,13 @@ public enum HistoryScanner {
                 }
             }
             let isMaven = lower == "maven-wrapper.properties" || (parent.lowercased() == ".mvn" && ["jvm.config", "maven.config"].contains(lower))
-            guard name == "package.json" || name == "composer.json" || lower == "gradle-wrapper.properties" || isMaven,
+            // Any letter case: on a Mac or Windows, npm and Composer open Package.json as package.json.
+            guard lower == "package.json" || lower == "composer.json" || lower == "gradle-wrapper.properties" || isMaven,
                   let object = try catFile?.read(oid, maxSize: 64 * 1024 * 1024), object.type == "blob" else { return nil }
-            if name == "package.json" {
+            if lower == "package.json" {
                 return Session.packageReason(object.data).map { Item(path: name, reason: $0, severity: .high) }
             }
-            if name == "composer.json" {
+            if lower == "composer.json" {
                 return Session.composerReason(object.data).map { Item(path: name, reason: $0, severity: .high) }
             }
             let text = TextSanitiser.decode(object.data).text
