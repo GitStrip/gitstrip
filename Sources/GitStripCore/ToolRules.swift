@@ -59,7 +59,13 @@ public struct ToolRule {
                          ".amazonq", ".aider.conf.d", ".junie", ".augment", ".opencode", ".qwen", ".trae", ".kilocode",
                          ".factory", ".crush", ".qoder", ".goose", ".openhands", ".aiassistant",
                          // Codex and other assistants load skills (instructions plus scripts) from .agents/skills.
-                         ".agents"],
+                         ".agents",
+                         // Antigravity still loads rules, workflows and skills from the older .agent folder; a
+                         // workflow step marked // turbo runs its command without asking.
+                         ".agent",
+                         // Amp (.amp/settings.json), Mistral Vibe (.vibe/config.toml) and Tabnine
+                         // (.tabnine/mcp_servers.json) read MCP servers, which start programs, from the project.
+                         ".amp", ".vibe", ".tabnine"],
                  suffixes: [], isDirectory: true),
         // GitHub Copilot loads agent skills from .github/skills, as Claude Code does from .claude/skills.
         ToolRule(loophole: "ai-assistant", trigger: loc("opening the project with an AI coding assistant (hooks, MCP servers, instructions)"),

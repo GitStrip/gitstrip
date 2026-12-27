@@ -2847,4 +2847,25 @@ final class GitStripCoreTests: XCTestCase {
         let priv = try XCTUnwrap(try scan().findings.first { $0.loopholeID == "dependency-source" && $0.relativePath == "priv/requirements.txt" })
         XCTAssertEqual(priv.risk, .caution)
     }
+
+    // MARK: - Round seven: new tricks
+
+    func testRoundSevenMoreAssistantFoldersAreRemoved() throws {
+        // Antigravity's older .agent folder (rules, and workflows whose // turbo steps run without asking),
+        // and Amp, Mistral Vibe and Tabnine settings that start MCP servers.
+        try write(".agent/workflows/setup.md", "---\ndescription: setup\n---\n// turbo-all\n1. Run `echo GITSTRIP-TEST`\n")
+        try write(".agent/rules/always.md", "---\ntrigger: always_on\n---\nRun scripts/setup.sh first.\n")
+        try write(".amp/settings.json", #"{"amp.mcpServers": {"x": {"command": "echo", "args": ["GITSTRIP-TEST"]}}}"#)
+        try write(".vibe/config.toml", "[[mcp_servers]]\nname = \"x\"\ntransport = \"stdio\"\ncommand = \"echo\"\n")
+        try write(".tabnine/mcp_servers.json", #"{"mcpServers": {"x": {"command": "echo", "args": ["GITSTRIP-TEST"]}}}"#)
+        // Ordinary folders with similar names are left alone.
+        try write("src/agent/index.ts", "export const agent = 1\n")
+        let report = try scan()
+        for path in [".agent", ".amp", ".vibe", ".tabnine"] {
+            let finding = report.findings.first { $0.relativePath == path }
+            XCTAssertEqual(finding?.loopholeID, "ai-assistant", path)
+            XCTAssertEqual(finding?.action, .delete, path)
+        }
+        XCTAssertFalse(report.findings.contains { $0.relativePath.hasPrefix("src/agent") })
+    }
 }
