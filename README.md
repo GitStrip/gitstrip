@@ -35,7 +35,7 @@ More on the website: [how the fake job interview scam works](https://gitstrip.gi
 
   This installs the same app into Applications and puts `gitstrip-scan` on your `PATH`.
 
-Everything is also on the website, [gitstrip.github.io](https://gitstrip.github.io), including the [Linux scanner and editor extensions](https://gitstrip.github.io/download/).
+Everything is also on the website, [gitstrip.github.io](https://gitstrip.github.io), including the [Linux scanner and editor extensions](https://gitstrip.github.io/download/). For AI assistants, [llms.txt](https://gitstrip.github.io/llms.txt) summarises GitStrip and how to set it up, and [llms-full.txt](https://gitstrip.github.io/llms-full.txt) has all the documentation in one file.
 
 ## What it does
 
