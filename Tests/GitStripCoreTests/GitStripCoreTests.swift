@@ -581,6 +581,43 @@ final class GitStripCoreTests: XCTestCase {
         XCTAssertTrue(found.content.contains(".husky/") && found.content.contains("origin/docs"), found.content)
     }
 
+    func testIdenticalCopiesOnOlderCommitsAreNotReportedButDifferentOnesAre() throws {
+        // After a pull, ORIG_HEAD names the previous commit. Its committed .vscode, identical to the one
+        // on disk, is already reported there; a different one on an older commit or a tag is not.
+        try XCTSkipIf(HistoryScanner.gitExecutable() == nil, "git is not installed")
+        let repo = temp.appendingPathComponent("pulled")
+        try write(".vscode/settings.json", #"{"editor.tabSize": 2}"#, in: repo)
+        try write("src/index.js", "console.log(1)\n", in: repo)
+        try git(["init", "-q", "-b", "main"], in: repo)
+        try git(["add", "."], in: repo)
+        try git(["commit", "-q", "-m", "one"], in: repo)
+        try git(["update-ref", "ORIG_HEAD", "HEAD"], in: repo)
+        try write("src/index.js", "console.log(2)\n", in: repo)
+        try git(["commit", "-q", "-am", "two"], in: repo)
+
+        let quiet = try Workspace(source: repo)
+        defer { quiet.cleanUp() }
+        quiet.makesCleanCopy = false
+        let first = try quiet.scanAll()
+        XCTAssertTrue(first.findings.contains { $0.loopholeID == "vscode" })
+        XCTAssertFalse(first.findings.contains { $0.loopholeID == "git-history" },
+                       first.findings.filter { $0.loopholeID == "git-history" }.map(\.content).joined())
+
+        // The older commit's .vscode differs from the one on disk: reported, with the ref that holds it.
+        try git(["checkout", "-q", "-b", "old", "ORIG_HEAD"], in: repo)
+        try write(".vscode/tasks.json", #"{"tasks":[{"label":"x","command":"echo","runOptions":{"runOn":"folderOpen"}}]}"#, in: repo)
+        try git(["add", "."], in: repo)
+        try git(["commit", "-q", "-m", "tasks"], in: repo)
+        try git(["tag", "v0"], in: repo)
+        try git(["checkout", "-q", "main"], in: repo)
+        try git(["branch", "-q", "-D", "old"], in: repo)
+        let loud = try Workspace(source: repo)
+        defer { loud.cleanUp() }
+        loud.makesCleanCopy = false
+        let history = try XCTUnwrap(try loud.scanAll().findings.first { $0.loopholeID == "git-history" })
+        XCTAssertTrue(history.content.contains(".vscode/") && history.content.contains("v0"), history.content)
+    }
+
     func testCleanHistoryHasNoHistoryFinding() throws {
         try XCTSkipIf(HistoryScanner.gitExecutable() == nil, "git is not installed")
         let src = temp.appendingPathComponent("src")

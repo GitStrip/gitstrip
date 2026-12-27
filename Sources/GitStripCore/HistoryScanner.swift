@@ -423,9 +423,12 @@ public enum HistoryScanner {
                       let data = try? Data(contentsOf: worktreeURL.appendingPathComponent(item.path)) else { return false }
                 return (isComposer ? Session.composerReason(data) : Session.packageReason(data)) == item.reason
             }
+            // Reported unless every branch, tag, stash or index entry holding it has exactly what is on
+            // disk at that path, which the working-tree scan already covers: an older commit named by
+            // ORIG_HEAD after a pull, or a tag of the same files, puts nothing new on disk.
             let elsewhere = try order.filter { item in
                 let labels = Set(where_[item] ?? [])
-                return try (!labels.isSubset(of: currentSources) || !onDisk(item, labels: labels)) && !sameAsOnDisk(item)
+                return try !onDisk(item, labels: labels) && !sameAsOnDisk(item)
             }
             // An index git could not read here (split or damaged) is reported, never taken to be empty.
             let stagingNote = stagingUnread ? [HistoryScanner.unchecked(

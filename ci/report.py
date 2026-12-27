@@ -50,17 +50,57 @@ def pre(text: str) -> str:
     return html.escape(visible(text), quote=True)
 
 
-def workspace_file(base, workspace, f):
-    """The finding's file relative to the workspace, when it is a file there (for annotations)."""
-    if not base or f.get("container"):
-        return None
-    candidate = os.path.normpath(os.path.join(base, f.get("path", "")))
-    if not os.path.isfile(candidate):
-        return None
-    # The folder is resolved, not the file itself: a finding that is a link is shown on the link.
+def relative_file(candidate, workspace):
+    """candidate relative to the workspace, or None if it is outside it. The folder is resolved, not
+    the file itself: a finding that is a link is shown on the link."""
     real = os.path.join(os.path.realpath(os.path.dirname(candidate)), os.path.basename(candidate))
     rel = os.path.relpath(real, os.path.realpath(workspace))
     return None if rel.startswith("..") else rel
+
+
+def file_in_folder(base, folder, f):
+    """For a finding about a folder (.vscode, .idea…), the file inside it that holds the first flagged
+    line, and that line in the file. GitHub can only annotate files. The excerpt shows each file under
+    a "───── path ─────" header, and indicator lines count lines of the excerpt."""
+    excerpt = (f.get("excerpt") or "").split("\n")
+    headers = [(i + 1, m.group(1)) for i, text in enumerate(excerpt)
+               if (m := re.fullmatch(r"───── (.+) ─────", text))]
+    flagged = sorted({n for i in f.get("indicators", []) for n in i.get("lines", [])})
+    prefix = os.path.normpath(f.get("path", "")) + os.sep
+    for line in flagged[:1] or [None]:
+        before = [h for h in headers if line is None or h[0] < line]
+        if not before:
+            break
+        start, path = before[-1] if line is not None else before[0]
+        candidate = os.path.normpath(os.path.join(base, path))
+        inside = os.path.normpath(path).startswith(prefix)
+        if inside and os.path.isfile(candidate) and not os.path.islink(candidate):
+            return candidate, (line - start if line is not None else None)
+    for root, dirs, files in os.walk(folder):  # no usable excerpt: the folder's first file
+        dirs.sort()
+        for name in sorted(files):
+            candidate = os.path.join(root, name)
+            if os.path.isfile(candidate) and not os.path.islink(candidate):
+                return candidate, None
+        dirs[:] = [d for d in dirs if not os.path.islink(os.path.join(root, d))]
+    return None, None
+
+
+def workspace_file(base, workspace, f):
+    """The file to annotate, relative to the workspace, and the line in it to use (None to take the
+    finding's own first flagged line, False for no line)."""
+    if not base or f.get("container"):
+        return None, None
+    candidate = os.path.normpath(os.path.join(base, f.get("path", "")))
+    if f.get("kind") == "gitHistory" or os.path.basename(candidate).lower() == ".git":
+        return None, None  # git's own files mean nothing as an annotation; the summary explains these
+    if os.path.isdir(candidate) and not os.path.islink(candidate):
+        inner, line = file_in_folder(base, candidate, f)
+        rel = relative_file(inner, workspace) if inner else None
+        return (rel, line if line and line > 0 else False) if rel else (None, None)
+    if not os.path.isfile(candidate):
+        return None, None
+    return relative_file(candidate, workspace), None
 
 
 def main() -> None:
@@ -83,19 +123,21 @@ def main() -> None:
             title = f"Changed since it was allowed: {title}"
         message = f"{f.get('summary', '')} Runs when: {f.get('trigger', '')}"
         props = [f"title={command_property(title)}"]
-        rel = workspace_file(base, workspace, f)
+        rel, line = workspace_file(base, workspace, f)
         if rel:
             props.insert(0, f"file={command_property(rel)}")
             lines = sorted({n for i in f.get("indicators", []) for n in i.get("lines", [])})
-            if lines:
-                props.insert(1, f"line={lines[0]}")
+            if line is None and lines:
+                line = lines[0]
+            if line:
+                props.insert(1, f"line={line}")
         level = "error" if f.get("action") == "remove" or f.get("risk") == "critical" else "warning"
         print(f"::{level} {','.join(props)}::{command_data(message)}")
 
     # Allowed findings are shown on the file too, so a pull request that allows something new says so.
     for f in allowed[:50]:
         props = [f"title={command_property('Allowed by ' + allow_file + ': ' + f.get('title', f.get('rule', 'finding')))}"]
-        rel = workspace_file(base, workspace, f)
+        rel, _ = workspace_file(base, workspace, f)
         if rel:
             props.insert(0, f"file={command_property(rel)}")
         print(f"::notice {','.join(props)}::{command_data(f.get('summary', ''))}")
