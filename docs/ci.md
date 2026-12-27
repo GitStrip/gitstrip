@@ -56,6 +56,14 @@ scripts/postinstall.sh  sha256:3f9a1c0e…  # npm install scripts
 
 You don't write these lines by hand. When the check fails, the job summary has a **Trusting one of these** section with the line for each finding. Copy the ones you trust into the file.
 
+To get the lines before you push, run [`gitstrip-scan`](command-line.md#installing-it) from the top of your repository (or the folder the workflow's `path:` names) with `--allow-lines`:
+
+```
+gitstrip-scan . --allow-lines --no-record
+```
+
+Under each finding it prints the line that would allow it, or why there is none. Copy what follows `allow:` into `.github/gitstrip-allow` and commit it with the file, so the first run already passes. With `--json`, the same line is in each finding's `allowLine`.
+
 Each line holds a path and a fingerprint of its contents. For a file, that is its SHA-256 (the same as `shasum -a 256 <file>`). For a folder, it covers every file in it, with names, links and executable bits. For a link, it covers where the link points and the file it reaches. A finding that shows several files covers each of them: a Rust crate's `Cargo.toml` with its build script, Gradle build files together, the scripts an Xcode Run Script phase calls, the script a `postinstall` runs. An allowance lasts only as long as the contents stay exactly as you read them:
 
 - If someone later changes the file, or adds a file to an allowed folder, the finding comes back and is marked **changed since it was allowed**. To pass again, the pull request has to update the allow file too, so reviewers see both changes together.
