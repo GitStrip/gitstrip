@@ -40,6 +40,10 @@ To leave out a folder of deliberate test samples (GitStrip's own repository has 
             TestFixtures
 ```
 
+![The job summary for GitStrip's demo repository: three critical findings, each linked to its rule, and the allow-list lines to copy](media/screenshots/action-summary.png)
+
+The [demo repository](https://github.com/GitStrip/gitstrip-demo) shows a real run on a harmless example project.
+
 ## Trusting a file: the allow list
 
 Some projects rely on something GitStrip flags, such as an install script, a build wrapper or shared editor tasks. Once you have read it and trust it, add it to `.github/gitstrip-allow` in your repository:
@@ -98,7 +102,7 @@ The command line reads the same file with `gitstrip-scan . --allow-file .github/
 
 1. Downloads the Linux build of `gitstrip-scan` for the runner (x86-64 or ARM64) from the GitStrip release and checks it against the release's SHA-256 file. It installs `bsdtar` and `zip` if the runner lacks them. The action runs on Linux runners only (`runs-on: ubuntu-latest`).
 2. Runs `gitstrip-scan <path> --json --no-record --fail-on <fail-on>`, with a `--skip` for each line of `skip` and `--allow-file` for the allow list, if there is one.
-3. Adds an annotation on the affected file for each finding at or above `fail-on` (up to 50), and a notice for each allowed one. Writes a table of every finding (up to 100) to the job summary, with a link to [What GitStrip checks](rules.md), the lines to add to the allow list, and what the allow list let through.
+3. Adds an annotation on the affected file for each finding at or above `fail-on` (up to 50), and a notice for each allowed one. Writes a table of every finding (up to 100) to the job summary, with each finding linked to its page on [gitstrip.github.io/rules](https://gitstrip.github.io/rules/), the lines to add to the allow list, and what the allow list let through.
 4. Fails the step if there was a finding at or above `fail-on`, or if the scan could not run.
 
 Every string in the report comes from the repository being scanned, so the action escapes it before writing annotations or the summary: a crafted file name cannot inject a workflow command or Markdown. The scripts are in [`ci/`](../ci/) and the action itself in [`action.yml`](../action.yml).
