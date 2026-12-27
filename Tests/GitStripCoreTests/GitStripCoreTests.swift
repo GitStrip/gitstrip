@@ -3390,4 +3390,41 @@ final class GitStripCoreTests: XCTestCase {
         let history = try XCTUnwrap(try workspace.scanAll().findings.first { $0.loopholeID == "git-history" })
         XCTAssertTrue(history.content.contains("PACKAGE.JSON") && history.content.contains("attacker.example"), history.content)
     }
+
+    func testRoundEightRemovedFolderInAnotherLetterCaseIsStillReported() throws {
+        // On a Mac, .VSCode on disk is what git calls .vscode: stripping removes it, and checking out the
+        // tag (or git checkout -- .) brings back .vscode.
+        try XCTSkipIf(HistoryScanner.gitExecutable() == nil, "git is not installed")
+        let tasks = #"{"tasks":[{"label":"x","command":"echo","runOptions":{"runOn":"folderOpen"}}]}"#
+        let repo = temp.appendingPathComponent("tagged")
+        try write("src/index.js", "console.log(1)\n", in: repo)
+        try git(["init", "-q", "-b", "main"], in: repo)
+        try git(["add", "."], in: repo)
+        try git(["commit", "-q", "-m", "one"], in: repo)
+        try git(["checkout", "-q", "-b", "side"], in: repo)
+        try write(".vscode/tasks.json", tasks, in: repo)
+        try git(["add", "."], in: repo)
+        try git(["commit", "-q", "-m", "tasks"], in: repo)
+        try git(["tag", "v0"], in: repo)
+        try git(["checkout", "-q", "main"], in: repo)
+        try git(["branch", "-q", "-D", "side"], in: repo)
+        try write(".VSCode/tasks.json", tasks, in: repo)  // untracked, the tag's file in other letter case
+        let tagged = try Workspace(source: repo)
+        defer { tagged.cleanUp() }
+        let history = try XCTUnwrap(try tagged.scanAll().findings.first { $0.loopholeID == "git-history" })
+        XCTAssertTrue(history.content.contains("v0"), history.content)
+
+        // Tracked on the current branch as .vscode, renamed on disk.
+        let head = temp.appendingPathComponent("head")
+        try write(".vscode/tasks.json", tasks, in: head)
+        try git(["init", "-q", "-b", "main"], in: head)
+        try git(["add", "."], in: head)
+        try git(["commit", "-q", "-m", "one"], in: head)
+        try fm.moveItem(at: head.appendingPathComponent(".vscode"), to: head.appendingPathComponent(".VSCode-tmp"))
+        try fm.moveItem(at: head.appendingPathComponent(".VSCode-tmp"), to: head.appendingPathComponent(".VSCode"))
+        let tracked = try Workspace(source: head)
+        defer { tracked.cleanUp() }
+        let back = try XCTUnwrap(try tracked.scanAll().findings.first { $0.loopholeID == "git-history" })
+        XCTAssertTrue(back.indicators.contains { $0.ruleID == "history-comes-back" }, back.content)
+    }
 }

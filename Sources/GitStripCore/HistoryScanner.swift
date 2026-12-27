@@ -375,10 +375,12 @@ public enum HistoryScanner {
             let worktreeRoot = knownRoot ?? "\u{0}"
             var comesBack: [String] = []
             var removedInRepo: Set<String> = []
+            // Compared in any letter case: on a Mac, .VSCode on disk is the .vscode git writes back.
             for path in removed {
                 guard let inRepo = Session.path(path, under: worktreeRoot) else { continue }
-                removedInRepo.insert(inRepo)
-                let inIndex = staged.contains { $0.path == inRepo || $0.path.hasPrefix(inRepo + "/") }
+                let lower = inRepo.lowercased()
+                removedInRepo.insert(lower)
+                let inIndex = staged.contains { $0.path.lowercased() == lower || $0.path.lowercased().hasPrefix(lower + "/") }
                 let inHead = try headTree.map { try treeHasPath($0, inRepo) } ?? false
                 if inIndex || inHead { comesBack.append(inRepo) }
             }
@@ -435,7 +437,7 @@ public enum HistoryScanner {
             // GitStrip removes is still reported when another branch or tag holds it, since checking
             // that out brings it back (the current commit and staging area are covered just above).
             func removedHere(_ item: Item) -> Bool {
-                let trimmed = item.path.hasSuffix("/") ? String(item.path.dropLast()) : item.path
+                let trimmed = (item.path.hasSuffix("/") ? String(item.path.dropLast()) : item.path).lowercased()
                 return removedInRepo.contains { $0 == trimmed || $0.hasPrefix(trimmed + "/") || trimmed.hasPrefix($0 + "/") }
             }
             let elsewhere = try order.filter { item in
@@ -685,11 +687,12 @@ public enum HistoryScanner {
             return hasher.finalize().map { String(format: "%02x", $0) }.joined()
         }
 
+        /// Whether a tree holds a path, in any letter case (on a Mac, git writes .vscode where .VSCode was).
         func treeHasPath(_ tree: String, _ path: String) throws -> Bool {
             var current = tree
-            let parts = path.split(separator: "/").map(String.init)
+            let parts = path.split(separator: "/").map { $0.lowercased() }
             for (index, part) in parts.enumerated() {
-                guard let entry = try entries(of: current).first(where: { $0.name == part }) else { return false }
+                guard let entry = try entries(of: current).first(where: { $0.name.lowercased() == part }) else { return false }
                 if index == parts.count - 1 { return true }
                 guard entry.mode == "40000" else { return false }
                 current = entry.oid
