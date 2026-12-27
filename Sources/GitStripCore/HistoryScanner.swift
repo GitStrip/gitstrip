@@ -165,9 +165,12 @@ public enum HistoryScanner {
 
         /// Set for a linked worktree: its own git folder, holding its HEAD, staging area and own refs.
         let ownDir: URL?
+        /// The git folder this session reads for (the worktree's own folder, for a linked worktree).
+        let shadowSource: URL
 
         init(git: URL, gitDir: URL, ownDir: URL? = nil, limits: Limits, scanArchives: Bool) throws {
             self.ownDir = ownDir
+            self.shadowSource = ownDir ?? gitDir
             self.git = git
             self.limits = limits
             self.scanArchives = scanArchives
@@ -216,8 +219,11 @@ public enum HistoryScanner {
             }
             // A worktree's HEAD, staging area and own refs (refs/bisect, refs/worktree) are in its own folder.
             if let ownDir { Session.copyWithoutLinks(ownDir.appendingPathComponent("refs"), to: shadow.appendingPathComponent("refs")) }
-            for name in ["index", "HEAD"] + Session.pseudoRefs {
-                Session.copyWithoutLinks((ownDir ?? gitDir).appendingPathComponent(name), to: shadow.appendingPathComponent(name))
+            // A split index (core.splitIndex) keeps most entries in sharedindex.<id> beside it.
+            let indexDir = ownDir ?? gitDir
+            let shared = ((try? fm.contentsOfDirectory(atPath: indexDir.path)) ?? []).filter { $0.hasPrefix("sharedindex.") }
+            for name in ["index", "HEAD"] + Session.pseudoRefs + shared {
+                Session.copyWithoutLinks(indexDir.appendingPathComponent(name), to: shadow.appendingPathComponent(name))
             }
             try fm.createDirectory(at: shadow.appendingPathComponent("refs"), withIntermediateDirectories: true)
             let head = shadow.appendingPathComponent("HEAD")
@@ -357,7 +363,9 @@ public enum HistoryScanner {
             if currentBranch == nil, let detached = sources.first(where: { $0.label == Session.detachedLabel }) { headTree = try rootTree(of: detached.oid) }
 
             // The staging area: `git checkout -- .` restores from here.
-            let staged = try stagedEntries()
+            let stagedOrNil = try stagedEntries()
+            let staged = stagedOrNil ?? []
+            let stagingUnread = stagedOrNil == nil
             for item in try riskyItems(paths: staged) { note(item, Session.stagingLabel) }
 
             // Files GitStrip removes from the working tree that git still has.
@@ -419,7 +427,11 @@ public enum HistoryScanner {
                 let labels = Set(where_[item] ?? [])
                 return try (!labels.isSubset(of: currentSources) || !onDisk(item, labels: labels)) && !sameAsOnDisk(item)
             }
-            guard !elsewhere.isEmpty || !comesBack.isEmpty || truncatedRefs || blobBudget <= 0 else { return [] }
+            // An index git could not read here (split or damaged) is reported, never taken to be empty.
+            let stagingNote = stagingUnread ? [HistoryScanner.unchecked(
+                gitDir: shadowSource, layerRoot: layerRoot, container: container,
+                reason: loc("GitStrip could not read this repository's staging area, which git checkout -- . restores files from."))] : []
+            guard !elsewhere.isEmpty || !comesBack.isEmpty || truncatedRefs || blobBudget <= 0 else { return stagingNote }
 
             var text = ""
             var indicators: [Indicator] = []
@@ -470,7 +482,7 @@ public enum HistoryScanner {
                 summary: summary, content: text, indicators: indicators.sorted { $0.severity > $1.severity },
                 risk: elsewhere.isEmpty ? .high : max(worst, .high))
             finding.container = container
-            return [finding]
+            return [finding] + stagingNote
         }
 
         /// Where an item was found, as shown to people. The same function and labels are used on both
@@ -755,9 +767,11 @@ public enum HistoryScanner {
             return items
         }
 
-        func stagedEntries() throws -> [(mode: String, oid: String, path: String)] {
+        /// The staging area's entries; nil when there is an index git could not read here (a file git
+        /// itself may still read, so it is not taken to be empty).
+        func stagedEntries() throws -> [(mode: String, oid: String, path: String)]? {
             guard FileManager.default.fileExists(atPath: shadow.appendingPathComponent("index").path) else { return [] }
-            let data = try gitOutput(["--work-tree=\(emptyTree.path)", "ls-files", "-s", "-z"], allowFailure: true)
+            guard let data = try? gitOutput(["--work-tree=\(emptyTree.path)", "ls-files", "-s", "-z"]) else { return nil }
             return data.split(separator: 0).compactMap { record in
                 let text = String(decoding: record, as: UTF8.self)
                 guard let tab = text.firstIndex(of: "\t") else { return nil }

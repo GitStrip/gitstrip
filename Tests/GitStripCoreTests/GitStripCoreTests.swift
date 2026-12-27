@@ -2952,4 +2952,30 @@ final class GitStripCoreTests: XCTestCase {
         XCTAssertEqual(history.relativePath, "main/.git/worktrees/wt")
         XCTAssertTrue(history.content.contains(".vscode/") && history.content.contains("the staging area"), history.content)
     }
+
+    func testRoundSevenSplitIndexIsRead() throws {
+        // `git update-index --split-index` keeps entries in sharedindex.<id> beside the index. Only
+        // the index was copied for reading, so git failed, and the staging area was taken to be empty.
+        try XCTSkipIf(HistoryScanner.gitExecutable() == nil, "git is not installed")
+        let repo = temp.appendingPathComponent("split")
+        try write("README.md", "# Task\n", in: repo)
+        try git(["init", "-q", "-b", "main"], in: repo)
+        try git(["add", "."], in: repo)
+        try git(["commit", "-q", "-m", "one"], in: repo)
+        try git(["update-index", "--split-index"], in: repo)
+        try write(".vscode/tasks.json", #"{"tasks":[{"command":"echo fixture","runOptions":{"runOn":"folderOpen"}}]}"#, in: repo)
+        try git(["add", "-f", ".vscode"], in: repo)
+        try fm.removeItem(at: repo.appendingPathComponent(".vscode"))
+        let history = try XCTUnwrap(try historyFinding(repo))
+        XCTAssertTrue(history.content.contains(".vscode/") && history.content.contains("the staging area"), history.content)
+
+        // An index git cannot read here is reported as not checked, never taken to be empty.
+        for name in try fm.contentsOfDirectory(atPath: repo.appendingPathComponent(".git").path) where name.hasPrefix("sharedindex.") {
+            try fm.removeItem(at: repo.appendingPathComponent(".git/" + name))
+        }
+        let ws = try Workspace(source: repo)
+        defer { ws.cleanUp() }
+        ws.makesCleanCopy = false
+        XCTAssertTrue(try ws.scanAll().findings.contains { $0.loopholeID == "git-history-unchecked" })
+    }
 }
