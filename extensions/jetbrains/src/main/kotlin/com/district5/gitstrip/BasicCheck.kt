@@ -159,7 +159,7 @@ class BasicCheck(private val root: Path, private val limits: Limits = Limits()) 
                         indicators = listOf(Indicator("toolchain-source", "Downloads Python from another address", "critical", lines)), excerpt = text)
                 }
                 "config" -> if (file.parent?.fileName?.toString() == ".bundle") readText(file)?.let { text ->
-                    val lines = text.lineSequence().mapIndexedNotNull { i, l -> if (Regex("""^\s*["']?BUNDLE_MIRROR__""", RegexOption.IGNORE_CASE).containsMatchIn(l)) i + 1 else null }.toList()
+                    val lines = text.lineSequence().mapIndexedNotNull { i, l -> if (Regex("""^\s*["']?BUNDLE_MIRROR(__|\.)""", RegexOption.IGNORE_CASE).containsMatchIn(l)) i + 1 else null }.toList()
                     if (lines.isNotEmpty()) add("package-manager-config", "Package manager settings (.yarnrc.yml, .npmrc, .pnpmfile.cjs, .bundle/config)", "toolConfig", Risk.HIGH, "remove", rel, ".bundle/config",
                         "bundle install, or the IDE's Ruby support installing gems",
                         "This Bundler setting fetches the project's gems from another server, while the Gemfile and Gemfile.lock still name rubygems.org.",

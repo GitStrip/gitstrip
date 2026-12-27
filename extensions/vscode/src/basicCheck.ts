@@ -790,7 +790,7 @@ function checkDir(ctx: Context, dir: string, depth: number): string[] {
                 'uv run or uv sync, or VS Code running uv', 'When uv needs a Python it has not installed, it downloads it from the list named here, which can point anywhere, instead of uv’s own checked list.', text);
         } else if (name === 'config' && path.basename(dir) === '.bundle') {
             const text = ctx.read(full) ?? '';
-            const lines = lineOf(text, /^\s*["']?BUNDLE_MIRROR__/i);
+            const lines = lineOf(text, /^\s*["']?BUNDLE_MIRROR(__|\.)/i); // Bundler reads "." in a key as "__"
             if (lines.length > 0) {
                 ctx.add({
                     rule: 'package-manager-config', title: 'Package manager settings (.yarnrc.yml, .npmrc, .pnpmfile.cjs, .bundle/config)', kind: 'toolConfig', risk: 'high', action: 'remove',

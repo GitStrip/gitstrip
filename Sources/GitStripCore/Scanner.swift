@@ -1228,10 +1228,11 @@ public final class Scanner {
     }
 
     /// The lines of a .bundle/config that send gem downloads to a mirror (mirror.https://rubygems.org/
-    /// is written BUNDLE_MIRROR__HTTPS://RUBYGEMS__ORG/). Also used for the copies on other branches.
+    /// is written BUNDLE_MIRROR__HTTPS://RUBYGEMS__ORG/, and Bundler turns any "." in a key into "__", so
+    /// BUNDLE_MIRROR.ALL is the same). Also used for the copies on other branches.
     static func bundlerConfigRiskyLines(_ text: String) -> [Int] {
         text.components(separatedBy: "\n").enumerated()
-            .filter { $0.element.range(of: #"^\s*["']?BUNDLE_MIRROR__"#, options: [.regularExpression, .caseInsensitive]) != nil }
+            .filter { $0.element.range(of: #"^\s*["']?BUNDLE_MIRROR(__|\.)"#, options: [.regularExpression, .caseInsensitive]) != nil }
             .map { $0.offset + 1 }
     }
 
