@@ -11170,6 +11170,70 @@
         }
       }
     },
+    "A Java agent (often a .jar in the project) runs inside the Gradle or Kotlin daemon, which IntelliJ and Android Studio start when they import the project, before any build script you can read.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Java-Agent (oft eine .jar im Projekt) läuft im Gradle- oder Kotlin-Daemon, den IntelliJ und Android Studio beim Importieren des Projekts starten – noch vor jedem Build-Skript, das du lesen kannst."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un agente Java (a menudo un .jar dentro del proyecto) se ejecuta dentro del daemon de Gradle o de Kotlin, que IntelliJ y Android Studio inician al importar el proyecto, antes de cualquier script de compilación que puedas leer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un agent Java (souvent un .jar dans le projet) s’exécute dans le daemon Gradle ou Kotlin, qu’IntelliJ et Android Studio démarrent quand ils importent le projet, avant tout script de compilation que vous pouvez lire."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एक Java agent (अक्सर प्रोजेक्ट में मौजूद कोई .jar) Gradle या Kotlin daemon के अंदर चलता है, जिसे IntelliJ और Android Studio प्रोजेक्ट import करते समय शुरू करते हैं — किसी भी ऐसी build script से पहले जिसे आप पढ़ सकें।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un agente Java (spesso un .jar nel progetto) viene eseguito dentro il daemon di Gradle o di Kotlin, che IntelliJ e Android Studio avviano quando importano il progetto, prima di qualsiasi script di build che puoi leggere."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Java エージェント（多くはプロジェクト内の .jar）は Gradle や Kotlin のデーモン内で実行されます。このデーモンは IntelliJ や Android Studio がプロジェクトをインポートするときに起動するため、読めるビルドスクリプトよりも先に実行されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Java 에이전트(대개 프로젝트 안의 .jar)는 Gradle 또는 Kotlin 데몬 안에서 실행되며, 이 데몬은 IntelliJ와 Android Studio가 프로젝트를 가져올 때 시작하므로 읽어 볼 수 있는 어떤 빌드 스크립트보다도 먼저 실행됩니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um agente Java (muitas vezes um .jar no projeto) é executado dentro do daemon do Gradle ou do Kotlin, que o IntelliJ e o Android Studio iniciam quando importam o projeto, antes de qualquer script de build que você possa ler."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Java-агент (часто .jar у проєкті) працює всередині демона Gradle або Kotlin, який IntelliJ і Android Studio запускають під час імпорту проєкту, — ще до будь-якого скрипту збирання, який ви можете прочитати."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Java agent（通常是项目中的 .jar）在 Gradle 或 Kotlin 守护进程内运行，而 IntelliJ 和 Android Studio 在导入项目时就会启动该守护进程，早于任何你能读到的构建脚本。"
+          }
+        }
+      }
+    },
     "A PDF of everything GitStrip found and everything you told it. Code is printed as text and web addresses are defanged.": {
       "localizations": {
         "de": {
@@ -13999,6 +14063,7 @@
       }
     },
     "Addresses that are not the public npm registry or PyPI are listed, with their lines. Not changed, because the file is part of the project; delete the lock file before installing if you have not checked them.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -14058,6 +14123,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "列出了不是公共 npm 软件源或 PyPI 的地址及其所在行。未更改，因为该文件是项目的一部分；如果你尚未检查这些地址，请在安装前删除锁文件。"
+          }
+        }
+      }
+    },
+    "Addresses that are not the public npm registry, PyPI or nuget.org are listed, with their lines. Not changed, because the file is part of the project; delete the lock file before installing if you have not checked them.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adressen, die nicht die öffentliche npm-Registry, PyPI oder nuget.org sind, werden mit ihren Zeilen aufgelistet. Nicht geändert, weil die Datei zum Projekt gehört; lösche die Lock-Datei vor der Installation, wenn du sie nicht geprüft hast."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se muestran las direcciones que no son el registro público de npm, PyPI ni nuget.org, con sus líneas. Sin cambios, porque el archivo forma parte del proyecto; si no las has comprobado, elimina el archivo de bloqueo antes de instalar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les adresses qui ne sont ni le registre public npm, ni PyPI, ni nuget.org sont listées, avec leurs lignes. Non modifié, car le fichier fait partie du projet ; si vous ne les avez pas vérifiées, supprimez le fichier de verrouillage avant d’installer."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जो पते सार्वजनिक npm registry, PyPI या nuget.org नहीं हैं, उन्हें उनकी लाइनों के साथ दिखाया गया है। बदला नहीं गया, क्योंकि फ़ाइल प्रोजेक्ट का हिस्सा है; अगर आपने इन्हें नहीं जाँचा है, तो इंस्टॉल करने से पहले lock फ़ाइल डिलीट कर दें।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli indirizzi che non sono il registro pubblico di npm, PyPI o nuget.org sono elencati, con le relative righe. Non modificato, perché il file fa parte del progetto; se non li hai controllati, elimina il file di lock prima di installare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "公開 npm レジストリ、PyPI、nuget.org ではないアドレスを、その行とともに一覧表示しています。このファイルはプロジェクトの一部なので変更していません。アドレスを確認していない場合は、インストールする前にロックファイルを削除してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "공개 npm 레지스트리, PyPI, nuget.org가 아닌 주소를 해당 줄과 함께 나열합니다. 이 파일은 프로젝트의 일부이므로 변경하지 않습니다. 주소를 확인하지 않았다면 설치하기 전에 잠금 파일을 삭제하십시오."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os endereços que não são o registro público do npm, o PyPI nem o nuget.org são listados, com suas linhas. Não alterado, porque o arquivo faz parte do projeto; se você não os verificou, apague o arquivo de lock antes de instalar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Адреси, які не є публічним реєстром npm, PyPI чи nuget.org, перелічено разом із їхніми рядками. Не змінено, бо файл — частина проєкту; якщо ви їх не перевірили, видаліть lock-файл перед установленням."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列出了不是公共 npm 软件源、PyPI 或 nuget.org 的地址及其所在行。未更改，因为该文件是项目的一部分；如果你尚未检查这些地址，请在安装前删除锁文件。"
           }
         }
       }
@@ -22595,7 +22724,72 @@
         }
       }
     },
+    "Claude Code, Cursor, Windsurf, Continue, Gemini, Codex and GitHub Copilot settings can define hooks and MCP servers that run commands (Copilot's are in .github/hooks), OpenHands runs .openhands/setup.sh whenever it starts work on the project, Amp, Mistral Vibe and Tabnine read MCP servers from .amp, .vibe and .tabnine, and instruction files, workflows and skills (.github/instructions, .github/skills, .agents, and Antigravity's .agent) can carry prompt injection or commands the assistant runs without asking.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen von Claude Code, Cursor, Windsurf, Continue, Gemini, Codex und GitHub Copilot können Hooks und MCP-Server definieren, die Befehle ausführen (die von Copilot liegen in .github/hooks), OpenHands führt .openhands/setup.sh aus, sobald es mit der Arbeit am Projekt beginnt, Amp, Mistral Vibe und Tabnine lesen MCP-Server aus .amp, .vibe und .tabnine, und Anweisungsdateien, Workflows und Skills (.github/instructions, .github/skills, .agents und .agent von Antigravity) können Prompt-Injection oder Befehle enthalten, die der Assistent ohne Rückfrage ausführt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los ajustes de Claude Code, Cursor, Windsurf, Continue, Gemini, Codex y GitHub Copilot pueden definir hooks y servidores MCP que ejecutan comandos (los de Copilot están en .github/hooks), OpenHands ejecuta .openhands/setup.sh cada vez que empieza a trabajar en el proyecto, Amp, Mistral Vibe y Tabnine leen servidores MCP de .amp, .vibe y .tabnine, y los archivos de instrucciones, los workflows y las skills (.github/instructions, .github/skills, .agents y el .agent de Antigravity) pueden llevar inyección de prompts o comandos que el asistente ejecuta sin preguntar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les réglages de Claude Code, Cursor, Windsurf, Continue, Gemini, Codex et GitHub Copilot peuvent définir des hooks et des serveurs MCP qui exécutent des commandes (ceux de Copilot sont dans .github/hooks), OpenHands exécute .openhands/setup.sh chaque fois qu’il commence à travailler sur le projet, Amp, Mistral Vibe et Tabnine lisent des serveurs MCP dans .amp, .vibe et .tabnine, et les fichiers d’instructions, les workflows et les skills (.github/instructions, .github/skills, .agents et le .agent d’Antigravity) peuvent contenir de l’injection de prompt ou des commandes que l’assistant exécute sans demander."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code, Cursor, Windsurf, Continue, Gemini, Codex और GitHub Copilot की सेटिंग्ज़ ऐसे hooks और MCP servers परिभाषित कर सकती हैं जो कमांड चलाते हैं (Copilot के hooks .github/hooks में होते हैं), OpenHands प्रोजेक्ट पर काम शुरू करते ही .openhands/setup.sh चलाता है, Amp, Mistral Vibe और Tabnine .amp, .vibe और .tabnine से MCP servers पढ़ते हैं, और instruction फ़ाइलों, workflows और skills (.github/instructions, .github/skills, .agents, और Antigravity का .agent) में prompt injection या ऐसी कमांड हो सकती हैं जिन्हें assistant बिना पूछे चलाता है।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le impostazioni di Claude Code, Cursor, Windsurf, Continue, Gemini, Codex e GitHub Copilot possono definire hook e server MCP che eseguono comandi (quelli di Copilot sono in .github/hooks), OpenHands esegue .openhands/setup.sh ogni volta che inizia a lavorare sul progetto, Amp, Mistral Vibe e Tabnine leggono server MCP da .amp, .vibe e .tabnine, e i file di istruzioni, i workflow e le skill (.github/instructions, .github/skills, .agents e .agent di Antigravity) possono contenere prompt injection o comandi che l'assistente esegue senza chiedere."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code、Cursor、Windsurf、Continue、Gemini、Codex、GitHub Copilot の設定では、コマンドを実行するフックや MCP サーバーを定義できます（Copilot のものは .github/hooks にあります）。OpenHands はプロジェクトの作業を始めるたびに .openhands/setup.sh を実行し、Amp、Mistral Vibe、Tabnine は .amp、.vibe、.tabnine から MCP サーバーを読み込みます。指示ファイル、ワークフロー、スキル（.github/instructions、.github/skills、.agents、Antigravity の .agent）には、プロンプトインジェクションや、アシスタントが確認なしに実行するコマンドが含まれていることがあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code, Cursor, Windsurf, Continue, Gemini, Codex, GitHub Copilot 설정은 명령을 실행하는 훅과 MCP 서버를 정의할 수 있고(Copilot의 훅은 .github/hooks에 있음), OpenHands는 프로젝트 작업을 시작할 때마다 .openhands/setup.sh를 실행하며, Amp, Mistral Vibe, Tabnine은 .amp, .vibe, .tabnine에서 MCP 서버를 읽고, 지침 파일, 워크플로, 스킬(.github/instructions, .github/skills, .agents, Antigravity의 .agent)에는 프롬프트 인젝션이나 어시스턴트가 묻지 않고 실행하는 명령이 들어 있을 수 있습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurações do Claude Code, Cursor, Windsurf, Continue, Gemini, Codex e GitHub Copilot podem definir hooks e servidores MCP que executam comandos (as do Copilot ficam em .github/hooks), o OpenHands executa .openhands/setup.sh sempre que começa a trabalhar no projeto, Amp, Mistral Vibe e Tabnine leem servidores MCP de .amp, .vibe e .tabnine, e arquivos de instruções, workflows e skills (.github/instructions, .github/skills, .agents e o .agent do Antigravity) podem conter injeção de prompt ou comandos que o assistente executa sem perguntar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Налаштування Claude Code, Cursor, Windsurf, Continue, Gemini, Codex і GitHub Copilot можуть визначати хуки та MCP-сервери, що виконують команди (у Copilot вони лежать у .github/hooks), OpenHands запускає .openhands/setup.sh щоразу, коли починає роботу над проєктом, Amp, Mistral Vibe і Tabnine читають MCP-сервери з .amp, .vibe і .tabnine, а файли інструкцій, робочі процеси й навички (.github/instructions, .github/skills, .agents і .agent в Antigravity) можуть містити prompt injection або команди, які асистент виконує без запиту."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code、Cursor、Windsurf、Continue、Gemini、Codex 和 GitHub Copilot 的设置可以定义运行命令的钩子和 MCP 服务器（Copilot 的位于 .github/hooks），OpenHands 每次开始处理项目时都会运行 .openhands/setup.sh，Amp、Mistral Vibe 和 Tabnine 会从 .amp、.vibe 和 .tabnine 读取 MCP 服务器，指令文件、工作流和技能（.github/instructions、.github/skills、.agents 以及 Antigravity 的 .agent）可能含有提示词注入或助手不经询问就会运行的命令。"
+          }
+        }
+      }
+    },
     "Claude Code, Cursor, Windsurf, Continue, Gemini, Codex and GitHub Copilot settings can define hooks and MCP servers that run commands (Copilot's are in .github/hooks), OpenHands runs .openhands/setup.sh whenever it starts work on the project, and instruction files and skills (.github/instructions, .github/skills, .agents) can carry prompt injection.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -27218,6 +27412,7 @@
       }
     },
     "Deleted from the cleaned copy when it names a folder or download address; the tool then uses a toolchain you installed. Plain version numbers are left alone.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -27277,6 +27472,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "当它指定文件夹或下载地址时，会从清理后的副本中删除；之后该工具会使用你安装的工具链。单纯的版本号不会改动。"
+          }
+        }
+      }
+    },
+    "Deleted from the cleaned copy when it names a folder, a download address or a Java agent; the tool then uses a toolchain you installed. Plain version numbers and memory settings are left alone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird aus der bereinigten Kopie gelöscht, wenn es einen Ordner, eine Download-Adresse oder einen Java-Agent angibt; das Tool verwendet dann eine Toolchain, die du installiert hast. Reine Versionsnummern und Speichereinstellungen bleiben unverändert."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se elimina de la copia limpia cuando indica una carpeta, una dirección de descarga o un agente Java; la herramienta usa entonces una toolchain que hayas instalado tú. Los números de versión simples y los ajustes de memoria se dejan como están."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimé de la copie nettoyée quand il désigne un dossier, une adresse de téléchargement ou un agent Java ; l’outil utilise alors une chaîne d’outils que vous avez installée. Les simples numéros de version et les réglages de mémoire ne sont pas touchés."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जब यह किसी फ़ोल्डर, डाउनलोड पते या Java agent का नाम देता है, तो साफ़ की गई कॉपी से डिलीट किया जाता है; तब टूल आपका इंस्टॉल किया हुआ toolchain इस्तेमाल करता है। सिर्फ़ version numbers और memory settings को नहीं छेड़ा जाता।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminato dalla copia ripulita quando indica una cartella, un indirizzo di download o un agente Java; lo strumento usa allora una toolchain installata da te. I semplici numeri di versione e le impostazioni di memoria non vengono toccati."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フォルダ、ダウンロード先のアドレス、Java エージェントを指定している場合は、クリーンなコピーから削除されます。ツールはその後、あなたがインストールしたツールチェーンを使います。単なるバージョン番号やメモリ設定はそのままです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "폴더, 다운로드 주소 또는 Java 에이전트를 지정하는 경우 정리된 사본에서 삭제되며, 그러면 도구는 사용자가 설치한 툴체인을 사용합니다. 단순한 버전 번호와 메모리 설정은 그대로 둡니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagado da cópia limpa quando indica uma pasta, um endereço de download ou um agente Java; a ferramenta então usa uma toolchain instalada por você. Números de versão simples e configurações de memória não são alterados."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видаляється з очищеної копії, якщо вказує папку, адресу для завантаження чи Java-агент; тоді інструмент використовує встановлений вами набір інструментів. Прості номери версій і налаштування пам’яті не чіпаються."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当它指定文件夹、下载地址或 Java agent 时，会从清理后的副本中删除；之后该工具会使用你安装的工具链。单纯的版本号和内存设置不会改动。"
           }
         }
       }
@@ -40765,6 +41024,70 @@
         }
       }
     },
+    "GitStrip could not read this repository's staging area, which git checkout -- . restores files from.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip konnte die Staging-Area dieses Repositorys nicht lesen, aus der git checkout -- . Dateien wiederherstellt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip no ha podido leer el área de preparación de este repositorio, desde la que git checkout -- . restaura los archivos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip n’a pas pu lire la zone de préparation de ce dépôt, à partir de laquelle git checkout -- . restaure les fichiers."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip इस repository का staging area नहीं पढ़ सका, जिससे git checkout -- . फ़ाइलें वापस लाता है।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip non è riuscito a leggere l'area di staging di questo repository, da cui git checkout -- . ripristina i file."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip はこのリポジトリのステージングエリアを読み取れませんでした。git checkout -- . はここからファイルを復元します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip이 이 저장소의 스테이징 영역을 읽을 수 없었습니다. git checkout -- .은 이 영역에서 파일을 복원합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O GitStrip não conseguiu ler a área de staging deste repositório, de onde git checkout -- . restaura os arquivos."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip не зміг прочитати індекс цього репозиторію, з якого git checkout -- . відновлює файли."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitStrip 无法读取此仓库的暂存区，而 git checkout -- . 会从暂存区恢复文件。"
+          }
+        }
+      }
+    },
     "GitStrip could not use its evidence key in your keychain (%@).": {
       "localizations": {
         "de": {
@@ -43085,6 +43408,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gradle 从此地址下载其守护进程使用的 Java 运行时，并用它运行构建——包括 IntelliJ 或 Android Studio 导入项目时。Gradle 自身的文件指向 %@。"
+          }
+        }
+      }
+    },
+    "Gradle runs the build with the Java in this folder of the project — including when IntelliJ or Android Studio import it, and on every ./gradlew command.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gradle führt den Build mit dem Java aus diesem Ordner des Projekts aus – auch wenn IntelliJ oder Android Studio es importieren, und bei jedem ./gradlew-Befehl."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gradle ejecuta la compilación con el Java de esta carpeta del proyecto, también cuando IntelliJ o Android Studio lo importan y con cada comando ./gradlew."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gradle lance la compilation avec le Java de ce dossier du projet — y compris quand IntelliJ ou Android Studio l’importent, et à chaque commande ./gradlew."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gradle प्रोजेक्ट के इस फ़ोल्डर में मौजूद Java से build चलाता है — तब भी जब IntelliJ या Android Studio इसे import करते हैं, और हर ./gradlew कमांड पर।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gradle esegue la build con il Java presente in questa cartella del progetto, anche quando IntelliJ o Android Studio lo importano e a ogni comando ./gradlew."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gradle は、プロジェクト内のこのフォルダにある Java を使ってビルドを実行します — IntelliJ や Android Studio がプロジェクトをインポートするときも、./gradlew コマンドのたびにも同様です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gradle은 프로젝트의 이 폴더에 있는 Java로 빌드를 실행합니다. IntelliJ나 Android Studio가 프로젝트를 가져올 때와 모든 ./gradlew 명령에서도 마찬가지입니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Gradle executa o build com o Java desta pasta do projeto — inclusive quando o IntelliJ ou o Android Studio o importam, e em todo comando ./gradlew."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gradle виконує збирання з Java з цієї папки проєкту — зокрема коли IntelliJ чи Android Studio імпортують проєкт, і з кожною командою ./gradlew."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gradle 使用项目中此文件夹里的 Java 运行构建——包括 IntelliJ 或 Android Studio 导入项目时，以及每条 ./gradlew 命令。"
           }
         }
       }
@@ -51245,6 +51632,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "列在结果界面上。"
+          }
+        }
+      }
+    },
+    "Loads a Java agent into the Gradle daemon": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lädt einen Java-Agent in den Gradle-Daemon"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga un agente Java en el daemon de Gradle"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charge un agent Java dans le daemon Gradle"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gradle daemon में Java agent लोड करता है"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carica un agente Java nel daemon di Gradle"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gradle デーモンに Java エージェントを読み込みます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gradle 데몬에 Java 에이전트를 로드합니다"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carrega um agente Java no daemon do Gradle"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завантажує Java-агент у демон Gradle"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向 Gradle 守护进程加载 Java agent"
           }
         }
       }
@@ -62137,6 +62588,7 @@
       }
     },
     "Package manager settings (.yarnrc.yml, .npmrc, .pnpmfile.cjs)": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -62196,6 +62648,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "包管理器设置（.yarnrc.yml、.npmrc、.pnpmfile.cjs）"
+          }
+        }
+      }
+    },
+    "Package manager settings (.yarnrc.yml, .npmrc, .pnpmfile.cjs, .bundle/config)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paketmanager-Einstellungen (.yarnrc.yml, .npmrc, .pnpmfile.cjs, .bundle/config)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes del gestor de paquetes (.yarnrc.yml, .npmrc, .pnpmfile.cjs, .bundle/config)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages de gestionnaires de paquets (.yarnrc.yml, .npmrc, .pnpmfile.cjs, .bundle/config)"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Package manager सेटिंग्ज़ (.yarnrc.yml, .npmrc, .pnpmfile.cjs, .bundle/config)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impostazioni dei gestori di pacchetti (.yarnrc.yml, .npmrc, .pnpmfile.cjs, .bundle/config)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パッケージマネージャの設定（.yarnrc.yml、.npmrc、.pnpmfile.cjs、.bundle/config）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "패키지 관리자 설정(.yarnrc.yml, .npmrc, .pnpmfile.cjs, .bundle/config)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurações de gerenciador de pacotes (.yarnrc.yml, .npmrc, .pnpmfile.cjs, .bundle/config)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Налаштування менеджерів пакетів (.yarnrc.yml, .npmrc, .pnpmfile.cjs, .bundle/config)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "包管理器设置（.yarnrc.yml、.npmrc、.pnpmfile.cjs、.bundle/config）"
           }
         }
       }
@@ -71418,6 +71934,70 @@
         }
       }
     },
+    "Sends gem downloads to a mirror": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leitet Gem-Downloads auf einen Mirror um"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envía las descargas de gems a un servidor espejo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoie les téléchargements de gems vers un miroir"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gem downloads को किसी mirror पर भेजता है"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indirizza i download delle gem verso un mirror"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gem のダウンロードをミラーに向けます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gem 다운로드를 미러로 보냅니다"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envia os downloads de gems para um espelho"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спрямовує завантаження gem-пакетів на дзеркало"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将 gem 下载重定向到镜像"
+          }
+        }
+      }
+    },
     "Set Up Sandbox": {
       "localizations": {
         "de": {
@@ -79102,6 +79682,70 @@
         }
       }
     },
+    "This Bundler setting fetches the project's gems from another server, while the Gemfile and Gemfile.lock still name rubygems.org. A familiar gem can come from anywhere this way, with its native extension built on install. Stripping deletes the file; Bundler then uses its usual settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Bundler-Einstellung lädt die Gems des Projekts von einem anderen Server, während Gemfile und Gemfile.lock weiterhin rubygems.org angeben. So kann ein vertrautes Gem von überall her kommen, samt nativer Erweiterung, die bei der Installation gebaut wird. Beim Entfernen wird die Datei gelöscht; Bundler verwendet dann seine üblichen Einstellungen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este ajuste de Bundler descarga las gems del proyecto desde otro servidor, mientras el Gemfile y el Gemfile.lock siguen indicando rubygems.org. Así, una gem conocida puede venir de cualquier sitio, con su extensión nativa compilada al instalar. Al limpiar se elimina el archivo; Bundler usa entonces sus ajustes habituales."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce réglage de Bundler télécharge les gems du projet depuis un autre serveur, alors que le Gemfile et le Gemfile.lock indiquent toujours rubygems.org. Une gem familière peut ainsi venir de n’importe où, avec son extension native compilée à l’installation. Le nettoyage supprime le fichier ; Bundler utilise alors ses réglages habituels."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bundler की यह सेटिंग प्रोजेक्ट के gems किसी दूसरे server से लाती है, जबकि Gemfile और Gemfile.lock में अब भी rubygems.org लिखा रहता है। इस तरह कोई जाना-पहचाना gem कहीं से भी आ सकता है, और install पर उसका native extension build होता है। हटाने पर फ़ाइल डिलीट हो जाती है; तब Bundler अपनी सामान्य सेटिंग्ज़ इस्तेमाल करता है।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa impostazione di Bundler scarica le gem del progetto da un altro server, mentre Gemfile e Gemfile.lock indicano ancora rubygems.org. In questo modo una gem familiare può arrivare da qualunque parte, con la sua estensione nativa compilata durante l'installazione. La rimozione elimina il file; Bundler usa allora le sue impostazioni abituali."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この Bundler の設定は、Gemfile と Gemfile.lock が rubygems.org を指定したまま、プロジェクトの gem を別のサーバーから取得させます。こうして見慣れた gem がどこからでも来る可能性があり、そのネイティブ拡張はインストール時にビルドされます。除去するとファイルが削除され、Bundler は通常の設定を使います。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Bundler 설정은 Gemfile과 Gemfile.lock에는 여전히 rubygems.org가 적혀 있는 상태에서 프로젝트의 gem을 다른 서버에서 가져옵니다. 이렇게 하면 익숙한 gem이 어디서든 올 수 있으며, 그 네이티브 확장은 설치 시 빌드됩니다. 제거하면 파일이 삭제되고, Bundler는 평소 설정을 사용합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta configuração do Bundler baixa as gems do projeto de outro servidor, enquanto o Gemfile e o Gemfile.lock continuam indicando rubygems.org. Assim, uma gem conhecida pode vir de qualquer lugar, com a extensão nativa compilada na instalação. A remoção apaga o arquivo; o Bundler então usa suas configurações habituais."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Це налаштування Bundler завантажує gem-пакети проєкту з іншого сервера, тоді як Gemfile і Gemfile.lock і далі вказують rubygems.org. Так знайомий gem може прийти звідки завгодно, а його нативне розширення збирається під час установлення. Очищення видаляє файл; тоді Bundler використовує свої звичайні налаштування."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 Bundler 设置会从另一台服务器获取项目的 gem，而 Gemfile 和 Gemfile.lock 仍然写着 rubygems.org。通过这种方式，一个熟悉的 gem 可能来自任何地方，其原生扩展会在安装时构建。移除时会删除该文件；之后 Bundler 会使用其常规设置。"
+          }
+        }
+      }
+    },
     "This Gradle wrapper downloads Gradle itself from %@, not from Gradle's own site. IntelliJ, Android Studio and ./gradlew fetch and run whatever is there. Stripping deletes the file, so the IDE uses a Gradle it trusts.": {
       "localizations": {
         "de": {
@@ -79807,6 +80451,7 @@
       }
     },
     "This file makes the package manager download packages from addresses that are not the public npm registry or PyPI. A familiar package name can come from anywhere this way, install scripts included. GitStrip does not change it: check each address, or delete the lock file before installing.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -79866,6 +80511,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "此文件让包管理器从不是公共 npm 软件源或 PyPI 的地址下载软件包。通过这种方式，一个熟悉的软件包名称可能来自任何地方，连同安装脚本。GitStrip 不会更改它：请检查每个地址，或在安装前删除锁文件。"
+          }
+        }
+      }
+    },
+    "This file makes the package manager download packages from addresses that are not the public npm registry, PyPI or nuget.org. A familiar package name can come from anywhere this way, install scripts included. GitStrip does not change it: check each address, or delete the lock file before installing.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Datei lässt den Paketmanager Pakete von Adressen laden, die nicht die öffentliche npm-Registry, PyPI oder nuget.org sind. So kann ein vertrauter Paketname von überall her kommen, Installationsskripte inklusive. GitStrip ändert sie nicht: Prüfe jede Adresse oder lösche die Lock-Datei vor der Installation."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este archivo hace que el gestor de paquetes descargue paquetes desde direcciones que no son el registro público de npm, PyPI ni nuget.org. Así, un nombre de paquete conocido puede venir de cualquier sitio, con scripts de instalación incluidos. GitStrip no lo modifica: comprueba cada dirección o elimina el archivo de bloqueo antes de instalar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier fait télécharger au gestionnaire de paquets des paquets depuis des adresses qui ne sont ni le registre public npm, ni PyPI, ni nuget.org. Un nom de paquet familier peut ainsi venir de n’importe où, scripts d’installation compris. GitStrip ne le modifie pas : vérifiez chaque adresse, ou supprimez le fichier de verrouillage avant d’installer."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह फ़ाइल package manager से ऐसे पतों से packages डाउनलोड करवाती है जो सार्वजनिक npm registry, PyPI या nuget.org नहीं हैं। इस तरह कोई जाना-पहचाना package नाम कहीं से भी आ सकता है, install scripts समेत। GitStrip इसे नहीं बदलता: हर पता जाँचें, या इंस्टॉल करने से पहले lock फ़ाइल डिलीट कर दें।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo file fa scaricare al gestore di pacchetti dei pacchetti da indirizzi che non sono il registro pubblico di npm, PyPI o nuget.org. In questo modo un nome di pacchetto familiare può arrivare da qualunque parte, script di installazione compresi. GitStrip non lo modifica: controlla ogni indirizzo, oppure elimina il file di lock prima di installare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このファイルは、パッケージマネージャに公開 npm レジストリ、PyPI、nuget.org ではないアドレスからパッケージをダウンロードさせます。こうして見慣れたパッケージ名が、インストールスクリプトも含めてどこからでも来る可能性があります。GitStrip はこのファイルを変更しません：各アドレスを確認するか、インストールする前にロックファイルを削除してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 파일은 패키지 관리자가 공개 npm 레지스트리, PyPI, nuget.org가 아닌 주소에서 패키지를 다운로드하게 합니다. 이렇게 하면 익숙한 패키지 이름이 설치 스크립트까지 포함해 어디서든 올 수 있습니다. GitStrip은 이 파일을 변경하지 않습니다. 각 주소를 확인하거나, 설치하기 전에 잠금 파일을 삭제하십시오."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este arquivo faz o gerenciador de pacotes baixar pacotes de endereços que não são o registro público do npm, o PyPI nem o nuget.org. Assim, um nome de pacote conhecido pode vir de qualquer lugar, com scripts de instalação e tudo. O GitStrip não o altera: verifique cada endereço, ou apague o arquivo de lock antes de instalar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей файл змушує менеджер пакетів завантажувати пакети з адрес, які не є публічним реєстром npm, PyPI чи nuget.org. Так знайома назва пакета може прийти звідки завгодно, разом зі скриптами встановлення. GitStrip не змінює його: перевірте кожну адресу або видаліть lock-файл перед установленням."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此文件让包管理器从不是公共 npm 软件源、PyPI 或 nuget.org 的地址下载软件包。通过这种方式，一个熟悉的软件包名称可能来自任何地方，连同安装脚本。GitStrip 不会更改它：请检查每个地址，或在安装前删除锁文件。"
           }
         }
       }
@@ -79994,6 +80703,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "此文件让 git 使用位于 %@ 的 git 文件夹，该位置在压缩包之外。那里的任何钩子都会运行，而 GitStrip 无法检查它们。移除时会删除此指针，因此 git 不再将该文件夹视为仓库。"
+          }
+        }
+      }
+    },
+    "This gradle.properties runs Gradle with a Java from the project, or loads a Java agent into it, so importing the project or the first ./gradlew runs code that is in no build script. Stripping deletes the file; put back the other settings in it yourself once you have read it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese gradle.properties führt Gradle mit einem Java aus dem Projekt aus oder lädt einen Java-Agent hinein, sodass der Import des Projekts oder das erste ./gradlew Code ausführt, der in keinem Build-Skript steht. Beim Entfernen wird die Datei gelöscht; trage die übrigen Einstellungen darin selbst wieder ein, nachdem du sie gelesen hast."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este gradle.properties ejecuta Gradle con un Java del proyecto, o le carga un agente Java, así que importar el proyecto o el primer ./gradlew ejecuta código que no está en ningún script de compilación. Al limpiar se elimina el archivo; vuelve a añadir tú los demás ajustes que contiene una vez que lo hayas leído."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce gradle.properties lance Gradle avec un Java du projet, ou y charge un agent Java, si bien que l’importation du projet ou le premier ./gradlew exécute du code qui ne figure dans aucun script de compilation. Le nettoyage supprime le fichier ; rétablissez vous-même les autres réglages qu’il contient après l’avoir lu."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह gradle.properties Gradle को प्रोजेक्ट के Java से चलाती है, या उसमें Java agent लोड करती है, इसलिए प्रोजेक्ट import करने पर या पहले ./gradlew पर ऐसा कोड चलता है जो किसी build script में नहीं है। हटाने पर फ़ाइल डिलीट हो जाती है; इसे पढ़ लेने के बाद इसकी बाकी सेटिंग्ज़ ख़ुद वापस डालें।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo gradle.properties esegue Gradle con un Java del progetto, o vi carica un agente Java, quindi importare il progetto o il primo ./gradlew esegue codice che non si trova in nessuno script di build. La rimozione elimina il file; reinserisci tu le altre impostazioni che contiene dopo averlo letto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この gradle.properties は、プロジェクト内の Java で Gradle を実行するか、Gradle に Java エージェントを読み込ませるため、プロジェクトのインポートや最初の ./gradlew で、どのビルドスクリプトにもないコードが実行されます。除去するとファイルが削除されます。内容を確認したうえで、その他の設定はご自身で戻してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 gradle.properties는 프로젝트의 Java로 Gradle을 실행하거나 Gradle에 Java 에이전트를 로드하므로, 프로젝트를 가져오거나 처음 ./gradlew를 실행하면 어떤 빌드 스크립트에도 없는 코드가 실행됩니다. 제거하면 파일이 삭제됩니다. 내용을 읽어 본 뒤 그 안의 다른 설정은 직접 다시 넣으세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este gradle.properties executa o Gradle com um Java do projeto, ou carrega nele um agente Java, então importar o projeto ou o primeiro ./gradlew executa código que não está em nenhum script de build. A remoção apaga o arquivo; recoloque você mesmo as outras configurações dele depois de lê-lo."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей gradle.properties запускає Gradle з Java із проєкту або завантажує в нього Java-агент, тож імпорт проєкту чи перший ./gradlew виконує код, якого немає в жодному скрипті збирання. Очищення видаляє файл; інші налаштування з нього поверніть самі, коли прочитаєте його."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 gradle.properties 会用项目中的 Java 运行 Gradle，或向其加载 Java agent，因此导入项目或第一次运行 ./gradlew 就会运行不在任何构建脚本中的代码。移除时会删除该文件；阅读之后请自行把其中的其他设置放回去。"
           }
         }
       }
@@ -84283,6 +85056,7 @@
       }
     },
     "Version files can say where a toolchain comes from, not just which version: rust-toolchain.toml with path, .tool-versions with path: (asdf and mise), global.json with sdk paths (.NET), .bazeliskrc with another download address, and gradle/gradle-daemon-jvm.properties with toolchainUrl. The editor or the first cargo, node, dotnet, bazel or Gradle command then runs that program instead of the real one.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -84342,6 +85116,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "版本文件不仅可以指定版本，还可以指定工具链的来源：带 path 的 rust-toolchain.toml、带 path: 的 .tool-versions（asdf 和 mise）、带 SDK 路径的 global.json（.NET）、带其他下载地址的 .bazeliskrc，以及带 toolchainUrl 的 gradle/gradle-daemon-jvm.properties。之后编辑器或第一条 cargo、node、dotnet、bazel 或 Gradle 命令就会运行那个程序，而不是真正的程序。"
+          }
+        }
+      }
+    },
+    "Version files can say where a toolchain comes from, not just which version: rust-toolchain.toml with path, .tool-versions with path: (asdf and mise), global.json with sdk paths (.NET), .bazeliskrc with another download address, gradle/gradle-daemon-jvm.properties with toolchainUrl, gradle.properties with org.gradle.java.home in the project or a Java agent in org.gradle.jvmargs, and uv.toml with python-downloads-json-url. The editor or the first cargo, node, dotnet, bazel, Gradle or uv command then runs that program instead of the real one, or loads the agent into it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versionsdateien können angeben, woher eine Toolchain kommt, nicht nur welche Version: rust-toolchain.toml mit path, .tool-versions mit path: (asdf und mise), global.json mit SDK-Pfaden (.NET), .bazeliskrc mit einer anderen Download-Adresse, gradle/gradle-daemon-jvm.properties mit toolchainUrl, gradle.properties mit org.gradle.java.home im Projekt oder einem Java-Agent in org.gradle.jvmargs und uv.toml mit python-downloads-json-url. Der Editor oder der erste cargo-, node-, dotnet-, bazel-, Gradle- oder uv-Befehl führt dann dieses Programm statt des echten aus oder lädt den Agent hinein."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los archivos de versión pueden indicar de dónde viene una toolchain, no solo qué versión: rust-toolchain.toml con path, .tool-versions con path: (asdf y mise), global.json con rutas de SDK (.NET), .bazeliskrc con otra dirección de descarga, gradle/gradle-daemon-jvm.properties con toolchainUrl, gradle.properties con org.gradle.java.home dentro del proyecto o un agente Java en org.gradle.jvmargs, y uv.toml con python-downloads-json-url. El editor o el primer comando cargo, node, dotnet, bazel, de Gradle o de uv ejecuta entonces ese programa en lugar del auténtico, o le carga el agente."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les fichiers de version peuvent indiquer d’où vient une chaîne d’outils, et pas seulement sa version : rust-toolchain.toml avec path, .tool-versions avec path: (asdf et mise), global.json avec des chemins de SDK (.NET), .bazeliskrc avec une autre adresse de téléchargement, gradle/gradle-daemon-jvm.properties avec toolchainUrl, gradle.properties avec org.gradle.java.home dans le projet ou un agent Java dans org.gradle.jvmargs, et uv.toml avec python-downloads-json-url. L’éditeur ou la première commande cargo, node, dotnet, bazel, Gradle ou uv exécute alors ce programme au lieu du vrai, ou y charge l’agent."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version फ़ाइलें सिर्फ़ यह नहीं बता सकतीं कि कौन-सा version चाहिए, बल्कि यह भी कि toolchain कहाँ से आता है: path के साथ rust-toolchain.toml, path: के साथ .tool-versions (asdf और mise), sdk paths के साथ global.json (.NET), किसी दूसरे डाउनलोड पते के साथ .bazeliskrc, toolchainUrl के साथ gradle/gradle-daemon-jvm.properties, प्रोजेक्ट में org.gradle.java.home या org.gradle.jvmargs में Java agent के साथ gradle.properties, और python-downloads-json-url के साथ uv.toml। तब एडिटर या पहली cargo, node, dotnet, bazel, Gradle या uv कमांड असली प्रोग्राम की जगह वह प्रोग्राम चलाती है, या उसमें agent लोड करती है।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I file di versione possono indicare da dove proviene una toolchain, non solo quale versione: rust-toolchain.toml con path, .tool-versions con path: (asdf e mise), global.json con percorsi dell'SDK (.NET), .bazeliskrc con un altro indirizzo di download, gradle/gradle-daemon-jvm.properties con toolchainUrl, gradle.properties con org.gradle.java.home nel progetto o un agente Java in org.gradle.jvmargs, e uv.toml con python-downloads-json-url. L'editor o il primo comando cargo, node, dotnet, bazel, Gradle o uv esegue allora quel programma al posto di quello vero, o vi carica l'agente."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バージョンファイルでは、どのバージョンかだけでなく、ツールチェーンの取得元も指定できます：path を含む rust-toolchain.toml、path: を含む .tool-versions（asdf と mise）、SDK のパスを含む global.json（.NET）、別のダウンロード先を含む .bazeliskrc、toolchainUrl を含む gradle/gradle-daemon-jvm.properties、プロジェクト内の org.gradle.java.home や org.gradle.jvmargs 内の Java エージェントを含む gradle.properties、python-downloads-json-url を含む uv.toml です。すると、エディタや最初の cargo、node、dotnet、bazel、Gradle、uv コマンドが、本物の代わりにそのプログラムを実行するか、そこにエージェントを読み込みます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "버전 파일은 어떤 버전인지뿐 아니라 툴체인을 어디서 가져올지도 지정할 수 있습니다: path가 있는 rust-toolchain.toml, path:가 있는 .tool-versions(asdf 및 mise), SDK 경로가 있는 global.json(.NET), 다른 다운로드 주소가 있는 .bazeliskrc, toolchainUrl이 있는 gradle/gradle-daemon-jvm.properties, 프로젝트 안의 org.gradle.java.home 또는 org.gradle.jvmargs의 Java 에이전트가 있는 gradle.properties, python-downloads-json-url이 있는 uv.toml. 그러면 편집기나 첫 cargo, node, dotnet, bazel, Gradle 또는 uv 명령이 진짜 프로그램 대신 그 프로그램을 실행하거나 그 안에 에이전트를 로드합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arquivos de versão podem dizer de onde vem uma toolchain, e não só qual versão: rust-toolchain.toml com path, .tool-versions com path: (asdf e mise), global.json com caminhos de SDK (.NET), .bazeliskrc com outro endereço de download, gradle/gradle-daemon-jvm.properties com toolchainUrl, gradle.properties com org.gradle.java.home no projeto ou um agente Java em org.gradle.jvmargs, e uv.toml com python-downloads-json-url. O editor ou o primeiro comando cargo, node, dotnet, bazel, Gradle ou uv então executa esse programa em vez do verdadeiro, ou carrega o agente nele."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файли версій можуть указувати не лише яку версію брати, а й звідки береться набір інструментів: rust-toolchain.toml із path, .tool-versions із path: (asdf і mise), global.json зі шляхами SDK (.NET), .bazeliskrc з іншою адресою для завантаження, gradle/gradle-daemon-jvm.properties із toolchainUrl, gradle.properties з org.gradle.java.home у проєкті або Java-агентом в org.gradle.jvmargs, а також uv.toml з python-downloads-json-url. Тоді редактор або перша команда cargo, node, dotnet, bazel, Gradle чи uv запускає цю програму замість справжньої або завантажує в неї агент."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "版本文件不仅可以指定版本，还可以指定工具链的来源：带 path 的 rust-toolchain.toml、带 path: 的 .tool-versions（asdf 和 mise）、带 SDK 路径的 global.json（.NET）、带其他下载地址的 .bazeliskrc、带 toolchainUrl 的 gradle/gradle-daemon-jvm.properties、在项目中设置 org.gradle.java.home 或在 org.gradle.jvmargs 中设置 Java agent 的 gradle.properties，以及带 python-downloads-json-url 的 uv.toml。之后编辑器或第一条 cargo、node、dotnet、bazel、Gradle 或 uv 命令就会运行那个程序而不是真正的程序，或向其中加载该 agent。"
           }
         }
       }
@@ -86711,6 +87549,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "启用 extensions.worktreeConfig 时，git 还会读取 config.worktree，其中可以包含 core.hooksPath 或 core.fsmonitor。"
+          }
+        }
+      }
+    },
+    "When uv needs a Python it has not installed (uv run, uv sync, or VS Code running uv), it downloads it from the list named here, which can point anywhere, instead of uv's own checked list.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn uv ein Python braucht, das es nicht installiert hat (uv run, uv sync oder VS Code, das uv ausführt), lädt es dieses aus der hier angegebenen Liste herunter, die überallhin zeigen kann, statt aus der geprüften Liste von uv selbst."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando uv necesita un Python que no ha instalado (uv run, uv sync o VS Code ejecutando uv), lo descarga de la lista indicada aquí, que puede apuntar a cualquier sitio, en lugar de la lista comprobada del propio uv."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand uv a besoin d’un Python qu’il n’a pas installé (uv run, uv sync, ou VS Code qui lance uv), il le télécharge depuis la liste indiquée ici, qui peut pointer n’importe où, au lieu de la liste vérifiée d’uv."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जब uv को ऐसे Python की ज़रूरत होती है जो उसने इंस्टॉल नहीं किया है (uv run, uv sync, या VS Code का uv चलाना), तो वह उसे uv की अपनी जाँची हुई सूची की जगह यहाँ बताई गई सूची से डाउनलोड करता है, जो कहीं की भी ओर इशारा कर सकती है।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando uv ha bisogno di un Python che non ha installato (uv run, uv sync, o VS Code che esegue uv), lo scarica dall'elenco indicato qui, che può puntare ovunque, invece che dall'elenco verificato di uv stesso."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "uv はインストールしていない Python が必要になると（uv run、uv sync、VS Code による uv の実行）、uv 自身の確認済みリストではなく、ここで指定されたリストからダウンロードします。このリストはどこでも指すことができます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "uv는 설치하지 않은 Python이 필요하면(uv run, uv sync, 또는 VS Code가 uv를 실행할 때) uv 자체의 검증된 목록 대신 여기에 지정된 목록에서 다운로드하며, 이 목록은 어디든 가리킬 수 있습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando o uv precisa de um Python que não instalou (uv run, uv sync ou o VS Code executando o uv), ele o baixa da lista indicada aqui, que pode apontar para qualquer lugar, em vez da lista verificada do próprio uv."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Коли uv потрібен Python, якого він не встановив (uv run, uv sync або VS Code, що запускає uv), він завантажує його зі списку, указаного тут, який може вказувати куди завгодно, замість власного перевіреного списку uv."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当 uv 需要一个尚未安装的 Python 时（uv run、uv sync，或 VS Code 运行 uv），它会从此处指定的列表下载，而不是从 uv 自己经过检查的列表下载；此处的列表可以指向任何地方。"
           }
         }
       }
@@ -92677,6 +93579,134 @@
         }
       }
     },
+    "bundle install, and VS Code's Ruby LSP when the folder opens, fetch every gem from this address instead of the source the Gemfile and Gemfile.lock name.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bundle install und Ruby LSP in VS Code beim Öffnen des Ordners laden jedes Gem von dieser Adresse statt von der Quelle, die Gemfile und Gemfile.lock angeben."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bundle install, y Ruby LSP de VS Code al abrir la carpeta, descargan cada gem desde esta dirección en lugar del origen que indican el Gemfile y el Gemfile.lock."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bundle install, ainsi que la Ruby LSP de VS Code à l’ouverture du dossier, téléchargent chaque gem depuis cette adresse au lieu de la source indiquée par le Gemfile et le Gemfile.lock."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bundle install, और फ़ोल्डर खुलने पर VS Code का Ruby LSP, हर gem को Gemfile और Gemfile.lock में बताए गए source की जगह इस पते से लाते हैं।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bundle install, e Ruby LSP di VS Code quando si apre la cartella, scaricano ogni gem da questo indirizzo invece che dalla fonte indicata da Gemfile e Gemfile.lock."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bundle install と、フォルダを開いたときの VS Code の Ruby LSP は、Gemfile や Gemfile.lock が指定する取得元ではなく、このアドレスからすべての gem を取得します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bundle install과 폴더가 열릴 때의 VS Code Ruby LSP는 Gemfile과 Gemfile.lock이 지정한 소스 대신 이 주소에서 모든 gem을 가져옵니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bundle install, e o Ruby LSP do VS Code quando a pasta é aberta, baixam todas as gems deste endereço em vez da origem indicada no Gemfile e no Gemfile.lock."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bundle install, а також Ruby LSP для VS Code під час відкриття папки, завантажують кожен gem із цієї адреси замість джерела, указаного в Gemfile і Gemfile.lock."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bundle install 以及文件夹打开时 VS Code 的 Ruby LSP 会从此地址获取每个 gem，而不是从 Gemfile 和 Gemfile.lock 指定的来源获取。"
+          }
+        }
+      }
+    },
+    "bundle install, or opening the folder in VS Code with Ruby LSP": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bundle install oder Öffnen des Ordners in VS Code mit Ruby LSP"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bundle install, o abrir la carpeta en VS Code con Ruby LSP"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bundle install, ou l’ouverture du dossier dans VS Code avec la Ruby LSP"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bundle install, या VS Code में Ruby LSP के साथ फ़ोल्डर खोलना"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bundle install, o apertura della cartella in VS Code con Ruby LSP"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bundle install を実行したとき、または Ruby LSP を入れた VS Code でフォルダを開いたとき"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bundle install, 또는 Ruby LSP가 있는 VS Code에서 폴더 열기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bundle install, ou abrir a pasta no VS Code com o Ruby LSP"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bundle install або відкриття папки у VS Code з Ruby LSP"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bundle install，或在 VS Code 中用 Ruby LSP 打开文件夹"
+          }
+        }
+      }
+    },
     "bzip2 data": {
       "localizations": {
         "de": {
@@ -97744,6 +98774,7 @@
       }
     },
     "installing the dependencies (npm, yarn, pnpm, bun, uv or pip)": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -97803,6 +98834,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "安装依赖项（npm、yarn、pnpm、bun、uv 或 pip）"
+          }
+        }
+      }
+    },
+    "installing the dependencies (npm, yarn, pnpm, bun, uv, pip or pipenv)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installieren der Abhängigkeiten (npm, yarn, pnpm, bun, uv, pip oder pipenv)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "instalar las dependencias (npm, yarn, pnpm, bun, uv, pip o pipenv)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "l’installation des dépendances (npm, yarn, pnpm, bun, uv, pip ou pipenv)"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dependencies इंस्टॉल करना (npm, yarn, pnpm, bun, uv, pip या pipenv)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "installazione delle dipendenze (npm, yarn, pnpm, bun, uv, pip o pipenv)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "依存関係をインストールしたとき（npm、yarn、pnpm、bun、uv、pip、pipenv）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "의존성 설치(npm, yarn, pnpm, bun, uv, pip 또는 pipenv)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "instalar as dependências (npm, yarn, pnpm, bun, uv, pip ou pipenv)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "встановлення залежностей (npm, yarn, pnpm, bun, uv, pip або pipenv)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安装依赖项（npm、yarn、pnpm、bun、uv、pip 或 pipenv）"
           }
         }
       }
@@ -100240,6 +101335,70 @@
         }
       }
     },
+    "opening the project in C# Dev Kit or Rider, or dotnet restore or build": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnen des Projekts in C# Dev Kit oder Rider oder dotnet restore bzw. build"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "abrir el proyecto en C# Dev Kit o Rider, o dotnet restore o build"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "l’ouverture du projet dans C# Dev Kit ou Rider, ou dotnet restore ou build"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C# Dev Kit या Rider में प्रोजेक्ट खोलना, या dotnet restore या build"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "apertura del progetto in C# Dev Kit o Rider, o dotnet restore o build"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C# Dev Kit や Rider でプロジェクトを開いたとき、または dotnet restore や build を実行したとき"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C# Dev Kit 또는 Rider에서 프로젝트 열기, 또는 dotnet restore나 build"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "abrir o projeto no C# Dev Kit ou no Rider, ou dotnet restore ou build"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "відкриття проєкту в C# Dev Kit чи Rider або dotnet restore чи build"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 C# Dev Kit 或 Rider 中打开项目，或运行 dotnet restore 或 build"
+          }
+        }
+      }
+    },
     "opening the project in RStudio or Positron, or starting R in the folder": {
       "localizations": {
         "de": {
@@ -100817,6 +101976,7 @@
       }
     },
     "package.json can name a dependency by a download address, and a lock file (package-lock.json, npm-shrinkwrap.json, yarn.lock, pnpm-lock.yaml, bun.lock, uv.lock) says where every package is downloaded from; requirements.txt can switch pip to another index. npm install, uv run or pip install fetches from there, so a familiar package name can be swapped for a package from anywhere, install script included, without the dependency list showing it.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -100876,6 +102036,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "package.json 可以用下载地址指定依赖项，而锁文件（package-lock.json、npm-shrinkwrap.json、yarn.lock、pnpm-lock.yaml、bun.lock、uv.lock）记录了每个软件包从哪里下载；requirements.txt 可以把 pip 切换到另一个索引。npm install、uv run 或 pip install 会从那里获取，因此一个熟悉的软件包名称可以被换成来自任何地方的软件包（连同其安装脚本），而依赖项列表不会显示出来。"
+          }
+        }
+      }
+    },
+    "package.json can name a dependency by a download address, and a lock file (package-lock.json, npm-shrinkwrap.json, yarn.lock, pnpm-lock.yaml, bun.lock, uv.lock) says where every package is downloaded from; requirements.txt, pyproject.toml, uv.toml and Pipfile can switch to another index or name a package by address, and NuGet.Config can replace nuget.org. npm install, uv run, pip install, pipenv install or a .NET restore (which C# Dev Kit and Rider run when the project opens) fetches from there, so a familiar package name can be swapped for a package from anywhere, install script included, without the dependency list showing it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package.json kann eine Abhängigkeit über eine Download-Adresse angeben, und eine Lock-Datei (package-lock.json, npm-shrinkwrap.json, yarn.lock, pnpm-lock.yaml, bun.lock, uv.lock) legt fest, woher jedes Paket geladen wird; requirements.txt, pyproject.toml, uv.toml und Pipfile können auf einen anderen Index umstellen oder ein Paket über eine Adresse angeben, und NuGet.Config kann nuget.org ersetzen. npm install, uv run, pip install, pipenv install oder ein .NET-Restore (den C# Dev Kit und Rider beim Öffnen des Projekts ausführen) laden von dort, sodass ein vertrauter Paketname gegen ein Paket von beliebiger Herkunft ausgetauscht werden kann – samt Installationsskript –, ohne dass die Abhängigkeitsliste es zeigt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package.json puede indicar una dependencia mediante una dirección de descarga, y un archivo de bloqueo (package-lock.json, npm-shrinkwrap.json, yarn.lock, pnpm-lock.yaml, bun.lock, uv.lock) dice desde dónde se descarga cada paquete; requirements.txt, pyproject.toml, uv.toml y Pipfile pueden cambiar a otro índice o indicar un paquete mediante una dirección, y NuGet.Config puede sustituir nuget.org. npm install, uv run, pip install, pipenv install o una restauración de .NET (que C# Dev Kit y Rider ejecutan al abrir el proyecto) descargan desde ahí, así que un nombre de paquete conocido puede sustituirse por un paquete de cualquier origen, con su script de instalación incluido, sin que la lista de dependencias lo muestre."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package.json peut désigner une dépendance par une adresse de téléchargement, et un fichier de verrouillage (package-lock.json, npm-shrinkwrap.json, yarn.lock, pnpm-lock.yaml, bun.lock, uv.lock) indique d’où chaque paquet est téléchargé ; requirements.txt, pyproject.toml, uv.toml et Pipfile peuvent passer à un autre index ou désigner un paquet par une adresse, et NuGet.Config peut remplacer nuget.org. npm install, uv run, pip install, pipenv install ou une restauration .NET (que C# Dev Kit et Rider lancent à l’ouverture du projet) téléchargent depuis cet endroit, si bien qu’un nom de paquet familier peut être remplacé par un paquet venu de n’importe où, script d’installation compris, sans que la liste des dépendances le montre."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package.json किसी dependency को डाउनलोड पते से बता सकता है, और lock फ़ाइल (package-lock.json, npm-shrinkwrap.json, yarn.lock, pnpm-lock.yaml, bun.lock, uv.lock) बताती है कि हर package कहाँ से डाउनलोड होगा; requirements.txt, pyproject.toml, uv.toml और Pipfile किसी दूसरे index पर भेज सकते हैं या किसी package को पते से बता सकते हैं, और NuGet.Config nuget.org की जगह कुछ और रख सकता है। npm install, uv run, pip install, pipenv install या .NET restore (जिसे C# Dev Kit और Rider प्रोजेक्ट खुलने पर चलाते हैं) वहीं से लाते हैं, इसलिए किसी जाने-पहचाने package नाम की जगह कहीं से भी आया package रखा जा सकता है, install script समेत, और dependency सूची में यह दिखता भी नहीं।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package.json può indicare una dipendenza tramite un indirizzo di download, e un file di lock (package-lock.json, npm-shrinkwrap.json, yarn.lock, pnpm-lock.yaml, bun.lock, uv.lock) dice da dove viene scaricato ogni pacchetto; requirements.txt, pyproject.toml, uv.toml e Pipfile possono passare a un altro indice o indicare un pacchetto tramite indirizzo, e NuGet.Config può sostituire nuget.org. npm install, uv run, pip install, pipenv install o un restore di .NET (che C# Dev Kit e Rider eseguono all'apertura del progetto) scaricano da lì, quindi un nome di pacchetto familiare può essere sostituito da un pacchetto proveniente da qualunque parte, script di installazione compreso, senza che l'elenco delle dipendenze lo mostri."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package.json では依存関係をダウンロード先のアドレスで指定でき、ロックファイル（package-lock.json、npm-shrinkwrap.json、yarn.lock、pnpm-lock.yaml、bun.lock、uv.lock）にはすべてのパッケージのダウンロード元が記録されます。requirements.txt、pyproject.toml、uv.toml、Pipfile は別のインデックスに切り替えたり、パッケージをアドレスで指定したりでき、NuGet.Config は nuget.org を置き換えられます。npm install、uv run、pip install、pipenv install、.NET の restore（C# Dev Kit や Rider がプロジェクトを開くときに実行）はそこから取得するため、見慣れたパッケージ名を、インストールスクリプトも含めてどこから来たかわからないパッケージにすり替えることができ、依存関係の一覧にはそれが表れません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package.json은 의존성을 다운로드 주소로 지정할 수 있고, 잠금 파일(package-lock.json, npm-shrinkwrap.json, yarn.lock, pnpm-lock.yaml, bun.lock, uv.lock)은 모든 패키지를 어디서 다운로드할지 정합니다. requirements.txt, pyproject.toml, uv.toml, Pipfile은 다른 인덱스로 전환하거나 패키지를 주소로 지정할 수 있고, NuGet.Config는 nuget.org를 대체할 수 있습니다. npm install, uv run, pip install, pipenv install 또는 .NET 복원(C# Dev Kit와 Rider가 프로젝트를 열 때 실행)은 그곳에서 가져오므로, 익숙한 패키지 이름이 설치 스크립트까지 포함해 어디서든 온 패키지로 바꿔치기될 수 있으며 의존성 목록에는 드러나지 않습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O package.json pode indicar uma dependência por um endereço de download, e um arquivo de lock (package-lock.json, npm-shrinkwrap.json, yarn.lock, pnpm-lock.yaml, bun.lock, uv.lock) diz de onde cada pacote é baixado; requirements.txt, pyproject.toml, uv.toml e Pipfile podem mudar para outro índice ou indicar um pacote por endereço, e o NuGet.Config pode substituir o nuget.org. npm install, uv run, pip install, pipenv install ou um restore do .NET (que o C# Dev Kit e o Rider executam quando o projeto é aberto) baixam de lá, então um nome de pacote conhecido pode ser trocado por um pacote de qualquer lugar, com script de instalação e tudo, sem que a lista de dependências mostre isso."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package.json може вказувати залежність адресою для завантаження, а lock-файл (package-lock.json, npm-shrinkwrap.json, yarn.lock, pnpm-lock.yaml, bun.lock, uv.lock) визначає, звідки завантажується кожен пакет; requirements.txt, pyproject.toml, uv.toml і Pipfile можуть перемкнути на інший індекс або вказати пакет адресою, а NuGet.Config може замінити nuget.org. npm install, uv run, pip install, pipenv install чи відновлення .NET (яке C# Dev Kit і Rider запускають під час відкриття проєкту) завантажують звідти, тож знайому назву пакета можна підмінити пакетом звідки завгодно, разом зі скриптом установлення, і список залежностей цього не покаже."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "package.json 可以用下载地址指定依赖项，而锁文件（package-lock.json、npm-shrinkwrap.json、yarn.lock、pnpm-lock.yaml、bun.lock、uv.lock）记录了每个软件包从哪里下载；requirements.txt、pyproject.toml、uv.toml 和 Pipfile 可以切换到另一个索引或用地址指定软件包，NuGet.Config 可以替换 nuget.org。npm install、uv run、pip install、pipenv install 或 .NET 还原（C# Dev Kit 和 Rider 会在打开项目时运行）会从那里获取，因此一个熟悉的软件包名称可以被换成来自任何地方的软件包（连同其安装脚本），而依赖项列表不会显示出来。"
           }
         }
       }
@@ -103249,6 +104473,7 @@
       }
     },
     "yarnPath runs a JavaScript file on every yarn command; .pnpmfile.cjs runs on install; .npmrc can change the shell used for scripts or the registry packages come from.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -103308,6 +104533,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "yarnPath 会在每条 yarn 命令时运行一个 JavaScript 文件；.pnpmfile.cjs 会在安装时运行；.npmrc 可以更改脚本所用的 shell 或软件包来源的软件源。"
+          }
+        }
+      }
+    },
+    "yarnPath runs a JavaScript file on every yarn command; .pnpmfile.cjs runs on install; .npmrc can change the shell used for scripts or the registry packages come from; a mirror in .bundle/config makes bundle install fetch every gem from another server while the Gemfile and Gemfile.lock still name rubygems.org.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yarnPath führt bei jedem yarn-Befehl eine JavaScript-Datei aus; .pnpmfile.cjs läuft bei der Installation; .npmrc kann die Shell für Skripte oder die Registry ändern, aus der Pakete kommen; ein Mirror in .bundle/config lässt bundle install jedes Gem von einem anderen Server laden, während Gemfile und Gemfile.lock weiterhin rubygems.org angeben."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yarnPath ejecuta un archivo JavaScript con cada comando de yarn; .pnpmfile.cjs se ejecuta al instalar; .npmrc puede cambiar la shell usada para los scripts o el registro del que vienen los paquetes; un servidor espejo en .bundle/config hace que bundle install descargue cada gem desde otro servidor mientras el Gemfile y el Gemfile.lock siguen indicando rubygems.org."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yarnPath exécute un fichier JavaScript à chaque commande yarn ; .pnpmfile.cjs s’exécute à l’installation ; .npmrc peut changer le shell utilisé pour les scripts ou le registre d’où proviennent les paquets ; un miroir dans .bundle/config fait télécharger à bundle install chaque gem depuis un autre serveur alors que le Gemfile et le Gemfile.lock indiquent toujours rubygems.org."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yarnPath हर yarn कमांड पर एक JavaScript फ़ाइल चलाता है; .pnpmfile.cjs install पर चलती है; .npmrc scripts के लिए इस्तेमाल होने वाला shell या packages का registry बदल सकती है; .bundle/config में mirror होने पर bundle install हर gem किसी दूसरे server से लाता है, जबकि Gemfile और Gemfile.lock में अब भी rubygems.org लिखा रहता है।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yarnPath esegue un file JavaScript a ogni comando yarn; .pnpmfile.cjs viene eseguito all'installazione; .npmrc può cambiare la shell usata per gli script o il registry da cui provengono i pacchetti; un mirror in .bundle/config fa scaricare a bundle install ogni gem da un altro server mentre Gemfile e Gemfile.lock indicano ancora rubygems.org."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yarnPath は yarn コマンドのたびに JavaScript ファイルを実行し、.pnpmfile.cjs はインストール時に実行され、.npmrc はスクリプトに使うシェルやパッケージの取得元レジストリを変更できます。.bundle/config のミラーは、Gemfile と Gemfile.lock が rubygems.org を指定したまま、bundle install にすべての gem を別のサーバーから取得させます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yarnPath는 모든 yarn 명령에서 JavaScript 파일을 실행하고, .pnpmfile.cjs는 설치 시 실행되며, .npmrc는 스크립트에 쓰이는 셸이나 패키지를 가져오는 레지스트리를 바꿀 수 있고, .bundle/config의 미러는 Gemfile과 Gemfile.lock에는 여전히 rubygems.org가 적혀 있는데도 bundle install이 모든 gem을 다른 서버에서 가져오게 합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yarnPath executa um arquivo JavaScript em todo comando yarn; .pnpmfile.cjs é executado na instalação; .npmrc pode mudar o shell usado para scripts ou o registro de onde vêm os pacotes; um espelho em .bundle/config faz o bundle install baixar todas as gems de outro servidor enquanto o Gemfile e o Gemfile.lock continuam indicando rubygems.org."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yarnPath запускає файл JavaScript з кожною командою yarn; .pnpmfile.cjs запускається під час установлення; .npmrc може змінити оболонку для скриптів або реєстр, з якого надходять пакети; дзеркало в .bundle/config змушує bundle install завантажувати кожен gem з іншого сервера, хоча Gemfile і Gemfile.lock і далі вказують rubygems.org."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yarnPath 会在每条 yarn 命令时运行一个 JavaScript 文件；.pnpmfile.cjs 会在安装时运行；.npmrc 可以更改脚本所用的 shell 或软件包来源的软件源；.bundle/config 中的镜像会让 bundle install 从另一台服务器获取每个 gem，而 Gemfile 和 Gemfile.lock 仍然写着 rubygems.org。"
           }
         }
       }
