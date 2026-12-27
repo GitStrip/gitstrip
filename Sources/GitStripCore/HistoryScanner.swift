@@ -598,12 +598,16 @@ public enum HistoryScanner {
             }
         }
 
-        /// The entry at a path inside a tree ("" is the tree itself), or nil.
+        /// The entry at a path inside a tree ("" is the tree itself), or nil. A crafted tree can name the
+        /// same path twice, and git checks out the later copy: such a path has no single entry (nil), so
+        /// it is never taken to be the copy on disk.
         func entry(in tree: String, at path: String) throws -> TreeEntry? {
             var found = TreeEntry(mode: "40000", name: "", oid: tree)
             for part in path.split(separator: "/").map(String.init) {
-                guard found.mode == "40000", let next = try entries(of: found.oid).first(where: { $0.name == part }) else { return nil }
-                found = next
+                guard found.mode == "40000" else { return nil }
+                let matches = try entries(of: found.oid).filter { $0.name == part }
+                guard matches.count == 1 else { return nil }
+                found = matches[0]
             }
             return found
         }
