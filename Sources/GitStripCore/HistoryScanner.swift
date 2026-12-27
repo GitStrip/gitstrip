@@ -419,10 +419,14 @@ public enum HistoryScanner {
             }
             // A package.json whose install triggers are the same as the one on disk at that path is
             // already shown by the working-tree scan; only branches that add or change them matter.
+            // The description cuts long commands short, so two that differ only after the cut are not
+            // the same: those count only if the files are identical (onDisk).
             func sameAsOnDisk(_ item: Item) -> Bool {
                 let isComposer = item.path == "composer.json" || item.path.hasSuffix("/composer.json")
                 guard rootKnown, item.path == "package.json" || item.path.hasSuffix("/package.json") || isComposer,
                       let data = try? Data(contentsOf: worktreeURL.appendingPathComponent(item.path)) else { return false }
+                let triggers = isComposer ? Scanner.composerInstallTriggers(data) : Scanner.packageInstallTriggers(data)
+                guard triggers.allSatisfy({ $0.count <= 160 }) else { return false }
                 return (isComposer ? Session.composerReason(data) : Session.packageReason(data)) == item.reason
             }
             // Reported unless every branch, tag, stash or index entry holding it has exactly what is on
