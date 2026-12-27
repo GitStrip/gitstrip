@@ -882,6 +882,15 @@ public enum HistoryScanner {
                 return Item(path: name, reason: LoopholeCatalogue.get("toolchain-source").title + " — " + found.map(\.title).joined(separator: "; "),
                             severity: found.contains { $0.severity == .critical } ? .critical : .high)
             }
+            // Linter settings that load code; plugins are only recognised by path, as the project's
+            // modules on that branch are not looked up.
+            if Scanner.isLinterConfig(lower), let object = try catFile?.read(oid, maxSize: 1024 * 1024), object.type == "blob" {
+                let found = Scanner.linterIndicators(lower, text: TextSanitiser.decode(object.data).text)
+                if !found.isEmpty {
+                    return Item(path: name, reason: LoopholeCatalogue.get("linter-plugins").title + " — " + found.map(\.title).joined(separator: "; "),
+                                severity: .high)
+                }
+            }
             let isMaven = lower == "maven-wrapper.properties" || (parent.lowercased() == ".mvn" && ["jvm.config", "maven.config"].contains(lower))
             guard name == "package.json" || name == "composer.json" || lower == "gradle-wrapper.properties" || isMaven,
                   let object = try catFile?.read(oid, maxSize: 64 * 1024 * 1024), object.type == "blob" else { return nil }

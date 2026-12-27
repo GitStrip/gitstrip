@@ -218,3 +218,31 @@ Known and left alone, for now:
 - **Other branches** are not checked for the new Python and NuGet package sources, as for lock files; the new removed files (`.agent`, `.amp`, `.vibe`, `.tabnine`, `gradle.properties`, `uv.toml`, `.bundle/config`) are.
 - **Ordinary projects** using private packages will see more warnings: a `pyproject.toml` with git sources on GitHub, GitLab or Bitbucket gets a caution (beside the one its `uv.lock` already had), and a private package index or NuGet feed is rated high. Tabnine users who commit `.tabnine` guidelines will see it removed.
 - **The basic checks in the VS Code and JetBrains extensions** do not know these rules yet.
+
+## Eighth round: new tricks
+
+Found by attacking 2.5.6 with harmless marker payloads (commands that only echo, addresses at `attacker.example`); nothing from a fixture was run. Each behaviour was checked against the tool's own documentation, and each has a regression test (under "Round eight: new tricks" in the tests). Ordinary projects (a `.pylintrc` whose `init-hook` only extends `sys.path`, `pylint_django` and `pydantic.mypy` plugins, plain flake8 settings, Flutter's `analysis_options.yaml` with `custom_lint` and pub.dev plugins, crates.io `Cargo.toml` and `Cargo.lock` files, a Laravel-style `composer.lock` downloading from GitHub with funding links, `.jvmopts` with memory settings, a plain `.bazelversion`) were scanned again for new false alarms.
+
+| Bypass | 2.5.6 | Now |
+|---|---|---|
+| Linter settings that run code. VS Code's Pylint, Mypy and Flake8 extensions run the linter, with the project's settings, as soon as a Python file is opened in a trusted folder: pylint's `init-hook` is Python code it runs first, `load-plugins` and mypy's `plugins` import a module or `.py` file from the project, and flake8 loads `[flake8:local-plugins]`. Dart's analysis server, started by the Dart and Flutter extensions when the folder opens, runs an analyzer plugin given by `path:` in `analysis_options.yaml` | Missed | New rule `linter-plugins`: `.pylintrc`, `pylintrc`, `mypy.ini`, `.flake8` and `analysis_options.yaml` removed; the same settings in `pyproject.toml`, `setup.cfg` and `tox.ini` shown, as those files hold the project's other settings. An `init-hook` that only adds folders to `sys.path`, and plugins installed as packages, are left alone. Reported on other branches too |
+| Rust crates from elsewhere: `Cargo.toml` with a `git` dependency, or a `[patch.crates-io]` entry that swaps a familiar crate for a git repository, and `Cargo.lock` sources that are not crates.io. VS Code's Rust extension fetches them when the folder opens and runs their build scripts and macros, and a project without its own `build.rs` got no editor warning at all | Missed | Listed on the `dependency-source` warning; git repositories on GitHub, GitLab or Bitbucket as a caution, any other address as high |
+| Composer packages from elsewhere: a `repositories` entry in `composer.json`, or a `dist` or `source` address in `composer.lock`. `composer install` downloads from the lock as written, and a Laravel project's `post-autoload-dump` script then loads every package's autoloaded files and service providers | Missed: only the scripts were read | Listed on the `dependency-source` warning, with only the download addresses (not funding or support links) read from the lock |
+| `.bazelversion` naming a fork (`someone/7.4.1`): Bazelisk downloads that release from `github.com/someone/bazel`, which anyone can publish, and runs it on every bazel command | Missed (round six covered `.bazeliskrc` only) | Removed (`toolchain-source`) as critical. A plain version is left alone. Reported on other branches too |
+| `.jvmopts` or `.sbtopts` loading a Java agent (`-javaagent:`, `-J-javaagent:`): the sbt launcher, and IntelliJ when it imports an sbt project, add them to the JVM that runs the build, before any build file you can read. Round seven removed the same thing in `gradle.properties` | Missed | Removed (`toolchain-source`). Memory and encoding options are left alone. Reported on other branches too |
+| Pi's `.pi` folder: once the project is trusted, Pi loads TypeScript extensions from `.pi/extensions` (they run with your permissions), as well as skills, prompts and settings | Missed | Removed (`ai-assistant`) |
+
+Tried and left alone:
+
+- **`rust-analyzer.toml`** with `check.overrideCommand` or `cargo.buildScripts.overrideCommand`: rust-analyzer's documentation calls the project file a work in progress and does not say which settings it accepts, so this was not confirmed. A Rust project's own build scripts are already shown.
+- **GitHub Copilot custom agents** (`.github/agents/*.agent.md`): GitHub's reference says agents in a repository cannot define their own MCP servers, and an agent only acts when you pick it.
+- **Eclipse external tool builders** (`.externalToolBuilders`, `ExternalToolBuilder` in `.project`): they run during builds only if set to, and Eclipse is rare in take-home tasks.
+- **TypeScript language service plugins** in `tsconfig.json`: VS Code loads them only from `node_modules` (removed) or with the workspace TypeScript version, which `.vscode` settings (removed) choose and VS Code asks about.
+- **Go cgo flags** (`#cgo CFLAGS`), which gopls passes to the C compiler: Go only accepts a safe list of flags, and gaps in it are bugs in Go itself (keep Go up to date).
+
+Known and left alone, for now:
+
+- **Packages swapped on GitHub.** A `composer.lock` or `composer.json` that takes a package from another GitHub repository is not reported, because Packagist itself points at GitHub repositories whose names often differ from the package's (`monolog/monolog` comes from `Seldaek/monolog`). The same goes for GitLab and Bitbucket.
+- **Linter plugins on other branches** are only recognised when given as a path: the branch's own modules are not looked up.
+- **Other branches** are not checked for the new Cargo and Composer package sources, as for the other lock files.
+- **The basic checks in the VS Code and JetBrains extensions** do not know these rules yet.

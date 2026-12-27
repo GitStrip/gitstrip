@@ -65,7 +65,10 @@ public struct ToolRule {
                          ".agent",
                          // Amp (.amp/settings.json), Mistral Vibe (.vibe/config.toml) and Tabnine
                          // (.tabnine/mcp_servers.json) read MCP servers, which start programs, from the project.
-                         ".amp", ".vibe", ".tabnine"],
+                         ".amp", ".vibe", ".tabnine",
+                         // Pi loads TypeScript extensions (.pi/extensions), skills, prompts and settings from
+                         // the project once it is trusted; extensions run with your permissions.
+                         ".pi"],
                  suffixes: [], isDirectory: true),
         // GitHub Copilot loads agent skills from .github/skills, as Claude Code does from .claude/skills.
         ToolRule(loophole: "ai-assistant", trigger: loc("opening the project with an AI coding assistant (hooks, MCP servers, instructions)"),

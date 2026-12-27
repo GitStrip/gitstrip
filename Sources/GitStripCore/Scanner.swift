@@ -39,6 +39,7 @@ public final class Scanner {
         var packageFiles: [URL] = []
         var composerFiles: [URL] = []
         var toolchainFiles: [URL] = []
+        var linterFiles: [URL] = []
         var lockFiles: [URL] = []
         var gitmodules: [URL] = []
         var gitLinkFiles: [URL] = []
@@ -149,6 +150,7 @@ public final class Scanner {
             if Scanner.isBundlerConfig(lower, parent: parents.last ?? "") { bundlerConfigs.append(url) }
             if Scanner.isToolchainFile(lower, parent: parents.last ?? "") { toolchainFiles.append(url) }
             if Scanner.isDependencySourceFile(lower) { lockFiles.append(url) }
+            if Scanner.isLinterConfig(lower) { linterFiles.append(url) }
             if name == ".gitmodules" { gitmodules.append(url) }
             if let rule = ToolRule.match(name: name, isDirectory: false, parents: parents) {
                 toolItems.append((url, rule))
@@ -203,6 +205,7 @@ public final class Scanner {
         for file in pnpmWorkspaces { scanPnpmWorkspace(file) }
         for file in bundlerConfigs { scanBundlerConfig(file) }
         for file in toolchainFiles { scanToolchainFile(file) }
+        for file in linterFiles { scanLinterConfig(file) }
         var sourcesChecked = 0
         var sourcesSkipped: [URL] = []
         // Files nearest the top first: thousands of filler files deep in the tree must not use up the
@@ -225,7 +228,7 @@ public final class Scanner {
         }
         if !sourcesSkipped.isEmpty { addSourcesNotChecked(sourcesSkipped) }
         for file in packageFiles { scanPackageJSON(file) }
-        for file in lockFiles + packageFiles { scanDependencySources(file) }
+        for file in lockFiles + packageFiles + composerFiles { scanDependencySources(file) }
         for file in composerFiles { scanComposerJSON(file) }
         for file in gitmodules { scanGitmodules(file) }
         scanEditorBuilds(buildFiles)
@@ -1521,11 +1524,16 @@ public final class Scanner {
 
     /// Files that pick a compiler or runtime, and can say where it comes from as well as its version.
     static func isToolchainFile(_ lowercasedName: String, parent: String) -> Bool {
-        ["rust-toolchain", "rust-toolchain.toml", ".tool-versions", "global.json", ".bazeliskrc", "gradle.properties", "uv.toml"].contains(lowercasedName)
+        ["rust-toolchain", "rust-toolchain.toml", ".tool-versions", "global.json", ".bazeliskrc", ".bazelversion", "gradle.properties", "uv.toml",
+         ".jvmopts", ".sbtopts"].contains(lowercasedName)
             || (lowercasedName == "gradle-daemon-jvm.properties" && parent.lowercased() == "gradle")
     }
 
     static let foojayToolchains = "https://api.foojay.io/"
+
+    /// JVM options (lowercased) that load code before the program starts: agents, a replaced boot class
+    /// path or system class loader, and commands run on a crash or when memory runs out.
+    static let javaAgentOptions = #"(-javaagent|-agentpath|-agentlib|-xbootclasspath|-xx:onoutofmemoryerror|-xx:onerror|-djava\.system\.class\.loader)\b"#
 
     /// The lines of a toolchain file that take the toolchain from a folder or a download address
     /// rather than the tool's usual source. Also used for the copies on other branches.
@@ -1563,6 +1571,22 @@ public final class Scanner {
             return found.isEmpty ? [] : [Indicator(ruleID: "toolchain-source", title: remote,
                 detail: loc("Bazelisk downloads Bazel from this address and runs it on every bazel command."),
                 severity: .critical, lines: found)]
+        case ".bazelversion":
+            // Bazelisk reads "<fork>/<version>" as a release of github.com/<fork>/bazel, which anyone can publish.
+            let found = matching(#"^\s*[^#\s/]+/\S+"#)
+            return found.isEmpty ? [] : [Indicator(ruleID: "toolchain-source", title: remote,
+                detail: loc("Bazelisk reads a version written as <fork>/<version> as a release of github.com/<fork>/bazel, which anyone can publish, and runs it on every bazel command."),
+                severity: .critical, lines: found)]
+        case ".jvmopts", ".sbtopts":
+            // The sbt launcher, and IntelliJ when it imports an sbt project, add these options to the JVM
+            // that runs sbt (.sbtopts passes JVM options with -J).
+            let found = lines.enumerated().filter { _, raw in
+                let line = raw.trimmingCharacters(in: .whitespaces)
+                return !line.hasPrefix("#") && line.lowercased().range(of: #"(^|\s)(-j)?"# + Scanner.javaAgentOptions, options: .regularExpression) != nil
+            }.map { $0.offset + 1 }
+            return found.isEmpty ? [] : [Indicator(ruleID: "toolchain-source", title: loc("Loads a Java agent into sbt"),
+                detail: loc("A Java agent (often a .jar in the project) runs inside sbt, which IntelliJ starts when it imports the project and every sbt command starts, before any build file you can read."),
+                severity: .high, lines: found)]
         case "gradle-daemon-jvm.properties":
             var found: [Int] = []
             for (index, raw) in lines.enumerated() {
@@ -1588,8 +1612,7 @@ public final class Scanner {
                             severity: .high, lines: [line]))
                     }
                 case "org.gradle.jvmargs", "kotlin.daemon.jvmargs":
-                    let risky = #"(^|\s)(-javaagent|-agentpath|-agentlib|-xbootclasspath|-xx:onoutofmemoryerror|-xx:onerror|-djava\.system\.class\.loader)\b"#
-                    if value.lowercased().range(of: risky, options: .regularExpression) != nil {
+                    if value.lowercased().range(of: #"(^|\s)"# + Scanner.javaAgentOptions, options: .regularExpression) != nil {
                         found.append(Indicator(ruleID: "toolchain-source", title: loc("Loads a Java agent into the Gradle daemon"),
                             detail: loc("A Java agent (often a .jar in the project) runs inside the Gradle or Kotlin daemon, which IntelliJ and Android Studio start when they import the project, before any build script you can read."),
                             severity: .high, lines: [line]))
@@ -1654,13 +1677,165 @@ public final class Scanner {
         guard !found.isEmpty else { return }
         let critical = found.contains { $0.severity == .critical }
         let isGradle = url.lastPathComponent.lowercased() == "gradle.properties"
+        let isSbt = [".jvmopts", ".sbtopts"].contains(url.lastPathComponent.lowercased())
         addSimple(kind: .toolConfig, loophole: "toolchain-source", action: .delete, url: url, name: relative(url),
                   repository: "", trigger: isGradle ? loc("importing the project in IntelliJ or Android Studio, or running ./gradlew")
-                                                    : loc("opening the project in an editor, or the first build or run command"),
+                                         : isSbt ? loc("importing the project in IntelliJ, or any sbt command")
+                                                 : loc("opening the project in an editor, or the first build or run command"),
                   summary: isGradle
                       ? loc("This gradle.properties runs Gradle with a Java from the project, or loads a Java agent into it, so importing the project or the first ./gradlew runs code that is in no build script. Stripping deletes the file; put back the other settings in it yourself once you have read it.")
+                      : isSbt ? loc("This file loads a Java agent into sbt, so importing the project or the first sbt command runs code that is in no build file. Stripping deletes the file; put back the memory settings in it yourself once you have read it.")
                       : loc("This file makes the project's compiler or runtime come from a folder or a download address of its choosing, so the editor or the first ordinary command runs that program. Stripping deletes the file; the tool then uses one you installed."),
                   content: text, risk: critical ? .critical : .high, indicators: found)
+    }
+
+    // MARK: Linter and analyser settings that load code
+
+    /// Files that belong to one linter or analyser: deleting them only loses its settings.
+    static let linterOwnFiles: Set<String> = ["pylintrc", ".pylintrc", "pylintrc.toml", ".pylintrc.toml", "mypy.ini", ".mypy.ini",
+                                              ".flake8", "analysis_options.yaml"]
+    /// Files that hold the project's other settings as well, which are shown rather than deleted.
+    static let linterSharedFiles: Set<String> = ["pyproject.toml", "setup.cfg", "tox.ini"]
+
+    static func isLinterConfig(_ lowercasedName: String) -> Bool {
+        linterOwnFiles.contains(lowercasedName) || linterSharedFiles.contains(lowercasedName)
+    }
+
+    /// pylint's init-hook only adding folders to sys.path ("import sys; sys.path.append('.')"), which is
+    /// what the option is usually for.
+    static func isPlainSysPathHook(_ value: String) -> Bool {
+        let literal = #"(?:"[^"()\\;]*"|'[^'()\\;]*')"#
+        let statements = value.components(separatedBy: CharacterSet(charactersIn: ";\n"))
+            .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        guard !statements.isEmpty else { return false }
+        return statements.allSatisfy { statement in
+            statement.range(of: #"^import\s+(sys|os)(\s*,\s*(sys|os))?$"#, options: .regularExpression) != nil
+                || statement.range(of: #"^sys\.path\.(append\(\s*"# + literal + #"\s*\)|insert\(\s*-?\d+\s*,\s*"# + literal + #"\s*\))$"#,
+                                   options: .regularExpression) != nil
+        }
+    }
+
+    /// Settings in a linter's or analyser's configuration that make it load code when it runs, which
+    /// editor extensions do as soon as a file is opened: pylint's init-hook (Python code) and plugins,
+    /// mypy plugins given as a file or a module in the project, flake8 local plugins, and Dart analyzer
+    /// plugins taken from a folder or a git repository. `localModule` says whether a module of that name
+    /// sits in the project (a .py file or a folder beside the file); other plugin names are installed
+    /// packages (pylint_django, pydantic.mypy) and are left alone. Also used for other branches.
+    static func linterIndicators(_ lowercasedName: String, text: String, localModule: (String) -> Bool = { _ in false }) -> [Indicator] {
+        let lines = text.components(separatedBy: "\n").map { $0.hasSuffix("\r") ? String($0.dropLast()) : $0 }
+        if lowercasedName == "analysis_options.yaml" {
+            // The top-level plugins: section (Dart 3.10 analyzer plugins), whose entries can name a path or git.
+            var inPlugins = false
+            var found: [Int] = []
+            for (index, line) in lines.enumerated() {
+                if let first = line.first, !first.isWhitespace, first != "#" {
+                    inPlugins = line.range(of: #"^plugins\s*:"#, options: .regularExpression) != nil
+                    if inPlugins, line.range(of: #"\b(path|git)\s*:"#, options: .regularExpression) != nil { found.append(index + 1) }
+                } else if inPlugins, line.range(of: #"^\s+(?:-\s*)?["']?(path|git)["']?\s*:"#, options: .regularExpression) != nil {
+                    found.append(index + 1)
+                }
+            }
+            return found.isEmpty ? [] : [Indicator(ruleID: "linter-plugins", title: loc("Runs a Dart analyzer plugin from a folder or repository"),
+                detail: loc("The Dart analysis server, which the Dart and Flutter extensions start when the folder opens, loads this plugin and runs its code."),
+                severity: .high, lines: found)]
+        }
+        func modules(_ value: String) -> [String] {
+            value.components(separatedBy: CharacterSet(charactersIn: ", \t\n[]\"'")).filter { !$0.isEmpty }
+        }
+        func isLocal(_ entry: String) -> Bool {
+            let module = String(entry.split(separator: ":").first ?? "")
+            if module.contains("/") || module.contains("\\") || module.lowercased().hasSuffix(".py") { return true }
+            return !module.isEmpty && localModule(String(module.split(separator: ".").first ?? ""))
+        }
+        var section = ""
+        var hook: [Int] = [], pylintPlugins: [Int] = [], mypyPlugins: [Int] = [], flake8: [Int] = []
+        var index = 0
+        while index < lines.count {
+            let line = lines[index]
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            let start = index
+            index += 1
+            if trimmed.hasPrefix("[") {
+                let header = trimmed.lastIndex(of: "]").map { String(trimmed[...$0]) } ?? trimmed
+                section = header.trimmingCharacters(in: CharacterSet(charactersIn: "[] \t")).lowercased()
+                    .replacingOccurrences(of: "\"", with: "").replacingOccurrences(of: "'", with: "")
+                if section == "flake8:local-plugins" { flake8.append(start + 1) }
+                continue
+            }
+            guard !trimmed.hasPrefix("#"), !trimmed.hasPrefix(";"),
+                  let sep = trimmed.firstIndex(where: { $0 == "=" || $0 == ":" }) else { continue }
+            let key = trimmed[..<sep].trimmingCharacters(in: CharacterSet(charactersIn: " \t\"'")).lowercased()
+                .replacingOccurrences(of: "_", with: "-")
+            var value = String(trimmed[trimmed.index(after: sep)...])
+            // INI values continue on indented lines; TOML arrays and triple-quoted strings until they close.
+            func open(_ text: String) -> Bool {
+                text.filter { $0 == "[" }.count > text.filter { $0 == "]" }.count
+                    || text.components(separatedBy: "\"\"\"").count % 2 == 0 || text.components(separatedBy: "'''").count % 2 == 0
+            }
+            while index < lines.count {
+                let next = lines[index]
+                let nextTrimmed = next.trimmingCharacters(in: .whitespaces)
+                let indented = next.first?.isWhitespace == true && !nextTrimmed.isEmpty
+                guard open(value) || indented, !(nextTrimmed.hasPrefix("[") && !open(value)) else { break }
+                value += "\n" + nextTrimmed
+                index += 1
+            }
+            if section == "flake8:local-plugins" { continue }
+            switch key {
+            case "init-hook":
+                let code = value.trimmingCharacters(in: CharacterSet(charactersIn: " \t\n\"'"))
+                if !isPlainSysPathHook(code) { hook.append(start + 1) }
+            case "load-plugins":
+                if modules(value).contains(where: isLocal) { pylintPlugins.append(start + 1) }
+            case "plugins" where section == "mypy" || section == "tool.mypy":
+                if modules(value).contains(where: isLocal) { mypyPlugins.append(start + 1) }
+            default:
+                break
+            }
+        }
+        var found: [Indicator] = []
+        if !hook.isEmpty {
+            found.append(Indicator(ruleID: "linter-plugins", title: loc("Runs Python code when pylint starts (init-hook)"),
+                detail: loc("pylint runs init-hook as Python code before it checks anything, and VS Code's Pylint extension runs pylint as soon as a Python file is opened."),
+                severity: .high, lines: hook))
+        }
+        if !pylintPlugins.isEmpty || !mypyPlugins.isEmpty {
+            found.append(Indicator(ruleID: "linter-plugins", title: loc("Loads a linter plugin from the project"),
+                detail: loc("pylint (load-plugins) and mypy (plugins) import these modules from the project and run them, and VS Code's Pylint and Mypy extensions run the checker as soon as a Python file is opened."),
+                severity: .high, lines: pylintPlugins + mypyPlugins))
+        }
+        if !flake8.isEmpty {
+            found.append(Indicator(ruleID: "linter-plugins", title: loc("Loads flake8 plugins from the project"),
+                detail: loc("flake8 imports the plugins listed under [flake8:local-plugins] from the project, and VS Code's Flake8 extension runs flake8 as soon as a Python file is opened."),
+                severity: .high, lines: flake8))
+        }
+        return found
+    }
+
+    private func scanLinterConfig(_ url: URL) {
+        let lower = url.lastPathComponent.lowercased()
+        guard !isSymlink(url) else { return }
+        let text = TextSanitiser.decode(readPrefix(url)).text
+        let dir = url.deletingLastPathComponent()
+        let found = Scanner.linterIndicators(lower, text: text) { module in
+            guard !module.isEmpty, !module.contains("/"), module != "..", module != "." else { return false }
+            return [dir, root].contains { base in
+                isRegularFile(base.appendingPathComponent(module + ".py")) || isDirectory(base.appendingPathComponent(module))
+            }
+        }
+        guard !found.isEmpty else { return }
+        let decoded = TextSanitiser.decode(Data(text.utf8))
+        let indicators = found + Heuristics.analyse(decoded.text, hiddenCharacterLines: decoded.hiddenCharacterLines)
+        let own = Scanner.linterOwnFiles.contains(lower)
+        let dart = lower == "analysis_options.yaml"
+        addSimple(kind: own ? .toolConfig : .autoRun, loophole: "linter-plugins", action: own ? .delete : .none, url: url, name: relative(url),
+                  repository: "",
+                  trigger: dart ? loc("opening the folder in VS Code or Android Studio with the Dart or Flutter extension")
+                                : loc("opening a Python file in VS Code with the Pylint, Mypy or Flake8 extension"),
+                  summary: own
+                      ? loc("This linter or analyser setting loads code from the project, and editors run the linter by themselves as soon as a file is opened in a trusted folder. Stripping deletes the file; the tool then uses its usual settings.")
+                      : loc("This linter setting loads code from the project, and editors run the linter by themselves as soon as a file is opened in a trusted folder. GitStrip does not change the file because it holds the project's other settings: read it, and open the folder in Restricted Mode until you have."),
+                  content: decoded.text, risk: Heuristics.risk(baseline: .high, indicators: indicators, isBinary: false), indicators: indicators)
     }
 
     // MARK: Where npm packages come from
@@ -1675,7 +1850,26 @@ public final class Scanner {
     /// Files that say where dependencies come from when there is no lock file to go by: Python project
     /// settings (uv, Poetry, PDM, Rye, pipenv) and NuGet's package sources, which the dotnet command and
     /// C# Dev Kit or Rider read from the project's folder and every folder above it.
-    static let dependencySettingsNames: Set<String> = ["pyproject.toml", "uv.toml", "pipfile", "nuget.config"]
+    /// Cargo.toml and Cargo.lock (git dependencies and other registries, which VS Code's Rust extension
+    /// fetches when the folder opens and whose build scripts it then runs) and composer.lock (where
+    /// composer install downloads each package from).
+    static let dependencySettingsNames: Set<String> = ["pyproject.toml", "uv.toml", "pipfile", "nuget.config",
+                                                       "cargo.toml", "cargo.lock", "composer.lock"]
+
+    /// Where Cargo's own crates come from (the crates.io index, git and sparse).
+    static let cratesIOSources: Set<String> = ["registry+https://github.com/rust-lang/crates.io-index", "sparse+https://index.crates.io/"]
+
+    /// Hosts Composer packages come from in an ordinary project: Packagist, the code hosts Packagist
+    /// points at (its zipballs and git URLs), and Drupal's and WordPress's package repositories.
+    static let composerPublicHosts: Set<String> = ["packagist.org", "repo.packagist.org", "github.com", "api.github.com",
+                                                   "codeload.github.com", "gitlab.com", "bitbucket.org",
+                                                   "packages.drupal.org", "ftp.drupal.org", "wpackagist.org", "downloads.wordpress.org"]
+
+    static func isComposerPublic(_ url: String) -> Bool {
+        guard url.lowercased().hasPrefix("https://"), let parsed = URL(string: url), parsed.user == nil,
+              let host = parsed.host?.lowercased() else { return false }
+        return composerPublicHosts.contains(host)
+    }
 
     static func isDependencySourceFile(_ lowercasedName: String) -> Bool {
         lockFileNames.contains(lowercasedName) || isRequirementsFile(lowercasedName) || dependencySettingsNames.contains(lowercasedName)
@@ -1721,6 +1915,8 @@ public final class Scanner {
             return pythonSettingsSources(lowercasedName, text: text)
         case "nuget.config":
             return nugetSources(text)
+        case "cargo.toml", "cargo.lock", "composer.json", "composer.lock":
+            return cargoAndComposerSources(lowercasedName, text: text)
         default:
             guard isRequirementsFile(lowercasedName) else { return [] }
             // pip options that change the index, links to search, and requirements given as addresses.
@@ -1786,6 +1982,70 @@ public final class Scanner {
         return found
     }
 
+    /// Cargo: git dependencies and other registries in Cargo.toml (dependencies, [patch] and [replace]
+    /// included), and sources in Cargo.lock that are not crates.io. Composer: repositories in
+    /// composer.json and each package's download and git address in composer.lock, when they are not
+    /// Packagist or the code hosts it points at. Git addresses are written git+… so that repositories
+    /// on GitHub, GitLab and Bitbucket count as code-host repositories.
+    static func cargoAndComposerSources(_ lowercasedName: String, text: String) -> [(line: Int, url: String)] {
+        let lines = text.components(separatedBy: "\n")
+        var found: [(Int, String)] = []
+        switch lowercasedName {
+        case "cargo.toml":
+            let regex = try! NSRegularExpression(pattern: #"(?:^|[\s{,])(git|registry-index)\s*=\s*["']([^"']+)["']"#)
+            // A [patch."https://…"] or [patch.'…'] table replaces crates from that address.
+            let patch = try! NSRegularExpression(pattern: #"^\s*\[\s*patch\s*\.\s*["']([^"']+)["']"#)
+            for (index, line) in lines.enumerated() where !line.trimmingCharacters(in: .whitespaces).hasPrefix("#") {
+                let range = NSRange(line.startIndex..., in: line)
+                for match in regex.matches(in: line, range: range) {
+                    guard let key = Range(match.range(at: 1), in: line), let value = Range(match.range(at: 2), in: line) else { continue }
+                    let url = String(line[value])
+                    guard url.contains("://") else { continue }
+                    found.append((index + 1, line[key] == "git" && !url.lowercased().hasPrefix("git+") ? "git+" + url : url))
+                }
+                if let match = patch.firstMatch(in: line, range: range), let value = Range(match.range(at: 1), in: line),
+                   line[value].lowercased() != "crates-io" {
+                    found.append((index + 1, String(line[value])))
+                }
+            }
+        case "cargo.lock":
+            for (index, line) in lines.enumerated() {
+                guard let range = line.range(of: #"^\s*source\s*=\s*"([^"]+)""#, options: .regularExpression) else { continue }
+                let value = line[range].split(separator: "\"").dropFirst().first.map(String.init) ?? ""
+                if !cratesIOSources.contains(value) { found.append((index + 1, value)) }
+            }
+        case "composer.json", "composer.lock":
+            guard let object = PackageJSON.object(Data(text.utf8)) else { return [] }
+            var urls: [String] = []
+            func collect(_ value: Any?) {
+                if let dict = value as? [String: Any] {
+                    if let url = dict["url"] as? String { urls.append(url) }
+                    for (key, inner) in dict where key != "url" { collect(inner) }
+                } else if let array = value as? [Any] {
+                    array.forEach(collect)
+                }
+            }
+            if lowercasedName == "composer.json" {
+                collect(object["repositories"])
+            } else {
+                // Only where each package is downloaded from: the lock also lists funding and support links.
+                for key in ["packages", "packages-dev"] {
+                    for package in object[key] as? [[String: Any]] ?? [] {
+                        for part in ["dist", "source"] { if let url = (package[part] as? [String: Any])?["url"] as? String { urls.append(url) } }
+                    }
+                }
+            }
+            for url in Array(Set(urls)).sorted() where url.contains("://") && !isComposerPublic(url) {
+                let escaped = url.replacingOccurrences(of: "/", with: "\\/")
+                let line = lines.firstIndex { $0.contains("\"" + url + "\"") || $0.contains("\"" + escaped + "\"") }.map { $0 + 1 } ?? 1
+                found.append((line, url))
+            }
+        default:
+            break
+        }
+        return found
+    }
+
     /// The package sources NuGet.Config adds (any that is not nuget.org, local folders included).
     static func nugetSources(_ text: String) -> [(line: Int, url: String)] {
         let add = try! NSRegularExpression(pattern: #"<add\b[^>]*?\bvalue\s*=\s*["']([^"']+)["']"#, options: [.caseInsensitive])
@@ -1837,8 +2097,14 @@ public final class Scanner {
             relativePath: relative(url), absolutePath: url,
             name: url.lastPathComponent + ": " + loc("packages from other addresses"),
             trigger: lower == "nuget.config" ? loc("opening the project in C# Dev Kit or Rider, or dotnet restore or build")
-                                             : loc("installing the dependencies (npm, yarn, pnpm, bun, uv, pip or pipenv)"),
-            summary: loc("This file makes the package manager download packages from addresses that are not the public npm registry, PyPI or nuget.org. A familiar package name can come from anywhere this way, install scripts included. GitStrip does not change it: check each address, or delete the lock file before installing."),
+                : lower.hasPrefix("cargo.") ? loc("opening the folder in VS Code with the Rust extension, or any cargo build, check or run")
+                : lower.hasPrefix("composer.") ? loc("composer install or composer update")
+                : loc("installing the dependencies (npm, yarn, pnpm, bun, uv, pip or pipenv)"),
+            summary: lower.hasPrefix("cargo.")
+                ? loc("This file makes Cargo download crates from addresses that are not crates.io. VS Code's Rust extension fetches them when the folder opens and runs their build scripts and macros, so code from anywhere runs before you have chosen to build. GitStrip does not change it: check each address before opening the folder in a trusted editor.")
+                : lower.hasPrefix("composer.")
+                ? loc("This file makes Composer download packages from addresses that are not Packagist or the code hosts it uses. Their plugins and autoloaded files run on composer install (Laravel's scripts load every package), so a familiar package name can bring code from anywhere. GitStrip does not change it: check each address, or install with --no-scripts --no-plugins.")
+                : loc("This file makes the package manager download packages from addresses that are not the public npm registry, PyPI or nuget.org. A familiar package name can come from anywhere this way, install scripts included. GitStrip does not change it: check each address, or delete the lock file before installing."),
             content: decoded.text, byteSize: fileSize(url), indicators: indicators,
             risk: Heuristics.risk(baseline: onlyCodeHosts ? .caution : .high, indicators: indicators, isBinary: false)))
     }

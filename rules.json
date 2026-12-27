@@ -528,7 +528,7 @@
       "handling" : "Removed",
       "handlingDetail" : "Deleted from the cleaned copy.",
       "id" : "ai-assistant",
-      "risk" : "Claude Code, Cursor, Windsurf, Continue, Gemini, Codex and GitHub Copilot settings can define hooks and MCP servers that run commands (Copilot's are in .github/hooks), OpenHands runs .openhands/setup.sh whenever it starts work on the project, Amp, Mistral Vibe and Tabnine read MCP servers from .amp, .vibe and .tabnine, and instruction files, workflows and skills (.github/instructions, .github/skills, .agents, and Antigravity's .agent) can carry prompt injection or commands the assistant runs without asking.",
+      "risk" : "Claude Code, Cursor, Windsurf, Continue, Gemini, Codex and GitHub Copilot settings can define hooks and MCP servers that run commands (Copilot's are in .github/hooks), OpenHands runs .openhands/setup.sh whenever it starts work on the project, Amp, Mistral Vibe and Tabnine read MCP servers from .amp, .vibe and .tabnine, Pi runs TypeScript extensions from .pi/extensions once the project is trusted, and instruction files, workflows and skills (.github/instructions, .github/skills, .agents, and Antigravity's .agent) can carry prompt injection or commands the assistant runs without asking.",
       "severity" : "High risk",
       "title" : "AI coding assistant configuration"
     },
@@ -609,7 +609,7 @@
       "handling" : "Removed",
       "handlingDetail" : "Deleted from the cleaned copy when it names a folder, a download address or a Java agent; the tool then uses a toolchain you installed. Plain version numbers and memory settings are left alone.",
       "id" : "toolchain-source",
-      "risk" : "Version files can say where a toolchain comes from, not just which version: rust-toolchain.toml with path, .tool-versions with path: (asdf and mise), global.json with sdk paths (.NET), .bazeliskrc with another download address, gradle/gradle-daemon-jvm.properties with toolchainUrl, gradle.properties with org.gradle.java.home in the project or a Java agent in org.gradle.jvmargs, and uv.toml with python-downloads-json-url. The editor or the first cargo, node, dotnet, bazel, Gradle or uv command then runs that program instead of the real one, or loads the agent into it.",
+      "risk" : "Version files can say where a toolchain comes from, not just which version: rust-toolchain.toml with path, .tool-versions with path: (asdf and mise), global.json with sdk paths (.NET), .bazeliskrc with another download address, gradle/gradle-daemon-jvm.properties with toolchainUrl, gradle.properties with org.gradle.java.home in the project or a Java agent in org.gradle.jvmargs, uv.toml with python-downloads-json-url, .bazelversion naming a fork (a Bazel release anyone can publish on GitHub), and .jvmopts or .sbtopts loading a Java agent into sbt. The editor or the first cargo, node, dotnet, bazel, Gradle, sbt or uv command then runs that program instead of the real one, or loads the agent into it.",
       "severity" : "High risk",
       "title" : "Compilers and runtimes taken from the project or another server"
     },
@@ -624,6 +624,15 @@
     },
     {
       "group" : "Editors, AI assistants and tools",
+      "handling" : "Removed",
+      "handlingDetail" : "Deleted from the cleaned copy when the linter's own file (.pylintrc, mypy.ini, .flake8, analysis_options.yaml) loads code; shown, not changed, when the setting is in pyproject.toml, setup.cfg or tox.ini, which hold the project's other settings. An init-hook that only adds folders to sys.path, and plugins installed as packages, are left alone.",
+      "id" : "linter-plugins",
+      "risk" : "Editors run linters by themselves as soon as a file is opened in a trusted folder, with the project's settings: VS Code's Pylint, Mypy and Flake8 extensions for Python, and the Dart analysis server for Dart and Flutter. pylint's init-hook is Python code it runs on start-up, load-plugins and mypy's plugins can import a module from the project, flake8 loads [flake8:local-plugins], and analysis_options.yaml can run an analyzer plugin from a folder or git repository.",
+      "severity" : "High risk",
+      "title" : "Linter and analyser settings that load code"
+    },
+    {
+      "group" : "Editors, AI assistants and tools",
       "handling" : "Warned",
       "handlingDetail" : "Shown with the script files they run. Not changed, because package.json is part of the project.",
       "id" : "npm-lifecycle",
@@ -634,9 +643,9 @@
     {
       "group" : "Editors, AI assistants and tools",
       "handling" : "Warned",
-      "handlingDetail" : "Addresses that are not the public npm registry, PyPI or nuget.org are listed, with their lines. Not changed, because the file is part of the project; delete the lock file before installing if you have not checked them.",
+      "handlingDetail" : "Addresses that are not the public npm registry, PyPI, nuget.org, crates.io or Packagist (and the code hosts Packagist uses) are listed, with their lines. Not changed, because the file is part of the project; delete the lock file before installing if you have not checked them.",
       "id" : "dependency-source",
-      "risk" : "package.json can name a dependency by a download address, and a lock file (package-lock.json, npm-shrinkwrap.json, yarn.lock, pnpm-lock.yaml, bun.lock, uv.lock) says where every package is downloaded from; requirements.txt, pyproject.toml, uv.toml and Pipfile can switch to another index or name a package by address, and NuGet.Config can replace nuget.org. npm install, uv run, pip install, pipenv install or a .NET restore (which C# Dev Kit and Rider run when the project opens) fetches from there, so a familiar package name can be swapped for a package from anywhere, install script included, without the dependency list showing it.",
+      "risk" : "package.json can name a dependency by a download address, and a lock file (package-lock.json, npm-shrinkwrap.json, yarn.lock, pnpm-lock.yaml, bun.lock, uv.lock) says where every package is downloaded from; requirements.txt, pyproject.toml, uv.toml and Pipfile can switch to another index or name a package by address, NuGet.Config can replace nuget.org, Cargo.toml and Cargo.lock can take crates from a git repository or another registry, and composer.json and composer.lock can take packages from another server. npm install, uv run, pip install, pipenv install, composer install, a .NET restore (which C# Dev Kit and Rider run when the project opens) or VS Code's Rust extension opening the folder (which also runs the crates' build scripts) fetches from there, so a familiar package name can be swapped for a package from anywhere, install script included, without the dependency list showing it.",
       "severity" : "High risk",
       "title" : "Dependencies downloaded from outside the public registries"
     },
