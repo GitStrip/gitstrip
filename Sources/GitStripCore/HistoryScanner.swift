@@ -1,3 +1,8 @@
+#if canImport(CryptoKit)
+import CryptoKit
+#else
+import Crypto
+#endif
 import Foundation
 
 /// Checks what git could put on disk *later*: every branch, tag and stash, and the staging area.
@@ -53,10 +58,18 @@ public enum HistoryScanner {
     public static func scan(gitDir: URL, layerRoot: URL, container: String, removed: [String],
                             scanArchives: Bool = true, limits: Limits = Limits()) -> [Finding] {
         let fm = FileManager.default
-        let objects = gitDir.appendingPathComponent("objects")
-        // Worktree folders (commondir) share the common folder's history, which is scanned on its own.
-        guard !fm.fileExists(atPath: gitDir.appendingPathComponent("commondir").path),
-              (try? fm.destinationOfSymbolicLink(atPath: objects.path)) == nil,
+        // A linked worktree's folder (it has a commondir) shares the common folder's branches, tags and
+        // stashes, which are scanned with that folder. It has its own HEAD and staging area, though:
+        // `git checkout -- .` in the worktree restores from them, so they are checked here.
+        var commonDir = gitDir
+        var worktree: WorktreeLink?
+        if fm.fileExists(atPath: gitDir.appendingPathComponent("commondir").path) {
+            guard let link = WorktreeLink(gitDir: gitDir, layerRoot: layerRoot) else { return [] }
+            commonDir = link.commonDir
+            worktree = link
+        }
+        let objects = commonDir.appendingPathComponent("objects")
+        guard (try? fm.destinationOfSymbolicLink(atPath: objects.path)) == nil,
               isDirectory(objects) else { return [] }
         let repoLabel = relative(gitDir, to: layerRoot)
         guard let git = gitExecutable() else {
@@ -64,13 +77,57 @@ public enum HistoryScanner {
                               reason: loc("Git is not installed on this Mac, so GitStrip could not read this repository's other branches, tags and stashes."))]
         }
         do {
-            let session = try Session(git: git, gitDir: gitDir, limits: limits, scanArchives: scanArchives)
+            let session = try Session(git: git, gitDir: commonDir, ownDir: worktree?.gitDir, limits: limits, scanArchives: scanArchives)
             defer { session.close() }
-            return try session.run(repoLabel: repoLabel, layerRoot: layerRoot, container: container, removed: removed)
+            return try session.run(repoLabel: repoLabel, layerRoot: layerRoot, container: container, removed: removed,
+                                   worktree: worktree)
         } catch {
             return [unchecked(gitDir: gitDir, layerRoot: layerRoot, container: container,
                               reason: loc("GitStrip could not read this repository's history (\(error.localizedDescription))."))]
         }
+    }
+
+    /// A linked worktree's git folder: the common folder it shares history with, and the work tree it
+    /// belongs to, if that is in the project and its `.git` file really points back here. When the work
+    /// tree is not known, nothing in the worktree's HEAD or staging area counts as already on disk.
+    struct WorktreeLink {
+        let gitDir: URL
+        let commonDir: URL
+        /// The work tree, relative to the layer root ("" for the top), or nil if it is not known.
+        let root: String?
+
+        init?(gitDir: URL, layerRoot: URL) {
+            func firstLine(_ url: URL) -> String? {
+                guard let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
+                let line = text.split(whereSeparator: \.isNewline).first.map(String.init)?.trimmingCharacters(in: .whitespaces) ?? ""
+                return line.isEmpty ? nil : line
+            }
+            func resolve(_ path: String, from base: URL) -> URL {
+                canonicalURL(URL(fileURLWithPath: path, relativeTo: base).standardizedFileURL)
+            }
+            guard let common = firstLine(gitDir.appendingPathComponent("commondir")) else { return nil }
+            let commonDir = resolve(common, from: gitDir)
+            guard HistoryScanner.inside(commonDir, layerRoot), !FileManager.default.fileExists(atPath: commonDir.appendingPathComponent("commondir").path) else { return nil }
+            self.gitDir = gitDir
+            self.commonDir = commonDir
+            var root: String?
+            if let back = firstLine(gitDir.appendingPathComponent("gitdir")) {
+                let dotGit = resolve(back, from: gitDir)
+                if dotGit.lastPathComponent == ".git", HistoryScanner.inside(dotGit, layerRoot),
+                   let pointer = firstLine(dotGit), pointer.lowercased().hasPrefix("gitdir:"),
+                   comparablePath(resolve(String(pointer.dropFirst("gitdir:".count)).trimmingCharacters(in: .whitespaces),
+                                          from: dotGit.deletingLastPathComponent())) == comparablePath(canonicalURL(gitDir)) {
+                    let rootURL = dotGit.deletingLastPathComponent()
+                    root = comparablePath(rootURL) == comparablePath(canonicalURL(layerRoot)) ? "" : HistoryScanner.relative(rootURL, to: canonicalURL(layerRoot))
+                }
+            }
+            self.root = root
+        }
+    }
+
+    static func inside(_ url: URL, _ root: URL) -> Bool {
+        let path = comparablePath(url), base = comparablePath(canonicalURL(root))
+        return path == base || path.hasPrefix(base + "/")
     }
 
     static func unchecked(gitDir: URL, layerRoot: URL, container: String, reason: String) -> Finding {
@@ -106,7 +163,11 @@ public enum HistoryScanner {
         var treeCache: [String: [Item]] = [:]
         var blobVerdicts: [String: (String, RiskLevel)?] = [:]
 
-        init(git: URL, gitDir: URL, limits: Limits, scanArchives: Bool) throws {
+        /// Set for a linked worktree: its own git folder, holding its HEAD, staging area and own refs.
+        let ownDir: URL?
+
+        init(git: URL, gitDir: URL, ownDir: URL? = nil, limits: Limits, scanArchives: Bool) throws {
+            self.ownDir = ownDir
             self.git = git
             self.limits = limits
             self.scanArchives = scanArchives
@@ -150,8 +211,13 @@ public enum HistoryScanner {
             }
 
             // Refs, packed refs, reftable, the stash's reflog and the index: copied, links skipped.
-            for name in ["refs", "reftable", "packed-refs", "logs/refs/stash", "index", "HEAD"] + Session.pseudoRefs {
+            for name in ["refs", "reftable", "packed-refs", "logs/refs/stash"] {
                 Session.copyWithoutLinks(gitDir.appendingPathComponent(name), to: shadow.appendingPathComponent(name))
+            }
+            // A worktree's HEAD, staging area and own refs (refs/bisect, refs/worktree) are in its own folder.
+            if let ownDir { Session.copyWithoutLinks(ownDir.appendingPathComponent("refs"), to: shadow.appendingPathComponent("refs")) }
+            for name in ["index", "HEAD"] + Session.pseudoRefs {
+                Session.copyWithoutLinks((ownDir ?? gitDir).appendingPathComponent(name), to: shadow.appendingPathComponent(name))
             }
             try fm.createDirectory(at: shadow.appendingPathComponent("refs"), withIntermediateDirectories: true)
             let head = shadow.appendingPathComponent("HEAD")
@@ -219,7 +285,7 @@ public enum HistoryScanner {
 
         // MARK: Scan
 
-        func run(repoLabel: String, layerRoot: URL, container: String, removed: [String]) throws -> [Finding] {
+        func run(repoLabel: String, layerRoot: URL, container: String, removed: [String], worktree: WorktreeLink? = nil) throws -> [Finding] {
             catFile = try CatFile(git: git, arguments: safety + ["cat-file", "--batch"], environment: environment, directory: home)
 
             // Every ref: branches, remote-tracking branches, tags, the stash, notes, replacements.
@@ -233,9 +299,13 @@ public enum HistoryScanner {
                 if ref == "refs/stash" { return 2 }
                 return ref.hasPrefix("refs/tags/") ? 3 : 4
             }
+            // A linked worktree: the shared branches, tags and stashes are the common folder's to report;
+            // here only its own current branch and its own refs.
+            let ownRefs = Set(ownDir.map { Session.refNames(under: $0.appendingPathComponent("refs")) } ?? [])
             let refs: [(ref: String, oid: String)] = refsText.split(separator: "\n").compactMap { line in
                 let parts = line.split(separator: " ", maxSplits: 1)
                 guard parts.count == 2 else { return nil }
+                if ownDir != nil, String(parts[1]) != currentBranch, !ownRefs.contains(String(parts[1])) { return nil }
                 return (String(parts[1]), String(parts[0]))
             }
             var sources: [(label: String, oid: String)] = refs.enumerated()
@@ -246,7 +316,7 @@ public enum HistoryScanner {
                 sources.append((Session.detachedLabel, String(detached)))
             }
             // Older stashes live only in the stash's reflog.
-            let stashes = String(decoding: try gitOutput(["log", "-g", "--format=%H", "refs/stash"], allowFailure: true), as: UTF8.self)
+            let stashes = ownDir != nil ? [] : String(decoding: try gitOutput(["log", "-g", "--format=%H", "refs/stash"], allowFailure: true), as: UTF8.self)
                 .split(separator: "\n").dropFirst()
             for (index, oid) in stashes.enumerated() { sources.append(("stash@{\(index + 1)}", String(oid))) }
             // Commits named by ORIG_HEAD, FETCH_HEAD and the like: "git reset --hard ORIG_HEAD" or
@@ -271,12 +341,13 @@ public enum HistoryScanner {
             // The limit counts distinct snapshots: refs that point at a tree already read cost nothing,
             // so a hundred branches made from the same commit do not use it up.
             var trees = Set<String>()
-            var treeOf: [String: String] = [:]
+            // Every snapshot each label stands for: FETCH_HEAD lists several commits under one name.
+            var treesOf: [String: Set<String>] = [:]
             for (index, source) in sources.enumerated() {
                 if index >= limits.maxRefs * 20 { truncatedRefs = true; break }
                 guard let tree = try rootTree(of: source.oid) else { continue }
                 if source.label == currentLabel { headTree = tree }
-                treeOf[source.label] = tree
+                treesOf[source.label, default: []].insert(tree)
                 if !trees.contains(tree) {
                     guard trees.count < limits.maxRefs else { truncatedRefs = true; continue }
                     trees.insert(tree)
@@ -290,7 +361,10 @@ public enum HistoryScanner {
             for item in try riskyItems(paths: staged) { note(item, Session.stagingLabel) }
 
             // Files GitStrip removes from the working tree that git still has.
-            let worktreeRoot = gitDirWorktreeRoot(layerRoot: layerRoot, repoLabel: repoLabel)
+            // A linked worktree whose work tree is not known has nothing "on disk" (and nothing it can
+            // match with what GitStrip removes).
+            let knownRoot = worktree == nil ? gitDirWorktreeRoot(layerRoot: layerRoot, repoLabel: repoLabel) : worktree?.root
+            let worktreeRoot = knownRoot ?? "\u{0}"
             var comesBack: [String] = []
             for path in removed {
                 guard let inRepo = Session.path(path, under: worktreeRoot) else { continue }
@@ -303,25 +377,47 @@ public enum HistoryScanner {
             // by "comes back"). Report everything else: other branches, tags and stashes, and anything on
             // the current branch or in the staging area that is not on disk — git checkout -- . restores it.
             // A ref holding exactly the checked-out snapshot (origin/main after a clone or a CI checkout)
-            // puts nothing new on disk, so it counts as the current branch.
-            let sameAsHead = headTree.map { head in treeOf.filter { $0.value == head }.map(\.key) } ?? []
+            // puts nothing new on disk, so it counts as the current branch. A name that stands for several
+            // snapshots (FETCH_HEAD) counts only if every one of them is the checked-out snapshot.
+            let sameAsHead = headTree.map { head in treesOf.filter { $0.value == [head] }.map(\.key) } ?? []
             let currentSources = Set([currentLabel, Session.detachedLabel, Session.stagingLabel].compactMap { $0 } + sameAsHead)
             let worktreeURL = worktreeRoot.isEmpty ? layerRoot : layerRoot.appendingPathComponent(worktreeRoot)
-            func onDisk(_ path: String) -> Bool {
-                let trimmed = path.hasSuffix("/") ? String(path.dropLast()) : path
-                return trimmed.isEmpty || (try? FileManager.default.attributesOfItem(atPath: worktreeURL.appendingPathComponent(trimmed).path)) != nil
+            let rootKnown = knownRoot != nil
+            // "On disk" means git would write nothing new there: every file it holds under that path is
+            // already on disk with the same contents and type. A name alone is not enough: the files on
+            // disk may differ from HEAD and the staging area (an archive made after editing, a crafted
+            // index), and `git reset --hard`, `git stash` or `git checkout -- .` put git's copy back.
+            var diskBudget = DiskBudget()
+            func onDisk(_ item: Item, labels: Set<String>) throws -> Bool {
+                guard rootKnown else { return false }
+                let trimmed = item.path.hasSuffix("/") ? String(item.path.dropLast()) : item.path
+                for label in labels {
+                    if label == Session.stagingLabel {
+                        let inside = staged.filter { trimmed.isEmpty || $0.path == trimmed || $0.path.hasPrefix(trimmed + "/") }
+                        if inside.isEmpty { return false }
+                        for entry in inside where !(try diskHolds(TreeEntry(mode: Session.canonicalMode(entry.mode), name: "", oid: entry.oid),
+                                                                  at: entry.path, under: worktreeURL, budget: &diskBudget)) { return false }
+                    } else {
+                        guard let trees = treesOf[label], !trees.isEmpty else { return false }
+                        for tree in trees {
+                            guard let entry = try entry(in: tree, at: trimmed),
+                                  try diskHolds(entry, at: trimmed, under: worktreeURL, budget: &diskBudget) else { return false }
+                        }
+                    }
+                }
+                return true
             }
             // A package.json whose install triggers are the same as the one on disk at that path is
             // already shown by the working-tree scan; only branches that add or change them matter.
             func sameAsOnDisk(_ item: Item) -> Bool {
                 let isComposer = item.path == "composer.json" || item.path.hasSuffix("/composer.json")
-                guard item.path == "package.json" || item.path.hasSuffix("/package.json") || isComposer,
+                guard rootKnown, item.path == "package.json" || item.path.hasSuffix("/package.json") || isComposer,
                       let data = try? Data(contentsOf: worktreeURL.appendingPathComponent(item.path)) else { return false }
                 return (isComposer ? Session.composerReason(data) : Session.packageReason(data)) == item.reason
             }
-            let elsewhere = order.filter { item in
+            let elsewhere = try order.filter { item in
                 let labels = Set(where_[item] ?? [])
-                return (!labels.isSubset(of: currentSources) || !onDisk(item.path)) && !sameAsOnDisk(item)
+                return try (!labels.isSubset(of: currentSources) || !onDisk(item, labels: labels)) && !sameAsOnDisk(item)
             }
             guard !elsewhere.isEmpty || !comesBack.isEmpty || truncatedRefs || blobBudget <= 0 else { return [] }
 
@@ -390,6 +486,18 @@ public enum HistoryScanner {
             if ref.hasPrefix("refs/tags/") { return loc("tag \(String(ref.dropFirst("refs/tags/".count)))") }
             if ref == "refs/stash" { return "stash@{0}" }
             return ref
+        }
+
+        /// The names of the loose refs in a folder ("refs/bisect/bad").
+        static func refNames(under folder: URL) -> [String] {
+            let fm = FileManager.default
+            guard let walker = fm.enumerator(at: folder, includingPropertiesForKeys: [.isRegularFileKey]) else { return [] }
+            let base = comparablePath(folder)
+            return walker.compactMap { item in
+                guard let url = item as? URL, (try? url.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true else { return nil }
+                let path = comparablePath(url)
+                return path.hasPrefix(base + "/") ? "refs/" + path.dropFirst(base.count + 1) : nil
+            }
         }
 
         func currentRef() -> String? {
@@ -464,6 +572,84 @@ public enum HistoryScanner {
             case 0o040000: return "40000"
             default: return "160000"
             }
+        }
+
+        /// The entry at a path inside a tree ("" is the tree itself), or nil.
+        func entry(in tree: String, at path: String) throws -> TreeEntry? {
+            var found = TreeEntry(mode: "40000", name: "", oid: tree)
+            for part in path.split(separator: "/").map(String.init) {
+                guard found.mode == "40000", let next = try entries(of: found.oid).first(where: { $0.name == part }) else { return nil }
+                found = next
+            }
+            return found
+        }
+
+        /// How much the on-disk comparison may read for one repository before it gives up (and the
+        /// items it has not confirmed are reported).
+        struct DiskBudget { var entries = 20_000; var bytes: Int64 = 512 * 1024 * 1024 }
+
+        /// Whether what git holds in this entry is already on disk at this path: a real folder holding
+        /// each of its entries (other files beside them are the working-tree scan's), a link with the same
+        /// target, or a regular file with the same contents. Nothing on the way may be a link, so nothing
+        /// outside the project is read.
+        func diskHolds(_ entry: TreeEntry, at path: String, under root: URL, budget: inout DiskBudget) throws -> Bool {
+            budget.entries -= 1
+            guard budget.entries >= 0 else { return false }
+            let fm = FileManager.default
+            var url = root
+            let parts = path.split(separator: "/").map(String.init)
+            for (index, part) in parts.enumerated() {
+                guard part != "..", part != "." else { return false }
+                url = url.appendingPathComponent(part)
+                if index < parts.count - 1 {
+                    guard (try? fm.attributesOfItem(atPath: url.path))?[.type] as? FileAttributeType == .typeDirectory else { return false }
+                }
+            }
+            guard let type = (try? fm.attributesOfItem(atPath: url.path))?[.type] as? FileAttributeType else { return false }
+            switch entry.mode {
+            case "40000":
+                guard type == .typeDirectory else { return false }
+                for child in try entries(of: entry.oid) {
+                    guard try diskHolds(child, at: path.isEmpty ? child.name : path + "/" + child.name, under: root, budget: &budget) else { return false }
+                }
+                return true
+            case "160000":
+                // git checks a submodule out as a folder; what fills it is reported by name.
+                return type == .typeDirectory
+            case "120000":
+                guard type == .typeSymbolicLink, let target = try? fm.destinationOfSymbolicLink(atPath: url.path),
+                      let object = try catFile?.read(entry.oid, maxSize: 4096) else { return false }
+                return Data(target.utf8) == object.data
+            default:
+                guard type == .typeRegular, let size = (try? fm.attributesOfItem(atPath: url.path))?[.size] as? Int64 else { return false }
+                budget.bytes -= size
+                guard budget.bytes >= 0, let oid = Session.blobID(of: url, size: size, sha256: hashLength == 64) else { return false }
+                return oid == entry.oid
+            }
+        }
+
+        /// The object id git gives a file's contents ("blob <size>\0" followed by the bytes).
+        static func blobID(of url: URL, size: Int64, sha256: Bool) -> String? {
+            guard let handle = try? FileHandle(forReadingFrom: url) else { return nil }
+            defer { try? handle.close() }
+            let header = Data("blob \(size)\u{0}".utf8)
+            var read: Int64 = 0
+            func feed(_ update: (Data) -> Void) -> Bool {
+                update(header)
+                while let chunk = try? handle.read(upToCount: 1 << 20), !chunk.isEmpty {
+                    read += Int64(chunk.count)
+                    update(chunk)
+                }
+                return read == size
+            }
+            if sha256 {
+                var hasher = SHA256()
+                guard feed({ hasher.update(data: $0) }) else { return nil }
+                return hasher.finalize().map { String(format: "%02x", $0) }.joined()
+            }
+            var hasher = Insecure.SHA1()
+            guard feed({ hasher.update(data: $0) }) else { return nil }
+            return hasher.finalize().map { String(format: "%02x", $0) }.joined()
         }
 
         func treeHasPath(_ tree: String, _ path: String) throws -> Bool {
