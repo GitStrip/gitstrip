@@ -26,6 +26,8 @@ const AI_FOLDERS: Record<string, Risk> = {
     '.claude': 'high', '.cursor': 'caution', '.windsurf': 'caution', '.gemini': 'caution', '.codex': 'caution', '.roo': 'caution', '.continue': 'caution', '.amazonq': 'caution',
     // Antigravity's rules and workflows (.agent), and Amp, Mistral Vibe and Tabnine MCP servers.
     '.agent': 'caution', '.amp': 'caution', '.vibe': 'caution', '.tabnine': 'caution',
+    // Pi runs TypeScript extensions from .pi/extensions once the project is trusted.
+    '.pi': 'caution',
     // Skills (instructions plus scripts) in .agents, and the other assistants GitStrip itself removes.
     '.agents': 'caution', '.clinerules': 'caution', '.aider.conf.d': 'caution', '.junie': 'caution', '.augment': 'caution', '.opencode': 'caution',
     '.kiro': 'caution', '.qwen': 'caution', '.trae': 'caution', '.kilocode': 'caution', '.factory': 'caution', '.crush': 'caution', '.qoder': 'caution',
@@ -601,6 +603,318 @@ export function gradlePropertiesIndicators(text: string): Indicator[] {
     return found;
 }
 
+/** .bazelversion naming a fork ("<fork>/<version>"), which Bazelisk downloads from github.com/<fork>/bazel. */
+export function bazelVersionLines(text: string): number[] {
+    return text.split('\n').flatMap((l, i) => (/^\s*[^#\s/]+\/\S+/i.test(l) ? [i + 1] : []));
+}
+
+/** .jvmopts and .sbtopts lines that load code into the JVM running sbt. .sbtopts passes a JVM option as
+ * -J<option>, quoted or not, so that prefix is removed first (as the scanner does for both files). */
+export function sbtOptionsLines(text: string): number[] {
+    return text.split('\n').flatMap((raw, i) => {
+        const line = raw.replace(/^[ \t]+|[ \t]+$/g, '');
+        if (line.startsWith('#')) {
+            return [];
+        }
+        const unwrapped = line.replace(/(^|\s)-J(?=["'@-])/g, '$1');
+        return daemonOptionsLoadCode(unwrapped) ? [i + 1] : [];
+    });
+}
+
+// Linter and analyser settings that load code, as the scanner reads them.
+
+/** Files that belong to one linter or analyser: deleting them only loses its settings. */
+export const LINTER_OWN_FILES = new Set(['pylintrc', '.pylintrc', 'pylintrc.toml', '.pylintrc.toml', 'mypy.ini', '.mypy.ini', '.flake8', 'analysis_options.yaml']);
+/** Files that hold the project's other settings as well, which are shown rather than deleted. */
+export const LINTER_SHARED_FILES = new Set(['pyproject.toml', 'setup.cfg', 'tox.ini']);
+
+/** pylint's init-hook only adding folders to sys.path ("import sys; sys.path.append('.')"). */
+export function isPlainSysPathHook(value: string): boolean {
+    const literal = `(?:"[^"()\\\\;]*"|'[^'()\\\\;]*')`;
+    const statements = value.split(/[;\n]/).map((s) => s.replace(/^[ \t]+|[ \t]+$/g, '')).filter((s) => s !== '');
+    if (statements.length === 0) {
+        return false;
+    }
+    const plainImport = /^import\s+(sys|os)(\s*,\s*(sys|os))?$/;
+    const pathChange = new RegExp(`^sys\\.path\\.(append\\(\\s*${literal}\\s*\\)|insert\\(\\s*-?\\d+\\s*,\\s*${literal}\\s*\\))$`);
+    return statements.every((s) => plainImport.test(s) || pathChange.test(s));
+}
+
+/** Settings in a linter's or analyser's configuration that make it load code: pylint's init-hook and
+ * plugins, mypy plugins given as a file or a module in the project, flake8 local plugins, and Dart
+ * analyzer plugins taken from a folder or a git repository. `localModule` says whether a module of that
+ * name sits in the project; other plugin names are installed packages (pylint_django, pydantic.mypy). */
+export function linterIndicators(lowerName: string, text: string, localModule: (module: string) => boolean = () => false): Indicator[] {
+    const lines = text.split('\n').map((l) => (l.endsWith('\r') ? l.slice(0, -1) : l));
+    const trim = (s: string) => s.replace(/^[ \t]+|[ \t]+$/g, '');
+    if (lowerName === 'analysis_options.yaml') {
+        // The top-level plugins: section (Dart 3.10 analyzer plugins), whose entries can name a path or git.
+        // analyzer: plugins: (custom_lint and the like) and plugins from pub.dev are left alone.
+        let inPlugins = false;
+        const found: number[] = [];
+        lines.forEach((line, i) => {
+            const first = line[0];
+            if (first !== undefined && !/\s/.test(first) && first !== '#') {
+                inPlugins = /^plugins\s*:/.test(line);
+                if (inPlugins && /\b(path|git)\s*:/.test(line)) {
+                    found.push(i + 1);
+                }
+            } else if (inPlugins && /^\s+(?:-\s*)?["']?(path|git)["']?\s*:/.test(line)) {
+                found.push(i + 1);
+            }
+        });
+        return found.length === 0 ? [] : [{ rule: 'linter-plugins', title: 'Runs a Dart analyzer plugin from a folder or repository', risk: 'high', lines: found.slice(0, 20) }];
+    }
+    const modules = (value: string) => value.split(/[, \t\n[\]"']/).filter((m) => m !== '');
+    const firstPart = (s: string, sep: string) => s.split(sep).filter((p) => p !== '')[0] ?? '';
+    const isLocal = (entry: string) => {
+        const module = firstPart(entry, ':');
+        if (module.includes('/') || module.includes('\\') || module.toLowerCase().endsWith('.py')) {
+            return true;
+        }
+        return module !== '' && localModule(firstPart(module, '.'));
+    };
+    const isOpen = (v: string) => (v.split('[').length > v.split(']').length)
+        || v.split('"""').length % 2 === 0 || v.split("'''").length % 2 === 0;
+    let section = '';
+    const hook: number[] = [];
+    const plugins: number[] = [];
+    const flake8: number[] = [];
+    let index = 0;
+    while (index < lines.length) {
+        const trimmed = trim(lines[index]);
+        const start = index;
+        index++;
+        if (trimmed.startsWith('[')) {
+            const close = trimmed.lastIndexOf(']');
+            const header = close >= 0 ? trimmed.slice(0, close + 1) : trimmed;
+            section = header.replace(/^[[\] \t]+|[[\] \t]+$/g, '').toLowerCase().replace(/["']/g, '');
+            if (section === 'flake8:local-plugins') {
+                flake8.push(start + 1);
+            }
+            continue;
+        }
+        if (trimmed.startsWith('#') || trimmed.startsWith(';')) {
+            continue;
+        }
+        const sep = trimmed.search(/[=:]/);
+        if (sep < 0) {
+            continue;
+        }
+        const key = trimmed.slice(0, sep).replace(/^[ \t"']+|[ \t"']+$/g, '').toLowerCase().replace(/_/g, '-');
+        let value = trimmed.slice(sep + 1);
+        // INI values continue on indented lines; TOML arrays and triple-quoted strings until they close.
+        while (index < lines.length) {
+            const next = lines[index];
+            const nextTrimmed = trim(next);
+            const indented = next.length > 0 && /\s/.test(next[0]) && nextTrimmed !== '';
+            if (!(isOpen(value) || indented) || (nextTrimmed.startsWith('[') && !isOpen(value))) {
+                break;
+            }
+            value += '\n' + nextTrimmed;
+            index++;
+        }
+        if (section === 'flake8:local-plugins') {
+            continue;
+        }
+        if (key === 'init-hook') {
+            if (!isPlainSysPathHook(value.replace(/^[ \t\n"']+|[ \t\n"']+$/g, ''))) {
+                hook.push(start + 1);
+            }
+        } else if (key === 'load-plugins' || (key === 'plugins' && (section === 'mypy' || section === 'tool.mypy'))) {
+            if (modules(value).some(isLocal)) {
+                plugins.push(start + 1);
+            }
+        }
+    }
+    const found: Indicator[] = [];
+    if (hook.length > 0) {
+        found.push({ rule: 'linter-plugins', title: 'Runs Python code when pylint starts (init-hook)', risk: 'high', lines: hook.slice(0, 20) });
+    }
+    if (plugins.length > 0) {
+        found.push({ rule: 'linter-plugins', title: 'Loads a linter plugin from the project', risk: 'high', lines: plugins.slice(0, 20) });
+    }
+    if (flake8.length > 0) {
+        found.push({ rule: 'linter-plugins', title: 'Loads flake8 plugins from the project', risk: 'high', lines: flake8.slice(0, 20) });
+    }
+    return found;
+}
+
+function checkLinterConfig(ctx: Context, full: string, dir: string, name: string, lower: string): void {
+    const text = ctx.read(full);
+    if (text === undefined || text.startsWith('\u0000binary')) {
+        return;
+    }
+    // A module of that name beside the file or at the top of the project: a .py file or a folder (never a link).
+    const found = linterIndicators(lower, text, (module) => {
+        if (module === '' || module.includes('/') || module === '.' || module === '..') {
+            return false;
+        }
+        return [dir, ctx.root].some((base) => lstat(path.join(base, module + '.py'))?.isFile() || lstat(path.join(base, module))?.isDirectory());
+    });
+    if (found.length === 0) {
+        return;
+    }
+    const own = LINTER_OWN_FILES.has(lower);
+    ctx.add({
+        rule: 'linter-plugins', title: 'Linter and analyser settings that load code', kind: own ? 'toolConfig' : 'autoRun', risk: 'high', action: own ? 'remove' : 'warn',
+        path: ctx.rel(full), name,
+        trigger: lower === 'analysis_options.yaml' ? 'opening the folder in VS Code or Android Studio with the Dart or Flutter extension'
+            : 'opening a Python file in VS Code with the Pylint, Mypy or Flake8 extension',
+        summary: own
+            ? 'This linter or analyser setting loads code from the project, and editors run the linter by themselves as soon as a file is opened in a trusted folder. Stripping deletes the file; the tool then uses its usual settings.'
+            : 'This linter setting loads code from the project, and editors run the linter by themselves as soon as a file is opened in a trusted folder. GitStrip does not change the file because it holds the project’s other settings: read it, and open the folder in Restricted Mode until you have.',
+        indicators: found, excerpt: excerptOf(text),
+    });
+}
+
+// Cargo and Composer package sources, as the scanner reads them.
+
+const CRATES_IO_SOURCES = new Set(['registry+https://github.com/rust-lang/crates.io-index', 'sparse+https://index.crates.io/']);
+/** Packagist, the code hosts Packagist points at, and Drupal's and WordPress's package repositories. */
+const COMPOSER_PUBLIC_HOSTS = new Set(['packagist.org', 'repo.packagist.org', 'github.com', 'api.github.com', 'codeload.github.com', 'gitlab.com',
+    'bitbucket.org', 'packages.drupal.org', 'ftp.drupal.org', 'wpackagist.org', 'downloads.wordpress.org']);
+
+export function isComposerPublic(url: string): boolean {
+    // A backslash or a space makes the address invalid for the scanner; the URL parser here would
+    // quietly read a backslash as a slash, so such addresses never count as public.
+    if (!url.toLowerCase().startsWith('https://') || /[\\\s]/.test(url)) {
+        return false;
+    }
+    try {
+        const parsed = new URL(url);
+        return parsed.username === '' && parsed.password === '' && COMPOSER_PUBLIC_HOSTS.has(parsed.hostname.toLowerCase());
+    } catch {
+        return false;
+    }
+}
+
+/** A git repository on GitHub, GitLab or Bitbucket (git+ssh://git@github.com/…, git+https://github.com/…). */
+export function isCodeHostRepository(url: string): boolean {
+    const lower = url.toLowerCase();
+    if (!(lower.startsWith('git+') || lower.startsWith('git://') || lower.startsWith('ssh://'))) {
+        return false;
+    }
+    const colon = lower.indexOf(':');
+    const rest = colon < 0 ? '' : lower.slice(colon + 3);
+    const first = (s: string, sep: string) => s.split(sep).filter((p) => p !== '');
+    const authority = first(rest, '/')[0] ?? '';
+    const host = first(authority, '@').pop() ?? '';
+    return ['github.com', 'gitlab.com', 'bitbucket.org'].includes(first(host, ':')[0] ?? host);
+}
+
+/** Cargo: git dependencies and other registries in Cargo.toml ([patch."…"] tables included), and Cargo.lock
+ * sources that are not crates.io. Composer: repositories in composer.json and each package's download and
+ * git address in composer.lock that are not Packagist or the code hosts it points at. Git addresses are
+ * written git+… so that repositories on GitHub, GitLab and Bitbucket count as code-host repositories. */
+export function cargoAndComposerSources(lowerName: string, text: string): Array<[number, string]> {
+    const lines = text.split('\n');
+    const found: Array<[number, string]> = [];
+    if (lowerName === 'cargo.toml') {
+        lines.forEach((line, i) => {
+            if (line.trim().startsWith('#')) {
+                return;
+            }
+            for (const m of line.matchAll(/(?:^|[\s{,])(git|registry-index)\s*=\s*["']([^"']+)["']/g)) {
+                const url = m[2];
+                if (url.includes('://')) {
+                    found.push([i + 1, m[1] === 'git' && !url.toLowerCase().startsWith('git+') ? 'git+' + url : url]);
+                }
+            }
+            const patch = /^\s*\[\s*patch\s*\.\s*["']([^"']+)["']/.exec(line);
+            if (patch && patch[1].toLowerCase() !== 'crates-io') {
+                found.push([i + 1, patch[1]]);
+            }
+        });
+    } else if (lowerName === 'cargo.lock') {
+        lines.forEach((line, i) => {
+            const m = /^\s*source\s*=\s*"([^"]+)"/.exec(line);
+            if (m && !CRATES_IO_SOURCES.has(m[1])) {
+                found.push([i + 1, m[1]]);
+            }
+        });
+    } else if (lowerName === 'composer.json' || lowerName === 'composer.lock') {
+        let doc: unknown;
+        try {
+            doc = JSON.parse(text.replace(/^\uFEFF/, ''));
+        } catch {
+            return [];
+        }
+        if (!doc || typeof doc !== 'object' || Array.isArray(doc)) {
+            return [];
+        }
+        const obj = doc as Record<string, unknown>;
+        const urls: string[] = [];
+        const collect = (value: unknown): void => {
+            if (Array.isArray(value)) {
+                value.forEach(collect);
+            } else if (value && typeof value === 'object') {
+                for (const [k, inner] of Object.entries(value as Record<string, unknown>)) {
+                    if (k === 'url') {
+                        if (typeof inner === 'string') {
+                            urls.push(inner);
+                        }
+                    } else {
+                        collect(inner);
+                    }
+                }
+            }
+        };
+        if (lowerName === 'composer.json') {
+            collect(obj.repositories);
+        } else {
+            // Only where each package is downloaded from: the lock also lists funding and support links.
+            for (const key of ['packages', 'packages-dev']) {
+                const list = obj[key];
+                for (const pkg of Array.isArray(list) ? list : []) {
+                    for (const part of ['dist', 'source']) {
+                        const url = (pkg as Record<string, { url?: unknown } | undefined> | null)?.[part]?.url;
+                        if (typeof url === 'string') {
+                            urls.push(url);
+                        }
+                    }
+                }
+            }
+        }
+        for (const url of [...new Set(urls)].sort()) {
+            if (!url.includes('://') || isComposerPublic(url)) {
+                continue;
+            }
+            const escaped = url.replace(/\//g, '\\/');
+            const at = lines.findIndex((l) => l.includes(`"${url}"`) || l.includes(`"${escaped}"`));
+            found.push([at >= 0 ? at + 1 : 1, url]);
+        }
+    }
+    return found;
+}
+
+function checkDependencySources(ctx: Context, full: string, name: string, lower: string): void {
+    const text = ctx.read(full);
+    if (text === undefined || text.startsWith('\u0000binary') || !text.includes('://')) {
+        return;
+    }
+    const found = cargoAndComposerSources(lower, text);
+    if (found.length === 0) {
+        return;
+    }
+    // Git repositories on the big code hosts are common in real projects (private packages), so they
+    // alone are a caution; any other address is high.
+    const risk: Risk = found.every(([, url]) => isCodeHostRepository(url)) ? 'caution' : 'high';
+    const cargo = lower.startsWith('cargo.');
+    const listing = found.slice(0, 200).map(([line, url]) => `${ctx.rel(full)}:${line}: ${url}`).join('\n')
+        + (found.length > 200 ? `\n…and ${found.length - 200} more` : '');
+    ctx.add({
+        rule: 'dependency-source', title: 'Dependencies downloaded from outside the public registries', kind: 'autoRun', risk, action: 'warn',
+        path: ctx.rel(full), name: `${name}: packages from other addresses`,
+        trigger: cargo ? 'opening the folder in VS Code with the Rust extension, or any cargo build, check or run' : 'composer install or composer update',
+        summary: cargo
+            ? 'This file makes Cargo download crates from addresses that are not crates.io. VS Code’s Rust extension fetches them when the folder opens and runs their build scripts and macros, so code from anywhere runs before you have chosen to build. GitStrip does not change it: check each address before opening the folder in a trusted editor.'
+            : 'This file makes Composer download packages from addresses that are not Packagist or the code hosts it uses. Their plugins and autoloaded files run on composer install (Laravel’s scripts load every package), so a familiar package name can bring code from anywhere. GitStrip does not change it: check each address, or install with --no-scripts --no-plugins.',
+        indicators: [{ rule: 'dependency-source', title: `${found.length} package(s) downloaded from outside the public registries`, risk, lines: found.map(([line]) => line).slice(0, 50) }],
+        excerpt: listing.slice(0, 4000),
+    });
+}
+
 function checkIdea(ctx: Context, dir: string): void {
     const indicators: Indicator[] = [];
     let excerpt: string | undefined;
@@ -813,9 +1127,26 @@ function checkDir(ctx: Context, dir: string, depth: number): string[] {
                     indicators: [{ rule: 'bundler-mirror', title: 'Sends gem downloads to a mirror', risk: 'high', lines }], excerpt: excerptOf(text),
                 });
             }
+        } else if (lower === '.bazelversion') {
+            const text = ctx.read(full) ?? '';
+            const lines = bazelVersionLines(text);
+            toolchainSource(ctx, full, name, lines.length ? [{ rule: 'toolchain-source', title: 'Downloads the toolchain from another address', risk: 'critical', lines: lines.slice(0, 20) }] : [], 'critical',
+                'any bazel command (Bazelisk), or an editor running Bazel',
+                'Bazelisk reads a version written as <fork>/<version> as a release of github.com/<fork>/bazel, which anyone can publish, and runs it on every bazel command.', text);
+        } else if (lower === '.jvmopts' || lower === '.sbtopts') {
+            const text = ctx.read(full) ?? '';
+            const lines = sbtOptionsLines(text);
+            toolchainSource(ctx, full, name, lines.length ? [{ rule: 'toolchain-source', title: 'Loads a Java agent into sbt', risk: 'high', lines: lines.slice(0, 20) }] : [], 'high',
+                'importing the project in IntelliJ, or any sbt command',
+                'This file loads a Java agent into sbt, so importing the project or the first sbt command runs code that is in no build file. Stripping deletes the file; put back the memory settings in it yourself once you have read it.', text);
+        } else if (lower === 'cargo.toml' || lower === 'cargo.lock' || lower === 'composer.json' || lower === 'composer.lock') {
+            checkDependencySources(ctx, full, name, lower);
         } else if (lower === 'build.rs') {
             simple(ctx, full, 'editor-auto-build', 'Projects that editors build as soon as they are opened', 'autoRun', 'caution', 'warn', 'opening the project with rust-analyzer, or cargo build',
                 'A Rust build script. rust-analyzer runs it when the project opens, and cargo runs it on every build.');
+        }
+        if (LINTER_OWN_FILES.has(lower) || LINTER_SHARED_FILES.has(lower)) {
+            checkLinterConfig(ctx, full, dir, name, lower);
         }
     }
     return next;

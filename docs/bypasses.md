@@ -270,4 +270,3 @@ Known and left alone, for now:
 - **Packages swapped on GitHub.** A `composer.lock` or `composer.json` that takes a package from another GitHub repository is not reported, because Packagist itself points at GitHub repositories whose names often differ from the package's (`monolog/monolog` comes from `Seldaek/monolog`). The same goes for GitLab and Bitbucket.
 - **Linter plugins on other branches** are only recognised when given as a path: the branch's own modules are not looked up.
 - **Other branches** are not checked for the new Cargo and Composer package sources, as for the other lock files.
-- **The basic checks in the VS Code and JetBrains extensions** do not know these rules yet.
