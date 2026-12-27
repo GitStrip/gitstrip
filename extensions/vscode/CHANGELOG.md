@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.9
+
+- No changes to the extension. GitStrip for macOS and `gitstrip-scan` 2.5.9 scan large folders much faster, which speeds up the extension's full check.
+
 ## 2.5.8
 
 - No changes to the extension. GitStrip for macOS and `gitstrip-scan` 2.5.8 fix scans that never finished or used too much memory, which the extension's full check relies on.
