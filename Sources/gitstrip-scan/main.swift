@@ -233,7 +233,7 @@ do {
     record.notes = notes
     record.fetchedFrom = target?.original.absoluteString
     record.fetchedRef = target?.ref
-    var exitCode: Int32 = report.strippable.isEmpty ? 0 : 1
+    var exitCode: Int32 = report.failsByDefault ? 1 : 0
     if let failOn { exitCode = report.findings.contains { $0.risk >= failOn } ? 1 : 0 }
 
     if let output = stripTo {
@@ -255,7 +255,12 @@ do {
         for f in after.strippable { print("  REMAINING: \(f.loopholeID): \(shown(f.location))") }
         record.outcome = .init(cleanedCopy: output.path, removed: result.removed, kept: [],
                                verifiedClean: after.strippable.isEmpty, completedAt: Date())
-        if failOn == nil { exitCode = after.strippable.isEmpty ? 0 : 1 }
+        // What stripping leaves behind still counts: the cleaned copy's own findings, and serious ones
+        // stripping can't remove.
+        if failOn == nil {
+            let leftBehind = report.findings.contains { !$0.strippable && $0.risk >= .high }
+            exitCode = after.strippable.isEmpty && !leftBehind ? 0 : 1
+        }
     }
 
     if workspace.isArchive && keepRecord {

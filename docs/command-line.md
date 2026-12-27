@@ -74,7 +74,15 @@ gitstrip-scan --sandbox <cleaned-archive-or-folder> [--runtime appleContainer|do
 
 ## Exit status
 
-0 nothing to strip (or verified clean), 1 something found or left, 2 error. With `--fail-on <risk>`, 1 means a finding at that risk or above.
+| Status | Meaning |
+|---|---|
+| 0 | Nothing to strip and nothing high-risk or critical (or, with `--strip-to`, a verified clean copy and nothing serious left behind). |
+| 1 | Something to strip, or a high-risk or critical finding, including ones stripping can't remove, such as risky content on another branch or suspicious source code. |
+| 2 | An error: the scan could not finish. |
+
+With `--fail-on <risk>`, 1 means a finding at that risk or above, whether it can be stripped or not, and nothing else counts. The GitHub Action uses `--fail-on high`.
+
+Before 2.5.6, a project whose only findings could not be stripped gave 0 without `--fail-on`.
 
 ## JSON output
 

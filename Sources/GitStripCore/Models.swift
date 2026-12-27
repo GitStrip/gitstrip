@@ -236,6 +236,11 @@ public struct ScanReport: Sendable {
 
     public var strippable: [Finding] { findings.filter(\.strippable) }
 
+    /// Whether gitstrip-scan exits with 1 when no --fail-on is given: anything to strip, or anything
+    /// high-risk or critical, including what stripping can't remove (another branch, suspicious source),
+    /// so a script that only reads the exit status never takes such a project for clean.
+    public var failsByDefault: Bool { !strippable.isEmpty || findings.contains { $0.risk >= .high } }
+
     /// The same report with more findings (for example, what other branches of a linked repository hold).
     public func adding(_ more: [Finding]) -> ScanReport {
         guard !more.isEmpty else { return self }
