@@ -1532,7 +1532,6 @@ public final class Scanner {
 
     static let foojayToolchains = "https://api.foojay.io/"
 
-
     /// The lines of a toolchain file that take the toolchain from a folder or a download address
     /// rather than the tool's usual source. Also used for the copies on other branches.
     static func toolchainIndicators(_ lowercasedName: String, text: String) -> [Indicator] {
