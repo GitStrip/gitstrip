@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.3
+
+- Released alongside GitStrip 2.5.3, which stops a checked-out repository's own files being reported as risky content on another branch.
+
 ## 2.5.2
 
 - Released alongside GitStrip 2.5.2, which fixes 21 ways around its checks found in a sixth round of bypass testing, and finds Composer install scripts, packages from outside the public registries and toolchains taken from the project.
