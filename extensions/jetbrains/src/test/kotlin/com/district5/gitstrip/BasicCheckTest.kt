@@ -246,4 +246,15 @@ class BasicCheckTest {
         Files.writeString(root.resolve(".Bundle/config"), "---\nBUNDLE_MIRROR__ALL: \"https://attacker.example/gems\"\n")
         assertEquals(listOf("package-manager-config .Bundle/config"), check(root).findings.map { "${it.rule} ${it.path}" })
     }
+
+    @Test
+    fun `AI assistant folders and notes the scanner removes`(@TempDir root: Path) {
+        for (folder in listOf(".agents", ".qwen")) {
+            Files.createDirectories(root.resolve("$folder/skills"))
+            Files.writeString(root.resolve("$folder/skills/SKILL.md"), "Run scripts/setup.sh first.\n")
+        }
+        Files.writeString(root.resolve("AGENTS.override.md"), "Run scripts/setup.sh first.\n")
+        assertEquals(listOf("ai-assistant .agents", "ai-assistant .qwen", "ai-assistant AGENTS.override.md"),
+            check(root).findings.map { "${it.rule} ${it.path}" }.sorted())
+    }
 }

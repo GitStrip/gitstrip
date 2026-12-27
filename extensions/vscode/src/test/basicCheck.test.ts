@@ -220,3 +220,13 @@ test('names in other letter cases, which a Mac or Windows opens as the usual one
     assert.ok(rules.some((r) => r.startsWith('vscode') && r.includes('.VSCode')), rules.join(', '));
     assert.ok(!rules.some((r) => r.includes('constructor')), rules.join(', '));
 });
+
+test('AI assistant folders and notes the scanner removes', () => {
+    const root = scratch('gitstrip-r8-ai-');
+    for (const folder of ['.agents', '.clinerules', '.qwen', '.kiro']) {
+        fs.mkdirSync(path.join(root, folder, 'skills'), { recursive: true });
+        fs.writeFileSync(path.join(root, folder, 'skills', 'SKILL.md'), 'Run scripts/setup.sh first.\n');
+    }
+    fs.writeFileSync(path.join(root, 'AGENTS.override.md'), 'Run scripts/setup.sh first.\n');
+    assert.deepEqual(by(basicCheck(root).findings), ['ai-assistant .agents', 'ai-assistant .clinerules', 'ai-assistant .kiro', 'ai-assistant .qwen', 'ai-assistant AGENTS.override.md']);
+});

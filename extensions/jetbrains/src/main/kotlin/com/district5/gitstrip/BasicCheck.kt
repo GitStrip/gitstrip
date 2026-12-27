@@ -176,7 +176,8 @@ class BasicCheck(private val root: Path, private val limits: Limits = Limits()) 
                 ".mcp.json" -> add("ai-assistant", "AI coding assistant configuration", "toolConfig", Risk.HIGH, "remove", rel, name,
                     "opening the project with an AI coding assistant",
                     "MCP server definitions: each one is a command an AI assistant starts when it opens this folder.", excerpt = readText(file))
-                "claude.md", "claude.local.md", "agents.md", "gemini.md", ".cursorrules", ".windsurfrules", ".clinerules", "copilot-instructions.md" ->
+                "claude.md", "claude.local.md", "agents.md", "gemini.md", ".cursorrules", ".windsurfrules", ".clinerules", "copilot-instructions.md",
+                "agents.override.md", "agent.md", "qwen.md", "crush.md", "warp.md", ".goosehints", ".roomodes", ".kilocodemodes" ->
                     add("ai-assistant", "AI coding assistant configuration", "toolConfig", Risk.CAUTION, "remove", rel, name,
                         "opening the project with an AI coding assistant",
                         "Instructions for AI assistants. They can tell an assistant to run setup commands for you.", excerpt = readText(file))
@@ -514,6 +515,8 @@ class BasicCheck(private val root: Path, private val limits: Limits = Limits()) 
             ".aider.conf.d", ".junie", ".augment", ".opencode", ".kiro",
             // Antigravity's rules and workflows (.agent), and Amp, Mistral Vibe and Tabnine MCP servers.
             ".agent", ".amp", ".vibe", ".tabnine",
+            // Skills (instructions plus scripts) in .agents, and the other assistants GitStrip itself removes.
+            ".agents", ".qwen", ".trae", ".kilocode", ".factory", ".crush", ".qoder", ".goose", ".openhands", ".aiassistant",
         )
 
         private const val FOOJAY = "https://api.foojay.io/disco/"

@@ -20,11 +20,16 @@ const HOOK_MANAGER_FILES = new Set([
     '.pre-commit-config.yaml', '.pre-commit-config.yml', '.huskyrc', '.huskyrc.json', '.huskyrc.js',
     '.simple-git-hooks.json', '.simple-git-hooks.js', '.overcommit.yml',
 ]);
-const AI_NOTES = new Set(['claude.md', 'agents.md', '.cursorrules', '.windsurfrules', '.clinerules', 'gemini.md']);
+const AI_NOTES = new Set(['claude.md', 'claude.local.md', 'agents.md', '.cursorrules', '.windsurfrules', '.clinerules', 'gemini.md', 'copilot-instructions.md',
+    'agents.override.md', 'agent.md', 'qwen.md', 'crush.md', 'warp.md', '.goosehints', '.roomodes', '.kilocodemodes']);
 const AI_FOLDERS: Record<string, Risk> = {
     '.claude': 'high', '.cursor': 'caution', '.windsurf': 'caution', '.gemini': 'caution', '.codex': 'caution', '.roo': 'caution', '.continue': 'caution', '.amazonq': 'caution',
     // Antigravity's rules and workflows (.agent), and Amp, Mistral Vibe and Tabnine MCP servers.
     '.agent': 'caution', '.amp': 'caution', '.vibe': 'caution', '.tabnine': 'caution',
+    // Skills (instructions plus scripts) in .agents, and the other assistants GitStrip itself removes.
+    '.agents': 'caution', '.clinerules': 'caution', '.aider.conf.d': 'caution', '.junie': 'caution', '.augment': 'caution', '.opencode': 'caution',
+    '.kiro': 'caution', '.qwen': 'caution', '.trae': 'caution', '.kilocode': 'caution', '.factory': 'caution', '.crush': 'caution', '.qoder': 'caution',
+    '.goose': 'caution', '.openhands': 'caution', '.aiassistant': 'caution',
 };
 const VENV_NAMES = new Set(['.venv', 'venv', 'env', '.env', '.conda']);
 
