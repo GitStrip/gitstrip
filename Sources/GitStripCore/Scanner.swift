@@ -1276,6 +1276,7 @@ public final class Scanner {
             // the canvas open, and that build runs the project's Run Script phases. Only the scripts are
             // shown: the rest of project.pbxproj is long and does not run.
             var xcodeScripts: [(URL, String)] = []
+            var referenced: [URL] = []
             if let pbxproj = entry.files.first(where: { $0.lastPathComponent.lowercased() == "project.pbxproj" }),
                dir.pathExtension.lowercased() == "xcodeproj" {
                 let scripts = Scanner.xcodeShellScripts(TextSanitiser.decode(readPrefix(pbxproj)).text)
@@ -1291,6 +1292,7 @@ public final class Scanner {
                         guard let r = Range(match.range(at: 1), in: joined) else { continue }
                         let file = sourceRoot.appendingPathComponent(String(joined[r])).standardizedFileURL
                         guard isInsideRoot(file), isRegularFile(file), included.insert(comparablePath(file)).inserted else { continue }
+                        referenced.append(file)
                         text += "\n\n───── \(relative(file)) ─────\n" + TextSanitiser.decode(readPrefix(file)).text
                     }
                     xcodeScripts.append((pbxproj, text))
@@ -1308,7 +1310,7 @@ public final class Scanner {
             let decoded = TextSanitiser.decode(Data(text.utf8))
             let indicators = Heuristics.analyse(decoded.text, hiddenCharacterLines: decoded.hiddenCharacterLines)
             let first = shown.first!
-            findings.append(Finding(
+            var finding = Finding(
                 kind: .autoRun, loophole: "editor-auto-build", action: .none,
                 relativePath: relative(first), absolutePath: first,
                 name: relative(dir).isEmpty || dir == root ? loc("Project: runs when opened in an editor") : loc("\(relative(dir)): runs when opened in an editor"),
@@ -1317,7 +1319,9 @@ public final class Scanner {
                     : loc("opening the folder in VS Code (Rust, Ruby, Elixir, C#), IntelliJ / Android Studio (Gradle) or Rider, once you trust it"),
                 summary: loc("Opening this project in these editors runs the project's own build code before you have chosen to run anything: \(editors.joined(separator: "; ")). GitStrip does not change it because it is part of the project. Read it first, and when the editor asks whether you trust the folder, choose Restricted Mode (VS Code) or Preview in Safe Mode (IntelliJ)."),
                 content: decoded.text, byteSize: shown.reduce(0) { $0 + fileSize($1) }, indicators: indicators,
-                risk: Heuristics.risk(baseline: .caution, indicators: indicators, isBinary: false)))
+                risk: Heuristics.risk(baseline: .caution, indicators: indicators, isBinary: false))
+            finding.relatedFiles = Array(shown.dropFirst()) + referenced
+            findings.append(finding)
         }
     }
 
@@ -1432,16 +1436,19 @@ public final class Scanner {
         }
 
         let nodeFile = try! NSRegularExpression(pattern: #"\bnode\s+([^\s;&|]+\.(?:c|m)?js)\b"#)
+        var related: [URL] = []
         for (_, value) in found {
             for match in nodeFile.matches(in: value, range: NSRange(value.startIndex..., in: value)) {
                 guard let r = Range(match.range(at: 1), in: value) else { continue }
                 let script = packageDir.appendingPathComponent(String(value[r])).standardizedFileURL
                 guard isInsideRoot(script), isRegularFile(script) else { continue }
+                related.append(script)
                 text += "\n// ───── \(relative(script)) ─────\n" + TextSanitiser.decode(readPrefix(script)).text + "\n"
             }
         }
         var extra: [Indicator] = []
         if implicitGyp, let gyp {
+            related.append(gyp)
             let body = TextSanitiser.decode(readPrefix(gyp)).text
             let offset = text.components(separatedBy: "\n").count + 1
             text += "\n// ───── \(relative(gyp)) " + loc("(read by node-gyp on install)") + " ─────\n" + body + "\n"
@@ -1467,14 +1474,16 @@ public final class Scanner {
         let decoded = TextSanitiser.decode(Data(text.utf8))
         let indicators = extra + Heuristics.analyse(decoded.text, hiddenCharacterLines: decoded.hiddenCharacterLines)
         let names = found.map(\.0) + hookConfig.map(\.0)
-        findings.append(Finding(
+        var finding = Finding(
             kind: .autoRun, loophole: "npm-lifecycle", action: .none,
             relativePath: relative(url), absolutePath: url,
             name: "package.json: " + names.joined(separator: ", "),
             trigger: hookConfig.isEmpty || !found.isEmpty ? loc("npm install, yarn or pnpm install") : loc("npm install, then git commit or push"),
             summary: loc("These scripts run automatically when you install the project's dependencies — before you have run any of the code yourself. Fake-interview projects often hide malware here or in a file these scripts load. GitStrip does not change package.json: read it, or install with npm install --ignore-scripts."),
             content: decoded.text, byteSize: fileSize(url), indicators: indicators,
-            risk: Heuristics.risk(baseline: implicitGyp || !hookConfig.isEmpty ? .caution : .info, indicators: indicators, isBinary: false)))
+            risk: Heuristics.risk(baseline: implicitGyp || !hookConfig.isEmpty ? .caution : .info, indicators: indicators, isBinary: false))
+        finding.relatedFiles = related
+        findings.append(finding)
     }
 
     // MARK: Toolchain files

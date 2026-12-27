@@ -267,6 +267,7 @@ public struct AllowList: Sendable {
             guard let pointee = linkedContents(link: url, target: target, root: root, budget: &budget) else { return nil }
             return "sha256:" + Hashing.sha256(Data("link\n\(target)\n\(pointee)".utf8))
         }
+        if !finding.relatedFiles.isEmpty { return relatedDigest(finding, root: root).map { "sha256:" + $0 } }
         guard let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .isDirectoryKey, .isSymbolicLinkKey]) else { return nil }
         if values.isDirectory == true {
             return treeDigest(url, root: root).map { "sha256:" + $0 }
@@ -275,6 +276,31 @@ public struct AllowList: Sendable {
         guard values.isRegularFile == true else { return nil }
         let file = Hashing.sha256(of: url)
         return file.isEmpty ? nil : "sha256:" + file
+    }
+
+    /// A finding made from several files (a Cargo.toml and its build script, a package.json and the
+    /// script its postinstall runs): each file's path and contents, so changing any of them brings the
+    /// finding back. Nil if any of them is not a readable regular file inside the project.
+    static func relatedDigest(_ finding: Finding, root: URL?) -> String? {
+        guard let root else { return nil }
+        let fm = FileManager.default
+        var digest = SHA256()
+        digest.update(data: Data("files1\n".utf8))
+        var budget = maxTreeBytes
+        for file in [finding.absolutePath] + finding.relatedFiles {
+            let resolved = canonicalURL(file)
+            guard inside(resolved, root: root),
+                  let attributes = try? fm.attributesOfItem(atPath: file.path),
+                  attributes[.type] as? FileAttributeType == .typeRegular,
+                  let size = (attributes[.size] as? NSNumber)?.intValue else { return nil }
+            budget -= size
+            let hash = Hashing.sha256(of: file)
+            guard budget >= 0, !hash.isEmpty else { return nil }
+            let path = comparablePath(resolved), base = comparablePath(root)
+            let rel = path.hasPrefix(base + "/") ? String(path.dropFirst(base.count + 1)) : path
+            digest.update(data: Data("\(rel.utf8.count):\(rel) \(hash)\n".utf8))
+        }
+        return digest.finalize().map { String(format: "%02x", $0) }.joined()
     }
 
     /// The folder the finding's path is relative to (found by taking its path off its location).

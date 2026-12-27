@@ -149,6 +149,9 @@ public struct Finding: Identifiable, Sendable {
     /// For a linked repository: the other branches GitStrip did not check (past its limit, or ones that
     /// could not be downloaded), so the person can check the one they were told to use.
     public var uncheckedBranches: [String] = []
+    /// Other files whose contents are part of this finding (the build script beside a Cargo.toml, the
+    /// script an install script runs): an allow-list fingerprint covers them too.
+    public var relatedFiles: [URL] = []
 
     public var strippable: Bool { action != .none }
     public var loophole: Loophole { LoopholeCatalogue.get(loopholeID) }
