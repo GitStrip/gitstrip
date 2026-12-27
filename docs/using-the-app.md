@@ -12,7 +12,13 @@ How to check something with GitStrip, and what the app does with what it finds. 
 
 Drag an archive, folder or repository link onto the GitStrip window. You can also drop files on the Dock icon, use Finder's **Open With → GitStrip**, or right-click any file or folder in Finder and choose **Check with GitStrip** (under Quick Actions or Services). A folder can be checked too; it is cleaned in place, after a confirmation that lists every change.
 
+![The Check screen: drop an archive or folder, or paste a repository link](media/screenshots/home-light.webp)
+
 Each finding shows its contents as plain text, never run, with a risk rating and the lines that triggered it. Everything that can be stripped is stripped by default; keeping something takes two explicit confirmations. GitStrip then saves a cleaned copy and checks it again from scratch. The original archive is never modified.
+
+![A test project with two git hooks and a VS Code folder, marked malicious and moved to the holding area](media/screenshots/result-light.webp)
+
+![The lines that triggered the rating, marked in the hook's own code](media/screenshots/code-light.webp)
 
 ## Holding area
 
@@ -25,6 +31,8 @@ When GitStrip judges a file malicious — anything rated high or critical that i
 - Anything left in the holding area is deleted after the retention period (3 months by default), unless its evidence record is marked **Keep until I delete it**.
 
 A folder you drop on GitStrip yourself is not moved automatically; **Move Folder to Holding Area** is offered instead. Folders found by the Downloads watcher are moved.
+
+![The holding area, where malicious downloads wait until you delete or restore them](media/screenshots/holding-light.webp)
 
 ## Automatic checks (Downloads watcher)
 
@@ -49,3 +57,5 @@ Scammers often send a repository link rather than a zip, and opening a clone in 
 ## Check this Mac
 
 *Help ▸ Check This Mac for Signs of Malware…* (also in **Already ran it?**; see [If you already ran it](https://gitstrip.github.io/if-you-ran-it/)) is a read-only look for traces of the malware families used in fake-interview scams: BeaverTail and InvisibleFerret (`~/.n2`, `~/.sysinfo`, `~/.pyp`…), the ClickFake Interview / GolangGhost files in `/var/tmp`, FlexibleFerret's launch agents (`com.zoom.plist` pretending to be Zoom, `com.driver9990as7tpatch.plist`) and fake apps, shell start-up files and cron jobs that download and run code, running programs and network connections that match, and projects in Downloads, Desktop, Documents and common code folders whose `.vscode/tasks.json` runs code when the folder is opened. It changes nothing and needs no password. Specific indicators come from published research (Objective-See, eSentire, Unit 42, Sekoia, SentinelOne, Jamf — listed in `MacCheck.sources`); generic checks are reported as "worth a look", not as proof. It is not an antivirus, and finding nothing does not prove the Mac is clean. Results can be added to the [evidence report](evidence-and-reporting.md). `gitstrip-scan --check-mac` runs the same check.
+
+![Already ran it? Practical first steps, Check This Mac, and where to report in your country](media/screenshots/incident-light.webp)

@@ -66,6 +66,8 @@ None of this makes the project's own code safe. It removes places code can hide 
 
 A repository can look clean on the branch you are given and still carry a payload on another one. The scammer then asks you to switch ("the instructions are on the `docs` branch"), and `git checkout docs` puts editor tasks, hook folders, a vendored folder laid out as a git repository, or an archive onto disk.
 
+![A test project whose current branch is clean but whose other branches hold a hidden git repository, a hook folder and an archive](media/screenshots/branch-light.webp)
+
 - **Downloaded repositories.** After the normal scan, GitStrip reads every branch, remote-tracking branch, tag and stash, and the staging area, and checks them with the same rules: editor, AI-assistant and tool settings, hook folders, Python environments, folders laid out as git repositories, links pointing outside the project, and archives (found by name or contents, opened and scanned). It uses git's read-only commands against a private shadow copy of the refs, so the repository's own config and hooks are never used (see [How GitStrip avoids running anything itself](#how-gitstrip-avoids-running-anything-itself)).
 - **Removed files that come back.** If GitStrip removes something git still tracks (a committed `.vscode`, say), `git checkout -- .`, `git stash` or `git reset --hard` restores it. GitStrip lists those files.
 - **Linked repositories.** For GitHub, GitLab and Bitbucket links, GitStrip asks the host for the list of branches and downloads each one's snapshot (up to 20), scanning each fully, contents included.
