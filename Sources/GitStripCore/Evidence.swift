@@ -280,7 +280,8 @@ public enum IndicatorExtractor {
 
     public static func extract(from texts: [String]) -> EvidenceRecord.Indicators {
         var urls = Set<String>(), domains = Set<String>(), ips = Set<String>(), emails = Set<String>(), ids = Set<String>()
-        for text in texts {
+        // One pool per text: matching makes temporary objects, and a scan can have tens of thousands.
+        for text in texts { Scanner.drainingTemporaries {
             let range = NSRange(text.startIndex..., in: text)
             for m in url.matches(in: text, range: range) {
                 guard let r = Range(m.range, in: text) else { continue }
@@ -301,7 +302,7 @@ public enum IndicatorExtractor {
             for m in extensionID.matches(in: text, range: range) {
                 if let r = Range(m.range, in: text) { ids.insert(String(text[r])) }
             }
-        }
+        } }
         var result = EvidenceRecord.Indicators()
         result.urls = urls.sorted()
         result.domains = domains.sorted()

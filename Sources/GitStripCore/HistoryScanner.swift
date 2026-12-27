@@ -77,10 +77,13 @@ public enum HistoryScanner {
                               reason: loc("Git is not installed on this Mac, so GitStrip could not read this repository's other branches, tags and stashes."))]
         }
         do {
-            let session = try Session(git: git, gitDir: commonDir, ownDir: worktree?.gitDir, limits: limits, scanArchives: scanArchives)
-            defer { session.close() }
-            return try session.run(repoLabel: repoLabel, layerRoot: layerRoot, container: container, removed: removed,
-                                   worktree: worktree)
+            // One pool per repository, so what one leaves behind is freed before the next is read.
+            return try Scanner.drainingTemporaries {
+                let session = try Session(git: git, gitDir: commonDir, ownDir: worktree?.gitDir, limits: limits, scanArchives: scanArchives)
+                defer { session.close() }
+                return try session.run(repoLabel: repoLabel, layerRoot: layerRoot, container: container, removed: removed,
+                                       worktree: worktree)
+            }
         } catch {
             return [unchecked(gitDir: gitDir, layerRoot: layerRoot, container: container,
                               reason: loc("GitStrip could not read this repository's history (\(error.localizedDescription))."))]
@@ -358,7 +361,10 @@ public enum HistoryScanner {
                     guard trees.count < limits.maxRefs else { truncatedRefs = true; continue }
                     trees.insert(tree)
                 }
-                for item in try riskyItems(tree: tree, depth: 0) { note(item, source.label) }
+                // Reading a tree makes many temporary objects; free them per snapshot, or a few large
+                // repositories in one scan hold gigabytes between them.
+                let found = try Scanner.drainingTemporaries { try riskyItems(tree: tree, depth: 0) }
+                for item in found { note(item, source.label) }
             }
             if currentBranch == nil, let detached = sources.first(where: { $0.label == Session.detachedLabel }) { headTree = try rootTree(of: detached.oid) }
 

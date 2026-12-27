@@ -2452,11 +2452,11 @@ public enum GitStripError: LocalizedError {
 
 extension Scanner {
     /// Runs `body` in its own autorelease pool on macOS, so temporary objects are freed when it returns.
-    static func drainingTemporaries(_ body: () -> Void) {
+    static func drainingTemporaries<T>(_ body: () throws -> T) rethrows -> T {
         #if canImport(ObjectiveC)
-        autoreleasepool(invoking: body)
+        try autoreleasepool(invoking: body)
         #else
-        body()
+        try body()
         #endif
     }
 }
