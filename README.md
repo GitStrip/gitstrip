@@ -101,6 +101,8 @@ Fail a job when a pull request, checkout, archive or link contains something tha
 
 If your project relies on something GitStrip flags, such as an install script, list it in `.github/gitstrip-allow` with the fingerprint the job summary gives you. If the file changes later, GitStrip flags it again. Inputs, outputs, the allow list, versions and other CI systems: [Checking repositories in CI](docs/ci.md).
 
+Show the result in your README with a status badge, or say your project is checked with a fixed one: [![Checked by GitStrip](https://img.shields.io/badge/checked_by-GitStrip-c8322a)](https://gitstrip.github.io). The snippets are in [Showing a badge](docs/ci.md#showing-a-badge).
+
 ## Command line
 
 The scanner, `gitstrip-scan`, ships inside the app (Homebrew puts it on your `PATH`) and is also built for Linux.

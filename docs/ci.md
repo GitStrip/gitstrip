@@ -114,6 +114,22 @@ Every string in the report comes from the repository being scanned, so the actio
 - `uses: GitStrip/gitstrip@v2.4.0` pins the action and downloads the scanner from that same release.
 - The `version` input picks a scanner version on its own.
 
+## Showing a badge
+
+Projects that run the action can show its result in their README. GitHub makes a status badge for every workflow; it says **passing** or **failing** for the latest run on the branch and links to the runs, where the job summary lists what was found. Replace `OWNER/REPO` with your repository, and `gitstrip.yml` with your workflow's file name:
+
+```markdown
+[![GitStrip](https://github.com/OWNER/REPO/actions/workflows/gitstrip.yml/badge.svg?branch=main)](https://github.com/OWNER/REPO/actions/workflows/gitstrip.yml)
+```
+
+The badge is labelled with the workflow's `name:` (here `GitStrip`). To say a project is checked by GitStrip without showing a result, use a fixed badge:
+
+```markdown
+[![Checked by GitStrip](https://img.shields.io/badge/checked_by-GitStrip-c8322a)](https://gitstrip.github.io)
+```
+
+The [demo repository](https://github.com/GitStrip/gitstrip-demo) shows a live status badge (failing, on purpose).
+
 ## Other CI systems
 
 Running `gitstrip-scan --json --fail-on high` yourself gives the same result anywhere else. Download the Linux scanner as shown in [Command line](command-line.md#installing-it); exit status 1 means a finding at or above the `--fail-on` risk, and 2 an error.
