@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.5.7
+
+- The basic check knows Python linter plugins, Dart analyser plugins, Bazel forks, sbt Java agents, Pi's `.pi` folder and Rust and Composer packages from elsewhere.
+- Gradle and Bundler settings are read the way Java and Bundler read them.
+- Names are compared in lower case, as a Mac or Windows opens them.
+- The `.agents` skills folder and other assistant folders are included.
+
 ## 2.5.6
 
 - The basic check (used when GitStrip for macOS isn't installed) now finds Gradle settings that load a Java agent, use a Java from inside the project or download Gradle or Java from elsewhere; a `uv.toml` that downloads Python from another address; a `.bundle/config` gem mirror; and Antigravity, Amp, Mistral Vibe and Tabnine settings.
