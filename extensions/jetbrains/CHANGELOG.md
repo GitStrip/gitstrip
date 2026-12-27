@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.6
+
+- The basic check (used when GitStrip for macOS isn't installed) now finds a `gradle.properties` that loads a Java agent into the Gradle daemon or uses a Java from inside the project, Gradle's daemon Java downloaded from elsewhere, a `uv.toml` that downloads Python from another address, a `.bundle/config` gem mirror, and Antigravity, Amp, Mistral Vibe and Tabnine settings.
+
 ## 2.5.5
 
 - Released alongside GitStrip 2.5.5, which stops reporting a pulled repository's own files as risky content on other branches.
