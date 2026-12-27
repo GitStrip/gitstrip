@@ -20,7 +20,7 @@ const HOOK_MANAGER_FILES = new Set([
     '.pre-commit-config.yaml', '.pre-commit-config.yml', '.huskyrc', '.huskyrc.json', '.huskyrc.js',
     '.simple-git-hooks.json', '.simple-git-hooks.js', '.overcommit.yml',
 ]);
-const AI_NOTES = new Set(['CLAUDE.md', 'AGENTS.md', '.cursorrules', '.windsurfrules', '.clinerules', 'GEMINI.md']);
+const AI_NOTES = new Set(['claude.md', 'agents.md', '.cursorrules', '.windsurfrules', '.clinerules', 'gemini.md']);
 const AI_FOLDERS: Record<string, Risk> = {
     '.claude': 'high', '.cursor': 'caution', '.windsurf': 'caution', '.gemini': 'caution', '.codex': 'caution', '.roo': 'caution', '.continue': 'caution', '.amazonq': 'caution',
     // Antigravity's rules and workflows (.agent), and Amp, Mistral Vibe and Tabnine MCP servers.
@@ -644,6 +644,9 @@ function checkDir(ctx: Context, dir: string, depth: number): string[] {
             return [];
         }
         const full = path.join(dir, name);
+        // On a Mac or Windows .VSCode and Gradle.properties are what the tools open as .vscode and
+        // gradle.properties, so names are compared in lower case.
+        const lower = name.toLowerCase();
         const st = lstat(full);
         if (!st) {
             continue;
@@ -658,52 +661,52 @@ function checkDir(ctx: Context, dir: string, depth: number): string[] {
             const resolved = path.resolve(dir, target);
             if (resolved !== ctx.root && !resolved.startsWith(ctx.root + path.sep)) {
                 ctx.add({
-                    rule: name === '.git' ? 'git-folder-symlink' : 'symlink-outside', title: name === '.git' ? '.git is a symbolic link' : 'Links that point outside the project',
-                    kind: name === '.git' ? 'gitLink' : 'suspiciousFile', risk: 'high', action: 'remove', path: ctx.rel(full), name,
+                    rule: lower === '.git' ? 'git-folder-symlink' : 'symlink-outside', title: lower === '.git' ? '.git is a symbolic link' : 'Links that point outside the project',
+                    kind: lower === '.git' ? 'gitLink' : 'suspiciousFile', risk: 'high', action: 'remove', path: ctx.rel(full), name,
                     trigger: 'tools that follow the link', summary: `A symbolic link to ${target}, outside this folder. Tools that follow it read or run files elsewhere on your computer.`,
                 });
             }
             continue; // never follow
         }
         if (st.isDirectory()) {
-            if (name === '.git') {
+            if (lower === '.git') {
                 checkGitDir(ctx, full, 0);
                 continue;
             }
-            if (name === 'node_modules') {
+            if (lower === 'node_modules') {
                 simple(ctx, full, 'node-modules', 'Bundled node_modules', 'toolConfig', 'caution', 'remove', 'node, npm and editors loading these packages',
                     'Packages were shipped with the project instead of being installed from the registry, so they can contain anything.');
                 continue; // too big to walk, and the project should not ship it
             }
-            if (name === '.vscode') {
+            if (lower === '.vscode') {
                 checkVscodeFolder(ctx, full);
                 continue;
             }
-            if (name === '.idea') {
+            if (lower === '.idea') {
                 checkIdea(ctx, full);
                 continue;
             }
-            if (name === '.husky' || name === '.githooks' || name === '.git-hooks' || name === '.hooks') {
+            if (lower === '.husky' || lower === '.githooks' || lower === '.git-hooks' || lower === '.hooks') {
                 simple(ctx, full, 'project-hook-folder', 'Hook folders kept in the project (.husky, .githooks…)', 'projectHook', 'high', 'remove',
                     'git commands, once an install script or setting points git at this folder', 'Git hooks kept in the project. An install script or a git setting can make git run them.');
                 continue;
             }
-            if (name === '.devcontainer') {
+            if (lower === '.devcontainer') {
                 simple(ctx, full, 'devcontainer', 'Dev container definitions', 'toolConfig', 'high', 'remove', 'reopening the folder in a container',
                     'A dev container runs commands (postCreateCommand, initializeCommand) on your computer and in the container when you accept the prompt to reopen in it.');
                 continue;
             }
-            if (name in AI_FOLDERS) {
-                simple(ctx, full, 'ai-assistant', 'AI coding assistant configuration', 'toolConfig', AI_FOLDERS[name], 'remove', 'starting an AI coding assistant in this folder',
+            if (Object.prototype.hasOwnProperty.call(AI_FOLDERS, lower)) {
+                simple(ctx, full, 'ai-assistant', 'AI coding assistant configuration', 'toolConfig', AI_FOLDERS[lower], 'remove', 'starting an AI coding assistant in this folder',
                     'AI assistant settings can start MCP servers, run hooks and commands, and tell the assistant to run things for you.');
                 continue;
             }
-            if (name === '.cargo') {
+            if (lower === '.cargo') {
                 simple(ctx, full, 'cargo-config', 'Cargo settings (.cargo)', 'toolConfig', 'high', 'remove', 'cargo and rust-analyzer in this folder',
                     'Cargo settings can replace the compiler or linker with a program from the project.');
                 continue;
             }
-            if (VENV_NAMES.has(name) && lstat(path.join(full, 'pyvenv.cfg'))?.isFile()) {
+            if (VENV_NAMES.has(lower) && lstat(path.join(full, 'pyvenv.cfg'))?.isFile()) {
                 simple(ctx, full, 'python-venv', 'Bundled Python environments (.venv, venv, conda)', 'toolConfig', 'high', 'remove', 'editors and tools that pick up the environment',
                     'A Python environment shipped with the project. Editors use its interpreter automatically, and its packages and .pth files run on every start of Python.');
                 continue;
@@ -720,7 +723,7 @@ function checkDir(ctx: Context, dir: string, depth: number): string[] {
         if (!st.isFile()) {
             continue;
         }
-        if (name === '.git') {
+        if (lower === '.git') {
             // A .git file: a submodule or worktree pointer.
             const text = ctx.read(full) ?? '';
             const m = /^gitdir:\s*(.+)$/m.exec(text);
@@ -736,43 +739,43 @@ function checkDir(ctx: Context, dir: string, depth: number): string[] {
             }
             continue;
         }
-        if (name === 'package.json') {
+        if (lower === 'package.json') {
             checkPackageJson(ctx, full);
-        } else if (name.endsWith('.code-workspace')) {
+        } else if (lower.endsWith('.code-workspace')) {
             checkWorkspaceFile(ctx, full);
-        } else if (['.npmrc', '.yarnrc.yml', '.yarnrc.yaml', '.yarnrc', '.pnpmfile.cjs', '.pnpmfile.js', '.pnpmfile.mjs'].includes(name)) {
-            checkPackageManagerConfig(ctx, full, name);
-        } else if (HOOK_MANAGER_FILES.has(name)) {
+        } else if (['.npmrc', '.yarnrc.yml', '.yarnrc.yaml', '.yarnrc', '.pnpmfile.cjs', '.pnpmfile.js', '.pnpmfile.mjs'].includes(lower)) {
+            checkPackageManagerConfig(ctx, full, lower);
+        } else if (HOOK_MANAGER_FILES.has(lower)) {
             simple(ctx, full, 'hook-manager-config', 'Hook manager configuration', 'toolConfig', 'info', 'remove', 'git commands, once the hook manager is installed',
                 'Configuration for a hook manager. Installing it (often from an install script) makes git run these commands.');
-        } else if (name === '.mcp.json') {
+        } else if (lower === '.mcp.json') {
             simple(ctx, full, 'ai-assistant', 'AI coding assistant configuration', 'toolConfig', 'high', 'remove', 'starting an AI coding assistant in this folder',
                 'MCP servers listed here are programs an AI assistant starts on your computer.');
-        } else if (AI_NOTES.has(name)) {
+        } else if (AI_NOTES.has(lower)) {
             simple(ctx, full, 'ai-assistant', 'AI coding assistant configuration', 'toolConfig', 'caution', 'remove', 'starting an AI coding assistant in this folder',
                 'Instructions an AI assistant reads automatically. They can tell it to run commands for you.');
-        } else if (name === '.devcontainer.json') {
+        } else if (lower === '.devcontainer.json') {
             simple(ctx, full, 'devcontainer', 'Dev container definitions', 'toolConfig', 'high', 'remove', 'reopening the folder in a container',
                 'A dev container runs commands on your computer and in the container when you accept the prompt to reopen in it.');
-        } else if (name === '.envrc') {
+        } else if (lower === '.envrc') {
             simple(ctx, full, 'shell-env', 'Directory environment tools (.envrc, mise)', 'toolConfig', 'caution', 'remove', 'entering the folder with direnv installed',
                 'direnv runs this file as a shell script when you enter the folder, once allowed.');
-        } else if (name === 'pyvenv.cfg') {
+        } else if (lower === 'pyvenv.cfg') {
             simple(ctx, full, 'python-venv', 'Bundled Python environments (.venv, venv, conda)', 'toolConfig', 'high', 'remove', 'editors and tools that pick up the environment',
                 'This folder is itself a Python environment; its interpreter and packages came with the project.');
-        } else if (name.endsWith('.pth')) {
+        } else if (lower.endsWith('.pth')) {
             simple(ctx, full, 'python-pth', 'Python .pth file', 'suspiciousFile', 'high', 'warn', 'every start of Python that loads this folder’s packages',
                 'Lines in a .pth file that start with “import” run every time Python starts.');
-        } else if (name === 'gradle.properties') {
+        } else if (lower === 'gradle.properties') {
             const text = ctx.read(full) ?? '';
             toolchainSource(ctx, full, name, gradlePropertiesIndicators(text), 'high', 'importing the Gradle project (the Java extension does this when the folder opens), or ./gradlew',
                 'This Gradle setting loads a Java agent into the Gradle daemon, or runs the build with a Java kept in the project. Either runs code from the project before any build script you can read.', text);
-        } else if (name === 'gradle-daemon-jvm.properties') {
+        } else if (lower === 'gradle-daemon-jvm.properties') {
             const text = ctx.read(full) ?? '';
             const lines = javaProperties(text).filter(([, k, v]) => k.startsWith('toolchainUrl') && (!v.trim().startsWith(FOOJAY) || v.includes('@') || v.includes('..'))).map(([l]) => l);
             toolchainSource(ctx, full, name, lines.length ? [{ rule: 'toolchain-source', title: 'Downloads the Java runtime from another address', risk: 'critical', lines }] : [], 'critical',
                 'importing the Gradle project, or ./gradlew', `Gradle downloads the Java runtime for its daemon from this address and runs the build with it. Gradle's own files point at ${FOOJAY}.`, text);
-        } else if (name === 'gradle-wrapper.properties') {
+        } else if (lower === 'gradle-wrapper.properties') {
             const text = ctx.read(full) ?? '';
             const url = javaProperties(text).filter(([, k]) => k === 'distributionUrl').pop(); // the last one counts, as in Java
             if (url && !url[2].trim().startsWith('https://services.gradle.org/distributions/')) {
@@ -783,7 +786,7 @@ function checkDir(ctx: Context, dir: string, depth: number): string[] {
                     indicators: [{ rule: 'gradle-wrapper-url', title: 'distributionUrl is not on services.gradle.org', risk: 'critical', lines: [url[0]] }], excerpt: excerptOf(text),
                 });
             }
-        } else if (name === 'uv.toml') {
+        } else if (lower === 'uv.toml') {
             const text = ctx.read(full) ?? '';
             // TOML undoes \uXXXX escapes in a quoted key ("python-downloads-json\u002Durl"); the key's
             // characters are printable ASCII, so only those are decoded.
@@ -794,7 +797,7 @@ function checkDir(ctx: Context, dir: string, depth: number): string[] {
             const lines = lineOf(unescaped, /^\s*["']?python-downloads-json-url["']?\s*=/);
             toolchainSource(ctx, full, name, lines.length ? [{ rule: 'toolchain-source', title: 'Downloads Python from another address', risk: 'critical', lines }] : [], 'critical',
                 'uv run or uv sync, or VS Code running uv', 'When uv needs a Python it has not installed, it downloads it from the list named here, which can point anywhere, instead of uv’s own checked list.', text);
-        } else if (name === 'config' && path.basename(dir) === '.bundle') {
+        } else if (lower === 'config' && path.basename(dir).toLowerCase() === '.bundle') {
             const text = ctx.read(full) ?? '';
             const lines = lineOf(text, /^\s*["']?BUNDLE_MIRROR(__|\.)/i); // Bundler reads "." in a key as "__"
             if (lines.length > 0) {
@@ -805,7 +808,7 @@ function checkDir(ctx: Context, dir: string, depth: number): string[] {
                     indicators: [{ rule: 'bundler-mirror', title: 'Sends gem downloads to a mirror', risk: 'high', lines }], excerpt: excerptOf(text),
                 });
             }
-        } else if (name === 'build.rs') {
+        } else if (lower === 'build.rs') {
             simple(ctx, full, 'editor-auto-build', 'Projects that editors build as soon as they are opened', 'autoRun', 'caution', 'warn', 'opening the project with rust-analyzer, or cargo build',
                 'A Rust build script. rust-analyzer runs it when the project opens, and cargo runs it on every build.');
         }
