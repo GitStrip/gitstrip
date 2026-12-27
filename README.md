@@ -145,7 +145,7 @@ GitStrip is free for everyone it protects, and it will stay that way. Sponsorshi
 - **Companies** that sponsor can be thanked by name here and on the website, if they wish. Job sites, coding-test platforms, recruiters, crypto and web3 companies and security vendors all see the damage these scams do.
 - **Hosted scanning API:** for platforms that receive projects from strangers and would rather not run the scanner themselves. See [GitStrip for businesses](https://gitstrip.github.io/for-business/).
 
-To talk about any of these, open a [business enquiry](https://github.com/GitStrip/gitstrip/issues/new?template=business.yml).
+To talk about any of these, use the [contact form on the District5 website](https://www.district5.co.uk/contact-us). District5 Ltd makes GitStrip.
 
 ## Contributing, security and licence
 
