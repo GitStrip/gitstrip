@@ -785,7 +785,13 @@ function checkDir(ctx: Context, dir: string, depth: number): string[] {
             }
         } else if (name === 'uv.toml') {
             const text = ctx.read(full) ?? '';
-            const lines = lineOf(text, /^\s*["']?python-downloads-json-url["']?\s*=/);
+            // TOML undoes \uXXXX escapes in a quoted key ("python-downloads-json\u002Durl"); the key's
+            // characters are printable ASCII, so only those are decoded.
+            const unescaped = text.replace(/\\u([0-9A-Fa-f]{4})|\\U([0-9A-Fa-f]{8})/g, (m, a: string, b: string) => {
+                const cp = parseInt(a ?? b, 16);
+                return cp > 0x20 && cp < 0x7f ? String.fromCharCode(cp) : m;
+            });
+            const lines = lineOf(unescaped, /^\s*["']?python-downloads-json-url["']?\s*=/);
             toolchainSource(ctx, full, name, lines.length ? [{ rule: 'toolchain-source', title: 'Downloads Python from another address', risk: 'critical', lines }] : [], 'critical',
                 'uv run or uv sync, or VS Code running uv', 'When uv needs a Python it has not installed, it downloads it from the list named here, which can point anywhere, instead of uv’s own checked list.', text);
         } else if (name === 'config' && path.basename(dir) === '.bundle') {

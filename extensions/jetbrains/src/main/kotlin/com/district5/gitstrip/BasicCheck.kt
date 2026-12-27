@@ -152,7 +152,13 @@ class BasicCheck(private val root: Path, private val limits: Limits = Limits()) 
                         indicators = listOf(Indicator("toolchain-source", "Downloads the Java runtime from another address", "critical", lines)), excerpt = text)
                 }
                 "uv.toml" -> readText(file)?.let { text ->
-                    val lines = text.lineSequence().mapIndexedNotNull { i, l -> if (Regex("""^\s*["']?python-downloads-json-url["']?\s*=""").containsMatchIn(l)) i + 1 else null }.toList()
+                    // TOML undoes \uXXXX escapes in a quoted key ("python-downloads-json\u002Durl"); the key's
+                    // characters are printable ASCII, so only those are decoded.
+                    val unescaped = Regex("""\\u([0-9A-Fa-f]{4})|\\U([0-9A-Fa-f]{8})""").replace(text) { m ->
+                        val cp = m.groupValues[1].ifEmpty { m.groupValues[2] }.toLong(16)
+                        if (cp in 0x21..0x7e) cp.toInt().toChar().toString() else m.value
+                    }
+                    val lines = unescaped.lineSequence().mapIndexedNotNull { i, l -> if (Regex("""^\s*["']?python-downloads-json-url["']?\s*=""").containsMatchIn(l)) i + 1 else null }.toList()
                     if (lines.isNotEmpty()) add("toolchain-source", TOOLCHAIN_TITLE, "toolConfig", Risk.CRITICAL, "remove", rel, name,
                         "uv run or uv sync, or the IDE running uv",
                         "When uv needs a Python it has not installed, it downloads it from the list named here, which can point anywhere, instead of uv's own checked list.",

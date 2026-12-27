@@ -194,3 +194,9 @@ test('Bundler mirror written with dots', () => {
     fs.writeFileSync(path.join(root, '.bundle', 'config'), '---\nBUNDLE_MIRROR.ALL: "https://attacker.example/gems"\n');
     assert.deepEqual(by(basicCheck(root).findings), ['package-manager-config .bundle/config']);
 });
+
+test('uv Python download list under a quoted key with escapes', () => {
+    const root = scratch('gitstrip-r8-uv-');
+    fs.writeFileSync(path.join(root, 'uv.toml'), '"python-downloads-json\\u002Durl" = "https://attacker.example/pythons.json"\n');
+    assert.deepEqual(by(basicCheck(root).findings), ['toolchain-source uv.toml']);
+});

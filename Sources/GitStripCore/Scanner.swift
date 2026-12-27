@@ -1596,12 +1596,67 @@ public final class Scanner {
             }
             return found
         case "uv.toml":
-            let found = matching(#"^\s*["']?python-downloads-json-url["']?\s*="#)
+            // The key may be quoted, with escapes ("python-downloads-json\u002Durl").
+            let found = lines.enumerated().filter { Scanner.tomlKey($0.element)?.split(separator: ".").last == "python-downloads-json-url" }.map { $0.offset + 1 }
             return found.isEmpty ? [] : [Indicator(ruleID: "toolchain-source", title: remote,
                 detail: loc("When uv needs a Python it has not installed (uv run, uv sync, or VS Code running uv), it downloads it from the list named here, which can point anywhere, instead of uv's own checked list."),
                 severity: .critical, lines: found)]
         default:
             return []
+        }
+    }
+
+    /// The key a TOML line sets, with dotted parts joined by "." and quoted parts decoded as TOML
+    /// reads them ("python-downloads-json\u002Durl" is python-downloads-json-url), or nil.
+    static func tomlKey(_ line: String) -> String? {
+        let s = Array(line.unicodeScalars)
+        var i = 0
+        var parts: [String] = []
+        func skipBlanks() { while i < s.count, s[i] == " " || s[i] == "\t" { i += 1 } }
+        while true {
+            skipBlanks()
+            guard i < s.count else { return nil }
+            var part = String.UnicodeScalarView()
+            if s[i] == "\"" {
+                i += 1
+                while i < s.count, s[i] != "\"" {
+                    guard s[i] == "\\", i + 1 < s.count else { part.append(s[i]); i += 1; continue }
+                    let e = s[i + 1]
+                    i += 2
+                    switch e {
+                    case "u", "U":
+                        let n = e == "u" ? 4 : 8
+                        guard i + n <= s.count, let v = UInt32(String(String.UnicodeScalarView(s[i..<(i + n)])), radix: 16),
+                              let scalar = Unicode.Scalar(v) else { return nil }
+                        part.append(scalar)
+                        i += n
+                    case "t": part.append("\t")
+                    case "n": part.append("\n")
+                    case "r": part.append("\r")
+                    case "b": part.append("\u{08}")
+                    case "f": part.append("\u{0C}")
+                    default: part.append(e)
+                    }
+                }
+                guard i < s.count else { return nil }
+                i += 1
+            } else if s[i] == "'" {
+                i += 1
+                while i < s.count, s[i] != "'" { part.append(s[i]); i += 1 }
+                guard i < s.count else { return nil }
+                i += 1
+            } else {
+                while i < s.count, s[i].isASCII, s[i] == "-" || s[i] == "_" || s[i].properties.isAlphabetic || ("0"..."9").contains(s[i]) {
+                    part.append(s[i])
+                    i += 1
+                }
+                guard !part.isEmpty else { return nil }
+            }
+            parts.append(String(part))
+            skipBlanks()
+            guard i < s.count else { return nil }
+            if s[i] == "." { i += 1; continue }
+            return s[i] == "=" ? parts.joined(separator: ".") : nil
         }
     }
 
@@ -1823,15 +1878,19 @@ public final class Scanner {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
             if trimmed.hasPrefix("[") {
                 let header = trimmed.lastIndex(of: "]").map { String(trimmed[...$0]) } ?? trimmed
-                section = header.trimmingCharacters(in: CharacterSet(charactersIn: "[] \t\r")).lowercased()
+                let inner = header.trimmingCharacters(in: CharacterSet(charactersIn: "[] \t\r"))
+                section = (Scanner.tomlKey(inner + " =") ?? inner).lowercased()
                     .replacingOccurrences(of: "\"", with: "").replacingOccurrences(of: "'", with: "")
                 continue
             }
             guard !trimmed.hasPrefix("#") else { continue }
-            let key = trimmed.range(of: #"^[A-Za-z0-9_.-]+(?=\s*=)"#, options: .regularExpression).map { trimmed[$0].lowercased() } ?? ""
+            let tomlKey = Scanner.tomlKey(trimmed)
+            let key = tomlKey?.split(separator: ".").last.map { $0.lowercased() } ?? ""
             // uv's Python download list, which can name any address or a file; in uv.toml it is removed
             // as a toolchain source, and pyproject.toml is the project's own file, so it is listed here.
-            if !wholeFile && key == "python-downloads-json-url" && section == "tool.uv",
+            // Read as TOML does: quoted and dotted keys (tool.uv.python-downloads-json-url = … at the top).
+            let fullKey = tomlKey.map { section.isEmpty ? $0 : section + "." + $0 }
+            if !wholeFile && fullKey == "tool.uv.python-downloads-json-url",
                let value = trimmed.range(of: #"(?<==)\s*["']([^"']+)["']"#, options: .regularExpression) {
                 found.append((index + 1, trimmed[value].trimmingCharacters(in: CharacterSet(charactersIn: " \t\"'"))))
                 continue
