@@ -90,8 +90,8 @@ public final class Scanner {
                     } else if targetIsDir && Scanner.projectHookFolders.contains(lower) {
                         projectHookDirs.append(target)
                     } else if !targetIsDir {
-                        if name == "package.json" { packageFiles.append(target) }
-                        if name == "composer.json" { composerFiles.append(target) }
+                        if lower == "package.json" { packageFiles.append(target) }
+                        if lower == "composer.json" { composerFiles.append(target) }
                         if Scanner.isEditorBuildFile(lower) { buildFiles.append(target) }
                         if lower == "gradle-wrapper.properties" { gradleWrappers.append(target) }
                     }
@@ -139,9 +139,10 @@ public final class Scanner {
                 gitLinkFiles.append(url)
             }
             if insideGit || inNodeModules { continue }
-            if name == "package.json" { packageFiles.append(url) }
+            // Any letter case: on a Mac or Windows, npm and Composer open Package.json as package.json.
+            if lower == "package.json" { packageFiles.append(url) }
             // Composer runs only the scripts of the composer.json it is run beside, never those of installed packages.
-            if name == "composer.json" && !parents.contains(where: { $0.lowercased() == "vendor" }) { composerFiles.append(url) }
+            if lower == "composer.json" && !parents.contains(where: { $0.lowercased() == "vendor" }) { composerFiles.append(url) }
             if Scanner.isEditorBuildFile(lower) { buildFiles.append(url) }
             if lower == "gradle-wrapper.properties" { gradleWrappers.append(url) }
             if Scanner.isMavenSettingsFile(url) { mavenFiles.append(url) }

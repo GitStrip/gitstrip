@@ -882,7 +882,7 @@ public enum HistoryScanner {
             let lower = name.lowercased()
             // Installed packages (vendor/<vendor>/<package>/composer.json) sit three folders down; their
             // scripts never run. The project's own composer.json is at the top or in a subproject.
-            if name == "composer.json" && depth > 2 { return nil }
+            if lower == "composer.json" && depth > 2 { return nil }
             if Scanner.isToolchainFile(lower, parent: parent) {
                 guard let object = try catFile?.read(oid, maxSize: 1024 * 1024), object.type == "blob" else { return nil }
                 let found = Scanner.toolchainIndicators(lower, text: TextSanitiser.decode(object.data).text)
@@ -891,12 +891,13 @@ public enum HistoryScanner {
                             severity: found.contains { $0.severity == .critical } ? .critical : .high)
             }
             let isMaven = lower == "maven-wrapper.properties" || (parent.lowercased() == ".mvn" && ["jvm.config", "maven.config"].contains(lower))
-            guard name == "package.json" || name == "composer.json" || lower == "gradle-wrapper.properties" || isMaven,
+            // Any letter case: on a Mac or Windows, npm and Composer open Package.json as package.json.
+            guard lower == "package.json" || lower == "composer.json" || lower == "gradle-wrapper.properties" || isMaven,
                   let object = try catFile?.read(oid, maxSize: 64 * 1024 * 1024), object.type == "blob" else { return nil }
-            if name == "package.json" {
+            if lower == "package.json" {
                 return Session.packageReason(object.data).map { Item(path: name, reason: $0, severity: .high) }
             }
-            if name == "composer.json" {
+            if lower == "composer.json" {
                 return Session.composerReason(object.data).map { Item(path: name, reason: $0, severity: .high) }
             }
             let text = TextSanitiser.decode(object.data).text
