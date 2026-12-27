@@ -255,11 +255,14 @@ public struct AllowList: Sendable {
     /// A fingerprint of what the finding is about: the file's SHA-256 (the same as `shasum -a 256`),
     /// a link's target and what it points to, or for a folder every file in it.
     ///
-    /// Nil when the contents cannot all be read, and so cannot be pinned: nothing on disk (git history,
-    /// other branches: the report only names what is there), an unreadable file, a folder over 20,000
+    /// Nil when the contents cannot all be read, and so cannot be pinned: git history and other branches
+    /// (the report only names what is there, and depends on the files on disk too), an unreadable file, a folder over 20,000
     /// entries or 256 MB, a link to a folder or to somewhere outside the scanned project. Such a
     /// finding can only be allowed with a rule entry; a fingerprint entry for it always comes back.
     public static func fingerprint(of finding: Finding) -> String? {
+        // What git could put on disk depends on the files on disk as well as the git folder (and, for a
+        // linked worktree, on another git folder), so no fingerprint of the folder covers it.
+        if finding.kind == .gitHistory { return nil }
         let url = finding.absolutePath
         let root = scanRoot(of: finding)
         if let target = finding.symlinkTarget {

@@ -56,7 +56,7 @@ scripts/postinstall.sh  sha256:3f9a1c0e…  # npm install scripts
 
 You don't write these lines by hand. When the check fails, the job summary has a **Trusting one of these** section with the line for each finding. Copy the ones you trust into the file.
 
-Each line holds a path and a fingerprint of its contents. For a file, that is its SHA-256 (the same as `shasum -a 256 <file>`). For a folder, it covers every file in it, with names, links and executable bits. For a link, it covers where the link points and the file it reaches. An allowance lasts only as long as the contents stay exactly as you read them:
+Each line holds a path and a fingerprint of its contents. For a file, that is its SHA-256 (the same as `shasum -a 256 <file>`). For a folder, it covers every file in it, with names, links and executable bits. For a link, it covers where the link points and the file it reaches. A finding that shows several files covers each of them: a Rust crate's `Cargo.toml` with its build script, Gradle build files together, the scripts an Xcode Run Script phase calls, the script a `postinstall` runs. An allowance lasts only as long as the contents stay exactly as you read them:
 
 - If someone later changes the file, or adds a file to an allowed folder, the finding comes back and is marked **changed since it was allowed**. To pass again, the pull request has to update the allow file too, so reviewers see both changes together.
 - Allowed findings still appear in the job summary under **Allowed by .github/gitstrip-allow**, and as notices on the files. Nothing disappears silently.
@@ -76,6 +76,7 @@ Things to know:
 - Anyone who can change your repository can change the allow file. On `pull_request`, a contributor's pull request could add both a file and its allow line, so review changes to `.github/gitstrip-allow` as closely as code. You can make that a rule with a [CODEOWNERS](https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners) entry for it.
 - `skip` still exists, for whole folders you never want checked, such as deliberate test samples. Skipped findings are not listed anywhere. Prefer the allow list for anything else.
 - Folder and link fingerprints are worked out differently from the next release after 2.5.1 (they now cover names, links and executable bits too), so lines for folders and links written by 2.5.x come back once as changed. Copy the new lines from the summary after reading the folder again. File fingerprints are unchanged.
+- From the release after 2.5.3, a finding that shows several files (the editor build warning, and npm install scripts that run a file in the project) is fingerprinted from all of them, so its line comes back once as changed. A git history finding (`.git`) can no longer be pinned by fingerprint: what it reports depends on the files on disk as well as the git folder. Allow it with `.git  rule:git-history` if you must.
 - Allow lists need GitStrip 2.5.0 or later. If the `version` input picks an older scanner and an allow file is in use, the step stops with an error rather than ignoring the file.
 
 The command line reads the same file with `gitstrip-scan . --allow-file .github/gitstrip-allow`; `--allow-lines` prints the line for each finding.
