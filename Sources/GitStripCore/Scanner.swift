@@ -50,6 +50,7 @@ public final class Scanner {
         var gradleWrappers: [URL] = []
         var mavenFiles: [URL] = []
         var pnpmWorkspaces: [URL] = []
+        var bundlerConfigs: [URL] = []
         var fileCount = 0
         var bundlerOutputDirs: [String] = []
 
@@ -145,6 +146,7 @@ public final class Scanner {
             if lower == "gradle-wrapper.properties" { gradleWrappers.append(url) }
             if Scanner.isMavenSettingsFile(url) { mavenFiles.append(url) }
             if Scanner.isPnpmWorkspace(lower) { pnpmWorkspaces.append(url) }
+            if Scanner.isBundlerConfig(lower, parent: parents.last ?? "") { bundlerConfigs.append(url) }
             if Scanner.isToolchainFile(lower, parent: parents.last ?? "") { toolchainFiles.append(url) }
             if Scanner.lockFileNames.contains(lower) || Scanner.isRequirementsFile(lower) { lockFiles.append(url) }
             if name == ".gitmodules" { gitmodules.append(url) }
@@ -199,6 +201,7 @@ public final class Scanner {
         for file in gradleWrappers { scanGradleWrapper(file) }
         for file in mavenFiles { scanMavenSettings(file) }
         for file in pnpmWorkspaces { scanPnpmWorkspace(file) }
+        for file in bundlerConfigs { scanBundlerConfig(file) }
         for file in toolchainFiles { scanToolchainFile(file) }
         var sourcesChecked = 0
         var sourcesSkipped: [URL] = []
@@ -1216,6 +1219,34 @@ public final class Scanner {
         addSimple(kind: .toolConfig, loophole: "package-manager-config", action: .delete, url: url, name: url.lastPathComponent,
                   repository: "", trigger: loc("pnpm install and every pnpm command"),
                   summary: loc("This pnpm-workspace.yaml has settings that run code or change where packages come from on every pnpm command. Stripping deletes it; put back the workspace list yourself once you have read it."),
+                  content: decoded.text, risk: Heuristics.risk(baseline: .high, indicators: indicators, isBinary: false), indicators: indicators)
+    }
+
+    /// Bundler's settings for the project (.bundle/config), which bundle install reads before the
+    /// user's own. Most settings are harmless (where gems are installed, groups to skip).
+    static func isBundlerConfig(_ lowercasedName: String, parent: String) -> Bool {
+        lowercasedName == "config" && parent.lowercased() == ".bundle"
+    }
+
+    /// The lines of a .bundle/config that send gem downloads to a mirror (mirror.https://rubygems.org/
+    /// is written BUNDLE_MIRROR__HTTPS://RUBYGEMS__ORG/). Also used for the copies on other branches.
+    static func bundlerConfigRiskyLines(_ text: String) -> [Int] {
+        text.components(separatedBy: "\n").enumerated()
+            .filter { $0.element.range(of: #"^\s*["']?BUNDLE_MIRROR__"#, options: [.regularExpression, .caseInsensitive]) != nil }
+            .map { $0.offset + 1 }
+    }
+
+    private func scanBundlerConfig(_ url: URL) {
+        let decoded = TextSanitiser.decode(readPrefix(url))
+        let lines = Scanner.bundlerConfigRiskyLines(decoded.text)
+        guard !lines.isEmpty else { return }
+        let indicators = [Indicator(ruleID: "bundler-mirror", title: loc("Sends gem downloads to a mirror"),
+                                    detail: loc("bundle install, and VS Code's Ruby LSP when the folder opens, fetch every gem from this address instead of the source the Gemfile and Gemfile.lock name."),
+                                    severity: .high, lines: lines)]
+            + Heuristics.analyse(decoded.text, hiddenCharacterLines: decoded.hiddenCharacterLines)
+        addSimple(kind: .toolConfig, loophole: "package-manager-config", action: .delete, url: url, name: relative(url),
+                  repository: "", trigger: loc("bundle install, or opening the folder in VS Code with Ruby LSP"),
+                  summary: loc("This Bundler setting fetches the project's gems from another server, while the Gemfile and Gemfile.lock still name rubygems.org. A familiar gem can come from anywhere this way, with its native extension built on install. Stripping deletes the file; Bundler then uses its usual settings."),
                   content: decoded.text, risk: Heuristics.risk(baseline: .high, indicators: indicators, isBinary: false), indicators: indicators)
     }
 

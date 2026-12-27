@@ -546,9 +546,9 @@
       "handling" : "Removed",
       "handlingDetail" : "Deleted from the cleaned copy, along with bundled yarn releases.",
       "id" : "package-manager-config",
-      "risk" : "yarnPath runs a JavaScript file on every yarn command; .pnpmfile.cjs runs on install; .npmrc can change the shell used for scripts or the registry packages come from.",
+      "risk" : "yarnPath runs a JavaScript file on every yarn command; .pnpmfile.cjs runs on install; .npmrc can change the shell used for scripts or the registry packages come from; a mirror in .bundle/config makes bundle install fetch every gem from another server while the Gemfile and Gemfile.lock still name rubygems.org.",
       "severity" : "High risk",
-      "title" : "Package manager settings (.yarnrc.yml, .npmrc, .pnpmfile.cjs)"
+      "title" : "Package manager settings (.yarnrc.yml, .npmrc, .pnpmfile.cjs, .bundle/config)"
     },
     {
       "group" : "Editors, AI assistants and tools",

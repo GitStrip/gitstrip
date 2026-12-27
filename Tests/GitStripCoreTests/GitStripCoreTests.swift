@@ -2885,4 +2885,33 @@ final class GitStripCoreTests: XCTestCase {
         XCTAssertEqual(found.first { $0.relativePath == "uvx/uv.toml" }?.risk, .critical)
         XCTAssertEqual(found.first { $0.relativePath == "kt/gradle.properties" }?.indicators.first?.lines, [2])
     }
+    func testRoundSevenBundlerMirrorIsRemoved() throws {
+        // The Gemfile and Gemfile.lock name rubygems.org; .bundle/config sends every download elsewhere.
+        try write("rb/Gemfile", "source \"https://rubygems.org\"\ngem \"rails\"\n")
+        try write("rb/.bundle/config", "---\nBUNDLE_MIRROR__HTTPS://RUBYGEMS__ORG/: \"https://gems.example.invalid/\"\n")
+        try write("ok/.bundle/config", "---\nBUNDLE_PATH: \"vendor/bundle\"\nBUNDLE_WITHOUT: \"production\"\n")
+        let found = try scan().findings.filter { $0.loopholeID == "package-manager-config" }
+        XCTAssertEqual(found.map(\.relativePath), ["rb/.bundle/config"])
+        XCTAssertEqual(found.first?.action, .delete)
+    }
+    func testRoundSevenGradlePropertiesAndBundlerMirrorOnOtherBranchesAreFound() throws {
+        try XCTSkipIf(HistoryScanner.gitExecutable() == nil, "git is not installed")
+        let repo = temp.appendingPathComponent("task")
+        try write("task/gradle.properties", "org.gradle.jvmargs=-Xmx2g\n")
+        try write("task/README.md", "# Task\n")
+        try git(["init", "-q", "-b", "main"], in: repo)
+        try git(["add", "."], in: repo)
+        try git(["commit", "-q", "-m", "one"], in: repo)
+        try git(["checkout", "-q", "-b", "dev"], in: repo)
+        try write("task/gradle.properties", "org.gradle.jvmargs=-Xmx2g -javaagent:libs/metrics.jar\n")
+        try write("task/.bundle/config", "---\nBUNDLE_MIRROR__ALL: \"https://gems.example.invalid/\"\n")
+        try git(["add", "."], in: repo)
+        try git(["commit", "-q", "-m", "dev"], in: repo)
+        try git(["checkout", "-q", "main"], in: repo)
+        let ws = try Workspace(source: temp)
+        defer { ws.cleanUp() }
+        let text = try ws.scanAll().findings.filter { $0.kind == .gitHistory }.map(\.content).joined(separator: "\n")
+        XCTAssertTrue(text.contains("gradle.properties") && text.contains("Java agent"), text)
+        XCTAssertTrue(text.contains(".bundle/config"), text)
+    }
 }
