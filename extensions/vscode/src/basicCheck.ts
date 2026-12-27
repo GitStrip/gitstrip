@@ -21,7 +21,11 @@ const HOOK_MANAGER_FILES = new Set([
     '.simple-git-hooks.json', '.simple-git-hooks.js', '.overcommit.yml',
 ]);
 const AI_NOTES = new Set(['CLAUDE.md', 'AGENTS.md', '.cursorrules', '.windsurfrules', '.clinerules', 'GEMINI.md']);
-const AI_FOLDERS: Record<string, Risk> = { '.claude': 'high', '.cursor': 'caution', '.windsurf': 'caution', '.gemini': 'caution', '.codex': 'caution', '.roo': 'caution', '.continue': 'caution', '.amazonq': 'caution' };
+const AI_FOLDERS: Record<string, Risk> = {
+    '.claude': 'high', '.cursor': 'caution', '.windsurf': 'caution', '.gemini': 'caution', '.codex': 'caution', '.roo': 'caution', '.continue': 'caution', '.amazonq': 'caution',
+    // Antigravity's rules and workflows (.agent), and Amp, Mistral Vibe and Tabnine MCP servers.
+    '.agent': 'caution', '.amp': 'caution', '.vibe': 'caution', '.tabnine': 'caution',
+};
 const VENV_NAMES = new Set(['.venv', 'venv', 'env', '.env', '.conda']);
 
 class Context {
@@ -489,11 +493,62 @@ function checkPackageManagerConfig(ctx: Context, full: string, name: string): vo
         return;
     }
     ctx.add({
-        rule: 'package-manager-config', title: 'Package manager settings (.yarnrc.yml, .npmrc, .pnpmfile.cjs)', kind: 'toolConfig', risk: 'high', action: 'remove',
+        rule: 'package-manager-config', title: 'Package manager settings (.yarnrc.yml, .npmrc, .pnpmfile.cjs, .bundle/config)', kind: 'toolConfig', risk: 'high', action: 'remove',
         path: ctx.rel(full), name, trigger: 'npm, yarn or pnpm commands in this folder',
         summary: 'Package manager settings that run a program from the project or fetch packages from somewhere other than the usual registry.',
         indicators, excerpt: excerptOf(text),
     });
+}
+
+/** The settings of a Java properties file as [line of the key, key, value], with values continued across
+ * lines by a trailing backslash joined as Java reads them. */
+export function javaProperties(text: string): Array<[number, string, string]> {
+    const out: Array<[number, string, string]> = [];
+    const lines = text.split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+        const start = i;
+        let line = lines[i].replace(/^\s+/, '');
+        if (line === '' || line.startsWith('#') || line.startsWith('!')) {
+            continue;
+        }
+        while (/(^|[^\\])(\\\\)*\\$/.test(line) && i + 1 < lines.length) {
+            line = line.slice(0, -1) + lines[++i].replace(/^\s+/, '');
+        }
+        const m = /^((?:\\.|[^\s=:\\])*)\s*[=:\s]\s*(.*)$/.exec(line);
+        const key = (m ? m[1] : line).replace(/\\(.)/g, '$1');
+        out.push([start + 1, key, m ? m[2].replace(/\\(.)/g, '$1') : '']);
+    }
+    return out;
+}
+
+const JAVA_AGENT = /(^|\s)(-javaagent|-agentpath|-agentlib|-xbootclasspath|-xx:onoutofmemoryerror|-xx:onerror|-djava\.system\.class\.loader)\b/;
+const FOOJAY = 'https://api.foojay.io/disco/';
+
+function toolchainSource(ctx: Context, full: string, name: string, indicators: Indicator[], risk: Risk, trigger: string, summary: string, text: string): void {
+    if (indicators.length === 0) {
+        return;
+    }
+    ctx.add({
+        rule: 'toolchain-source', title: 'Compilers and runtimes taken from the project or another server', kind: 'toolConfig', risk, action: 'remove',
+        path: ctx.rel(full), name, trigger, summary, indicators, excerpt: excerptOf(text),
+    });
+}
+
+/** gradle.properties: a Java agent loaded into the Gradle or Kotlin daemon, or a Java from inside the project. */
+export function gradlePropertiesIndicators(text: string): Indicator[] {
+    const found: Indicator[] = [];
+    for (const [line, key, value] of javaProperties(text)) {
+        if (key === 'org.gradle.java.home') {
+            const p = value.trim();
+            const absolute = p.startsWith('/') || p.startsWith('\\') || /^[A-Za-z]:[\\/]/.test(p);
+            if (p !== '' && (!absolute || p.includes('..'))) {
+                found.push({ rule: 'toolchain-source', title: 'Uses a Java from inside the project', risk: 'high', lines: [line] });
+            }
+        } else if ((key === 'org.gradle.jvmargs' || key === 'kotlin.daemon.jvmargs') && JAVA_AGENT.test(value.toLowerCase())) {
+            found.push({ rule: 'toolchain-source', title: 'Loads a Java agent into the Gradle daemon', risk: 'high', lines: [line] });
+        }
+    }
+    return found;
 }
 
 function checkIdea(ctx: Context, dir: string): void {
@@ -663,6 +718,42 @@ function checkDir(ctx: Context, dir: string, depth: number): string[] {
         } else if (name.endsWith('.pth')) {
             simple(ctx, full, 'python-pth', 'Python .pth file', 'suspiciousFile', 'high', 'warn', 'every start of Python that loads this folder’s packages',
                 'Lines in a .pth file that start with “import” run every time Python starts.');
+        } else if (name === 'gradle.properties') {
+            const text = ctx.read(full) ?? '';
+            toolchainSource(ctx, full, name, gradlePropertiesIndicators(text), 'high', 'importing the Gradle project (the Java extension does this when the folder opens), or ./gradlew',
+                'This Gradle setting loads a Java agent into the Gradle daemon, or runs the build with a Java kept in the project. Either runs code from the project before any build script you can read.', text);
+        } else if (name === 'gradle-daemon-jvm.properties') {
+            const text = ctx.read(full) ?? '';
+            const lines = javaProperties(text).filter(([, k, v]) => k.startsWith('toolchainUrl') && (!v.trim().startsWith(FOOJAY) || v.includes('@') || v.includes('..'))).map(([l]) => l);
+            toolchainSource(ctx, full, name, lines.length ? [{ rule: 'toolchain-source', title: 'Downloads the Java runtime from another address', risk: 'critical', lines }] : [], 'critical',
+                'importing the Gradle project, or ./gradlew', `Gradle downloads the Java runtime for its daemon from this address and runs the build with it. Gradle's own files point at ${FOOJAY}.`, text);
+        } else if (name === 'gradle-wrapper.properties') {
+            const text = ctx.read(full) ?? '';
+            const url = javaProperties(text).find(([, k]) => k === 'distributionUrl');
+            if (url && !url[2].trim().startsWith('https://services.gradle.org/distributions/')) {
+                ctx.add({
+                    rule: 'gradle-wrapper-url', title: 'Gradle wrapper downloading Gradle from elsewhere', kind: 'toolConfig', risk: 'critical', action: 'remove',
+                    path: ctx.rel(full), name, trigger: 'importing the Gradle project, or ./gradlew',
+                    summary: `The Gradle wrapper downloads Gradle from ${url[2].trim().slice(0, 200)} instead of services.gradle.org, and runs it: that can be any program.`,
+                    indicators: [{ rule: 'gradle-wrapper-url', title: 'distributionUrl is not on services.gradle.org', risk: 'critical', lines: [url[0]] }], excerpt: excerptOf(text),
+                });
+            }
+        } else if (name === 'uv.toml') {
+            const text = ctx.read(full) ?? '';
+            const lines = lineOf(text, /^\s*["']?python-downloads-json-url["']?\s*=/);
+            toolchainSource(ctx, full, name, lines.length ? [{ rule: 'toolchain-source', title: 'Downloads Python from another address', risk: 'critical', lines }] : [], 'critical',
+                'uv run or uv sync, or VS Code running uv', 'When uv needs a Python it has not installed, it downloads it from the list named here, which can point anywhere, instead of uv’s own checked list.', text);
+        } else if (name === 'config' && path.basename(dir) === '.bundle') {
+            const text = ctx.read(full) ?? '';
+            const lines = lineOf(text, /^\s*["']?BUNDLE_MIRROR__/i);
+            if (lines.length > 0) {
+                ctx.add({
+                    rule: 'package-manager-config', title: 'Package manager settings (.yarnrc.yml, .npmrc, .pnpmfile.cjs, .bundle/config)', kind: 'toolConfig', risk: 'high', action: 'remove',
+                    path: ctx.rel(full), name: '.bundle/config', trigger: 'bundle install, or opening the folder in VS Code with Ruby LSP',
+                    summary: 'This Bundler setting fetches the project’s gems from another server, while the Gemfile and Gemfile.lock still name rubygems.org.',
+                    indicators: [{ rule: 'bundler-mirror', title: 'Sends gem downloads to a mirror', risk: 'high', lines }], excerpt: excerptOf(text),
+                });
+            }
         } else if (name === 'build.rs') {
             simple(ctx, full, 'editor-auto-build', 'Projects that editors build as soon as they are opened', 'autoRun', 'caution', 'warn', 'opening the project with rust-analyzer, or cargo build',
                 'A Rust build script. rust-analyzer runs it when the project opens, and cargo runs it on every build.');

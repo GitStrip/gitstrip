@@ -106,7 +106,7 @@ class BasicCheck(private val root: Path, private val limits: Limits = Limits()) 
                     return FileVisitResult.SKIP_SUBTREE
                 }
                 ".yarn" -> {
-                    add("package-manager-config", "Package manager settings (.yarnrc.yml, .npmrc, .pnpmfile.cjs)", "toolConfig", Risk.CAUTION, "remove", rel, name,
+                    add("package-manager-config", "Package manager settings (.yarnrc.yml, .npmrc, .pnpmfile.cjs, .bundle/config)", "toolConfig", Risk.CAUTION, "remove", rel, name,
                         "any yarn command",
                         "A .yarn folder can carry the yarn program itself and plugins, which run on every yarn command.")
                     return FileVisitResult.SKIP_SUBTREE
@@ -137,6 +137,34 @@ class BasicCheck(private val root: Path, private val limits: Limits = Limits()) 
                 ".git" -> checkGitPointer(top, file)
                 "package.json" -> checkPackageJson(file, rel)
                 "gradle-wrapper.properties" -> checkGradleWrapper(file, rel)
+                "gradle.properties" -> readText(file)?.let { text ->
+                    val found = gradlePropertiesIndicators(text)
+                    if (found.isNotEmpty()) add("toolchain-source", TOOLCHAIN_TITLE, "toolConfig", Risk.HIGH, "remove", rel, name,
+                        "the IDE importing the Gradle project (in a trusted project, as soon as it opens) or ./gradlew",
+                        "This Gradle setting loads a Java agent into the Gradle daemon, or runs the build with a Java kept in the project. Either runs code from the project before any build script you can read.",
+                        indicators = found, excerpt = text)
+                }
+                "gradle-daemon-jvm.properties" -> readText(file)?.let { text ->
+                    val lines = javaProperties(text).filter { (_, k, v) -> k.startsWith("toolchainUrl") && (!v.trim().startsWith(FOOJAY) || v.contains("@") || v.contains("..")) }.map { it.first }
+                    if (lines.isNotEmpty()) add("toolchain-source", TOOLCHAIN_TITLE, "toolConfig", Risk.CRITICAL, "remove", rel, name,
+                        "the IDE importing the Gradle project (in a trusted project, as soon as it opens) or ./gradlew",
+                        "Gradle downloads the Java runtime for its daemon from this address and runs the build with it. Gradle's own files point at $FOOJAY.",
+                        indicators = listOf(Indicator("toolchain-source", "Downloads the Java runtime from another address", "critical", lines)), excerpt = text)
+                }
+                "uv.toml" -> readText(file)?.let { text ->
+                    val lines = text.lineSequence().mapIndexedNotNull { i, l -> if (Regex("""^\s*["']?python-downloads-json-url["']?\s*=""").containsMatchIn(l)) i + 1 else null }.toList()
+                    if (lines.isNotEmpty()) add("toolchain-source", TOOLCHAIN_TITLE, "toolConfig", Risk.CRITICAL, "remove", rel, name,
+                        "uv run or uv sync, or the IDE running uv",
+                        "When uv needs a Python it has not installed, it downloads it from the list named here, which can point anywhere, instead of uv's own checked list.",
+                        indicators = listOf(Indicator("toolchain-source", "Downloads Python from another address", "critical", lines)), excerpt = text)
+                }
+                "config" -> if (file.parent?.fileName?.toString() == ".bundle") readText(file)?.let { text ->
+                    val lines = text.lineSequence().mapIndexedNotNull { i, l -> if (Regex("""^\s*["']?BUNDLE_MIRROR__""", RegexOption.IGNORE_CASE).containsMatchIn(l)) i + 1 else null }.toList()
+                    if (lines.isNotEmpty()) add("package-manager-config", "Package manager settings (.yarnrc.yml, .npmrc, .pnpmfile.cjs, .bundle/config)", "toolConfig", Risk.HIGH, "remove", rel, ".bundle/config",
+                        "bundle install, or the IDE's Ruby support installing gems",
+                        "This Bundler setting fetches the project's gems from another server, while the Gemfile and Gemfile.lock still name rubygems.org.",
+                        indicators = listOf(Indicator("bundler-mirror", "Sends gem downloads to a mirror", "high", lines)), excerpt = text)
+                }
                 "build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts", "pom.xml", "cargo.toml" ->
                     buildFilesByDir.getOrPut(file.parent) { ArrayList() }.add(file)
                 ".mcp.json" -> add("ai-assistant", "AI coding assistant configuration", "toolConfig", Risk.HIGH, "remove", rel, name,
@@ -150,7 +178,7 @@ class BasicCheck(private val root: Path, private val limits: Limits = Limits()) 
                     "\"Reopen in Container\"", "A dev container definition: its commands run when the project is reopened in a container, initializeCommand on your own computer.",
                     excerpt = readText(file))
                 ".npmrc", ".yarnrc.yml", ".yarnrc", ".pnpmfile.cjs", ".pnpmfile.mjs", ".pnpmfile.js", "bunfig.toml" ->
-                    add("package-manager-config", "Package manager settings (.yarnrc.yml, .npmrc, .pnpmfile.cjs)", "toolConfig", Risk.HIGH, "remove", rel, name,
+                    add("package-manager-config", "Package manager settings (.yarnrc.yml, .npmrc, .pnpmfile.cjs, .bundle/config)", "toolConfig", Risk.HIGH, "remove", rel, name,
                         "npm, yarn or pnpm commands", "Package manager settings can load code or change where packages come from on every install.",
                         excerpt = readText(file))
                 ".envrc", ".mise.toml", "mise.toml", ".mise.local.toml", "mise.local.toml", ".env.sh" ->
@@ -478,7 +506,49 @@ class BasicCheck(private val root: Path, private val limits: Limits = Limits()) 
         private val aiFolders = setOf(
             ".cursor", ".windsurf", ".continue", ".gemini", ".codex", ".roo", ".clinerules", ".amazonq",
             ".aider.conf.d", ".junie", ".augment", ".opencode", ".kiro",
+            // Antigravity's rules and workflows (.agent), and Amp, Mistral Vibe and Tabnine MCP servers.
+            ".agent", ".amp", ".vibe", ".tabnine",
         )
+
+        private val javaAgent = Regex("""(^|\s)(-javaagent|-agentpath|-agentlib|-xbootclasspath|-xx:onoutofmemoryerror|-xx:onerror|-djava\.system\.class\.loader)\b""")
+        private const val FOOJAY = "https://api.foojay.io/disco/"
+        private const val TOOLCHAIN_TITLE = "Compilers and runtimes taken from the project or another server"
+
+        /** The settings of a Java properties file as (line of the key, key, value), with values continued
+         *  across lines by a trailing backslash joined as Java reads them. */
+        fun javaProperties(text: String): List<Triple<Int, String, String>> {
+            val out = ArrayList<Triple<Int, String, String>>()
+            val lines = text.lines()
+            var i = 0
+            while (i < lines.size) {
+                val start = i
+                var line = lines[i].trimStart()
+                i++
+                if (line.isEmpty() || line.startsWith("#") || line.startsWith("!")) continue
+                while (Regex("""(^|[^\\])(\\\\)*\\$""").containsMatchIn(line) && i < lines.size) {
+                    line = line.dropLast(1) + lines[i].trimStart()
+                    i++
+                }
+                val m = Regex("""^((?:\\.|[^\s=:\\])*)\s*[=:\s]\s*(.*)$""").find(line)
+                val unescape = { v: String -> v.replace(Regex("""\\(.)"""), "$1") }
+                out += Triple(start + 1, unescape(m?.groupValues?.get(1) ?: line), m?.groupValues?.get(2)?.let(unescape) ?: "")
+            }
+            return out
+        }
+
+        /** gradle.properties: a Java agent loaded into the Gradle or Kotlin daemon, or a Java from inside the project. */
+        fun gradlePropertiesIndicators(text: String): List<Indicator> = javaProperties(text).mapNotNull { (line, key, value) ->
+            when (key) {
+                "org.gradle.java.home" -> {
+                    val p = value.trim()
+                    val absolute = p.startsWith("/") || p.startsWith("\\") || Regex("""^[A-Za-z]:[\\/]""").containsMatchIn(p)
+                    if (p.isNotEmpty() && (!absolute || p.contains(".."))) Indicator("toolchain-source", "Uses a Java from inside the project", "high", listOf(line)) else null
+                }
+                "org.gradle.jvmargs", "kotlin.daemon.jvmargs" ->
+                    if (javaAgent.containsMatchIn(value.lowercase())) Indicator("toolchain-source", "Loads a Java agent into the Gradle daemon", "high", listOf(line)) else null
+                else -> null
+            }
+        }
 
         /** Folders that are generated (or downloaded) and large: not walked by the basic check. */
         private val generatedFolders = setOf(
