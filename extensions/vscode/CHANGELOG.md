@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.11
+
+- A downloaded update is deleted once it is installed. `gitstrip-scan` 2.5.11 deletes its temporary copy of the project whenever a check ends, including when the extension stops a check that runs too long.
+
 ## 2.5.10
 
 - No changes to the extension. `gitstrip-scan` 2.5.10 no longer stops for ever on a password-protected archive, and deletes its temporary copies when a check is stopped or times out.
