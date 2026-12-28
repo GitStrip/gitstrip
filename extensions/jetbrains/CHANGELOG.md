@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.10
+
+- No changes to the extension. `gitstrip-scan` 2.5.10 no longer stops for ever on a password-protected archive, and deletes its temporary copies when a check is stopped or times out.
+
 ## 2.5.9
 
 - No changes to the extension. GitStrip for macOS and `gitstrip-scan` 2.5.9 scan large folders much faster, which speeds up the extension's full check.
