@@ -175,6 +175,13 @@ func printReport(_ report: ScanReport) {
     }
 }
 
+/// Ends the scan. `exit` skips `defer`, so the scan's temporary copies are deleted here; before 2.5.11
+/// every finished scan left its copy of the project behind.
+func finish(_ status: Int32) -> Never {
+    Housekeeping.abandonAll()
+    exit(status)
+}
+
 /// Ctrl+C (or being told to stop) ends the scan tidily: helper programs are stopped and temporary
 /// copies deleted, instead of being left behind.
 var stopSources: [DispatchSourceSignal] = []
@@ -254,7 +261,7 @@ do {
         let list: AllowList
         do { list = try AllowList.load(URL(fileURLWithPath: allowFile)) } catch {
             FileHandle.standardError.write(Data("error: could not read the allow file \(allowFile): \(error.localizedDescription)\n".utf8))
-            exit(2)
+            finish(2)
         }
         for problem in list.problems { FileHandle.standardError.write(Data("warning: \(allowFile) \(problem)\n".utf8)) }
         let outcome = list.apply(to: report.findings, topFolder: topFolder)
@@ -282,7 +289,7 @@ do {
     if let output = stripTo {
         guard workspace.isArchive else {
             FileHandle.standardError.write(Data("--strip-to needs an archive as input.\n".utf8))
-            exit(2)
+            finish(2)
         }
         let result = try workspace.strip(report.strippable, report: report)
         try workspace.writeCleanedArchive(to: output)
@@ -318,8 +325,8 @@ do {
         FileHandle.standardError.write(Data("PDF reports need macOS.\n".utf8))
         #endif
     }
-    exit(exitCode)
+    finish(exitCode)
 } catch {
     FileHandle.standardError.write(Data("error: \(error.localizedDescription)\n".utf8))
-    exit(2)
+    finish(2)
 }

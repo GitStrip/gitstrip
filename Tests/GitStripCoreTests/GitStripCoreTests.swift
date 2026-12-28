@@ -3691,9 +3691,16 @@ final class GitStripCoreTests: XCTestCase {
         try folder("GitStrip-new-unowned", owner: nil, age: 3600)
         try folder("GitStrip-garbled", owner: "not a pid")
         try folder("Other-dead", owner: "\(done.processIdentifier)\n")
+        try folder("GitStrip-deleting-1234", owner: nil)
+        // A copy of a system image: a read-only folder with a file in it stopped deletion part-way.
+        try folder("GitStrip-readonly", owner: "\(done.processIdentifier)\n")
+        let proc = tmp.appendingPathComponent("GitStrip-readonly/0/proc")
+        try fm.createDirectory(at: proc, withIntermediateDirectories: true)
+        try Data("x".utf8).write(to: proc.appendingPathComponent("cpuinfo"))
+        try fm.setAttributes([.posixPermissions: 0o555], ofItemAtPath: proc.path)
 
         let removed = Set(Housekeeping.sweepAbandoned(in: tmp))
-        XCTAssertEqual(removed, ["GitStrip-dead", "GitStrip-old-unowned"])
+        XCTAssertEqual(removed, ["GitStrip-dead", "GitStrip-old-unowned", "GitStrip-deleting-1234", "GitStrip-readonly"])
         let left = Set(try fm.contentsOfDirectory(atPath: tmp.path))
         XCTAssertEqual(left, ["GitStrip-mine", "GitStrip-history-parent", "GitStrip-new-unowned", "GitStrip-garbled", "Other-dead"])
     }

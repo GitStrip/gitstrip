@@ -83,7 +83,7 @@ A large folder can take a few minutes. While a scan runs, `gitstrip-scan` writes
 
 Nothing in a scan waits for you to type anything. A password-protected archive is reported as one that could not be checked (high risk), not opened.
 
-Press Ctrl+C to stop a scan. It stops the tools it started (`bsdtar`, `git`) and deletes its temporary copies, then exits with status 130. If a scan is killed outright (`kill -9`, or an editor's time limit), the next scan deletes the copies it left behind.
+Press Ctrl+C to stop a scan. It stops the tools it started (`bsdtar`, `git`) and deletes its temporary copies, then exits with status 130. A scan always deletes its temporary copies when it ends. If it is killed outright (`kill -9`, or an editor's time limit), the next scan deletes them.
 
 ## Exit status
 

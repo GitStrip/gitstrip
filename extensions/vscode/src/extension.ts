@@ -411,16 +411,23 @@ async function checkForUpdates(manual: boolean): Promise<void> {
         return;
     }
     const chosen = asset;
+    let file: string | undefined;
     try {
-        const file = await vscode.window.withProgress(
+        file = await vscode.window.withProgress(
             { location: vscode.ProgressLocation.Notification, title: `Downloading GitStrip extension ${chosen.version}…` },
             () => downloadVerified(chosen));
         await vscode.commands.executeCommand('workbench.extensions.installExtension', vscode.Uri.file(file));
+        // Installed: the downloaded copy and its private folder are no longer needed.
+        fs.rmSync(path.dirname(file), { recursive: true, force: true });
+        file = undefined;
         const reload = await vscode.window.showInformationMessage(`GitStrip extension ${chosen.version} is installed. Reload the window to use it.`, 'Reload Window');
         if (reload === 'Reload Window') {
             await vscode.commands.executeCommand('workbench.action.reloadWindow');
         }
     } catch (err) {
+        if (file) {
+            fs.rmSync(path.dirname(file), { recursive: true, force: true });
+        }
         void vscode.window.showErrorMessage(`The GitStrip extension could not be updated: ${(err as Error).message}`);
     }
 }

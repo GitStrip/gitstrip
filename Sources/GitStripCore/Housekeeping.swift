@@ -36,8 +36,36 @@ public enum Housekeeping {
 
     /// Deletes a folder made by `makeFolder`.
     static func removeFolder(_ url: URL) {
-        try? FileManager.default.removeItem(at: url)
+        discard(url)
         lock.lock(); folders.remove(url.path); lock.unlock()
+    }
+
+    /// Renames a temporary folder to `GitStrip-deleting-…`, then deletes it. If the deletion fails part-way
+    /// (its owner file may already be gone), the name still tells the next scan to finish the job.
+    @discardableResult
+    static func discard(_ url: URL) -> Bool {
+        let doomed = url.deletingLastPathComponent().appendingPathComponent("GitStrip-deleting-\(UUID().uuidString)")
+        if rename(url.path, doomed.path) == 0 { return forceRemove(doomed) }
+        return forceRemove(url)
+    }
+
+    /// Deletes a folder even when it holds read-only folders, as extracted archives often do (a system
+    /// image's `proc`, or a package whose folders are 0555): nothing can be deleted from inside those
+    /// until they are writable again. Symbolic links are never followed.
+    @discardableResult
+    static func forceRemove(_ url: URL) -> Bool {
+        let fm = FileManager.default
+        if (try? fm.removeItem(at: url)) != nil { return true }
+        guard (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink != true else { return false }
+        chmod(url.path, 0o700)
+        if let walker = fm.enumerator(at: url, includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey],
+                                      options: [], errorHandler: { _, _ in true }) {
+            for case let item as URL in walker {
+                let values = try? item.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+                if values?.isDirectory == true, values?.isSymbolicLink != true { chmod(item.path, 0o700) }
+            }
+        }
+        return (try? fm.removeItem(at: url)) != nil
     }
 
     private static func sweepAbandonedOnce() {
@@ -45,8 +73,8 @@ public enum Housekeeping {
         let first = !swept
         swept = true
         lock.unlock()
-        guard first else { return }
-        DispatchQueue.global(qos: .utility).async { sweepAbandoned() }
+        // Before the scan, not beside it: a short scan (an editor's, or CI's) would exit first.
+        if first { sweepAbandoned() }
     }
 
     /// Removes `GitStrip-…` temporary folders whose scan is no longer running: the process named in the
@@ -62,13 +90,15 @@ public enum Housekeeping {
             guard let values = try? folder.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey, .contentModificationDateKey]),
                   values.isDirectory == true, values.isSymbolicLink != true else { continue }
             let abandoned: Bool
-            if let text = try? String(contentsOf: folder.appendingPathComponent(ownerFile), encoding: .utf8) {
+            if name.hasPrefix("GitStrip-deleting-") {
+                abandoned = true
+            } else if let text = try? String(contentsOf: folder.appendingPathComponent(ownerFile), encoding: .utf8) {
                 guard let pid = pid_t(text.trimmingCharacters(in: .whitespacesAndNewlines)), pid > 0 else { continue }
                 abandoned = pid != getpid() && kill(pid, 0) != 0 && errno == ESRCH
             } else {
                 abandoned = now.timeIntervalSince(values.contentModificationDate ?? now) > unownedMaxAge
             }
-            if abandoned, (try? fm.removeItem(at: folder)) != nil { removed.append(name) }
+            if abandoned, discard(folder) { removed.append(name) }
         }
         return removed
     }
@@ -96,8 +126,7 @@ public enum Housekeeping {
         for process in running where process.isRunning {
             kill(process.processIdentifier, SIGKILL)
         }
-        let fm = FileManager.default
-        for path in paths { try? fm.removeItem(atPath: path) }
+        for path in paths { discard(URL(fileURLWithPath: path)) }
     }
 }
 

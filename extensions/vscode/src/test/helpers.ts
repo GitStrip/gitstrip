@@ -5,11 +5,25 @@ import * as path from 'node:path';
 
 export const FIXTURES = path.resolve(__dirname, '..', '..', '..', '..', 'TestFixtures');
 
-/** A fresh scratch folder. GITSTRIP_SCRATCH chooses where (defaults to the system temporary folder). */
+const made: string[] = [];
+// Each test file runs in its own process; its scratch folders go when it ends.
+process.on('exit', () => {
+    for (const dir of made) {
+        try {
+            fs.rmSync(dir, { recursive: true, force: true });
+        } catch {
+            // Best effort: a folder still in use is left for the system to clear.
+        }
+    }
+});
+
+/** A fresh scratch folder, deleted when the tests end. GITSTRIP_SCRATCH chooses where (defaults to the system temporary folder). */
 export function scratch(prefix: string): string {
     const base = process.env.GITSTRIP_SCRATCH ?? os.tmpdir();
     fs.mkdirSync(base, { recursive: true });
-    return fs.mkdtempSync(path.join(base, prefix));
+    const dir = fs.mkdtempSync(path.join(base, prefix));
+    made.push(dir);
+    return dir;
 }
 
 /** Extracts a fixture zip with unzip (nothing in it is run) and returns its single top folder. */
