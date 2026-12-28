@@ -282,3 +282,13 @@ Found when a scan of a large working folder, with Sparkle's test disk images in 
 | A PDF with a compressed stream that inflates to gigabytes: 4 MB of PDF became 4 GB in memory | Each stream was inflated whole before the 8 MB that is read was taken, so a slightly bigger PDF could use up the Mac's memory | Each stream is inflated in pieces and cut off at 8 MB |
 
 A scan of a very large folder (over 100,000 files, with build output and dozens of git repositories) also used far more memory than it needed, up to 26 GB: sorting files by depth recomputed every path on each comparison, temporary objects from reading files, git history and evidence were never freed during the scan, and each finding kept up to 2 MB of its file's text twice over. Temporary objects are now freed after each file, snapshot and repository, and a finding keeps at most 256 KB of text for display (the whole file is still checked).
+
+## After 2.5.9: a scan that waits for a password
+
+Found when a scan of a large working folder stopped and never finished, with no message.
+
+| Bypass | 2.5.9 | Now |
+|---|---|---|
+| A password-protected zip inside another archive. Asked to open it, `bsdtar` asks for the password at the terminal | Run from a terminal, `gitstrip-scan` stopped there for ever: `bsdtar` runs in the background, so macOS pauses it as soon as it reads the terminal. In the app, with no terminal, `bsdtar` asked thousands of times before giving up | `bsdtar` is always given a password, so it never asks: the archive is reported at once as password-protected (high risk), as it already was when `bsdtar` said so itself |
+
+`gitstrip-scan` also said nothing until a scan finished, so a slow scan and a stuck one looked the same. It now says every 15 seconds how long the scan has taken and what it is doing. Ctrl+C used to leave the scan's temporary copies of the project behind (one stopped scan of a large folder left 81 MB); it now deletes them, and stops the tools it started. Each temporary folder also names the process that made it, so copies left by a scan that was killed outright are deleted by the next scan.

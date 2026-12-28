@@ -5,6 +5,7 @@
 - [Installing it](#installing-it)
 - [Examples](#examples)
 - [Options](#options)
+- [Progress and stopping a scan](#progress-and-stopping-a-scan)
 - [Exit status](#exit-status)
 - [JSON output](#json-output)
 - [Environment variables](#environment-variables)
@@ -72,6 +73,18 @@ gitstrip-scan --sandbox <cleaned-archive-or-folder> [--runtime appleContainer|do
 | `--allow-lines` | Print, under each finding, the line that would allow it as it is now, or why it has none. |
 | `--no-record` | Keep no evidence record of this scan (used by CI and the editor extensions). Records are only kept for archives, not folders. |
 
+## Progress and stopping a scan
+
+A large folder can take a few minutes. While a scan runs, `gitstrip-scan` writes a line to standard error every 15 seconds saying how long it has taken and what it is doing, for example:
+
+```
+  still working, 1m 30s so far: reading the git history in project/vendor/lib
+```
+
+Nothing in a scan waits for you to type anything. A password-protected archive is reported as one that could not be checked (high risk), not opened.
+
+Press Ctrl+C to stop a scan. It stops the tools it started (`bsdtar`, `git`) and deletes its temporary copies, then exits with status 130. If a scan is killed outright (`kill -9`, or an editor's time limit), the next scan deletes the copies it left behind.
+
 ## Exit status
 
 | Status | Meaning |
@@ -79,6 +92,7 @@ gitstrip-scan --sandbox <cleaned-archive-or-folder> [--runtime appleContainer|do
 | 0 | Nothing to strip and nothing high-risk or critical (or, with `--strip-to`, a verified clean copy and nothing serious left behind). |
 | 1 | Something to strip, or a high-risk or critical finding, including ones stripping can't remove, such as risky content on another branch or suspicious source code. |
 | 2 | An error: the scan could not finish. |
+| 130 | Stopped with Ctrl+C (143 when told to stop with `kill`). |
 
 With `--fail-on <risk>`, 1 means a finding at that risk or above, whether it can be stripped or not, and nothing else counts. The GitHub Action uses `--fail-on high`.
 

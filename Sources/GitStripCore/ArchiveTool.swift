@@ -6,6 +6,12 @@ import Foundation
 public enum ArchiveTool {
     static let bsdtar = URL(fileURLWithPath: "/usr/bin/bsdtar")
 
+    /// Given on every read, so bsdtar never asks for a password. Without it bsdtar asks at the terminal
+    /// for a password-protected archive, and a scan run from a terminal stops there, waiting for input
+    /// it can never get; with no terminal it asks thousands of times before giving up. With it, bsdtar
+    /// fails at once with "Incorrect passphrase" and the archive is reported as password-protected.
+    static let noPassphrase = ["--passphrase", "gitstrip-never-asks-for-a-password"]
+
     /// bsdtar needs a UTF-8 locale to read non-ASCII names. Apps opened from Finder, and minimal Linux
     /// systems, often have none, which would make good archives look broken.
     static var toolEnvironment: [String: String] {
@@ -84,8 +90,14 @@ public enum ArchiveTool {
         try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true)
         // No -P: keeps bsdtar's protections against path traversal. No -p: no setuid bits restored.
         // Extended attributes, ACLs, file flags and macOS metadata from the archive are never applied.
-        try run(["-x", "--no-same-owner", "--no-mac-metadata", "--no-xattrs", "--no-acls", "--no-fflags",
-                 "-f", archive.path, "-C", destination.path], what: archive.lastPathComponent)
+        try ScanActivity.during("opening \(archive.lastPathComponent)") {
+            try run(extractArguments(archive, to: destination), what: archive.lastPathComponent)
+        }
+    }
+
+    static func extractArguments(_ archive: URL, to destination: URL) -> [String] {
+        ["-x", "--no-same-owner", "--no-mac-metadata", "--no-xattrs", "--no-acls", "--no-fflags"] + noPassphrase +
+            ["-f", archive.path, "-C", destination.path]
     }
 
     /// Packs the contents of `folder` into `output`; the format comes from the output's suffix.
@@ -121,9 +133,9 @@ public enum ArchiveTool {
     /// - Parameter streaming: read from a pipe, so zip files are read by their local headers
     ///   (as streaming tools do) instead of their central directory.
     public static func list(_ archive: URL, streaming: Bool = false) throws -> Listing {
-        let verbose = try capture(["-tv", "-f", streaming ? "-" : archive.path], stdin: streaming ? archive : nil,
+        let verbose = try capture(["-tv"] + noPassphrase + ["-f", streaming ? "-" : archive.path], stdin: streaming ? archive : nil,
                                   what: archive.lastPathComponent)
-        let plain = try capture(["-t", "-f", streaming ? "-" : archive.path], stdin: streaming ? archive : nil,
+        let plain = try capture(["-t"] + noPassphrase + ["-f", streaming ? "-" : archive.path], stdin: streaming ? archive : nil,
                                 what: archive.lastPathComponent)
         var total: Int64 = 0
         for line in verbose.split(separator: "\n") {
@@ -150,6 +162,8 @@ public enum ArchiveTool {
         process.standardError = errors
         if let stdin { process.standardInput = try FileHandle(forReadingFrom: stdin) } else { process.standardInput = FileHandle.nullDevice }
         try process.run()
+        Housekeeping.track(process)
+        defer { Housekeeping.untrack(process) }
         // Read both pipes concurrently so neither fills up and blocks bsdtar.
         final class Box: @unchecked Sendable { var data = Data() }   // written once, read after group.wait()
         let errBox = Box()
@@ -209,6 +223,8 @@ public enum ArchiveTool {
         process.standardOutput = FileHandle.nullDevice
         process.standardInput = FileHandle.nullDevice
         try process.run()
+        Housekeeping.track(process)
+        defer { Housekeeping.untrack(process) }
         let data = errors.fileHandleForReading.readDataToEndOfFile()
         process.waitUntilExit()
         guard process.terminationStatus == 0 else {

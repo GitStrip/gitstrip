@@ -3626,6 +3626,104 @@ final class GitStripCoreTests: XCTestCase {
         let back = try XCTUnwrap(try tracked.scanAll().findings.first { $0.loopholeID == "git-history" })
         XCTAssertTrue(back.indicators.contains { $0.ruleID == "history-comes-back" }, back.content)
     }
+
+    // MARK: - Never waiting on a terminal, never leaving copies behind
+
+    /// A zip holding a.txt, protected with a password.
+    static let passwordZip = Data(base64Encoded: "UEsDBAoACQAAAMhKnF16em/tDwAAAAMAAAAFAAAAYS50eHR3rFAmRhtQhIV7uT5VIXRQSwcIenpv7Q8AAAADAAAAUEsBAh4DCgAJAAAAyEqcXXp6b+0PAAAAAwAAAAUAAAAAAAAAAQAAAKSBAAAAAGEudHh0UEsFBgAAAAABAAEAMwAAAEIAAAAAAA==")!
+
+    func testPasswordProtectedNestedArchiveIsReportedAtOnce() throws {
+        try writeData("project/backup/old.zip", Self.passwordZip)
+        let started = Date()
+        let workspace = try Workspace(source: temp.appendingPathComponent("project"))
+        defer { workspace.cleanUp() }
+        let findings = try workspace.scanAll().findings
+        XCTAssertLessThan(Date().timeIntervalSince(started), 10)
+        let locked = try XCTUnwrap(findings.first { $0.loopholeID == "nested-archive-unreadable" })
+        XCTAssertEqual(locked.risk, .high)
+        XCTAssertTrue(locked.content.contains("password-protected"), locked.content)
+    }
+
+    #if os(macOS)
+    /// Run from a terminal, bsdtar asked for the password there, and the scan waited for ever. `script`
+    /// gives bsdtar a terminal of its own, as a person's shell does.
+    func testExtractingAPasswordProtectedArchiveNeverAsksAtTheTerminal() throws {
+        try writeData("locked.zip", Self.passwordZip)
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/script")
+        process.arguments = ["-q", "/dev/null", ArchiveTool.bsdtar.path]
+            + ArchiveTool.extractArguments(temp.appendingPathComponent("locked.zip"), to: temp.appendingPathComponent("out"))
+        process.standardInput = FileHandle.nullDevice
+        let output = Pipe()
+        process.standardOutput = output
+        process.standardError = output
+        try fm.createDirectory(at: temp.appendingPathComponent("out"), withIntermediateDirectories: true)
+        try process.run()
+        let deadline = Date().addingTimeInterval(10)
+        while process.isRunning && Date() < deadline { usleep(50_000) }
+        let hung = process.isRunning
+        if hung { kill(process.processIdentifier, SIGKILL) }
+        process.waitUntilExit()
+        let text = String(decoding: output.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+        XCTAssertFalse(hung, "bsdtar waited at the terminal: \(text)")
+        XCTAssertFalse(text.contains("Enter passphrase"), text)
+        XCTAssertTrue(text.contains("Incorrect passphrase"), text)
+    }
+    #endif
+
+    func testFoldersLeftByStoppedScansAreSweptAndLiveOnesKept() throws {
+        let tmp = temp.appendingPathComponent("tmp")
+        func folder(_ name: String, owner: String?, age: TimeInterval = 0) throws {
+            let url = tmp.appendingPathComponent(name)
+            try fm.createDirectory(at: url.appendingPathComponent("0"), withIntermediateDirectories: true)
+            if let owner { try Data(owner.utf8).write(to: url.appendingPathComponent(Housekeeping.ownerFile)) }
+            try fm.setAttributes([.modificationDate: Date().addingTimeInterval(-age)], ofItemAtPath: url.path)
+        }
+        // A process id that is not running: a child that has already exited.
+        let done = Process()
+        done.executableURL = URL(fileURLWithPath: "/usr/bin/true")
+        try done.run()
+        done.waitUntilExit()
+        try folder("GitStrip-dead", owner: "\(done.processIdentifier)\n")
+        try folder("GitStrip-mine", owner: "\(getpid())\n")
+        try folder("GitStrip-history-parent", owner: "\(getppid())\n")
+        try folder("GitStrip-old-unowned", owner: nil, age: 8 * 24 * 3600)
+        try folder("GitStrip-new-unowned", owner: nil, age: 3600)
+        try folder("GitStrip-garbled", owner: "not a pid")
+        try folder("Other-dead", owner: "\(done.processIdentifier)\n")
+
+        let removed = Set(Housekeeping.sweepAbandoned(in: tmp))
+        XCTAssertEqual(removed, ["GitStrip-dead", "GitStrip-old-unowned"])
+        let left = Set(try fm.contentsOfDirectory(atPath: tmp.path))
+        XCTAssertEqual(left, ["GitStrip-mine", "GitStrip-history-parent", "GitStrip-new-unowned", "GitStrip-garbled", "Other-dead"])
+    }
+
+    func testAWorkspaceFolderIsMarkedWithItsOwnerAndRemovedWhenAbandoned() throws {
+        try write("project/a.txt", "hello")
+        let workspace = try Workspace(source: temp.appendingPathComponent("project"))
+        try write("bundle/readme.txt", "hello")
+        try ArchiveTool.create(from: temp.appendingPathComponent("bundle"), to: temp.appendingPathComponent("bundle.zip"))
+        let archive = try Workspace(source: temp.appendingPathComponent("bundle.zip"), scanHistory: false)
+        let root = archive.layers[0].root.deletingLastPathComponent()
+        XCTAssertTrue(root.lastPathComponent.hasPrefix("GitStrip-"))
+        let owner = try String(contentsOf: root.appendingPathComponent(Housekeeping.ownerFile), encoding: .utf8)
+        XCTAssertEqual(owner.trimmingCharacters(in: .whitespacesAndNewlines), "\(getpid())")
+        Housekeeping.abandonAll()
+        XCTAssertFalse(fm.fileExists(atPath: root.path))
+        workspace.cleanUp()
+        archive.cleanUp()
+    }
+
+    func testLongStepsAreNamedWhileTheyRun() {
+        var seen: [String] = []
+        ScanActivity.during("opening outer.zip") {
+            ScanActivity.during("reading the git history in outer.zip/app") {
+                seen = ScanActivity.current.map(\.text)
+            }
+        }
+        XCTAssertEqual(seen, ["opening outer.zip", "reading the git history in outer.zip/app"])
+        XCTAssertTrue(ScanActivity.current.isEmpty)
+    }
 }
 
 final class HeuristicsEquivalenceTests: XCTestCase {

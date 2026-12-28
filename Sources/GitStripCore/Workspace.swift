@@ -57,15 +57,11 @@ public final class Workspace: @unchecked Sendable {
         self.source = source.standardizedFileURL
         self.byteLimit = byteLimit
         self.scanHistory = scanHistory
-        let temp = FileManager.default.temporaryDirectory
-            .appendingPathComponent("GitStrip-\(UUID().uuidString)", isDirectory: true)
-        try FileManager.default.createDirectory(at: temp, withIntermediateDirectories: true,
-                                                attributes: [.posixPermissions: 0o700])
-        self.tempDir = canonicalURL(temp)
+        self.tempDir = try Housekeeping.makeFolder(prefix: "GitStrip")
 
         var isDir: ObjCBool = false
         guard fm.fileExists(atPath: self.source.path, isDirectory: &isDir) else {
-            try? fm.removeItem(at: tempDir)
+            Housekeeping.removeFolder(tempDir)
             throw GitStripError.archiveTool(loc("\(source.lastPathComponent) could not be found."))
         }
         if isDir.boolValue {
@@ -74,7 +70,7 @@ public final class Workspace: @unchecked Sendable {
                                 depth: 0, digests: nil, entries: []))
         } else {
             guard ArchiveTool.looksLikeArchive(self.source) else {
-                try? fm.removeItem(at: tempDir)
+                Housekeeping.removeFolder(tempDir)
                 throw GitStripError.unsupported(source.lastPathComponent)
             }
             isArchive = true
@@ -85,11 +81,11 @@ public final class Workspace: @unchecked Sendable {
                 layers.append(Layer(index: 0, chain: "", root: root, archiveFile: self.source, parent: nil, depth: 0,
                                     digests: Hashing.digests(of: self.source), entries: listing.names))
             } catch {
-                try? fm.removeItem(at: tempDir)
+                Housekeeping.removeFolder(tempDir)
                 throw error
             }
         }
-        expandNested(from: 0)
+        ScanActivity.during("looking for archives inside \(self.source.lastPathComponent)") { expandNested(from: 0) }
     }
 
     deinit { cleanUp() }
@@ -120,7 +116,7 @@ public final class Workspace: @unchecked Sendable {
     }
 
     public func cleanUp() {
-        try? fm.removeItem(at: tempDir)
+        Housekeeping.removeFolder(tempDir)
     }
 
     // MARK: - Pre-flight checks
@@ -312,7 +308,10 @@ public final class Workspace: @unchecked Sendable {
         var samples: [URL] = []
         var files = 0
         for layer in layers {
-            let report = try Scanner.scan(root: layer.root, container: layer.chain)
+            let place = layer.chain.isEmpty ? source.lastPathComponent : layer.chain
+            let report = try ScanActivity.during("checking the files in \(place)") {
+                try Scanner.scan(root: layer.root, container: layer.chain)
+            }
             // Inside node_modules or build output, which are reported (and stripped) as one item each,
             // archives are still opened and anything high or critical in them is listed; lower-risk items
             // are covered by that folder's own item instead of being listed one by one.
@@ -323,7 +322,12 @@ public final class Workspace: @unchecked Sendable {
                 // Repositories are independent, and each mostly waits on git, so they are read side by
                 // side; their findings are added in the same order as before.
                 let dirs = report.gitDirectories
-                for found in Scanner.parallelMap(dirs.count, { HistoryScanner.scan(gitDir: dirs[$0], layerRoot: layer.root, container: layer.chain, removed: removed) }) {
+                let histories = Scanner.parallelMap(dirs.count) { i in
+                    ScanActivity.during("reading the git history in \(Workspace.shownPath(dirs[i], under: layer.root, in: place))") {
+                        HistoryScanner.scan(gitDir: dirs[i], layerRoot: layer.root, container: layer.chain, removed: removed)
+                    }
+                }
+                for found in histories {
                     findings += found
                 }
             }
@@ -336,6 +340,13 @@ public final class Workspace: @unchecked Sendable {
         return ScanReport(root: layers[0].root, findings: findings, repositories: repositories, gitDirectories: gitDirs,
                           inertSamplePaths: samples, nestedArchives: layers.dropFirst().map(\.chain),
                           scannedFileCount: files)
+    }
+
+    /// Where a repository sits, for progress messages: its path within the layer, after the layer's name.
+    static func shownPath(_ gitDir: URL, under root: URL, in name: String) -> String {
+        let path = comparablePath(canonicalURL(gitDir)), base = comparablePath(canonicalURL(root))
+        guard path.hasPrefix(base + "/") else { return name }
+        return name + "/" + path.dropFirst(base.count + 1)
     }
 
     // MARK: - Stripping

@@ -175,6 +175,49 @@ func printReport(_ report: ScanReport) {
     }
 }
 
+/// Ctrl+C (or being told to stop) ends the scan tidily: helper programs are stopped and temporary
+/// copies deleted, instead of being left behind.
+var stopSources: [DispatchSourceSignal] = []
+for sig in [SIGINT, SIGTERM, SIGHUP] {
+    // A handler that does nothing, not SIG_IGN: ignored signals stay ignored in the tools a scan starts,
+    // which would then no longer stop when the scan tells them to. The source below does the work.
+    signal(sig) { _ in }
+    let source = DispatchSource.makeSignalSource(signal: sig, queue: .global())
+    source.setEventHandler {
+        Housekeeping.abandonAll()
+        FileHandle.standardError.write(Data("\nScan stopped; its temporary files were removed.\n".utf8))
+        _exit(sig == SIGINT ? 130 : 128 + sig)
+    }
+    source.resume()
+    stopSources.append(source)
+}
+
+/// While the scan runs, a line every 15 seconds says how long it has taken and what it is doing, so a
+/// slow scan never looks stuck.
+let heartbeat = DispatchSource.makeTimerSource(queue: .global())
+let scanStarted = Date()
+heartbeat.schedule(deadline: .now() + 15, repeating: 15)
+heartbeat.setEventHandler {
+    func duration(_ seconds: Int) -> String {
+        seconds >= 60 ? "\(seconds / 60)m \(String(format: "%02d", seconds % 60))s" : "\(seconds)s"
+    }
+    let now = Date()
+    var line = "  still working, \(duration(Int(now.timeIntervalSince(scanStarted)))) so far"
+    let steps = ScanActivity.current
+    // The step started last is the most specific (one archive inside the folder being opened).
+    if let latest = steps.last {
+        line += ": \(shown(latest.text))"
+        let running = Int(now.timeIntervalSince(latest.started))
+        if running >= 15 { line += " (for \(duration(running)))" }
+        if steps.count > 1 { line += ", and \(steps.count - 1) other step\(steps.count == 2 ? "" : "s")" }
+    }
+    FileHandle.standardError.write(Data((line + "\n").utf8))
+}
+heartbeat.resume()
+if isatty(STDERR_FILENO) != 0 {
+    FileHandle.standardError.write(Data("Scanning \(shown(input))… (press Ctrl+C to stop)\n".utf8))
+}
+
 do {
     // A link (repository or direct download) is downloaded into a private folder first; nothing is cloned.
     var source = URL(fileURLWithPath: input)

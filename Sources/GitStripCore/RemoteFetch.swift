@@ -97,8 +97,7 @@ public enum RemoteFetch {
     /// `byteLimit` and anything that is not an archive.
     public static func download(_ target: Target, byteLimit: Int64 = Workspace.maxDeclaredBytes) async throws -> URL {
         let fm = FileManager.default
-        let folder = fm.temporaryDirectory.appendingPathComponent("GitStrip-fetch-\(UUID().uuidString)", isDirectory: true)
-        try fm.createDirectory(at: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+        let folder = try Housekeeping.makeFolder(prefix: "GitStrip-fetch")
 
         #if canImport(FoundationNetworking)
         // Linux: URLSession's streaming API is not available there, so curl does the download.

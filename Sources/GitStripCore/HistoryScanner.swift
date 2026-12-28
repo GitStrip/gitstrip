@@ -179,7 +179,7 @@ public enum HistoryScanner {
             self.scanArchives = scanArchives
             self.blobBudget = limits.maxBlobBytes
             let fm = FileManager.default
-            let base = fm.temporaryDirectory.appendingPathComponent("GitStrip-history-\(UUID().uuidString)", isDirectory: true)
+            let base = try Housekeeping.makeFolder(prefix: "GitStrip-history")
             shadow = base.appendingPathComponent("git", isDirectory: true)
             home = base.appendingPathComponent("home", isDirectory: true)
             emptyTree = base.appendingPathComponent("worktree", isDirectory: true)
@@ -238,7 +238,7 @@ public enum HistoryScanner {
 
         func close() {
             catFile?.close()
-            try? FileManager.default.removeItem(at: shadow.deletingLastPathComponent())
+            Housekeeping.removeFolder(shadow.deletingLastPathComponent())
         }
 
         static func copyWithoutLinks(_ source: URL, to destination: URL) {
@@ -283,6 +283,8 @@ public enum HistoryScanner {
             process.standardError = err
             process.standardInput = FileHandle.nullDevice
             try process.run()
+            Housekeeping.track(process)
+            defer { Housekeeping.untrack(process) }
             let data = out.fileHandleForReading.readDataToEndOfFile()
             let errText = String(decoding: err.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
             process.waitUntilExit()
@@ -1034,6 +1036,7 @@ public enum HistoryScanner {
             process.standardOutput = outPipe
             process.standardError = FileHandle.nullDevice
             try process.run()
+            Housekeeping.track(process)
             input = inPipe.fileHandleForWriting
             output = outPipe.fileHandleForReading
         }
@@ -1041,6 +1044,7 @@ public enum HistoryScanner {
         func close() {
             try? input.close()
             if process.isRunning { process.terminate() }
+            Housekeeping.untrack(process)
         }
 
         private func fill(_ count: Int) throws {

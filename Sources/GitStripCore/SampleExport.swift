@@ -11,9 +11,8 @@ public enum SampleExport {
     /// README.txt (what it is, hashes, the password). The held original is left where it is.
     public static func write(held: URL, originalName: String, record: EvidenceRecord?, to output: URL) throws {
         let fm = FileManager.default
-        let stage = fm.temporaryDirectory.appendingPathComponent("GitStrip-sample-\(UUID().uuidString)", isDirectory: true)
-        try fm.createDirectory(at: stage, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-        defer { try? fm.removeItem(at: stage) }
+        let stage = try Housekeeping.makeFolder(prefix: "GitStrip-sample")
+        defer { Housekeeping.removeFolder(stage) }
 
         // A name that says what it is and cannot be double-clicked by mistake after unzipping.
         let sampleName = ArchiveTool.splitName(URL(fileURLWithPath: originalName)).base

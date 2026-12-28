@@ -110,6 +110,8 @@ enum SingleStream {
         process.standardError = err
         if let input { process.standardInput = try FileHandle(forReadingFrom: input) } else { process.standardInput = FileHandle.nullDevice }
         try process.run()
+        Housekeeping.track(process)
+        defer { Housekeeping.untrack(process) }
 
         // Read stderr on its own thread so neither pipe fills up and blocks the tool.
         let errBox = DataBox()
